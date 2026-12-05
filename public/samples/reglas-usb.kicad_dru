@@ -1,0 +1,10 @@
+(version 1)
+# Reglas en el formato nativo de KiCad (Reglas personalizadas)
+
+(rule "USB ancho de pista"
+  (condition "A.NetName == 'USB_*'")
+  (constraint track_width (min 0.18mm) (max 0.22mm)))
+
+(rule "USB par diferencial"
+  (condition "A.inDiffPair('USB')")
+  (constraint diff_pair_gap (min 0.15mm)))

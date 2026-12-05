@@ -1,0 +1,12 @@
+{
+  "name": "Fabricación · clase estándar",
+  "author": "ejemplo",
+  "rules": [
+    { "title": "Ancho mínimo de pista", "text": "Ninguna pista puede medir menos de 0.127 mm (5 mil).", "check": { "type": "track_width", "min": 0.127 } },
+    { "title": "Separación mínima entre cobre", "text": "Cobre de redes distintas en la misma capa: al menos 0.127 mm.", "check": { "type": "clearance", "min": 0.127 } },
+    { "title": "Taladro mínimo de vía", "text": "El taladro de una vía no baja de 0.2 mm.", "check": { "type": "via_drill", "min": 0.2 } },
+    { "title": "Anillo anular mínimo", "text": "Vías y pads pasantes conservan 0.13 mm de anillo.", "check": { "type": "annular_ring", "min": 0.13 } },
+    { "title": "Cobre al borde", "text": "Ningún cobre a menos de 0.3 mm del contorno.", "severity": "warning", "check": { "type": "edge_clearance", "min": 0.3 } },
+    { "title": "Material entre taladros", "text": "Entre dos taladros quedan al menos 0.25 mm.", "check": { "type": "hole_to_hole", "min": 0.25 } }
+  ]
+}
