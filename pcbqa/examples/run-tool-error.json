@@ -1,0 +1,63 @@
+{
+  "contractVersion": "pcbqa.v1",
+  "runId": "sample-run-tool-error",
+  "projectId": "sample-project",
+  "revisionId": "A-timeout",
+  "revisionLabel": "Revisión con error de herramienta (ejemplo)",
+  "checkType": "pcb_drc",
+  "result": "tool_error",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "SAMPLE",
+    "argv": [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--exit-code-violations",
+      "-o",
+      "drc.json",
+      "placa.kicad_pcb"
+    ],
+    "exitCode": null,
+    "timedOut": true,
+    "durationMs": 60000
+  },
+  "inputs": {
+    "board": {
+      "name": "placa.kicad_pcb",
+      "sha256": "sample-board-hash-a",
+      "bytes": 20480
+    },
+    "project": {
+      "name": "placa.kicad_pro",
+      "sha256": "sample-project-hash",
+      "bytes": 4096
+    },
+    "customRules": null,
+    "schematics": []
+  },
+  "boardHash": "sample-board-hash-a",
+  "rulesHash": "sample-rules-hash-0001",
+  "reports": [],
+  "findings": [],
+  "coverage": {
+    "ruleCodesReported": [],
+    "ignoredChecks": [],
+    "includedSeverities": [],
+    "notChecked": [
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check."
+    ]
+  },
+  "toolError": {
+    "kind": "timeout",
+    "message": "kicad-cli no terminó dentro del límite de 60 s."
+  },
+  "notExecutedReason": null,
+  "isSampleData": true,
+  "startedAt": "2026-12-05T23:40:00.000Z",
+  "finishedAt": "2026-12-05T23:41:00.000Z"
+}

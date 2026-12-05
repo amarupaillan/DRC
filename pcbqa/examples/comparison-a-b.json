@@ -1,0 +1,20 @@
+{
+  "contractVersion": "pcbqa.v1",
+  "comparisonId": "sample-comparison-a-b",
+  "baseRunId": "sample-run-a",
+  "headRunId": "sample-run-b",
+  "comparable": true,
+  "notComparableReasons": [],
+  "engineVersionChanged": false,
+  "items": [
+    {
+      "status": "resolved",
+      "fingerprint": "sample-fp-clearance-sig_a-sig_b",
+      "ruleCode": "clearance",
+      "baseFindingId": "violations/0",
+      "headFindingId": null
+    }
+  ],
+  "isSampleData": true,
+  "createdAt": "2026-12-05T23:50:02.000Z"
+}

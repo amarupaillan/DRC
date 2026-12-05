@@ -1,0 +1,88 @@
+# PCB QA — reglas para toda sesión que trabaje en este repo
+
+Un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica lo que falla con evidencia, propone cambios revisables, los prueba en copias y compara cada revisión. Una persona decide qué entra al diseño.
+
+## Leer antes de escribir código
+
+1. Este archivo.
+2. `docs/pcbqa/handoff/01-reglas-universales.md` (RU-1 a RU-28). No se negocian.
+3. `docs/pcbqa/CONTRACT.md` y `src/contracts/pcbqa.ts`.
+4. `src/contracts/huecos.ts`: los nueve huecos.
+5. Tu archivo del tablero y los de las otras sesiones (ver «Coordinación»).
+
+Los documentos de `docs/` y `pcbqa/` vienen del repo del equipo y nombran rutas de otro repo (`apps/server/...`, `packages/contracts/...`) que **aquí no existen**. Valen sus reglas, no sus rutas.
+
+## La idea: base con huecos
+
+Cada pieza del sistema enchufa en un hueco. La pantalla `/` muestra el estado real de los nueve.
+
+- Enchufar un hueco es implementar `src/huecos/<id>/sonda.ts` para que diga la verdad sobre ese hueco, y construir lo que la respalda.
+- Un hueco vacío dice `sin_conectar`. Uno que solo funciona con datos de ejemplo dice `ejemplo`. Nunca se muestra `conectado` sin datos reales pasando por él.
+- **Regla del cable:** el agente (hueco 6) solo recibe el paquete que arma el hueco 5. No lee la placa ni los reportes por su cuenta.
+
+## Reglas que más se rompen
+
+- **El motor decide el resultado.** La IA explica y propone. Nunca declara que una placa pasa.
+- `no_findings` no es «aprobado». `tool_error` y `not_executed` nunca se muestran como aprobado.
+- **El original no se modifica.** Toda variante es una revisión nueva con su hash.
+- El motor se lanza **sin shell**, con argumentos fijos (`PCBQA_DRC_ARGV`), límite de tiempo y de salida, y entorno fijo (`kicadEnv()`). El nombre de archivo del usuario nunca llega a la línea de comandos.
+- Ninguna propuesta se aplica sin aprobación humana. Nunca se propone relajar, excluir ni saltarse una regla.
+- Una cifra sin fuente no se presenta: sale «no medido», nunca cero.
+- Los datos de ejemplo llevan `isSampleData: true` y la interfaz los rotula.
+
+## Tres sesiones, tres carriles
+
+Cada sesión escribe **solo** en sus rutas.
+
+| Sesión | Carpeta de trabajo | Rama | Puerto | Rutas propias |
+|---|---|---|---|---|
+| Base | `X:\agentic\drc` | `main` | 3000 | `src/contracts/`, `src/marco/`, `src/styles/`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/huecos/edicion/`, `src/server/state.ts`, `package.json`, archivos de configuración, `AGENTS.md`, `docs/` |
+| Motores | `X:\agentic\drc-motores` | `ayudante/motores` | 3001 | `src/huecos/{placa,reglas,motores,datos-test}/`, `src/server/` (salvo `state.ts`), `src/app/api/pcbqa/`, `pcbqa/fixtures/`, `pcbqa/evidence/` |
+| Panel | `X:\agentic\drc-panel` | `ayudante/panel` | 3002 | `src/huecos/{contexto,agente,aprendizaje,panel}/`, `src/components/`, `src/app/pcbqa/`, `src/app/api/agente/` |
+
+- **No edites rutas de otra sesión**, aunque el arreglo sea de una línea. Pídelo en el tablero.
+- ¿Necesitas una dependencia nueva, un cambio en el contrato o en `package.json`? Se pide a Base en el tablero. No lo cambies en tu rama.
+- Commits chicos, solo de tus rutas: `git add <tus rutas>`, nunca `git add -A`. No hagas push ni fusiones: Base integra.
+- Para traer lo nuevo de Base: `git fetch . main:main 2>/dev/null; git rebase main` desde tu carpeta, cuando Base lo avise en su tablero.
+
+## Coordinación: el tablero
+
+Carpeta `X:\agentic\drc-tablero\`, fuera de git, con un archivo por sesión: `base.md`, `motores.md`, `panel.md`.
+
+- **Escribes solo en el tuyo. Lees los tres** antes de empezar cada tarea y al terminarla.
+- Tu archivo tiene cuatro secciones: `## Ahora` (qué estás haciendo), `## Hecho` (con evidencia: comando y salida), `## Ofrezco` (qué puede usar ya la otra sesión: función, ruta HTTP, tipo), `## Pido` (qué necesitas y de quién).
+- Si te bloqueas: escribe en `## Pido` qué probaste y qué necesitas, y toma otra tarea de tu carril. No esperes parado.
+
+## Comandos
+
+```
+npm run dev -- -p <tu puerto>
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Una tarea está terminada cuando los cuatro últimos pasan y lo comprobaste corriendo la app, no solo leyendo el código. Pega la salida en `## Hecho`.
+
+## Next.js 16
+
+Esta versión tiene cambios respecto de lo que conoces de memoria. Antes de usar una API de Next (route handlers, `FormData`, caché, `params`), consulta la documentación vigente. Las rutas que lanzan procesos o leen disco van con `export const dynamic = 'force-dynamic'` y en runtime Node.
+
+## Diseño
+
+Postura: **denso de datos** (`BRIEF.md`). Tokens en `src/styles/tokens.css`, estilos base en `src/styles/base.css`.
+
+- Tablas antes que tarjetas. Sin hero, sin sombras, sin gradientes, sin emoji como ícono.
+- El color solo significa estado: verde sin hallazgos, rojo hallazgo, ámbar aviso o ejemplo, gris no ejecutado o sin conectar, azul selección y acción.
+- Estado = forma + color + texto (`src/marco/marcas.tsx`). Reutiliza esas etiquetas.
+- Toda cifra, hash, código de regla y nombre de red va en IBM Plex Mono.
+- Texto literal: la interfaz dice qué midió, qué no y qué no está conectado.
+
+## Qué hay en el repo
+
+| Ruta | Qué es |
+|---|---|
+| `src/` | La app (Next.js 16, App Router, TypeScript, CSS con tokens, zod) |
+| `docs/`, `pcbqa/` | Documentos, ejemplos y sonda real de KiCad 10.0.8, traídos del repo del equipo |
+| `prototipo-vite/` | Prototipo anterior con motor propio en el navegador. **No decide resultados** (RU-1). Su lector de `.kicad_pcb` (`src/lib/kicad.ts`, `sexpr.ts`) se puede reutilizar para dibujar o editar |
