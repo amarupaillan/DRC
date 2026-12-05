@@ -1,0 +1,1 @@
+Failed to load board: Esperando ''('' en 'placa.kicad_pcb', línea 1, desplazamiento 1.

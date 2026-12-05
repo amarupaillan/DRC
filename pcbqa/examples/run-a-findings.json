@@ -1,0 +1,148 @@
+{
+  "contractVersion": "pcbqa.v1",
+  "runId": "sample-run-a",
+  "projectId": "sample-project",
+  "revisionId": "A",
+  "revisionLabel": "Revisión A (ejemplo)",
+  "checkType": "pcb_drc",
+  "result": "findings",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "SAMPLE",
+    "argv": [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--exit-code-violations",
+      "-o",
+      "drc.json",
+      "placa.kicad_pcb"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 1200
+  },
+  "inputs": {
+    "board": {
+      "name": "placa.kicad_pcb",
+      "sha256": "sample-board-hash-a",
+      "bytes": 20480
+    },
+    "project": {
+      "name": "placa.kicad_pro",
+      "sha256": "sample-project-hash",
+      "bytes": 4096
+    },
+    "customRules": null,
+    "schematics": []
+  },
+  "boardHash": "sample-board-hash-a",
+  "rulesHash": "sample-rules-hash-0001",
+  "reports": [
+    {
+      "kind": "engine_json",
+      "file": {
+        "name": "drc.json",
+        "sha256": "sample-report-hash-a",
+        "bytes": 900
+      }
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "violations/0",
+      "fingerprint": "sample-fp-clearance-sig_a-sig_b",
+      "section": "violations",
+      "ruleCode": "clearance",
+      "severity": "error",
+      "engineSeverity": "error",
+      "message": "Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1200 mm)",
+      "items": [
+        {
+          "description": "Track [SIG_A] on F.Cu, length 8.0000 mm",
+          "uuid": "00000000-0000-4000-8000-00000000a001",
+          "position": {
+            "x": 112.5,
+            "y": 64.2,
+            "units": "mm"
+          }
+        },
+        {
+          "description": "Track [SIG_B] on F.Cu, length 8.0000 mm",
+          "uuid": "00000000-0000-4000-8000-00000000a002",
+          "position": {
+            "x": 112.5,
+            "y": 64.08,
+            "units": "mm"
+          }
+        }
+      ],
+      "location": {
+        "x": 112.5,
+        "y": 64.2,
+        "units": "mm"
+      },
+      "references": ["SIG_A", "SIG_B"],
+      "excluded": false,
+      "evidence": {
+        "reportName": "drc.json",
+        "jsonPointer": "/violations/0",
+        "raw": {
+          "type": "clearance",
+          "severity": "error",
+          "description": "Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1200 mm)",
+          "items": [
+            {
+              "description": "Track [SIG_A] on F.Cu, length 8.0000 mm",
+              "pos": {
+                "x": 112.5,
+                "y": 64.2
+              },
+              "uuid": "00000000-0000-4000-8000-00000000a001"
+            },
+            {
+              "description": "Track [SIG_B] on F.Cu, length 8.0000 mm",
+              "pos": {
+                "x": 112.5,
+                "y": 64.08
+              },
+              "uuid": "00000000-0000-4000-8000-00000000a002"
+            }
+          ]
+        }
+      },
+      "proposal": {
+        "text": "Separar las pistas SIG_A y SIG_B hasta cumplir la separación de 0,2 mm que exige la clase de red, sin cambiar la regla.",
+        "source": "ai",
+        "status": "proposed",
+        "requiresHumanApproval": true
+      },
+      "verification": {
+        "status": "resolved",
+        "verifiedByRunId": "sample-run-b"
+      }
+    }
+  ],
+  "coverage": {
+    "ruleCodesReported": ["clearance"],
+    "ignoredChecks": [
+      {
+        "key": "missing_courtyard",
+        "description": "Footprint has no courtyard defined"
+      }
+    ],
+    "includedSeverities": ["error", "warning"],
+    "notChecked": [
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check."
+    ]
+  },
+  "toolError": null,
+  "notExecutedReason": null,
+  "isSampleData": true,
+  "startedAt": "2026-12-05T23:40:00.000Z",
+  "finishedAt": "2026-12-05T23:40:01.200Z"
+}

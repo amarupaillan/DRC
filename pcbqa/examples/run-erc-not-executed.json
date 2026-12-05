@@ -1,0 +1,46 @@
+{
+  "contractVersion": "pcbqa.v1",
+  "runId": "sample-run-erc-not-executed",
+  "projectId": "sample-project",
+  "revisionId": "A",
+  "revisionLabel": "Revisión A (ejemplo)",
+  "checkType": "sch_erc",
+  "result": "not_executed",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "SAMPLE",
+    "argv": [],
+    "exitCode": null,
+    "timedOut": false,
+    "durationMs": null
+  },
+  "inputs": {
+    "board": {
+      "name": "placa.kicad_pcb",
+      "sha256": "sample-board-hash-a",
+      "bytes": 20480
+    },
+    "project": {
+      "name": "placa.kicad_pro",
+      "sha256": "sample-project-hash",
+      "bytes": 4096
+    },
+    "customRules": null,
+    "schematics": []
+  },
+  "boardHash": "sample-board-hash-a",
+  "rulesHash": "sample-rules-hash-0001",
+  "reports": [],
+  "findings": [],
+  "coverage": {
+    "ruleCodesReported": [],
+    "ignoredChecks": [],
+    "includedSeverities": [],
+    "notChecked": ["Schematic rules (ERC) were not run: no schematic was supplied."]
+  },
+  "toolError": null,
+  "notExecutedReason": "No se adjuntó el esquema (.kicad_sch) ni sus hojas.",
+  "isSampleData": true,
+  "startedAt": "2026-12-05T23:40:00.000Z",
+  "finishedAt": null
+}

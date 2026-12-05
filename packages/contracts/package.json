@@ -18,6 +18,14 @@
     "./relay": {
       "types": "./src/relay.ts",
       "import": "./src/relay.ts"
+    },
+    "./pcbqa": {
+      "types": "./src/pcbqa.ts",
+      "import": "./src/pcbqa.ts"
+    },
+    "./pcbqa-examples": {
+      "types": "./src/pcbqaExamples.ts",
+      "import": "./src/pcbqaExamples.ts"
     }
   },
   "scripts": {
