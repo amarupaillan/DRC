@@ -1,5 +1,7 @@
 # PLAN — de prototipo a base con huecos
 
+> **Desalineado desde el 2026-12-05.** Este plan se escribió sin leer el repo del equipo (rama remota origin/main: docs/pcbqa/handoff/). Allí ya hay contrato pcbqa.v1, reglas universales y carriles por persona. Choques conocidos: la sesión 1 (marco visual) pisa el carril de UX/UI, la sesión 3 (puente con KiCad) es el ticket E1/E2 de Full stack, y el motor propio del navegador no puede decidir resultados (RU-1). Reescribir contra el issue https://github.com/amarupaillan/DRC/issues/3 antes de ejecutar cualquier sesión.
+
 Escrito el 2026-12-05. Nada de esto está ejecutado. Cada sesión cierra con algo que se puede abrir y probar.
 
 ## La idea
