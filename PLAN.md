@@ -28,7 +28,7 @@ Regla del cable: **el LLM solo recibe lo que arma el hueco 4.** No lee la placa 
 3. **Qué placa Raspberry Pi.** Lo publicado en KiCad son las placas IO del Compute Module 4 y 5, no la Pi 4/5 común. Bajar de https://pip.raspberrypi.com/categories/1098-design-files
 4. **Licencia.** La nota de aplicación del CM4IO-USB3 es CC BY-ND (sin obras derivadas). Confirmar qué licencia tienen los archivos de diseño antes de guardar versiones modificadas como datos de entrenamiento.
 5. **"Seguridad" = ¿qué?** Entendido acá como: probar que la app aguanta archivos rotos o maliciosos y que un texto dentro de la placa no manipula al LLM. Si era otra cosa, corregir este punto.
-6. **Mover el repo — HECHO (2026-12-05).** Vive en `X:gentic\drc\`, con primer commit. El remoto `origin` apunta a `github.com/amarupaillan/DRC`; no se subió nada.
+6. **Mover el repo — HECHO (2026-12-05).** Vive en `X:\agentic\drc\`, con primer commit. El remoto `origin` apunta a `github.com/amarupaillan/DRC`; no se subió nada.
 
 ## Sesiones
 
