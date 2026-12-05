@@ -9,6 +9,7 @@ Un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica 
 3. `docs/pcbqa/CONTRACT.md` y `src/contracts/pcbqa.ts`.
 4. `src/contracts/huecos.ts`: los nueve huecos.
 5. Tu archivo del tablero y los de las otras sesiones (ver «Coordinación»).
+6. `docs/PLAN-EQUIPO.md`: el objetivo, el flujo completo y qué construye cada persona.
 
 Los documentos de `docs/` y `pcbqa/` vienen del repo del equipo y nombran rutas de otro repo (`apps/server/...`, `packages/contracts/...`) que **aquí no existen**. Valen sus reglas, no sus rutas.
 
@@ -83,6 +84,7 @@ Postura: **denso de datos** (`BRIEF.md`). Tokens en `src/styles/tokens.css`, est
 
 | Ruta | Qué es |
 |---|---|
+| `docs/PLAN-EQUIPO.md` | Plan del equipo: enchufes Conocimiento y Manos, hitos y cómo se entrega |
 | `src/` | La app (Next.js 16, App Router, TypeScript, CSS con tokens, zod) |
 | `docs/`, `pcbqa/` | Documentos, ejemplos y sonda real de KiCad 10.0.8, traídos del repo del equipo |
 | `prototipo-vite/` | Prototipo anterior con motor propio en el navegador. **No decide resultados** (RU-1). Su lector de `.kicad_pcb` (`src/lib/kicad.ts`, `sexpr.ts`) se puede reutilizar para dibujar o editar |

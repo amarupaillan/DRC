@@ -7,7 +7,7 @@ import { loadExamples } from '@/server/examples';
 
 export const dynamic = 'force-dynamic';
 
-const SESION = { base: 'Base', motores: 'Motores', panel: 'Panel' } as const;
+const SESION = { base: 'Base', motores: 'Motores', panel: 'Panel', equipo: 'Equipo' } as const;
 
 export default async function Marco() {
   const [huecos, kicad, ejemplos] = await Promise.all([

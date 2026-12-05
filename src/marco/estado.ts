@@ -8,9 +8,11 @@ import { sonda as agente } from '@/huecos/agente/sonda';
 import { sonda as aprendizaje } from '@/huecos/aprendizaje/sonda';
 import { sonda as datosTest } from '@/huecos/datos-test/sonda';
 import { sonda as panel } from '@/huecos/panel/sonda';
+import { sonda as conocimiento } from '@/huecos/conocimiento/sonda';
+import { sonda as metricas } from '@/huecos/metricas/sonda';
 
 const SONDAS: Record<HuecoId, Sonda> = {
-  placa, reglas, motores, edicion, contexto, agente, aprendizaje, 'datos-test': datosTest, panel,
+  placa, reglas, motores, edicion, contexto, agente, aprendizaje, 'datos-test': datosTest, panel, conocimiento, metricas,
 };
 
 export interface HuecoConEstado extends HuecoDef {
