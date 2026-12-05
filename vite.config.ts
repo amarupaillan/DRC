@@ -191,6 +191,10 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       ".repos/**",
+      // PCB QA: engine reports and fixtures are evidence and stay byte for byte as produced.
+      "pcbqa/examples/kicad-*/**",
+      "pcbqa/evidence/**",
+      "pcbqa/fixtures/**",
       "infra/task-cache/vendor/**",
       // Macroscope requires one glob per line; Markdown formatting corrupts it.
       ".macroscope/ignore.md",

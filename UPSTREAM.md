@@ -40,6 +40,6 @@ Todo lo propio vive en rutas con `pcbqa` en el nombre. Los únicos archivos del 
 - `apps/web/src/components/sidebar/SidebarChrome.tsx`: enlace «PCB QA».
 - `apps/web/src/routeTree.gen.ts`: se regenera al agregar la ruta `/pcbqa`.
 - `README.md`: reemplazado por el de este proyecto.
-- `vite.config.ts`: se quitó el paso de `knip` del hook de pre-commit. Sin los workflows del upstream, `knip` marca como no usados varios scripts que solo llamaba el CI.
+- `vite.config.ts`: el formateador ignora los reportes y fixtures de `pcbqa/`, que se guardan tal como los produce el motor. Además se quitó el paso de `knip` del hook de pre-commit. Sin los workflows del upstream, `knip` marca como no usados varios scripts que solo llamaba el CI.
 
 Para ver la diferencia completa contra el upstream: `git diff 6f0a808 -- . ':!pcbqa' ':!docs/pcbqa'`.
