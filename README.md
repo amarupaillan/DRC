@@ -4,6 +4,24 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 
 **Objetivo actual (2026-12-06):** diseñar la placa a partir de lo que describe el usuario, verificarla con motores reales y mostrarla en 2D y 3D. Empezar por [`docs/pcbqa/OBJETIVO-DISENO.md`](docs/pcbqa/OBJETIVO-DISENO.md) y el paso a paso en [`docs/pcbqa/ROADMAP-DISENO.md`](docs/pcbqa/ROADMAP-DISENO.md); el contexto previo está en [`docs/pcbqa/handoff/README.md`](docs/pcbqa/handoff/README.md).
 
+## Revisar y ejecutar el proyecto
+
+La [arquitectura y guía de revisión](docs/pcbqa/BASE-ARQUITECTURA-INDUSTRIAL.md) conecta las capas, contratos, persistencia y límites del producto. El foco de presentación es el desarrollo de prototipos industriales personalizados; la capacidad implementada es su electrónica en KiCad y sus comprobaciones CAD.
+
+Con Node 24+, desde una copia limpia:
+
+```sh
+npm ci
+npm test
+npm run lint
+npm run build
+npm run typecheck
+```
+
+Para **crear PCB**, ejecutar `npm run demo -- --verificar` y después `npm run demo`. Abrir `http://127.0.0.1:3000/pcbqa/crear`. El verificador requiere KiCad 10 con sus bibliotecas/Python, Java 25, Freerouting 2.6.0 y Claude Code. Si Claude está en otra ruta, configurar `PCBQA_CLAUDE_BIN` con la ruta de su ejecutable. La guía detalla las variables y la alternativa VibeProxy.
+
+Para **revisión DRC desde el build**, ejecutar `npm start` y, en otra terminal, `node pcbqa/scripts/demo-smoke.mjs http://localhost:3000`. Requiere KiCad 10. **La API de creación está deshabilitada en producción en esta versión**: que `/pcbqa/crear` cargue no significa que pueda generar con `npm start`. Los dos recorridos se revisan por separado.
+
 ## Contenido
 
 | Ruta | Qué es |
