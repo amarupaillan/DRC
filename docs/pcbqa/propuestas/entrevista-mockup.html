@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PCB QA · Entrevista (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Postura: denso de datos. Tokens del panel (src/styles/tokens.css). */
+:root{color-scheme:dark;
+--s0:oklch(.18 .008 235);--s1:oklch(.215 .009 235);--s2:oklch(.255 .01 235);--s3:oklch(.3 .012 235);
+--t1:oklch(.95 .004 235);--t2:oklch(.74 .008 235);--t3:oklch(.62 .01 235);
+--line:oklch(.27 .01 235);--line-strong:oklch(.38 .014 235);
+--accent:oklch(.68 .17 235);--accent-subtle:oklch(.3 .06 235);--on-accent:oklch(.16 .02 235);
+--ok:oklch(.74 .17 150);--warn:oklch(.8 .15 80);--neutral:oklch(.6 .01 235);
+--cu-f:oklch(.6 .085 55);--cu-pad:oklch(.78 .03 90);
+--f-display:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;--f-text:'IBM Plex Sans',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace;
+--r-container:4px;--r-control:3px;--r-mark:2px;--dur:100ms;--ease:cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--s0);color:var(--t1);font:13px/1.45 var(--f-text);padding:16px}
+.app{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-container);overflow:hidden;min-height:640px;max-width:1180px;margin:auto}
+.col{background:var(--s1);display:flex;flex-direction:column;min-width:0}
+.hd{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--s0)}
+.hd .n{font:500 11px var(--f-mono);color:var(--t3)}
+.hd h2{font:600 14px var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.hd .meta{margin-left:auto;font:11px var(--f-mono);color:var(--t3);white-space:nowrap}
+.prog{height:2px;background:var(--s3)}.prog i{display:block;height:2px;background:var(--accent);width:0;transition:width 180ms var(--ease)}
+.hilo{flex:1;overflow:auto;padding:4px 0}
+.q{display:grid;grid-template-columns:40px 1fr;border-bottom:1px solid var(--line)}
+.q .k{font:500 11px var(--f-mono);color:var(--t3);padding:10px 0 0 12px}
+.q .body{padding:9px 12px 10px 0}
+.q .p{font:500 15px/1.3 var(--f-display);letter-spacing:.01em}
+.q .why{color:var(--t3);font-size:12px;margin-top:2px}
+.q.done .p{font:13px var(--f-text);color:var(--t2)}
+.q.done .ans{color:var(--t1);font-weight:500}
+.q.done .edit{margin-left:8px;color:var(--accent);background:none;border:0;font:12px var(--f-text);cursor:pointer;padding:0}
+.q.now{background:var(--s2);box-shadow:inset 2px 0 0 var(--accent)}
+.opts{display:grid;gap:4px;margin-top:10px}
+.opt{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;text-align:left;background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-control);color:var(--t1);padding:8px 10px;font:13px var(--f-text);cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.opt:hover{border-color:var(--accent);background:var(--s3)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt kbd{font:500 11px var(--f-mono);color:var(--t2);border:1px solid var(--line-strong);border-radius:var(--r-mark);text-align:center;padding:1px 0}
+.opt .sub{display:block;color:var(--t3);font-size:12px}
+.opt[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.opt[aria-disabled=true]:hover{border-color:var(--line-strong);background:var(--s1)}
+.tag{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;padding:1px 5px;border-radius:var(--r-mark);display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;display:inline-block}
+.tag.ok{color:var(--ok);border:1px solid color-mix(in oklch,var(--ok) 45%,transparent)}.tag.ok::before{background:var(--ok);border-radius:50%}
+.tag.warn{color:var(--warn);border:1px solid color-mix(in oklch,var(--warn) 45%,transparent)}.tag.warn::before{background:var(--warn);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tag.no{color:var(--neutral);border:1px solid var(--line-strong)}.tag.no::before{border:1px solid var(--neutral)}
+.inline{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.inline input{width:72px;background:var(--s0);border:1px solid var(--line-strong);border-radius:var(--r-control);color:var(--t1);padding:6px 8px;font:13px var(--f-mono)}
+.inline input.wide{width:100%;font-family:var(--f-text)}
+.foot{border-top:1px solid var(--line);padding:8px 12px;color:var(--t3);font-size:12px;display:flex;gap:14px;background:var(--s0);flex-wrap:wrap}
+.foot kbd{font:11px var(--f-mono);color:var(--t2)}
+.spec{padding:10px 12px;display:grid;gap:12px;align-content:start;overflow:auto;flex:1}
+.stage{background:var(--s0);border:1px solid var(--line);border-radius:var(--r-container);padding:10px;position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.stage .lbl{position:absolute;top:8px;left:10px;font:11px var(--f-mono);color:var(--t3)}
+.yaml{background:var(--s0);border:1px solid var(--line);border-radius:var(--r-container);padding:8px 10px;font:12px/1.6 var(--f-mono);color:var(--t2);white-space:pre;overflow:auto;max-height:260px}
+.yaml .key{color:var(--t3)}.yaml .val{color:var(--t1)}.yaml .nul{color:var(--neutral);font-style:italic}.yaml .src{color:var(--accent)}
+.yaml .flash{animation:fl 600ms var(--ease)}
+@keyframes fl{from{background:var(--accent-subtle)}to{background:transparent}}
+.limit{border-left:2px solid var(--warn);padding:6px 10px;background:var(--s0);font-size:12px;color:var(--t2)}
+.limit b{color:var(--warn);font-weight:500}
+.send{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--r-control);padding:8px 14px;font:600 13px var(--f-text);cursor:pointer}
+.btn:disabled{background:var(--s3);color:var(--t3);cursor:not-allowed}
+.btn2{background:none;border:1px solid var(--line-strong);color:var(--t2);border-radius:var(--r-control);padding:7px 12px;font:13px var(--f-text);cursor:pointer}
+@media (max-width:820px){.app{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="col" aria-labelledby="h1">
+    <header class="hd"><span class="n">01</span><h2 id="h1">Entender</h2><span class="meta" id="modo">etapa 1 de 10</span></header>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <div class="hilo" id="hilo" aria-live="polite"></div>
+    <div class="foot"><span><kbd>1–4</kbd> elegir</span><span><kbd>⌫</kbd> volver</span><span>«No sé» siempre vale: queda como pregunta, no se inventa.</span></div>
+  </section>
+  <aside class="col" aria-labelledby="h2">
+    <header class="hd"><span class="n">01·b</span><h2 id="h2">Ficha de producto</h2><span class="meta">CONOCIMIENTO-PRACTICO A9</span></header>
+    <div class="spec">
+      <div class="stage"><span class="lbl" id="slbl">envolvente · sin definir</span>
+        <svg viewBox="0 0 240 150" aria-label="Envolvente o contorno">
+          <rect id="old" x="30" y="25" width="180" height="100" fill="none" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="2 3"/>
+          <g id="parts" fill="var(--cu-f)" opacity="0"><rect x="48" y="42" width="22" height="14"/><rect x="96" y="40" width="34" height="34"/><rect x="150" y="50" width="14" height="8"/><rect x="64" y="96" width="12" height="18"/><rect x="120" y="98" width="30" height="16"/></g>
+          <rect id="usb" x="0" y="0" width="0" height="0" fill="none" stroke="var(--cu-pad)" stroke-width="1"/>
+          <rect id="env" x="30" y="25" width="180" height="100" rx="0" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 3" opacity="0" style="transition:all 180ms var(--ease)"/>
+        </svg>
+      </div>
+      <div class="yaml" id="yaml" aria-label="Ficha en YAML"></div>
+      <div class="limit" id="limit" hidden></div>
+      <div class="send"><button class="btn" id="send" disabled>Pasar a requisitos</button><button class="btn2" id="reset">Empezar de nuevo</button></div>
+    </div>
+  </aside>
+</div>
+<script>
+const S={ok:'<span class="tag ok">hoy</span>',warn:'<span class="tag warn">parcial</span>',no:'<span class="tag no">aún no</span>'};
+const NOSE={v:null,t:'No sé',s:'Queda como pregunta abierta'};
+// Cada pregunta escribe un campo de la ficha A9 (ruta con puntos). Solo se pregunta lo que cambia la arquitectura.
+const IDEA=[
+ {id:'producto.descripcion_del_usuario',p:'Cuéntalo en una frase.',why:'Se guarda textual, sin editar. De aquí sale todo lo demás.',text:'Ej.: un sensor de temperatura con batería que avisa por Wi-Fi'},
+ {id:'envolvente.forma',p:'¿Dónde va a vivir la placa?',why:'La envolvente se define primero: fija el contorno.',o:[{v:'caja',t:'Dentro de una caja'},{v:'pulsera',t:'En el cuerpo',s:'Pulsera, brazo de lentes'},{v:'panel',t:'En una pared o panel'},{v:'libre',t:'Da igual',s:'El sistema propone'}]},
+ {id:'envolvente.medidas',p:'¿Qué tamaño máximo?',why:'Si no hay medidas, un objeto de referencia sirve.',o:[{v:'mm',t:'Lo sé en milímetros',s:'Largo × ancho',input:'dims'},{v:'tarjeta',t:'Del tamaño de una tarjeta',s:'≈ 85 × 54 mm'},{v:'fosforos',t:'Una caja de fósforos',s:'≈ 50 × 35 mm'},NOSE]},
+ {id:'energia.fuente',p:'¿Con qué se alimenta?',why:'Cambia los bloques de potencia y el riesgo.',o:[{v:'usb_c',t:'USB-C',st:'ok'},{v:'bateria',t:'Batería',s:'Con carga por USB-C',st:'ok'},{v:'12_24vdc',t:'12–24 V DC',st:'warn'},{v:'red_ac',t:'Enchufe de 220 V',s:'Solo asiste (C2 · nivel C)',st:'no'}]},
+ {id:'conectividad',p:'¿Cómo se comunica?',why:'Radio y antena quedan en «solo asiste»: se usa módulo certificado.',o:[{v:['wifi'],t:'Wi-Fi',s:'Módulo ESP32',st:'warn'},{v:['bluetooth'],t:'Bluetooth',st:'warn'},{v:['cable'],t:'Por cable',st:'ok'},{v:[],t:'No se comunica',st:'ok'}]},
+ {id:'negocio.unidades',p:'¿Cuántas vas a hacer?',why:'Decide módulo o chip y el costo objetivo.',o:[{v:'1-10',t:'Un prototipo',s:'1 a 10'},{v:'100-1000',t:'Una serie chica',s:'100 a 1000'},{v:'1000+',t:'Producción',s:'Más de 1000'},NOSE]},
+];
+const PLACA=[
+ {id:'placa.origen',p:'¿Qué placa?',why:'Se trabaja siempre en una copia; el original no cambia.',o:[{v:'subida',t:'Subo mi proyecto KiCad',s:'.kicad_pro + .kicad_pcb',st:'ok'},{v:'modulo-stm32',t:'Módulo STM32 de ejemplo',s:'pcb modulo-ejemplo',st:'ok'},{v:'cm4io',t:'Raspberry Pi CM4 IO',s:'Solo vista: falta autorruteo y licencia',st:'no',off:true}]},
+ {id:'mejora.objetivo',p:'¿Qué quieres cambiar?',why:'Una meta por vez. Se mide antes y después.',o:[{v:'achicar',t:'Achicarla',s:'Menor área de contorno',st:'warn'},{v:'forma',t:'Cambiar su forma',s:'Redonda, esquinas, otra medida',st:'no'},{v:'eficiente',t:'Hacerla más eficiente',s:'Piezas, vías, pistas, costo',st:'ok'}]},
+ {id:'mejora.meta',dyn:a=>({
+   achicar:{p:'¿Cuánto más chica?',why:'Mover piezas deja pistas sueltas: sin autorruteador el margen es chico.',o:[{v:'max',t:'Lo más que se pueda',s:'Sin hallazgos nuevos'},{v:'-10%',t:'10 % menos'},{v:'-25%',t:'25 % menos',s:'Probablemente exige rutear'},{v:'mm',t:'Medida exacta',s:'Largo × ancho',input:'dims'}]},
+   forma:{p:'¿Qué forma?',why:'Generar contorno desde medidas es el paso 8 del roadmap: aún no existe.',o:[{v:'rect',t:'Rectángulo de otra medida',input:'dims',st:'no'},{v:'redonda',t:'Redonda',st:'no'},{v:'esquinas',t:'Esquinas redondeadas',st:'no'}]},
+   eficiente:{p:'¿Eficiente en qué?',why:'Solo se ofrece lo que el sistema mide. Lo que empeora se declara.',o:[{v:'piezas',t:'Menos piezas',s:'Fusionar pasivos equivalentes',st:'ok'},{v:'pistas',t:'Ruteo más simple',s:'Red lenta que elijas',st:'ok'},{v:'capas',t:'Menos capas',s:'Solo asiste (C2 · nivel C)',st:'no'},{v:'termico',t:'Mejor temperatura',s:'No se mide todavía',st:'no',off:true}]}
+ })[a['mejora.objetivo']]},
+ {id:'envolvente.posiciones_fijas',p:'¿Qué no se puede mover?',why:'Lo fijo se respeta aunque achicar lo pida.',o:[{v:[],t:'Nada es fijo'},{v:[{elemento:'usb_c',ubicacion:'borde'}],t:'Conectores del borde',s:'Detectados en la placa'},{v:'elegir',t:'Elijo piezas',s:'Lista de referencias'}]},
+];
+const RAIZ={id:'modo',p:'¿Con qué empiezas?',why:'Desde cero se diseña la placa. Con una placa se mide y se mejora.',o:[{v:'idea',t:'Tengo una idea',s:'El sistema diseña la placa',st:'warn'},{v:'placa',t:'Tengo una placa',s:'Achicar, cambiar forma o hacerla más eficiente',st:'ok'}]};
+let A={},L={},step=0;const $=s=>document.querySelector(s);
+const seq=()=>[RAIZ,...(A.modo==='idea'?IDEA:A.modo==='placa'?PLACA:[])];
+const q=i=>{const d=seq()[i];return d.dyn?{id:d.id,...d.dyn(A)}:d;};
+function render(){const h=$('#hilo'),Q=seq();h.innerHTML='';
+ for(let i=0;i<Q.length&&i<=step;i++){const d=q(i),r=document.createElement('div');r.className='q '+(i<step?'done':'now');const k=String(i+1).padStart(2,'0');
+  if(i<step){r.innerHTML=`<span class="k">${k}</span><div class="body"><p class="p">${d.p} <span class="ans">${L[d.id]}</span><button class="edit" data-i="${i}">cambiar</button></p></div>`;}
+  else{r.innerHTML=`<span class="k">${k}</span><div class="body"><p class="p">${d.p}</p><p class="why">${d.why}</p><div class="opts" role="group"></div></div>`;const box=r.querySelector('.opts');
+   if(d.text){const w=document.createElement('div');w.className='inline';w.innerHTML=`<input class="wide" maxlength="280" placeholder="${d.text}"><button class="btn" style="padding:6px 10px">Seguir</button>`;box.appendChild(w);const inp=w.querySelector('input');setTimeout(()=>inp.focus(),0);
+    const go=()=>{if(!inp.value.trim())return;set(d.id,inp.value.trim(),'«'+inp.value.trim().slice(0,48)+(inp.value.length>48?'…':'')+'»');};w.querySelector('button').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();};}
+   else d.o.forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.type='button';if(o.off)b.setAttribute('aria-disabled','true');b.innerHTML=`<kbd>${j+1}</kbd><span>${o.t}${o.s?`<span class="sub">${o.s}</span>`:''}</span>${o.st?S[o.st]:''}`;b.onclick=()=>pick(d,o,b);box.appendChild(b);});}
+  h.appendChild(r);}
+ if(A.modo&&step>=Q.length){const r=document.createElement('div');r.className='q now';r.innerHTML=`<span class="k">OK</span><div class="body"><p class="p">Ficha lista para revisar.</p><p class="why">Lo que quedó en <span class="mono">null</span> se pregunta en la etapa 2 o se propone con su motivo.</p></div>`;h.appendChild(r);}
+ h.querySelectorAll('.edit').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;seq().slice(i).forEach(x=>{delete A[x.id];delete L[x.id]});step=i;render();spec();});
+ $('#bar').style.width=(A.modo?Math.min(100,step/Q.length*100):0)+'%';
+ $('#modo').textContent=A.modo==='placa'?'etapas 9–10 · mejorar':'etapa 1 de 10';}
+function set(id,v,label){A[id]=v;L[id]=label;step++;render();spec(id);}
+function pick(d,o,b){if(o.off)return;
+ if(o.input==='dims'){const body=b.closest('.body');if(body.querySelector('.inline'))return;const w=document.createElement('div');w.className='inline';
+  w.innerHTML='<input placeholder="largo" inputmode="decimal"><span class="mono">×</span><input placeholder="ancho" inputmode="decimal"><span class="mono" style="color:var(--t3)">mm</span><button class="btn" style="padding:6px 10px">Usar</button>';
+  body.appendChild(w);const [x,y]=w.querySelectorAll('input');x.focus();w.querySelector('button').onclick=()=>{if(!+x.value||!+y.value)return;set(d.id,{largo_max_mm:+x.value,ancho_max_mm:+y.value},`${x.value} × ${y.value} mm`);};return;}
+ set(d.id,o.v,o.t);}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function fmt(v){if(v===undefined)return'<span class="nul">null  # se preguntará</span>';if(v===null)return'<span class="nul">null  # no sabe</span>';return`<span class="val">${esc(typeof v==='object'?JSON.stringify(v):v)}</span>  <span class="src">#usuario</span>`;}
+function spec(ch){
+ const keys=A.modo==='placa'?['placa.origen','mejora.objetivo','mejora.meta','envolvente.posiciones_fijas']:['producto.descripcion_del_usuario','envolvente.forma','envolvente.medidas','energia.fuente','conectividad','negocio.unidades'];
+ let out='';let last='';
+ if(!A.modo)out='<span class="nul"># Elige cómo empiezas para ver la ficha.</span>';
+ else keys.forEach(k=>{const [g,f]=k.split('.');const field=f||g;if(f&&g!==last){out+=`<span class="key">${g}:</span>\n`;last=g;}if(!f){out+=`<span class="key">${g}:</span> `;last='';}else out+=`  <span class="key">${field}:</span> `;out+=`<span class="${k===ch?'flash':''}">${fmt(A[k])}</span>\n`;});
+ if(A.modo==='idea')out+=`<span class="key">derivado:</span> <span class="nul"># lo llena la etapa 2, cada valor con su motivo</span>`;
+ $('#yaml').innerHTML=out;
+ // envolvente / contorno
+ const env=$('#env'),old=$('#old'),parts=$('#parts'),usb=$('#usb');let w=180,h=100,show=false,lbl='envolvente · sin definir';
+ parts.setAttribute('opacity',A.modo==='placa'&&A['placa.origen']?'.8':'0');old.setAttribute('opacity',A.modo==='placa'&&A['placa.origen']?'1':'.35');
+ const m=A['envolvente.medidas']||A['mejora.meta'];
+ if(A.modo==='idea'){const dims={tarjeta:[85,54],fosforos:[50,35]}[m]||(m&&m.largo_max_mm?[m.largo_max_mm,m.ancho_max_mm]:null);
+  if(dims){const sc=Math.min(180/dims[0],100/dims[1]);w=dims[0]*sc;h=dims[1]*sc;show=true;lbl=`envolvente · ${dims[0]} × ${dims[1]} mm`;}
+  else if(A['envolvente.forma']){show=true;lbl=`envolvente · ${A['envolvente.forma']} · medidas null`;}}
+ if(A.modo==='placa'&&A['placa.origen']){lbl='contorno actual';const f={max:.82,'-10%':Math.sqrt(.9),'-25%':Math.sqrt(.75)}[m];if(f){w=180*f;h=100*f;show=true;lbl=`objetivo · ${Math.round(f*f*100)} % del área`;}}
+ env.setAttribute('opacity',show?'1':'0');env.setAttribute('width',w);env.setAttribute('height',h);
+ const fixedRight=Array.isArray(A['envolvente.posiciones_fijas'])&&A['envolvente.posiciones_fijas'].length;
+ env.setAttribute('x',fixedRight?210-w:30);env.setAttribute('y',25);env.setAttribute('rx',A['envolvente.forma']==='pulsera'?h/2:0);
+ if(A.modo==='placa'&&A['placa.origen']){usb.setAttribute('x',190);usb.setAttribute('y',62);usb.setAttribute('width',20);usb.setAttribute('height',26);usb.setAttribute('stroke',fixedRight?'var(--accent)':'var(--cu-pad)');}else usb.setAttribute('width',0);
+ $('#slbl').textContent=lbl;
+ const lim=$('#limit'),M=[];
+ if(A['energia.fuente']==='red_ac')M.push('<b>220 V:</b> lo conectado a la red no se diseña solo (C2 · nivel C). El sistema prepara datos y riesgos; una persona diseña.');
+ if((A.conectividad||[]).some(x=>x==='wifi'||x==='bluetooth'))M.push('<b>Radio:</b> se usa un módulo certificado; la antena queda en «solo asiste».');
+ if(A['mejora.objetivo']==='forma')M.push('<b>Forma:</b> el generador de contorno es el paso 8 del roadmap. Hoy se registra el pedido, no se construye.');
+ if(A['mejora.meta']==='-25%')M.push('<b>Ruteo:</b> sin autorruteador integrado, achicar 25 % probablemente deja pistas sueltas. El informe lo dirá.');
+ lim.hidden=!M.length;lim.innerHTML=M.join('<br>');
+ $('#send').disabled=!(A.modo&&step>=seq().length);$('#send').textContent=A.modo==='placa'?'Medir la base':'Pasar a requisitos';}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+ if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.q.now .opt')[+e.key-1];b&&b.click();}
+ if(e.key==='Backspace'&&step>0){step--;const id=q(step).id;delete A[id];delete L[id];if(id==='modo')A={},L={};render();spec();}});
+$('#reset').onclick=()=>{A={};L={};step=0;render();spec();};
+render();spec();
+</script>
+</body>
+</html>
