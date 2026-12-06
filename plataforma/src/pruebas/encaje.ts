@@ -1,5 +1,5 @@
 import type { ContextoCorrida } from "../kicad/drc.ts";
-import { apilado, puntosConexion, rectComponente } from "../modelo/geometria.ts";
+import { apilado, apiladoExacto, puntosConexion, rectComponente } from "../modelo/geometria.ts";
 import type { Corrida, Diseno } from "../modelo/tipos.ts";
 import type { ReglasProyecto } from "../reglas.ts";
 import { regla } from "../reglas.ts";
@@ -12,11 +12,19 @@ import { cerrarCorrida, corridaBase, fmt, metrica, type BorradorHallazgo } from 
 export function probarEncaje(d: Diseno, reglas: ReglasProyecto, ctx: ContextoCorrida): Corrida {
   const t0 = Date.now();
   const c = corridaBase(ctx, "encaje", "Encaje en la envolvente", "simulable", reglas.rulesHash);
+  // Se decide con valores exactos y se informa con valores redondeados (#43).
+  const ex = apiladoExacto(d);
   const ap = apilado(d);
   const env = d.envolvente;
   const h = env.holgura_min_mm;
   const b: BorradorHallazgo[] = [];
   const eps = 1e-9;
+  // Si a 2 decimales el valor y el mínimo se ven iguales, se muestran con los decimales que los separan.
+  const par = (v: number, ref: number): [string, string] => {
+    let dec = 2;
+    while (dec < 9 && fmt(v, dec) === fmt(ref, dec)) dec++;
+    return [fmt(v, dec), fmt(ref, dec)];
+  };
 
   c.supuestos.push(
     "Dimensiones nominales: sin tolerancias de fabricación, de montaje ni alabeo.",
@@ -29,26 +37,26 @@ export function probarEncaje(d: Diseno, reglas: ReglasProyecto, ctx: ContextoCor
     "Solapes entre componentes: los comprueba el DRC por los patios de las huellas.",
   );
 
-  if (ap.margenX < h - eps) {
+  if (ex.margenX < h - eps) {
     b.push({
       ruleCode: "placa_excede_largo",
       severity: "error",
-      message: `La placa mide ${fmt(d.placa.largo_mm)} mm de largo y la cavidad ${fmt(env.interior.largo_mm)} mm: quedan ${fmt(ap.margenX)} mm por lado y se exigen ${fmt(h)} mm.`,
+      message: `La placa mide ${fmt(d.placa.largo_mm)} mm de largo y la cavidad ${fmt(env.interior.largo_mm)} mm: quedan ${par(ex.margenX, h)[0]} mm por lado y se exigen ${par(ex.margenX, h)[1]} mm.`,
       items: [{ identidad: "placa:largo", descripcion: "Largo de la placa frente a la cavidad", posicion: null }],
-      datos: { placa_largo_mm: d.placa.largo_mm, cavidad_largo_mm: env.interior.largo_mm, margen_por_lado_mm: ap.margenX, holgura_min_mm: h },
+      datos: { placa_largo_mm: d.placa.largo_mm, cavidad_largo_mm: env.interior.largo_mm, margen_por_lado_mm: ex.margenX, holgura_min_mm: h },
     });
   }
-  if (ap.margenY < h - eps) {
+  if (ex.margenY < h - eps) {
     b.push({
       ruleCode: "placa_excede_ancho",
       severity: "error",
-      message: `La placa mide ${fmt(d.placa.ancho_mm)} mm de ancho y la cavidad ${fmt(env.interior.ancho_mm)} mm: quedan ${fmt(ap.margenY)} mm por lado y se exigen ${fmt(h)} mm.`,
+      message: `La placa mide ${fmt(d.placa.ancho_mm)} mm de ancho y la cavidad ${fmt(env.interior.ancho_mm)} mm: quedan ${par(ex.margenY, h)[0]} mm por lado y se exigen ${par(ex.margenY, h)[1]} mm.`,
       items: [{ identidad: "placa:ancho", descripcion: "Ancho de la placa frente a la cavidad", posicion: null }],
-      datos: { placa_ancho_mm: d.placa.ancho_mm, cavidad_ancho_mm: env.interior.ancho_mm, margen_por_lado_mm: ap.margenY, holgura_min_mm: h },
+      datos: { placa_ancho_mm: d.placa.ancho_mm, cavidad_ancho_mm: env.interior.ancho_mm, margen_por_lado_mm: ex.margenY, holgura_min_mm: h },
     });
   }
   const disponible = env.interior.alto_mm - ap.difusorParedSup - ap.difusorParedInf;
-  if (ap.altoModulo + 2 * h > disponible + eps) {
+  if (ex.altoModulo + 2 * h > disponible + eps) {
     b.push({
       ruleCode: "modulo_excede_alto",
       severity: "error",
@@ -57,8 +65,8 @@ export function probarEncaje(d: Diseno, reglas: ReglasProyecto, ctx: ContextoCor
       datos: { alto_modulo_mm: ap.altoModulo, alto_disponible_mm: disponible, holgura_min_mm: h, holgura_superior_mm: ap.holguraSup, holgura_inferior_mm: ap.holguraInf },
     });
   } else {
-    for (const [lado, valor] of [["superior", ap.holguraSup], ["inferior", ap.holguraInf]] as const) {
-      if (valor < h - eps) {
+    for (const [lado, valor, exacto] of [["superior", ap.holguraSup, ex.holguraSup], ["inferior", ap.holguraInf, ex.holguraInf]] as const) {
+      if (exacto < h - eps) {
         b.push({
           ruleCode: `holgura_${lado}_insuficiente`,
           severity: "error",
