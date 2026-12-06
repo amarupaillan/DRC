@@ -1,8 +1,8 @@
 import { EstudioDiseno } from '@/components/pcbqa/EstudioDiseno';
-import { NavegacionPCB } from '@/components/pcbqa/NavegacionPCB';
+import { EspacioPCB } from '@/components/pcbqa/EspacioPCB';
 import { ProductoHistoricoPCB } from '@/components/pcbqa/ProductoHistoricoPCB';
 import Link from 'next/link';
-import '@/components/pcbqa/biblioteca.css';
+import '@/components/pcbqa/crear-estudio.css';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -14,5 +14,9 @@ export default async function PaginaCrear({ searchParams }: { searchParams: Prom
   const producto = typeof query.producto === 'string' ? query.producto : undefined;
   const inicio = typeof query.inicio === 'string' ? query.inicio : 'inicial';
   const ambigua = nuevaSesion && !!(producto || sesionInicial);
-  return <><header className="bar lab-bar"><Link href="/" className="bar__name">DRC</Link><span className="bar__sep">/</span><span>{producto ? 'Revisión histórica' : 'Crear PCB'}</span><NavegacionPCB activa={producto ? 'revision' : 'crear'} /><div className="bar__meta mono">idea → requisitos → CAD → pruebas</div></header>{ambigua ? <main className="pq-page"><h1>Elige qué quieres abrir</h1><p role="alert">Este enlace solicita un diseño nuevo y una revisión guardada al mismo tiempo.</p><Link href="/pcbqa/crear?nueva=1">Crear una PCB nueva</Link><p><Link href="/pcbqa/biblioteca">Volver a la biblioteca</Link></p></main> : producto ? <ProductoHistoricoPCB key={producto} id={producto} /> : <EstudioDiseno key={sesionInicial ?? (nuevaSesion ? `nueva-${inicio}` : 'reanudar')} nuevaSesion={nuevaSesion} sesionInicial={sesionInicial} />}</>;
+  return <EspacioPCB activa={producto ? 'revision' : 'crear'} descripcion={producto ? 'Revisión histórica' : 'Estudio de diseño'} destino="crear-pcb" className="dx-create">
+    <div id="crear-pcb" className="create-content" tabIndex={-1}>
+      {ambigua ? <main className="library-main"><section className="dx-card create-empty"><span className="eyebrow">Enlace ambiguo</span><h1>Elige qué quieres abrir</h1><p role="alert">Este enlace solicita un diseño nuevo y una revisión guardada al mismo tiempo.</p><Link className="dx-btn dx-btn--primary" href="/pcbqa/crear?nueva=1">Crear una PCB nueva</Link><p><Link href="/pcbqa/biblioteca">Volver a la biblioteca</Link></p></section></main> : producto ? <ProductoHistoricoPCB key={producto} id={producto} /> : <EstudioDiseno key={sesionInicial ?? (nuevaSesion ? `nueva-${inicio}` : 'reanudar')} nuevaSesion={nuevaSesion} sesionInicial={sesionInicial} />}
+    </div>
+  </EspacioPCB>;
 }

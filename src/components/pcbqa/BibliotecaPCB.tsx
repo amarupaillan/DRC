@@ -4,12 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { PcbQaRun } from '@/contracts/pcbqa';
-import { FondoVivo } from './FondoVivo';
+import { EspacioPCB } from './EspacioPCB';
 import { IconoFlecha } from './iconos';
-import { NavegacionPCB } from './NavegacionPCB';
-import './panel.css';
-import './estudio.css';
-import './biblioteca.css';
 
 const Proyecto = z.object({
   projectId: z.string(), archivado: z.boolean(), archivadoEn: z.string().nullable(),
@@ -105,11 +101,11 @@ export function BibliotecaPCB({ estadoInicial = 'activos' }: { estadoInicial?: E
   }
   const consulta = busqueda.trim().toLocaleLowerCase('es');
   const proyectos = (datos?.proyectos ?? []).filter(p => (tipo === 'todos' || tipo === 'ejemplos' && p.isSampleData || tipo === 'reales' && !p.isSampleData || tipo === 'ensayos' && p.candidatoEnsayo.valor) && (!consulta || [p.projectId, p.idea ?? '', ...p.revisiones.flatMap(r => [r.revisionId, r.revisionLabel, r.boardHash ?? ''])].some(v => v.toLocaleLowerCase('es').includes(consulta))));
-  return <div className="dx dx-library"><FondoVivo /><a className="dx-skip" href="#biblioteca">Saltar a la biblioteca</a><header className="dx-top"><Link href="/" className="dx-marca">DRC</Link><NavegacionPCB activa="biblioteca" /><span className="dx-top__producto">Diseños y revisiones</span></header>
+  return <EspacioPCB activa="biblioteca" descripcion="Diseños y revisiones" destino="biblioteca" className="dx-library">
     <main id="biblioteca" className="library-main" tabIndex={-1}><div className="library-heading"><div><span className="eyebrow">Tu espacio de trabajo</span><h1>Biblioteca de PCB</h1><p>Un proyecto, todas sus revisiones. Abre la última o recorre lo que cambió.</p></div><Link className="dx-btn dx-btn--primary" href="/pcbqa/crear?nueva=1"><span className="dx-btn__label">Crear nueva PCB</span><span className="dx-btn__icon"><IconoFlecha /></span></Link></div>
       <div className="library-entrypoints"><Link href="/pcbqa#subir-revision"><b>Traer una placa</b><span>Subir KiCad y ejecutar DRC.</span></Link><Link href="/pcbqa/crear"><b>Retomar un diseño</b><span>Volver a una entrevista guardada.</span></Link><Link href="/pcbqa?placa=pi4"><b>Explorar una referencia</b><span>Ver Raspberry en 2D y 3D, sin corrida asociada.</span></Link></div>
       <div className="dx-card library-toolbar"><label><span>Buscar proyecto o revisión</span><input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Nombre, revisión o hash…" /></label><label><span>Estado</span><select value={estado} onChange={e => setEstado(e.target.value as EstadoArchivo)} disabled={!!ocupado}><option value="activos">Activos{datos ? ` (${datos.totales.activos})` : ''}</option><option value="archivados">Archivados{datos ? ` (${datos.totales.archivados})` : ''}</option><option value="todos">Todos</option></select></label><label><span>Contenido</span><select value={tipo} onChange={e => setTipo(e.target.value as Tipo)}><option value="todos">Todos</option><option value="reales">Sin datos de ejemplo</option><option value="ejemplos">Datos de ejemplo</option><option value="ensayos">Posibles ensayos</option></select></label><button type="button" className="dx-btn dx-btn--ghost dx-btn--sm" onClick={() => void cargar()} disabled={cargando || !!ocupado}><span className="dx-btn__label">Actualizar</span></button></div>
       {error && <div className="pq-alert pq-alert--bad" role="alert">{error}</div>}{aviso && <p className="library-feedback" role="status">{aviso}</p>}{datos?.advertencias.map((a, i) => <p className="library-feedback" key={i} role="status">{a}</p>)}
       {cargando ? <p className="library-empty" role="status" aria-busy="true">Cargando proyectos…</p> : !error && <><p className="library-count mono">{proyectos.length} {proyectos.length === 1 ? 'proyecto' : 'proyectos'}</p><div className="library-list">{proyectos.map(p => <ProyectoCard key={p.projectId} proyecto={p} ocupado={ocupado === p.projectId} cambiar={() => void cambiar(p)} />)}</div>{!proyectos.length && <section className="dx-card library-empty"><h2>{datos?.proyectos.length ? 'No hay coincidencias' : estado === 'archivados' ? 'Sin proyectos archivados' : 'Tu biblioteca está lista'}</h2><p>{datos?.proyectos.length ? 'Prueba otra búsqueda o cambia los filtros.' : 'Puedes crear una PCB desde una idea o traer un archivo KiCad. Las revisiones aparecerán agrupadas aquí.'}</p><Link href="/pcbqa/crear?nueva=1">Crear una nueva PCB</Link></section>}</>}
-    </main></div>;
+    </main></EspacioPCB>;
 }

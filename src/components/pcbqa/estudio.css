@@ -307,7 +307,7 @@
   --press: 1;
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   height: 2.75rem; padding: 0 1.3rem; overflow: hidden; border: 0; border-radius: var(--r-pill);
-  font: 600 0.86rem/1 var(--f-text); letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+  font: 600 0.86rem/1 var(--f-text); letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; text-decoration: none;
   transform: scale(var(--press));
   transition: transform var(--d-2) var(--ease-spring), background var(--d-2) var(--ease-out), box-shadow var(--d-3) var(--ease-out);
 }
@@ -316,7 +316,8 @@
 .dx-btn__label, .dx-btn__icon { position: relative; z-index: 1; }
 .dx-btn__icon { display: inline-grid; transition: transform var(--d-2) var(--ease-out); }
 .dx-btn:hover .dx-btn__icon { transform: translateX(3px); }
-.dx-btn--primary { background: var(--white); color: #000; }
+/* .dx a hereda el color: la variante debe ganar también cuando es un enlace. */
+.dx .dx-btn--primary { background: var(--white); color: var(--on-accent); }
 .dx-btn--primary::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.95) 50%, transparent 65%); transform: translateX(-120%); transition: transform 0.9s var(--ease-out); }
 .dx-btn--primary:hover { background: #fff; box-shadow: 0 8px 30px -10px rgba(255, 255, 255, 0.45); }
 .dx-btn--primary:hover::before { transform: translateX(120%); }
@@ -325,6 +326,9 @@
 .dx-btn--ghost { height: auto; padding: 0.35rem 0; border-radius: 0; background: none; color: var(--t1); }
 .dx-btn--ghost::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0.3); transform-origin: left; opacity: 0.5; transition: transform var(--d-3) var(--ease-out), opacity var(--d-2); }
 .dx-btn--ghost:hover::after { transform: scaleX(1); opacity: 1; }
+.dx .dx-btn:disabled { background: var(--surface-2); color: var(--t3); box-shadow: none; cursor: not-allowed; transform: none; }
+.dx-btn:disabled::before, .dx-btn:disabled::after { display: none; }
+.dx-btn:disabled .dx-btn__icon { transform: none; }
 
 .dx-icon-btn {
   position: relative; display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem;
