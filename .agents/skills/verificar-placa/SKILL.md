@@ -14,3 +14,5 @@ Desde la raíz de DRC ejecuta `./pcbqa/pcb verificar proyecto/producto.kicad_pro
 Para dos revisiones de cualquier proyecto usa `./pcbqa/pcb comparar-proyectos original/placa.kicad_pro variante/placa.kicad_pro contraste-01`. Repite los motores en ambas copias. Lee `comparacion.json` para ver pines que cambiaron de red, piezas agregadas, retiradas o con distinto valor y condiciones que impiden comparar. La cuenta de piezas excluye DNP y las referencias marcadas fuera del BOM.
 
 La CLI emite JSON. Los códigos 0, 1, 2 y 3 representan operación terminada, hallazgos, entrada/motor inválido y alcance incompleto. Si coexisten hallazgos y omisiones el código puede ser 1. Lee todos los resultados.
+
+Para una carpeta heterogénea, señales de simulador o mediciones de banco usa la [multiestación](../multiestacion-drc/SKILL.md). Combina señales bajo condiciones declaradas y asigna los vacíos que impiden evaluar un requisito.

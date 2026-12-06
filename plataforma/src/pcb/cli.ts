@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { ejemplo, validarFicha } from "./divisor.ts";
+import { calcular, ejemplo, validarFicha } from "./divisor.ts";
 import { MemoriaMarkov } from "./markov.ts";
 import { medir, optimizar } from "./optimizar.ts";
 import { compararProyectos } from "./comparar-proyectos.ts";
@@ -12,7 +12,12 @@ import { compararCorridas } from "../comparar.ts";
 import { dirConocimiento } from "../rutas.ts";
 
 const ayuda = `pcb — diseño y ensayo local, salida JSON
+  multiestacion ENTRADA DIR [PLAN]   Interpretar un lote, combinar señales y reconstruir circuitos
+  tareas listar [ESTADO]             Consultar tareas asignadas por vacíos de cobertura
+  tareas ver ID | tomar ID AGENTE    Inspeccionar evidencia o asumir una tarea
+  aprender-perfil PERFIL BIEN MAL    Validar y registrar un lector de tabla declarativo
   ejemplo                            Ficha del divisor de baja tensión
+  calcular-divisor FICHA.json        Medir esquinas DC de la ficha con el modelo analítico
   crear FICHA.json DIRECTORIO        Construir y medir una revisión nueva
   verificar ARCHIVO DIRECTORIO       ERC, DRC con relleno y paridad, netlist XML
   optimizar FICHA.json DIR [LÍMITE]  Probar fusiones en copias (por defecto 12)
@@ -117,6 +122,14 @@ async function main([cmd, ...args]: string[]) {
       aridad(2);
       const r = await verificar(args[0], args[1]);
       estado(Object.values(r.resultados).map((v) => v.estado));
+      return r;
+    }
+    case "calcular-divisor": {
+      aridad(1);
+      const f = leer(args[0]);
+      validarFicha(f);
+      const r = calcular(f);
+      process.exitCode = r.dentro ? 0 : 1;
       return r;
     }
     case "crear":
