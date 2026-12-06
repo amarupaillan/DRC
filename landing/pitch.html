@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DRC · Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #000; --bg-2: #0b0b0d; --line: rgba(255,255,255,.10); --line-2: rgba(255,255,255,.18);
+    --fg: #f5f5f7; --fg-2: #a1a1a6; --fg-3: #8e8e93;
+    --accent: linear-gradient(100deg, #c4b0ff 0%, #8f72ff 30%, #3d7dff 60%, #2fa8ff 80%, #c4b0ff 100%);
+    --ok: #34c759; --warn: #ffb020; --bad: #ff453a;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --sans: Inter, system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { overflow: hidden; }
+  a { color: inherit; }
+
+  .deck { position: relative; height: 100dvh; width: 100vw; }
+  .slide {
+    position: absolute; inset: 0; display: grid; align-content: center;
+    padding: clamp(24px, 6vw, 96px); padding-bottom: clamp(72px, 9vh, 110px);
+    opacity: 0; transform: translateY(14px); pointer-events: none;
+    transition: opacity .5s var(--ease), transform .5s var(--ease);
+  }
+  .slide.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .slide::before { /* grilla suiza muy tenue */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: calc(100% / 12) calc(100% / 8);
+    mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%);
+  }
+  .grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+
+  .kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); margin-bottom: 20px; display: flex; gap: 12px; align-items: center; }
+  .kicker b { color: var(--fg); font-weight: 500; }
+  h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.02; }
+  h1 { font-size: clamp(44px, 6.4vw, 96px); }
+  h2 { font-size: clamp(34px, 4.4vw, 64px); }
+  .grad { background: var(--accent); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 8s linear infinite; }
+  @keyframes flow { to { background-position: -200% 0; } }
+
+  ul.b { list-style: none; padding: 0; margin-top: 32px; display: grid; gap: 14px; max-width: 34em; }
+  ul.b li { position: relative; padding-left: 26px; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.35; color: var(--fg-2); }
+  ul.b li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 1px; background: var(--fg); }
+  ul.b li strong { color: var(--fg); font-weight: 600; }
+  .mono { font-family: var(--mono); font-feature-settings: "tnum"; }
+
+  .glass { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 30px 80px -40px rgba(0,0,0,.8); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+  /* vista en vivo de la landing */
+  .live { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .live iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .live .bar { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: rgba(0,0,0,.6); border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--fg-3); }
+  .live .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--g, #3a3a3f); }
+  .live .bar span { margin-left: 8px; }
+  .live .frame { position: absolute; inset: 34px 0 0 0; overflow: hidden; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .2s, border-color .2s, transform .2s var(--ease); }
+  .btn:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.4); transform: translateY(-1px); }
+  .btn--pri { background: var(--fg); color: #000; border-color: var(--fg); }
+  .btn--pri:hover { background: #fff; }
+  .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .btn small { font: 12px var(--mono); color: var(--fg-3); }
+  .btn--pri small { color: #555; }
+
+  /* problema */
+  .hero-num { font-family: var(--mono); font-weight: 500; letter-spacing: -.05em; font-size: clamp(64px, 10vw, 156px); line-height: .95; }
+  .hero-num .cur { font-size: .3em; letter-spacing: 0; color: var(--fg-2); margin-right: .35em; vertical-align: .9em; }
+  .eq { font-family: var(--mono); color: var(--fg-2); font-size: clamp(14px, 1.2vw, 18px); margin-top: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 16px; overflow: hidden; margin-top: 36px; }
+  .stat { background: var(--bg-2); padding: 20px 22px; }
+  .stat .n { font-family: var(--mono); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -.03em; }
+  .stat .l { color: var(--fg-2); font-size: 14px; margin-top: 6px; line-height: 1.35; }
+  .loop { display: grid; gap: 10px; }
+  .loop div { display: flex; align-items: center; gap: 14px; padding: 16px 18px; font-size: clamp(16px, 1.3vw, 20px); }
+  .loop .k { font: 13px var(--mono); color: var(--fg-3); width: 22px; }
+  .loop .bad { color: var(--bad); }
+  .loop .tag { margin-left: auto; font: 12px var(--mono); color: var(--fg-3); }
+  .src { margin-top: 22px; font: 12px/1.5 var(--mono); color: var(--fg-3); }
+  .src a { color: var(--fg-3); text-underline-offset: 3px; }
+
+  /* solución */
+  .proof { display: grid; gap: 12px; }
+  .card { padding: 20px 22px; }
+  .card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .card .row { display: flex; gap: 22px; margin-top: 12px; flex-wrap: wrap; }
+  .card .row div { font-family: var(--mono); font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -.02em; }
+  .card .row small { display: block; font: 12px var(--sans); color: var(--fg-3); letter-spacing: 0; margin-top: 2px; }
+  .mark { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; margin-left: auto; }
+  .mark--ok { color: var(--ok); border-color: rgba(52,199,89,.4); }
+  .mark--warn { color: var(--warn); border-color: rgba(255,176,32,.4); }
+  .mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .flow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; font: 13px var(--mono); color: var(--fg-2); }
+  .flow span { padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 999px; }
+  .flow em { font-style: normal; color: var(--fg-3); align-self: center; }
+
+  /* chrome del deck */
+  .hud { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 18px clamp(24px, 6vw, 96px); font: 12px var(--mono); color: var(--fg-3); z-index: 10; }
+  .dots { display: flex; gap: 8px; }
+  .dots button { width: 28px; height: 3px; border: 0; padding: 0; border-radius: 2px; background: var(--line-2); cursor: pointer; transition: background .3s; }
+  .dots button.is-on { background: var(--fg); }
+  .hud .sp { flex: 1; }
+  .hud kbd { font: inherit; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; }
+  #timer.over { color: var(--warn); }
+
+  .notes { position: fixed; right: 16px; bottom: 56px; width: min(440px, calc(100vw - 32px)); max-height: 46vh; overflow: auto; padding: 18px 20px; font-size: 15px; line-height: 1.5; color: var(--fg-2); z-index: 11; display: none; background: rgba(12,12,14,.92); }
+  .notes.is-on { display: block; }
+  .notes b { color: var(--fg); }
+
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .slide { position: relative; opacity: 1; transform: none; pointer-events: auto; min-height: 100dvh; padding: 64px 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .hud, .notes { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .btn { transition: none; }
+    .grad { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- 1 · INTRO -->
+  <section class="slide is-on" data-notes="<b>~40 s.</b> «Somos DRC. Todo lo que tiene un enchufe tiene una placa adentro: un cargador, una lámpara, un sensor. Nosotros construimos un agente que revisa esa placa con los mismos motores que usa la industria, la corrige en una copia y te muestra qué cambió, antes de mandarla a fabricar.» Señalar la landing en vivo a la derecha.">
+    <div class="grid">
+      <div>
+        <p class="kicker"><b>DRC</b> · revisión de placas con IA</p>
+        <h1>Tu placa, revisada<br><span class="grad">antes de fabricar.</span></h1>
+        <ul class="b">
+          <li>Todo lo que tiene un enchufe tiene una <strong>placa de circuito</strong> adentro.</li>
+          <li>Un agente la <strong>revisa con motores reales</strong>, la corrige en una copia y compara.</li>
+          <li>La IA explica y propone. <strong>Una persona decide</strong> qué entra.</li>
+        </ul>
+        <div class="btns">
+          <a class="btn btn--pri" href="https://drc-landing-nine.vercel.app/" target="_blank" rel="noopener">Abrir sitio <small>drc-landing-nine.vercel.app</small>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
+      </div>
+      <div class="glass live" data-live>
+        <div class="bar"><i></i><i></i><i></i><span>drc-landing-nine.vercel.app</span></div>
+        <div class="frame"><iframe title="Sitio de DRC en vivo" src="https://drc-landing-nine.vercel.app/" loading="lazy" tabindex="-1"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · PROBLEMA -->
+  <section class="slide" data-notes="<b>~70 s · el momento wow.</b> Pausa después del número. «Casi ochenta y tres mil dólares. Eso pierde un producto promedio solo en rehacer su placa. 2,9 vueltas por proyecto, casi treinta mil dólares cada una. Y el error no se ve en la pantalla: se ve cuando llega el prototipo, semanas después.» Cerrar: «Le pasa igual a una startup, a un laboratorio universitario o a una fábrica. Solo que la startup no tiene ni la plata ni el ingeniero para tres vueltas.»">
+    <div class="grid">
+      <div>
+        <p class="kicker"><b>02</b> · el problema</p>
+        <div class="hero-num"><span class="cur">USD</span><span class="grad">82.598</span></div>
+        <p class="eq">2,9 vueltas × USD 28.482 por vuelta</p>
+        <h2 style="font-size:clamp(24px,2.4vw,36px);margin-top:22px;letter-spacing:-.02em">pierde un producto promedio<br>rehaciendo su placa.</h2>
+        <div class="stats">
+          <div class="stat"><div class="n">2,9</div><div class="l">vueltas de placa por proyecto, en promedio</div></div>
+          <div class="stat"><div class="n">46 %</div><div class="l">estima que un cambio tardío cuesta más de USD 50.000</div></div>
+          <div class="stat"><div class="n">28.482</div><div class="l">USD cuesta cada vuelta, en promedio</div></div>
+        </div>
+        <p class="src">Fuentes: Lifecycle Insights (sept. 2018), citado por <a href="https://www.ema-eda.com/ema-resources/blog/cost-of-pcb-design-spins-emd/" target="_blank" rel="noopener">EMA</a> e <a href="https://iconnect007.com//article/125926/cutting-respins-journey-to-the-singlespin-pcb/125929/design" target="_blank" rel="noopener">I-Connect007</a> · Encuesta Accuris 2026, 439 profesionales (<a href="https://accuristech.com/blog/blog-pcb-redesign-component-shortage-cost/" target="_blank" rel="noopener">accuristech.com</a>).</p>
+      </div>
+      <div class="loop">
+        <div class="glass"><span class="k">01</span> Diseñas y revisas a mano <span class="tag">días</span></div>
+        <div class="glass"><span class="k">02</span> Mandas a fabricar <span class="tag">semanas</span></div>
+        <div class="glass"><span class="k">03</span> <span class="bad">Recién ahí ves el error</span> <span class="tag">USD 28.482</span></div>
+        <div class="glass"><span class="k">↺</span> Vuelves al paso 01 <span class="tag">× 2,9</span></div>
+        <ul class="b" style="margin-top:18px">
+          <li>Le pasa a <strong>startups, universidades, makers y fábricas</strong>.</li>
+          <li>El error se descubre <strong>con el prototipo en la mano</strong>, no antes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · SOLUCIÓN -->
+  <section class="slide" data-notes="<b>~60 s.</b> «DRC corta el ciclo antes de fabricar. Subes la placa, KiCad la revisa de verdad, la IA te explica cada hallazgo con evidencia y prueba el arreglo en una copia. El original nunca se toca, y tú apruebas.» Dar las dos pruebas: «Cargamos la Raspberry Pi 4 completa —105 piezas, 514 redes— y la IA la edita en copia, en 2D y 3D. Y una lámpara USB-C que diseñó el sistema en un día: cero errores de reglas.» Abrir el panel en vivo (usuario y clave del equipo).">
+    <div class="grid">
+      <div>
+        <p class="kicker"><b>03</b> · la solución</p>
+        <h2>Encuentra el error<br><span class="grad">en la pantalla, no en el prototipo.</span></h2>
+        <ul class="b">
+          <li><strong>Revisa</strong> con KiCad 10 (DRC y ERC) y simula con ngspice. El motor decide.</li>
+          <li><strong>Corrige en copia</strong>: cada variante con su hash. El original queda intacto.</li>
+          <li><strong>Compara</strong> revisión contra revisión y dice qué midió y qué no.</li>
+        </ul>
+        <div class="flow"><span>Subes la placa</span><em>→</em><span>Motor revisa</span><em>→</em><span>IA propone</span><em>→</em><span>Tú apruebas</span></div>
+        <div class="btns">
+          <a class="btn btn--pri" href="https://drc-panel.vercel.app/pcbqa" target="_blank" rel="noopener">Panel en vivo <small>pide clave</small>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <a class="btn" href="https://drc-landing-nine.vercel.app/como-funciona" target="_blank" rel="noopener">Cómo funciona</a>
+          <a class="btn" href="https://drc-landing-nine.vercel.app/confianza" target="_blank" rel="noopener">Qué no prometemos</a>
+        </div>
+      </div>
+      <div class="proof">
+        <div class="glass card">
+          <h3>Raspberry Pi 4 · editada por la IA en copia <span class="mark mark--ok">2D + 3D</span></h3>
+          <div class="row">
+            <div>105<small>piezas</small></div>
+            <div>514<small>redes</small></div>
+            <div>0<small>cambios al original</small></div>
+          </div>
+        </div>
+        <div class="glass card">
+          <h3>Lámpara USB-C · diseñada desde cero <span class="mark mark--ok">DRC</span></h3>
+          <div class="row">
+            <div>0<small>errores de reglas</small></div>
+            <div>7<small>avisos de serigrafía</small></div>
+            <div>56×30<small>mm, 2 capas</small></div>
+          </div>
+        </div>
+        <div class="glass card">
+          <h3>Lo que no hacemos <span class="mark mark--warn">límite</span></h3>
+          <ul class="b" style="margin-top:10px;gap:8px">
+            <li style="font-size:15px">No certificamos ni decimos «aprobado» por la IA.</li>
+            <li style="font-size:15px">Nunca relajamos una regla para que pase.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<aside class="notes glass" id="notes" aria-live="polite"></aside>
+
+<nav class="hud" aria-label="Navegación del deck">
+  <div class="dots" id="dots"></div>
+  <span id="count">1 / 3</span>
+  <span class="sp"></span>
+  <span id="timer" title="Tiempo desde la primera slide">0:00 / 3:00</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> · <kbd>N</kbd> notas · <kbd>F</kbd> pantalla completa</span>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const count = document.getElementById('count');
+  const notes = document.getElementById('notes');
+  const timer = document.getElementById('timer');
+  let i = 0, t0 = null;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Ir a la slide ' + (k + 1));
+    b.onclick = () => go(k);
+    dots.appendChild(b);
+  });
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => { s.classList.toggle('is-on', k === i); s.setAttribute('aria-hidden', k !== i); });
+    [...dots.children].forEach((d, k) => d.classList.toggle('is-on', k === i));
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    notes.innerHTML = slides[i].dataset.notes || '';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+    if (t0 === null && i > 0) t0 = Date.now();
+  }
+
+  setInterval(() => {
+    if (t0 === null) return;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    timer.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' / 3:00';
+    timer.classList.toggle('over', s > 180);
+  }, 500);
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') notes.classList.toggle('is-on');
+    else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+    else if (e.key.toLowerCase() === 'r') { t0 = Date.now(); }
+  });
+
+  // Escala el iframe de la landing para que quepa en su marco.
+  function fit() {
+    document.querySelectorAll('[data-live] .frame').forEach(f => {
+      const ifr = f.querySelector('iframe');
+      ifr.style.transform = 'scale(' + (f.clientWidth / 1440) + ')';
+    });
+  }
+  addEventListener('resize', fit); fit();
+
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
