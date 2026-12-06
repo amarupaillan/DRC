@@ -1,0 +1,19 @@
+{
+ "nombre": "cm4-compacta",
+ "fuente": "cm4io",
+ "contorno": {"ancho":117,"alto":90,"radio":3,"agujeros":[{"x":3.5,"y":3.5},{"x":3.5,"y":86.5}]},
+ "bloques": [
+  {"id":"modulo","x":191.5,"y":73.5,"giro":0},
+  {"id":"ethernet","x":149,"y":150.5,"giro":0},
+  {"id":"hdmi","x":123,"y":150.45,"giro":0},
+  {"id":"usb-hub","x":183,"y":158.3,"giro":0},
+  {"id":"gpio40","x":83.37,"y":108.82,"giro":0},
+  {"id":"ic-74lvc1g07se-7","x":111.6,"y":153.3,"giro":0},
+  {"id":"fuente","x":109.5,"y":80.13,"giro":0},
+  {"id":"pasivos-psus","x":107.75,"y":86.68,"giro":0},
+  {"id":"pasivos-psus-2","x":99.5,"y":83.38,"giro":0},
+  {"id":"microsd","borde":"N","posicion":44},
+  {"id":"ic-rt9742ggj5","x":133,"y":78,"giro":0},
+  {"id":"entrada-dc","borde":"O","posicion":55}
+ ]
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { leer, escribir } from "../src/diseno/sexpr.ts";
+import { leer, escribir, mover } from "../src/diseno/sexpr.ts";
 import { extraerReferencia } from "../src/diseno/referencia.ts";
 import { componer } from "../src/diseno/componer.ts";
 import { evaluar } from "../src/diseno/evaluar.ts";
@@ -15,6 +15,14 @@ const ref = extraerReferencia("cm4io", PCB, PRO, "CM4IOv5.kicad_pcb");
 test("las comillas sobreviven a leer y escribir", () => {
   const s = '(footprint "A:B" (at 1 2 90) (property "Reference" "R\\"1"))';
   assert.equal(escribir(leer(s)[0]), s);
+});
+
+test("girar un bloque no le pone ángulo a sus vías (KiCad rechaza la placa)", () => {
+  const via = leer('(via (at 10 20) (size 0.45) (drill 0.25) (layers "F.Cu" "B.Cu") (net 1))')[0];
+  const pista = leer('(gr_text "X" (at 10 20) (layer "F.SilkS"))')[0];
+  for (const n of [via, pista]) mover(n as never, { dx: 0, dy: 0, giro: 90, centro: { x: 0, y: 0 } });
+  assert.match(escribir(via), /\(at 20 -10\) \(size/);
+  assert.match(escribir(pista), /\(at 20 -10 90\)/);
 });
 
 test("la CM4 IO se extrae con su módulo, su mecánica y bloques por función", () => {

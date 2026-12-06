@@ -136,7 +136,8 @@ export function mover(n: Lista, m: Movida): void {
     if (!esLista(c)) continue;
     const t = nombre(c);
     if (t === 'start' || t === 'end' || t === 'mid' || t === 'center' || t === 'xy') moverXY(c, m);
-    else if (t === 'at') { moverXY(c, m); sumarAngulo(c, m.giro); }
+    // Una vía no lleva ángulo: KiCad rechaza `(at x y giro)` dentro de `(via …)`.
+    else if (t === 'at') { moverXY(c, m); if (tag !== 'via') sumarAngulo(c, m.giro); }
     else if (t === 'pts' || t === 'polygon' || t === 'filled_polygon' || t === 'fill_segments' || t === 'arc') mover(c, m);
   }
 }
