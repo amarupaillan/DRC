@@ -3,6 +3,7 @@
 .design-start { max-width:65rem; }
 .historical-pcb{max-width:90rem}.historical-identity{display:grid;gap:1rem}.historical-identity dt{font-size:.75rem;color:var(--t3)}.historical-identity dd{margin:.4rem 0 0;overflow-wrap:anywhere;font-size:.8rem}.historical-pcb .visual-panel{margin-block:1rem}.historical-pcb .visual-caption{display:flex;gap:1.5rem;flex-wrap:wrap}.historical-pcb td{line-height:1.7;vertical-align:top}
 .design-onboarding{max-width:80rem;border-block:1px solid var(--line);padding:1.3rem 0;margin:.5rem 0 1rem}.design-onboarding ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:0;gap:2rem}.design-onboarding li{display:flex;gap:1rem}.design-onboarding li>span{color:var(--t3);font-size:.8rem;padding-top:.1rem}.design-onboarding b{font-size:.9rem;font-weight:500}.design-onboarding p{font-size:.8rem;line-height:1.65;color:var(--t2);margin:.5rem 0}.design-onboarding details{border-top:1px solid var(--line);padding-top:1rem;margin-top:1.2rem;font-size:.8rem;line-height:1.6}.design-onboarding summary{cursor:pointer;color:var(--t1)}.design-onboarding a{text-underline-offset:.25rem}.lab-bar>.pcb-navigation{margin-left:auto}
+.design-start__acciones { display:flex; flex-wrap:wrap; gap:.5rem; }
 .design-start textarea,.design-answer textarea { min-height:7rem; resize:vertical; }
 .design-history { display:flex; align-items:end; gap:.6rem; }
 .design-history select { max-width:22rem; }

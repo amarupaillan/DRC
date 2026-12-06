@@ -99,7 +99,7 @@ export interface AccionPropuesta { cambio: Cambio; motivo: string; descripcion: 
  * una pista (segmento o arco) de `pistasImplicadas`, o una huella de `huellas`. Además se prueba en seco
  * sobre la placa: lo que la persona acepta en el chat es lo que después se puede aplicar en una copia.
  */
-export function validarAcciones(crudas: unknown, placa: string, contexto: Pick<ContextoChat, 'pistasImplicadas' | 'huellas'>): { acciones: AccionPropuesta[]; descartadas: string[] } {
+export function validarAcciones(crudas: unknown, placa: string, contexto: { pistasImplicadas: readonly { uuid?: string }[]; huellas: readonly { referencia: string }[] }): { acciones: AccionPropuesta[]; descartadas: string[] } {
   const acciones: AccionPropuesta[] = [], descartadas: string[] = [];
   const pistasEnPlaca = new Set(bloquesPlaca(placa).hijos.filter((b) => b.cabeza === 'segment' || b.cabeza === 'arc').map((b) => /\(uuid\s+"([^"]+)"\)/.exec(b.texto)?.[1]).filter(Boolean));
   const pistasDelPaquete = new Set(contexto.pistasImplicadas.map((p) => p.uuid).filter(Boolean));

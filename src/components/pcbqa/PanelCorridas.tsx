@@ -9,6 +9,7 @@ import type { GraficaProducto } from '@/huecos/contexto/inspeccion-producto';
 import { AccionesHallazgo, IconoAgente, ProblemasGenerales, usePlanes } from './AccionesRapidas';
 import type { Alcance } from '@/huecos/agente/acciones';
 import { Comparacion } from './Comparacion';
+import { ChatContexto } from './ChatContexto';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
@@ -116,6 +117,16 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [findingId, setFindingId] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
   const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'pi4' | 'archivo'>(abrirPi4 ? 'pi4' : null);
+  // Revisión de la Pi 4 a la vista: llega en la URL y cambia cuando el chat aplica un cambio aprobado en una copia.
+  const [pi4Rev, setPi4Rev] = useState<string | undefined>(pi4Revision);
+  const verRevisionPi4 = useCallback((revision: string) => {
+    setPi4Rev(revision);
+    const url = new URL(location.href);
+    url.searchParams.set('placa', 'pi4');
+    url.searchParams.set('pi4Revision', revision);
+    url.searchParams.delete('revision');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }, []);
   const vistaRaspberry = vistaLibre !== null;
   const referenciaRaspberry = vistaLibre === 'pi4' ? 'pi4' : vistaLibre === 'raspberry' ? 'cm4io' : null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
@@ -127,6 +138,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [ficha, setFicha] = useState<FichaGuardada | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
   const [biblioteca, setBiblioteca] = useState<Array<{ projectId: string; archivado: boolean }> | null>(null);
+  /** Copia editable de la CM4 IO: estado del POST a /api/pcbqa/referencias. */
+  const [copiaCm4, setCopiaCm4] = useState<{ ocupado: boolean; error: string | null }>({ ocupado: false, error: null });
 
   useEffect(() => {
     let activo = true;
@@ -275,6 +288,24 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
     if (!puedeDescartar()) return;
     setVistaLibre(null); setRunId(r.runId); setFindingId(null); abrir(null);
   }, [abrir, puedeDescartar]);
+  /**
+   * Crea (o reutiliza) una corrida sobre una copia de la CM4 IO y la abre como revisión activa:
+   * así aparecen el visor 2D de la corrida, el explorador de piezas y el editor de huellas.
+   */
+  const editarCm4io = async () => {
+    if (copiaCm4.ocupado) return;
+    setCopiaCm4({ ocupado: true, error: null });
+    try {
+      const res = await fetch('/api/pcbqa/referencias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referencia: 'cm4io' }) });
+      const d = await res.json().catch(() => null) as { run?: unknown; error?: string } | null;
+      if (!res.ok || !d?.run) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
+      const nuevo = PcbQaRun.parse(d.run);
+      setCopiaCm4({ ocupado: false, error: null });
+      agregar(nuevo);
+    } catch (e: unknown) {
+      setCopiaCm4({ ocupado: false, error: `No se pudo crear la copia editable. ${e instanceof Error ? e.message : String(e)}` });
+    }
+  };
   const lanzarAgente = (alcance: Alcance) => { void alcance; abrir('agente'); };
 
   const fuente = estado.tipo === 'listo' ? estado.fuente : null;
@@ -367,6 +398,12 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       {/* Pantalla principal: resumen y hallazgos a la izquierda, la placa ocupa el resto */}
       <main className="dx-main" id="contenido" tabIndex={-1}>
         <div className="dx-columna">
+          {vistaLibre === 'pi4' && <section className="dx-card agent-container" id="agentes-pcb" aria-label="Chat y agentes de Raspberry Pi 4" onInputCapture={e => { if (e.target instanceof HTMLTextAreaElement && e.target.value.trim()) borradores.current.set('chat-pi4', 'la consulta del chat de Raspberry Pi 4'); else if (e.target instanceof HTMLTextAreaElement) borradores.current.delete('chat-pi4'); }}>
+            <header className="agent-container__head"><span className="eyebrow">Referencia Raspberry Pi 4</span><h2>Chat y agentes</h2><p>Modifica piezas mediante propuestas aprobadas en copias. El boardview no dispone de Edge.Cuts: DRC no ejecutado.</p></header>
+            <ChatContexto run={null} pi4={{ revision: pi4Rev ?? null, onRevision: verRevisionPi4 }} seleccionado={null} adjuntos={[]} ficha={ficha}
+              onAdjuntar={() => {}} onQuitar={() => {}} onVerEnPlaca={() => {}} onIrPropuesta={() => {}} onIrContexto={() => abrir('contexto')}
+              onAplicar={async () => { throw Error('Los cambios de Pi 4 se crean con su adaptador específico y requieren aprobación.'); }} onCerrar={() => abrir(null)} />
+          </section>}
           {run && <ContenedorAgentesPCB run={run} seleccion={real ? { runId: run.runId } : null} boardHash={run.boardHash} activa={pestanaAgentes} cambiar={v => { if (v === 'arreglar') abrir('agente'); else abrir(v); }} onRunCreated={agregarSinElegir} onBorrador={avisarAgentes} />}
           {estado.tipo === 'cargando' && <section className="dx-card dx-resumen" aria-busy="true"><span className="dx-carga" /><p className="dx-resumen__frase">Cargando revisiones…</p></section>}
           {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
@@ -374,6 +411,14 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
           {fuente && vistaLibre && <section className="dx-card dx-resumen">
             <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'pi4' ? 'Raspberry Pi 4 Model B' : referenciaRaspberry ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
             <p className="dx-resumen__frase">{referenciaRaspberry ? 'Referencia en 2D y 3D. Sin corrida DRC asociada.' : 'Placa KiCad 6 a 10 convertida en este navegador.'}</p>
+            {referenciaRaspberry === 'cm4io' && <>
+              <p className="dx-resumen__frase">Para editarla se crea una copia como revisión nueva y se mide con el DRC de KiCad. El original no cambia. El motor decide el resultado; tú decides qué cambios entran.</p>
+              <button type="button" className="dx-btn dx-btn--primary" disabled={copiaCm4.ocupado} aria-busy={copiaCm4.ocupado} onClick={editarCm4io}>
+                <span className="dx-btn__label">{copiaCm4.ocupado ? 'Creando corrida y midiendo con KiCad…' : 'Editar CM4 IO en una copia'}</span><span className="dx-btn__icon"><IconoEditar /></span>
+              </button>
+              {copiaCm4.ocupado && <p className="dx-resumen__frase" role="status">Puede tardar decenas de segundos.</p>}
+              {copiaCm4.error && <div className="pq-alert pq-alert--bad" role="alert"><p>{copiaCm4.error}</p></div>}
+            </>}
             <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
 
@@ -473,7 +518,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
         </div>
 
         <section className={`dx-escenario${referenciaRaspberry === 'pi4' ? ' dx-escenario--pi4' : ''}`} aria-label="Placa" data-spotlight>
-          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} revision={referenciaRaspberry === 'pi4' ? pi4Revision : undefined} {...vista2D} {...vista3D} /></div>
+          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} revision={referenciaRaspberry === 'pi4' ? pi4Rev : undefined} {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (cad.tipo === 'fixture' ? <Visor3D fuente={{ ref: cad.ref }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)

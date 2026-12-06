@@ -4,6 +4,10 @@
 
 `/pcbqa/crear` → idea → entrevista con VibeProxy (`gpt-6.1-sol`, `high`) → plan con fuentes, componentes e hipótesis → aprobación humana → proyecto KiCad → geometría 2D → ruteo en hija → DRC / ERC / paridad / comprobación estática → revisión de resultados → propuesta de reparación → aprobación de la operación → hija reparada y comparación.
 
+**Un solo prompt** («Crear la PCB», acción `crear_desde_prompt`): el agente lee el prompt una vez y extrae requisitos citando texto literal, el planificador prepara el plan con las decisiones abiertas como hipótesis y, si queda sin bloqueos, se construye y mide. Pulsar el botón es la aprobación humana del plan y queda registrada en la sesión. Un plan bloqueado no se construye. Guion de demo: [`docs/pcbqa/DEMO-PIEZA-PERSONALIZADA.md`](../../../../../docs/pcbqa/DEMO-PIEZA-PERSONALIZADA.md).
+
+**Proveedor del agente:** VibeProxy por defecto. Con `PCBQA_DISENO_PROVEEDOR=claude` se usa Claude Code local (`claude -p`, sin herramientas, paquete por stdin, mismo contrato zod). `npm run demo` verifica dependencias y arranca con Claude.
+
 **Preparar primer diseño** permite revisar un candidato sin completar todas las decisiones opcionales. No equivale a haber confirmado esos datos. La aceptación del plan es el paso explícito antes de construir. Las medidas, carga y tensiones no se exigen al usuario para las recetas de producto: sus decisiones eléctricas están documentadas en el catálogo y sus límites permanecen visibles.
 
 Las conversaciones anteriores que quedaron bloqueadas pueden usar **Volver a revisar el plan**. El plan antiguo no se aplica con fuentes o capacidades distintas: se vuelve a calcular y requiere nueva aprobación.

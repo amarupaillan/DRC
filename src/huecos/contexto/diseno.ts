@@ -38,13 +38,17 @@ export const SesionDiseno = z.object({ version: z.literal('pcbqa.diseno-local.v1
   propuestas: z.array(PropuestaDecision).max(9).default([]),
   cicloEstado:EstadoCiclo.shape.estado.optional(),cicloId:z.string().uuid().optional(),productoId:z.string().uuid().nullable().optional(),
   isSampleData:z.boolean().optional(),
+  unSoloPrompt:z.boolean().optional(),
   evidenciaProductoId:z.string().uuid().nullable().optional(),
   aprobacion: z.object({ planId: z.string().uuid(), planHash: z.string(), requisitosHash: z.string(), fecha: z.string() }).nullable(),
 });
 export type SesionDiseno = z.infer<typeof SesionDiseno>;
 const id = z.string().uuid(), revision = z.number().int().nonnegative();
 export const PeticionDiseno = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('iniciar'), idea: texto.min(10) }).strict(),
+  z.object({ accion: z.literal('iniciar'), idea: texto.min(10), unSoloPrompt: z.boolean().optional() }).strict(),
+  // Un solo prompt: entrevista de un turno, plan con hipótesis visibles y, si la persona lo autoriza
+  // en la misma petición, construcción y medición del plan cuando queda sin bloqueos.
+  z.object({ accion: z.literal('crear_desde_prompt'), idea: texto.min(10), autorizarConstruccion: z.boolean() }).strict(),
   z.object({ accion: z.literal('responder'), id, revision, campo: CampoDiseno, respuesta: texto }).strict(),
   z.object({ accion: z.literal('editar'), id, revision, campo: CampoDiseno, respuesta: texto }).strict(),
   z.object({ accion: z.literal('continuar'), id, revision }).strict(),

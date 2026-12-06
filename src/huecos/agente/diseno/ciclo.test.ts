@@ -7,7 +7,7 @@ const mocks=vi.hoisted(()=>({root:'',detalle:vi.fn(),proponer:vi.fn(),aplicar:vi
 vi.mock('@/server/state',()=>({stateDir:()=>mocks.root}));
 vi.mock('./producto/servicio',()=>({detalleProducto:mocks.detalle,proponerReparacionProducto:mocks.proponer,aplicarReparacionProducto:mocks.aplicar,recomprobarProducto:mocks.recomprobar}));
 vi.mock('@/huecos/contexto/evidencia-producto',()=>({evidenciaProducto:mocks.evidencia}));
-vi.mock('./modelo',()=>({decidirReparacionProducto:mocks.modelo}));
+vi.mock('./modelo',()=>({decidirReparacionProducto:mocks.modelo,etiquetaModeloDiseno:()=>'modelo de prueba'}));
 import { ejecutarCicloProducto,detenerCicloProducto } from './ciclo';
 import { VERSION_CICLO, type EstadoCiclo } from '@/huecos/contexto/ciclo-producto';
 // Motores y LLM simulados solo en estas pruebas de control. Las pruebas operacionales se guardan aparte.

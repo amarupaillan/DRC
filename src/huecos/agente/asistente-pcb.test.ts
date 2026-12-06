@@ -62,7 +62,7 @@ describe('asistentes de revisión con roles y paquete aislado (datos sintéticos
   });
   it('usa por defecto el transporte configurado del diseñador y conserva el registro del modelo', async () => {
     const p = empaquetarAsistentePCB(await corridaDeLaSonda(), 'testear', 'Revisar evidencia');
-    const registro = { modelo: 'gpt-6.1-sol', esfuerzo: 'high', responseId: 'MOCK-RESPUESTA', fecha: 'MOCK-FECHA', usage: { input_tokens: 50 } };
+    const registro = { modelo: 'gpt-6.1-sol', esfuerzo: 'high', proveedor: 'vibeproxy', duracionMs: null, responseId: 'MOCK-RESPUESTA', fecha: 'MOCK-FECHA', usage: { input_tokens: 50 } };
     const r = await consultarAsistentePCB(p, { env: { NODE_ENV: 'test' }, responderConfigurado: async (paquete) => { expect(paquete).toEqual(p); return { salida: { ...seleccion, estado: 'cobertura_incompleta', ensayo: 'pcb_drc' }, registro }; }, lanzar: async () => { throw Error('No debe llamar a Claude.'); } });
     expect(r.registro).toEqual({ ...registro, proveedor: 'diseno' }); expect(r.modelo).toBe('gpt-6.1-sol');
     await expect(consultarAsistentePCB(p, { env: { NODE_ENV: 'test' }, responderConfigurado: async () => { throw Error('Transporte no disponible'); }, lanzar: async () => { throw Error('No debe cambiar de proveedor.'); } })).rejects.toThrow(/No se usó otro proveedor/);

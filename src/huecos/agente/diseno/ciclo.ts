@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { stateDir } from '@/server/state';
 import { ALCANCE_CICLO,EstadoCiclo,VERSION_CICLO,prepararPaqueteCiclo,validarDecisionCiclo,type AutorizacionCiclo } from '@/huecos/contexto/ciclo-producto';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
-import { decidirReparacionProducto } from './modelo';
+import { decidirReparacionProducto, etiquetaModeloDiseno } from './modelo';
 import { detalleProducto,proponerReparacionProducto,aplicarReparacionProducto,recomprobarProducto } from './producto/servicio';
 
 const directorio=(id:string)=>path.join(stateDir(),'ciclos-producto',z.string().uuid().parse(id));
@@ -55,7 +55,7 @@ export async function ejecutarCicloProducto(origen:string,aprobacion:{aprobada:t
       const firma=sha([p.boardHash,p.operacion]);if(vistas.has(firma)){await cerrar('sin_mejora','Se repitió la misma placa y operación. Se detiene para evitar un bucle sin progreso.');break;}vistas.add(firma);
       const intento=c.intentos+1,paquete=prepararPaqueteCiclo(await evidenciaProducto(c.revisionActual),p,autorizacion,intento,linaje);
       await writeFile(path.join(dir,`contexto-${intento}.json`),JSON.stringify(paquete,null,2),{flag:'wx'});
-      await registrar('agente',`Intento ${intento}/${ALCANCE_CICLO.maxIntentos}: el agente evalúa «${p.titulo}».`,'VibeProxy · gpt-6.1-sol · high');
+      await registrar('agente',`Intento ${intento}/${ALCANCE_CICLO.maxIntentos}: el agente evalúa «${p.titulo}».`,etiquetaModeloDiseno());
       const respuesta=await decidirReparacionProducto(paquete);
       await writeFile(path.join(dir,`agente-${intento}.json`),JSON.stringify({...respuesta,contextoSha256:sha(paquete)},null,2),{flag:'wx'});
       validarDecisionCiclo(respuesta.salida,p);
@@ -64,7 +64,7 @@ export async function ejecutarCicloProducto(origen:string,aprobacion:{aprobada:t
       if(respuesta.salida.accion==='detener'){await cerrar('detenido',`El agente se detuvo: ${respuesta.salida.motivo}`);break;}
       if(await readFile(path.join(dir,'detener.json'),'utf8').catch(()=>null)){await cerrar('detenido','Detenido por la persona antes de aplicar la propuesta.');break;}
       c.intentos=intento;
-      await registrar('reparacion',respuesta.salida.motivo,'VibeProxy · propuesta elegida');
+      await registrar('reparacion',respuesta.salida.motivo,`${etiquetaModeloDiseno()} · propuesta elegida`);
       const resultado=await aplicarReparacionProducto(c.revisionActual,p.id,p.hash,true,async etapa=>registrar(etapa,`Intento ${intento}: ${etapa}. La base permanece activa hasta comparar.`,'operador local · autorización inicial'),{autorizacion,intento});
       decision.revisionCandidata=resultado.resultado.revisionCandidata;decision.resultado=resultado.resultado.estado;
       if(decision.revisionCandidata)revisiones.add(decision.revisionCandidata);

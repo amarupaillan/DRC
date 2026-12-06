@@ -10,7 +10,7 @@ import { PeticionDiseno, SesionDiseno, detectarFamilia, camposPendientes, PREGUN
 import { bloquesParaFamilia, hashDiseno, prepararPaqueteDiseno, recuperarConocimientoDiseno, requisitosHash } from '@/huecos/contexto/conocimiento-diseno';
 import { buscarCredencial } from '@/huecos/contexto/paquete';
 import { construirRevisionDiseno } from '../laboratorio/servicio';
-import { responderDiseno, estadoModeloDiseno, type SalidaDiseno } from './modelo';
+import { responderDiseno, estadoModeloDiseno, etiquetaModeloDiseno, type SalidaDiseno } from './modelo';
 import { crearProducto, ejecutarProducto,inspeccionarProducto,proponerReparacionProducto,aplicarReparacionProducto,recomprobarProducto } from './producto/servicio';
 import { LIMITES_PRODUCTO, limitesConstruccion, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
@@ -48,11 +48,17 @@ function validarSalida(s:SesionDiseno,output:SalidaDiseno,paquete:ReturnType<typ
   if (output.fuentes.some(f=>!ids.has(f))) throw Error('El agente citó una fuente que no recibió.');
   const permitidos=new Set(paquete.bloquesPermitidos.map(b=>b.id));
   if (new Set(output.bloques).size !== output.bloques.length || output.bloques.some(b=>!permitidos.has(b))) throw Error('El agente propuso un bloque no disponible en su contexto.');
+  let descartados=0;
   for (const e of output.extraidos) {
     const m=s.mensajes.find(m=>m.id===e.mensajeId && m.rol==='usuario');
-    if (!m || !m.texto.includes(e.valor)) throw Error('Un requisito extraído no cita texto literal de la persona.');
+    if (!m || !m.texto.includes(e.valor)) {
+      // En un solo prompt no hay otro turno para corregir: la cita no literal se descarta y no entra al diseño.
+      if (s.unSoloPrompt) { descartados++; continue; }
+      throw Error('Un requisito extraído no cita texto literal de la persona.');
+    }
     if (!s.requisitos.some(r=>r.campo===e.campo)) registrar(s,e.campo,e.valor,e.mensajeId);
   }
+  if(descartados)mensaje(s,'sistema',`Se descartaron ${descartados} requisito(s) que el agente no citó literalmente del prompt. No entran al diseño.`,'validación del servidor');
   s.familia=output.familia;
   // Un campo amplio puede necesitar una aclaración (p. ej. USB o Bluetooth desde el teléfono).
   // No descartar toda la extracción válida solo porque ese campo ya tenía una respuesta inicial.
@@ -124,7 +130,7 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
       {nombre:'Rangos nominales y topología',estado:!bloqueos.length&&construccion?.tipo==='producto'?'disponible':'not_executed',motivo:'Comprobación estática con fuentes; no es simulación bajo carga.'},
       {nombre:'Prueba eléctrica y carga',estado:!bloqueos.length && s.familia==='divisor'?'disponible':'not_executed',motivo:s.familia==='divisor'?'Modelo resistivo DC; requiere ficha confirmada.':'Faltan modelos y criterios específicos. Markov no simula la física del producto.'},
       {nombre:'Pruebas de hardware y radio',estado:'not_executed',motivo:'Requieren placa física, instrumentos y protocolo.'}],
-    requiresHumanApproval:true,creado:new Date().toISOString(),modelo:'gpt-6.1-sol · high',estado:bloqueos.length?'bloqueado':'propuesto'};
+    requiresHumanApproval:true,creado:new Date().toISOString(),modelo:etiquetaModeloDiseno(),estado:bloqueos.length?'bloqueado':'propuesto'};
 }
 
 async function prepararPlanActual(s:SesionDiseno){
@@ -143,17 +149,22 @@ async function turno(s:SesionDiseno) {
     const {salida,registro}=await responderDiseno(paquete);
     const candidate=structuredClone(s);validarSalida(candidate,salida,paquete);
     const fuenteIds=new Set(paquete.fuentes.map(f=>f.id));
+    const validas:typeof salida.propuestas=[];
     for(const propuesta of salida.propuestas){
-      if(propuesta.fuentes.some(id=>!fuenteIds.has(id)))throw Error('Una recomendación cita evidencia que el agente no recibió.');
       // Una recomendación puede precisar una respuesta amplia. Se conserva aparte del requisito:
       // solo la acción humana «aceptar» cambia el dato confirmado.
       const textoFuente=paquete.fuentes.filter(f=>propuesta.fuentes.includes(f.id)).map(f=>f.extracto).join('\n');
       const cifras=propuesta.valor.match(/\d+(?:[.,]\d+)?/g)??[];
-      if(cifras.some(c=>!textoFuente.includes(c)))throw Error('La recomendación contiene una cifra sin respaldo en su fuente.');
+      const motivo=propuesta.fuentes.some(id=>!fuenteIds.has(id))?'Una recomendación cita evidencia que el agente no recibió.'
+        :cifras.some(c=>!textoFuente.includes(c))?'La recomendación contiene una cifra sin respaldo en su fuente.':null;
+      if(!motivo){validas.push(propuesta);continue;}
+      // En un solo prompt nadie acepta recomendaciones: la que no tiene respaldo se descarta y se anota.
+      if(!s.unSoloPrompt)throw Error(motivo);
+      mensaje(candidate,'sistema',`Se descartó una recomendación del agente: ${motivo.charAt(0).toLowerCase()}${motivo.slice(1)}`,'validación del servidor');
     }
-    candidate.propuestas=salida.propuestas.map(p=>({...p,id:randomUUID()}));Object.assign(s,candidate);
+    candidate.propuestas=validas.map(p=>({...p,id:randomUUID()}));Object.assign(s,candidate);
     await writeFile(path.join(dir(s.id),`agente-${s.revision}.json`),JSON.stringify({salida,registro},null,2));
-    mensaje(s,'agente',salida.mensaje,'VibeProxy · gpt-6.1-sol · high');
+    mensaje(s,'agente',salida.mensaje,registro.proveedor==='claude-code'?`Claude Code local · ${registro.modelo} · ${registro.esfuerzo}`:`VibeProxy · ${registro.modelo} · ${registro.esfuerzo}`);
     if (salida.campo) {
       s.pregunta={...PREGUNTAS_DISENO[salida.campo],texto:salida.mensaje,opciones:salida.opciones};s.estado='aclarando';
     } else {
@@ -178,15 +189,52 @@ export async function contextoDiseno(id:string){
   return prepararPaqueteDiseno(s,fuentes,await evidenciaProducto(s.productoId??s.evidenciaProductoId));
 }
 export async function conexionDiseno() { return estadoModeloDiseno(); }
-export async function actuarDiseno(raw:unknown) {
+/** Anota un mensaje de sistema en una sesión sin turno activo (con el mismo candado). */
+async function anotar(id:string,texto:string,origen:string){
+  const lockPath=path.join(dir(id),'.lock');const lock=await open(lockPath,'wx').catch(()=>{throw Error('La sesión está procesando otro turno.');});
+  try{const s=await leer(id);mensaje(s,'sistema',texto,origen);await guardar(s);return s;}finally{await lock.close();await unlink(lockPath);}
+}
+
+/**
+ * Crea una PCB a partir de un solo prompt. Recorre las mismas acciones que la interfaz paso a paso:
+ * iniciar (el agente extrae requisitos literales del prompt) → preparar (plan del catálogo con las
+ * decisiones abiertas como hipótesis) → construir (solo si la persona lo autorizó en la petición y el
+ * plan no tiene bloqueos). Los motores deciden el resultado; nada se declara aprobado.
+ */
+export async function crearDesdePrompt(idea:string,autorizarConstruccion:boolean){
+  let s=await actuarDiseno({accion:'iniciar',idea,unSoloPrompt:true});
+  const fallaAgente=s.error;
+  s=await anotar(s.id,fallaAgente
+    ?`Modo un solo prompt. El agente no respondió (${fallaAgente}); el plan se prepara solo con el catálogo y el texto del prompt.`
+    :'Modo un solo prompt: no se harán más preguntas. Las decisiones que el prompt no define quedan como hipótesis visibles del plan.','plataforma · un solo prompt');
+  s=await actuarDiseno({accion:'preparar',id:s.id,revision:s.revision});
+  if(!s.plan||s.plan.estado!=='propuesto'||s.plan.bloqueos.length)return s;
+  if(!autorizarConstruccion){
+    return anotar(s.id,'Plan listo sin bloqueos. Falta tu aprobación para generar el CAD y medirlo.','plataforma · un solo prompt');
+  }
+  s=await anotar(s.id,'La persona autorizó en el prompt construir y medir este plan si quedaba sin bloqueos. Se registra como aprobación del plan vigente.','persona · autorización en el prompt');
+  return actuarDiseno({accion:'construir',id:s.id,revision:s.revision,planId:s.plan!.id,planHash:s.plan!.hash,aprobada:true});
+}
+
+export async function actuarDiseno(raw:unknown):Promise<SesionDiseno> {
   const p=PeticionDiseno.parse(raw);
+  if (p.accion==='crear_desde_prompt'){
+    if (buscarCredencial(p.idea) || /\(\s*kicad_(?:pcb|sch)\b/i.test(p.idea)) throw Error('No incluyas credenciales ni archivos CAD completos en la conversación.');
+    return crearDesdePrompt(p.idea,p.autorizarConstruccion);
+  }
   if (buscarCredencial(JSON.stringify(p)) || /\(\s*kicad_(?:pcb|sch)\b/i.test(JSON.stringify(p))) throw Error('No incluyas credenciales ni archivos CAD completos en la conversación.');
   await mkdir(root(),{recursive:true});
   let s:SesionDiseno;
   if (p.accion==='iniciar') {
     const id=randomUUID(),fecha=new Date().toISOString();await mkdir(dir(id));
-    s={version:'pcbqa.diseno-local.v1',id,creada:fecha,actualizada:fecha,revision:0,idea:p.idea,familia:detectarFamilia(p.idea),estado:'aclarando',mensajes:[],requisitos:[],pregunta:null,plan:null,revisionCad:null,productoId:null,fichaTecnica:null,cargaEsfuerzo:null,fuentes:[],error:null,aprobacion:null,propuestas:[]};
-    mensaje(s,'usuario',p.idea,'persona');await guardar(s);
+    s={version:'pcbqa.diseno-local.v1',id,creada:fecha,actualizada:fecha,revision:0,idea:p.idea,familia:detectarFamilia(p.idea),estado:'aclarando',mensajes:[],requisitos:[],pregunta:null,plan:null,revisionCad:null,productoId:null,fichaTecnica:null,cargaEsfuerzo:null,fuentes:[],error:null,aprobacion:null,propuestas:[],...(p.unSoloPrompt?{unSoloPrompt:true}:{})};
+    const inicial=mensaje(s,'usuario',p.idea,'persona');
+    if(p.unSoloPrompt){
+      // Las medidas definen el contorno de la placa: se toman del prompt como cita literal, sin depender del modelo.
+      const medidas=p.idea.match(/\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm)\b/i)?.[0];
+      if(medidas)registrar(s,'dimensiones',medidas,inicial.id);
+    }
+    await guardar(s);
   } else s=await leer(p.id);
   if(p.accion==='detener_ciclo'){if(!s.cicloId)throw Error('No hay un ciclo activo.');await detenerCicloProducto(s.cicloId);return leer(s.id);}
   const lockPath=path.join(dir(s.id),'.lock');const lock=await open(lockPath,'wx').catch(()=>{throw Error('La sesión está procesando otro turno.');});
