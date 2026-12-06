@@ -117,7 +117,11 @@ export type Apilado = {
   margenY: number;
 };
 
-export function apilado(d: Diseno): Apilado {
+/**
+ * Apilado sin redondear. Las comprobaciones comparan con estos valores; `apilado` los redondea para
+ * presentarlos. Redondear antes de comparar hacía desaparecer un margen de 0,4999998 mm frente a 0,50 mm (#43).
+ */
+export function apiladoExacto(d: Diseno): Apilado {
   const altos = (lado: "superior" | "inferior") => Math.max(0, ...d.componentes.filter((c) => c.lado === lado).map((c) => c.cuerpo.alto_mm));
   const suma = (sobre: string) => d.termica.difusores.filter((x) => x.sobre === sobre).reduce((s, x) => s + x.espesor_mm, 0);
   const alturaSup = altos("superior");
@@ -136,12 +140,26 @@ export function apilado(d: Diseno): Apilado {
     difusorPlaca,
     difusorParedSup,
     difusorParedInf,
-    altoModulo: r6(altoModulo),
-    zPlaca: r6(zPlaca),
-    holguraSup: r6(holguraSup),
-    holguraInf: r6(holguraInf),
-    margenX: r6((d.envolvente.interior.largo_mm - d.placa.largo_mm) / 2),
-    margenY: r6((d.envolvente.interior.ancho_mm - d.placa.ancho_mm) / 2),
+    altoModulo,
+    zPlaca,
+    holguraSup,
+    holguraInf,
+    margenX: (d.envolvente.interior.largo_mm - d.placa.largo_mm) / 2,
+    margenY: (d.envolvente.interior.ancho_mm - d.placa.ancho_mm) / 2,
+  };
+}
+
+/** Apilado redondeado a 6 decimales, para mostrar y guardar. No usar para decidir. */
+export function apilado(d: Diseno): Apilado {
+  const a = apiladoExacto(d);
+  return {
+    ...a,
+    altoModulo: r6(a.altoModulo),
+    zPlaca: r6(a.zPlaca),
+    holguraSup: r6(a.holguraSup),
+    holguraInf: r6(a.holguraInf),
+    margenX: r6(a.margenX),
+    margenY: r6(a.margenY),
   };
 }
 

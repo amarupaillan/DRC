@@ -132,6 +132,15 @@ test("el ancho y la posición producen hallazgos de encaje distintos y el cambio
   }
 });
 
+test("un margen de 0,4999998 mm frente a 0,50 mm sigue siendo hallazgo: se compara sin redondear (#43)", (t) => {
+  const d = structuredClone(disenar(ejemplo().parametros));
+  const h = d.envolvente.holgura_min_mm;
+  d.placa.largo_mm = d.envolvente.interior.largo_mm - 2 * h + 4e-7;
+  const run = probarEncaje(d, reglas, contexto(t, d));
+  assert.deepEqual(run.findings.map((f) => f.ruleCode), ["placa_excede_largo"]);
+  assert.match(run.findings[0].message, /quedan 0[.,]4999998 mm por lado y se exigen 0[.,]5000000 mm/);
+});
+
 test("la unión usa los 132 mA a 3,3 V y los 37,7 °C/W publicados para el UFBGA169", (t) => {
   const d = disenar(ejemplo().parametros);
   const ctx = contexto(t, d);
