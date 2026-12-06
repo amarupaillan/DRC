@@ -4,6 +4,7 @@ import { PCBQA_RUN_FILES } from '@/contracts/pcbqa';
 import { dirCorrida, runIdValido } from '@/server/runs/almacen';
 import { error } from '@/server/runs/http';
 import { parseBoard } from '../../../../../prototipo-vite/src/lib/kicad';
+import { graficaProducto } from '@/huecos/panel/geometria-producto';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -19,7 +20,9 @@ export async function GET(req: Request) {
     return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   try {
-    return Response.json({ board: parseBoard(texto, `${runId}/${PCBQA_RUN_FILES.board}`) }, { headers: { 'Cache-Control': 'no-store' } });
+    const board = parseBoard(texto, `${runId}/${PCBQA_RUN_FILES.board}`);
+    const grafica = graficaProducto(texto, board);
+    return Response.json({ board, grafica }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     // El archivo existe pero no es una placa (por ejemplo, una corrida con error del motor): no hay geometría que dibujar.
     return Response.json({ board: null, motivo: e instanceof Error ? e.message : 'No se pudo leer la placa.' }, { headers: { 'Cache-Control': 'no-store' } });

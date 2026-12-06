@@ -1,5 +1,5 @@
 // Pinta cada cara exterior de la placa en lienzos 2D, como hace pcb2blender con sus SVG por capa.
-// La GPU recibe tres texturas por cara en vez de miles de mallas: la vista se mueve sin costo por pista.
+// La GPU recibe dos texturas opacas por cara: color y propiedades PBR empaquetadas.
 import type { Cara, Escena3D, Lado, PadPlano, Trazo } from '../../../../plataforma/src/kicad/escena3d';
 
 export const COLOR = {
@@ -12,17 +12,21 @@ export const COLOR = {
   serigrafia: '#f1f1ea',
 };
 // Mapa de propiedades: G = rugosidad, B = metalicidad (convención de three.js).
-const PROP = { fr4: 'rgb(0,220,0)', cobre: 'rgb(0,95,255)', oro: 'rgb(0,60,255)', taladro: 'rgb(0,255,0)' };
+const PROP: typeof COLOR = {
+  fr4: 'rgb(0,220,0)', cobre: 'rgb(0,95,255)', oro: 'rgb(0,60,255)', taladro: 'rgb(0,255,0)',
+  mascara: 'rgb(0,101,0)', mascaraSobreCobre: 'rgb(0,90,0)', serigrafia: 'rgb(0,210,0)',
+};
 
-export interface LienzosCara { cobre: HTMLCanvasElement; propiedades: HTMLCanvasElement; mascara: HTMLCanvasElement }
+export interface LienzosCara { color: HTMLCanvasElement; propiedades: HTMLCanvasElement }
 
-function lienzo(e: Escena3D, pxPorMm: number) {
+function lienzo(e: Escena3D, pxPorMm: number, c = document.createElement('canvas')) {
   const [x0, y0, x1, y1] = e.bbox;
-  const c = document.createElement('canvas');
-  c.width = Math.ceil((x1 - x0) * pxPorMm);
-  c.height = Math.ceil((y1 - y0) * pxPorMm);
+  const w = x1 - x0, h = y1 - y0;
+  c.width = Math.max(1, Math.ceil(w * pxPorMm));
+  c.height = Math.max(1, Math.ceil(h * pxPorMm));
   const ctx = c.getContext('2d')!;
-  ctx.setTransform(pxPorMm, 0, 0, pxPorMm, -x0 * pxPorMm, -y0 * pxPorMm);
+  const sx = c.width / w, sy = c.height / h;
+  ctx.setTransform(sx, 0, 0, sy, -x0 * sx, -y0 * sy);
   return { c, ctx };
 }
 
@@ -50,15 +54,15 @@ function pistas(ctx: CanvasRenderingContext2D, cara: Cara, color: string) {
   }
 }
 
-function pad(ctx: CanvasRenderingContext2D, p: PadPlano, crecer = 0) {
-  const w = p.w + crecer * 2, h = p.h + crecer * 2;
+function pad(ctx: CanvasRenderingContext2D, p: PadPlano) {
+  const { w, h } = p;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate((-p.a * Math.PI) / 180);
   ctx.beginPath();
   if (p.f === 'c') ctx.arc(0, 0, w / 2, 0, Math.PI * 2);
   else if (p.f === 'o') ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2);
-  else if (p.f === 'rr') ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * p.rr);
+  else if (p.f === 'rr') ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * Math.max(0, p.rr));
   else ctx.rect(-w / 2, -h / 2, w, h);
   ctx.fill();
   ctx.restore();
@@ -88,8 +92,10 @@ function serigrafia(ctx: CanvasRenderingContext2D, trazos: Trazo[]) {
     ctx.moveTo(t.p[0], t.p[1]);
     for (let k = 2; k + 1 < t.p.length; k += 2) ctx.lineTo(t.p[k], t.p[k + 1]);
     if (t.relleno) ctx.fill();
-    ctx.lineWidth = t.w;
-    ctx.stroke();
+    if (t.w > 0) {
+      ctx.lineWidth = t.w;
+      ctx.stroke();
+    }
   }
 }
 
@@ -107,47 +113,70 @@ function textos(ctx: CanvasRenderingContext2D, cara: Cara, espejo: boolean) {
   }
 }
 
-export function pintarCara(e: Escena3D, lado: Lado, pxPorMm: number): LienzosCara {
+function fondo({ c, ctx }: ReturnType<typeof lienzo>, color: string) {
+  ctx.save();
+  ctx.resetTransform();
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.restore();
+}
+
+function metal(ctx: CanvasRenderingContext2D, e: Escena3D, cara: Cara, color: string, expuesto = color) {
+  ctx.fillStyle = color;
+  // Zonas distintas se rellenan por separado para que los solapes no se anulen.
+  for (const z of cara.zonas) {
+    if (z.length < 6) continue;
+    ctx.beginPath();
+    poligono(ctx, z);
+    ctx.fill('evenodd');
+  }
+  pistas(ctx, cara, color);
+  ctx.beginPath();
+  for (let k = 0; k + 3 < e.vias.length; k += 4) {
+    const radio = e.vias[k + 2] / 2;
+    ctx.moveTo(e.vias[k] + radio, e.vias[k + 1]);
+    ctx.arc(e.vias[k], e.vias[k + 1], radio, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  for (const p of cara.pads) {
+    ctx.fillStyle = p.abierto ? expuesto : color;
+    pad(ctx, p);
+  }
+}
+
+export function pintarCara(e: Escena3D, lado: Lado, pxPorMm: number, conMascara: boolean): LienzosCara {
   const cara = e.caras[lado];
-  const cobre = lienzo(e, pxPorMm);
-  const props = lienzo(e, pxPorMm / 2);
-  const mascara = lienzo(e, pxPorMm);
+  const auxiliar = conMascara ? document.createElement('canvas') : undefined;
+  const pintarMapa = (densidad: number, paleta: typeof COLOR) => {
+    const base = lienzo(e, densidad);
+    fondo(base, paleta.fr4);
+    metal(base.ctx, e, cara, paleta.cobre, paleta.oro);
 
-  for (const [{ c, ctx }, base] of [[cobre, COLOR.fr4], [props, PROP.fr4]] as const) {
-    ctx.save(); ctx.resetTransform(); ctx.fillStyle = base; ctx.fillRect(0, 0, c.width, c.height); ctx.restore();
-  }
-  // Cobre sin máscara: bronce; pads expuestos con acabado de oro.
-  for (const [ctx, cu, oro] of [[cobre.ctx, COLOR.cobre, COLOR.oro], [props.ctx, PROP.cobre, PROP.oro]] as const) {
-    ctx.fillStyle = cu;
-    ctx.beginPath();
-    for (const z of cara.zonas) poligono(ctx, z);
-    ctx.fill();
-    pistas(ctx, cara, cu);
-    ctx.beginPath();
-    for (let k = 0; k + 3 < e.vias.length; k += 4) { ctx.moveTo(e.vias[k] + e.vias[k + 2] / 2, e.vias[k + 1]); ctx.arc(e.vias[k], e.vias[k + 1], e.vias[k + 2] / 2, 0, Math.PI * 2); }
-    ctx.fill();
-    for (const p of cara.pads) { ctx.fillStyle = p.abierto ? oro : cu; pad(ctx, p); }
-    ctx.fillStyle = ctx === cobre.ctx ? COLOR.taladro : PROP.taladro;
-    taladros(ctx, e);
-  }
+    if (auxiliar) {
+      const mascara = lienzo(e, densidad, auxiliar);
+      const m = mascara.ctx;
+      fondo(mascara, paleta.mascara);
+      metal(m, e, cara, paleta.mascaraSobreCobre);
+      m.fillStyle = paleta.serigrafia;
+      m.strokeStyle = paleta.serigrafia;
+      serigrafia(m, cara.serigrafia);
+      textos(m, cara, lado === 'B');
+      m.globalCompositeOperation = 'destination-out';
+      for (const p of cara.aperturas) pad(m, p);
 
-  // Máscara con serigrafía encima; las aperturas y los taladros se recortan.
-  const m = mascara.ctx;
-  m.save(); m.resetTransform(); m.fillStyle = COLOR.mascara; m.fillRect(0, 0, mascara.c.width, mascara.c.height); m.restore();
-  m.fillStyle = COLOR.mascaraSobreCobre;
-  m.beginPath();
-  for (const z of cara.zonas) poligono(m, z);
-  m.fill();
-  pistas(m, cara, COLOR.mascaraSobreCobre);
-  m.fillStyle = COLOR.serigrafia;
-  m.strokeStyle = COLOR.serigrafia;
-  serigrafia(m, cara.serigrafia);
-  textos(m, cara, lado === 'B');
-  m.globalCompositeOperation = 'destination-out';
-  m.fillStyle = '#000';
-  for (const p of cara.pads) if (p.abierto) pad(m, p, 0.05);
-  taladros(m, e);
-  m.globalCompositeOperation = 'source-over';
+      base.ctx.save();
+      base.ctx.resetTransform();
+      base.ctx.drawImage(auxiliar, 0, 0);
+      base.ctx.restore();
+    }
 
-  return { cobre: cobre.c, propiedades: props.c, mascara: mascara.c };
+    base.ctx.fillStyle = paleta.taladro;
+    taladros(base.ctx, e);
+    return base.c;
+  };
+  const color = pintarMapa(pxPorMm, COLOR);
+  const propiedades = pintarMapa(pxPorMm / 2, PROP);
+  if (auxiliar) auxiliar.width = 0;
+
+  return { color, propiedades };
 }
