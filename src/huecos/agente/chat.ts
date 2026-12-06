@@ -117,7 +117,7 @@ export interface PeticionChat { mensaje: string; historial: MensajeHistorial[]; 
  * paquete y la placa (lo hace el servidor, no el agente).
  */
 export async function responderChat(
-  run: PcbQaRun, contexto: ContextoChat, p: PeticionChat,
+  run: Pick<PcbQaRun, 'projectId'>, contexto: ContextoChat | Record<string, unknown>, p: PeticionChat,
   validar: (crudas: unknown) => { acciones: AccionPropuesta[]; descartadas: string[] },
   o: { lanzar?: Lineas; bin?: string; alPaso?: (texto: string) => void } = {},
 ): Promise<RespuestaChat> {
