@@ -15,6 +15,10 @@ import { detenerPuente, enviarAlPuente, estadoPuente, historialPuente, leerPuent
  * servidor al abrir el panel. El agente solo propone cambios del catálogo; cada uno se aplica en una
  * copia cuando la persona lo aprueba, y el DRC decide el resultado.
  *
+ * Raspberry Pi 4: con la vista de la Pi 4 abierta (sin corrida), el chat habla con el mismo agente sobre las
+ * piezas de la Pi 4 (`/api/chat/pi4`). Cada cambio aprobado crea una copia nueva por hash (`/pcbqa/demo-pi4`);
+ * el original no cambia y el DRC no se ejecuta sobre el boardview.
+ *
  * Modo «Mi PC»: si el navegador está conectado al puente local (`npm run puente`), el mismo chat habla con
  * Claude Code en el Mac de la persona, que puede editar el repo y correr comandos. Ver `puente.ts`.
  */
@@ -65,8 +69,19 @@ function avisoRevision(run: PcbQaRun): Mensaje {
   return { id: `rev-${run.runId}`, tipo: 'sistema', reacciones: [], texto: `Revisión ${run.projectId}/${run.revisionId} activa`, detalle: `${run.engine.name} ${run.engine.version} · ${errores} ${errores === 1 ? 'error' : 'errores'} · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}${run.isSampleData ? ' · datos de ejemplo' : ''}` };
 }
 
-export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onIrContexto, onAplicar, onCerrar }: {
+/** La Pi 4 abierta en el panel: revisión a la vista (null = original) y cómo mostrar una copia nueva. */
+export interface ChatPi4 { revision: string | null; onRevision: (revision: string) => void }
+const ORIGINAL_PI4 = 'original';
+const nombrePi4 = (revision: string | null) => (revision ? `copia ${revision.slice(0, 8)}` : 'original');
+const avisoPi4 = (revision: string | null): Mensaje => ({
+  id: `pi4-${revision ?? ORIGINAL_PI4}`, tipo: 'sistema', reacciones: [], texto: `Raspberry Pi 4 · ${nombrePi4(revision)} activa`,
+  detalle: 'Pide mover o quitar piezas. Cada cambio que apruebes crea una copia nueva; el original no cambia. DRC no ejecutado: el boardview no trae Edge.Cuts.',
+});
+
+export function ChatContexto({ run, pi4 = null, seleccionado, adjuntos, ficha, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onIrContexto, onAplicar, onCerrar }: {
   run: PcbQaRun | null;
+  /** Con la Pi 4 abierta y sin corrida, el chat edita la Pi 4 en copias. */
+  pi4?: ChatPi4 | null;
   seleccionado: PcbQaFinding | null;
   adjuntos: string[];
   /** Ficha de producto vigente. Viaja con el paquete del agente; aquí se muestra como adjunto fijo. */
@@ -79,13 +94,16 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
   onAplicar: (baseRunId: string, cambio: Cambio) => Promise<ResultadoAplicar>;
   onCerrar: () => void;
 }) {
-  const [mensajes, setMensajes] = useState<Mensaje[]>(() => (run ? [avisoRevision(run)] : []));
+  const esPi4 = !run && !!pi4;
+  const revPi4 = pi4?.revision ?? null;
+  const [mensajes, setMensajes] = useState<Mensaje[]>(() => (run ? [avisoRevision(run)] : pi4 ? [avisoPi4(pi4.revision)] : []));
   const [texto, setTexto] = useState('');
   const [sobre, setSobre] = useState(false);
   const [pensando, setPensando] = useState(false);
   const [pasosVivos, setPasosVivos] = useState<string[]>([]);
   const [sesion, setSesion] = useState<SesionVista | null>(null);
-  const proyecto = run?.projectId ?? null;
+  const proyecto = run?.projectId ?? (esPi4 ? 'raspberry-pi4' : null);
+  const apiChat = esPi4 ? '/api/chat/pi4' : `/api/chat?projectId=${encodeURIComponent(proyecto ?? '')}`;
   const [ultimo, setUltimo] = useState<string | null>(null);
   const [ultimaRev, setUltimaRev] = useState<string | null>(run?.runId ?? null);
   const hilo = useRef<HTMLOListElement>(null);
@@ -128,6 +146,11 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
     setUltimaRev(runId);
     if (run && !mensajes.some((m) => m.id === `rev-${run.runId}`)) setMensajes((ms) => [...ms, avisoRevision(run)]);
   }
+  const [ultimaPi4, setUltimaPi4] = useState<string | null>(revPi4);
+  if (esPi4 && revPi4 !== ultimaPi4) {
+    setUltimaPi4(revPi4);
+    if (!mensajes.some((m) => m.id === `pi4-${revPi4 ?? ORIGINAL_PI4}`)) setMensajes((ms) => [...ms, avisoPi4(revPi4)]);
+  }
   const actual = seleccionado?.findingId ?? null;
   if (actual !== ultimo) {
     setUltimo(actual);
@@ -140,21 +163,23 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
   useEffect(() => {
     if (!proyecto) return;
     let vivo = true;
-    fetch(`/api/chat?projectId=${encodeURIComponent(proyecto)}`, { cache: 'no-store' })
+    fetch(apiChat, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { sesion: { sessionId: string; mensajes: number } | null; intercambios: { fecha: string; runId: string; mensaje: string; respuesta: RespuestaServidor }[] } | null) => {
+      .then((d: { sesion: { sessionId: string; mensajes: number } | null; intercambios: { fecha: string; runId?: string; revision?: string | null; mensaje: string; respuesta: RespuestaServidor }[] } | null) => {
         if (!vivo || !d) return;
         if (d.sesion) setSesion({ id: d.sesion.sessionId, mensajes: d.sesion.mensajes });
         if (!d.intercambios.length) return;
         const previos: Mensaje[] = [{ id: 'hist-aviso', tipo: 'sistema', reacciones: [], texto: `Conversación recuperada · ${d.intercambios.length} ${d.intercambios.length === 1 ? 'intercambio' : 'intercambios'}`, detalle: 'Las acciones anteriores se pueden volver a aplicar sobre la revisión en que se propusieron.' }];
         for (const [i, x] of d.intercambios.entries()) {
           previos.push({ id: `hist-p-${i}`, tipo: 'persona', texto: x.mensaje, reacciones: [] });
-          previos.push(aMensajeAgente(x.respuesta, x.runId, `hist-a-${i}`));
+          previos.push(aMensajeAgente(x.respuesta, x.runId ?? x.revision ?? ORIGINAL_PI4, `hist-a-${i}`));
         }
         setMensajes((ms) => [...previos, ...ms.filter((m) => !m.id.startsWith('hist-'))]);
       })
       .catch(() => {});
     return () => { vivo = false; };
+    // apiChat depende solo de proyecto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proyecto]);
 
   // Una ficha nueva (o la que llega al abrir el panel) queda en el hilo con su enlace a la vista Contexto.
@@ -172,7 +197,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
 
   const hallazgo = (id: string) => run?.findings.find((f) => f.findingId === id) ?? null;
   const esPc = modo === 'pc';
-  const disponible = esPc ? pc.estado === 'conectado' : !!run && !run.isSampleData;
+  const disponible = esPc ? pc.estado === 'conectado' : esPi4 || (!!run && !run.isSampleData);
   const lista = esPc ? mensajesPc : mensajes;
   const setLista = esPc ? setMensajesPc : setMensajes;
 
@@ -206,7 +231,9 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
     e?.preventDefault();
     const t = texto.trim();
     if (esPc) { if (t && !pensando && disponible) await enviarPc(t); return; }
-    if (!t || !run || pensando) return;
+    if (!t || (!run && !esPi4) || pensando) return;
+    // En la Pi 4 el «runId» del mensaje es la revisión sobre la que se propuso (o «original»).
+    const base = run ? run.runId : revPi4 ?? ORIGINAL_PI4;
     const historial = mensajes.filter((m): m is Extract<Mensaje, { tipo: 'persona' | 'agente' }> => m.tipo === 'persona' || m.tipo === 'agente')
       .slice(-8).map((m) => ({ rol: m.tipo, texto: m.texto }));
     setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'persona', texto: t, reacciones: [] }]);
@@ -215,9 +242,11 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
     setPasosVivos([]);
     pulsar(0.86, 0.85);
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(esPi4 ? '/api/chat/pi4' : '/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ runId: run.runId, mensaje: t, historial, adjuntos, seleccionado: seleccionado?.findingId ?? null }),
+        body: JSON.stringify(run
+          ? { runId: run.runId, mensaje: t, historial, adjuntos, seleccionado: seleccionado?.findingId ?? null }
+          : { revision: revPi4, mensaje: t, historial }),
       });
       if (!res.ok || !res.body) {
         const d = await res.json().catch(() => null);
@@ -247,7 +276,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       if (!final) throw new Error('La conexión con el agente se cortó antes de la respuesta.');
       const r = final;
       if (r.sesion) setSesion({ id: r.sesion.id, mensajes: r.sesion.mensajes });
-      setMensajes((ms) => [...ms, aMensajeAgente(r, run.runId, nuevoId())]);
+      setMensajes((ms) => [...ms, aMensajeAgente(r, base, nuevoId())]);
     } catch (err) {
       setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'El agente no respondió', detalle: err instanceof Error ? err.message : String(err) }]);
     } finally {
@@ -262,12 +291,32 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
     : { ...m, acciones: m.acciones.map((a, k) => (k === i ? { ...a, ...cambio } : a)) }));
   const aplicar = async (m: Extract<Mensaje, { tipo: 'agente' }>, i: number) => {
     actualizarAccion(m.id, i, { estado: 'aplicando' });
+    if (esPi4 && pi4) { await aplicarPi4(m, i, pi4); return; }
     try {
       const r = await onAplicar(m.runId, m.acciones[i].cambio);
       const area = r.areaAntes !== null && r.areaDespues !== null && r.areaAntes !== r.areaDespues ? ` · área ${r.areaAntes} → ${r.areaDespues} mm²` : '';
       actualizarAccion(m.id, i, { estado: 'aplicada', detalle: `Revisión ${r.revision}` });
       setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: `Cambio aplicado en una copia: revisión ${r.revision}`,
         detalle: `${r.descripcion} DRC: ${r.nuevos ? `${r.nuevos} hallazgos nuevos` : 'ningún hallazgo nuevo'}, ${r.resueltos} resueltos${area}${r.comparable ? '' : ' · no comparable con la base'}. El original no cambió.` }]);
+      pulsar(0.6, 0.5);
+    } catch (err) {
+      actualizarAccion(m.id, i, { estado: 'error', detalle: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  /** Pi 4: la persona aprobó; el servidor aplica el cambio sobre la revisión en que se propuso y guarda una copia. */
+  const aplicarPi4 = async (m: Extract<Mensaje, { tipo: 'agente' }>, i: number, p: ChatPi4) => {
+    try {
+      const res = await fetch('/pcbqa/demo-pi4', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base: m.runId === ORIGINAL_PI4 ? null : m.runId, cambio: m.acciones[i].cambio, confirmado: true }),
+      });
+      const d = await res.json().catch(() => null) as { revision?: string; descripcion?: string; error?: string } | null;
+      if (!res.ok || !d?.revision) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
+      actualizarAccion(m.id, i, { estado: 'aplicada', detalle: `copia ${d.revision.slice(0, 8)}` });
+      setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: `Cambio aplicado en una copia de la Pi 4: ${d.revision!.slice(0, 8)}`,
+        detalle: `${d.descripcion ?? ''} DRC no ejecutado. El original no cambió; la placa a la vista es la copia nueva.`.trim() }]);
+      p.onRevision(d.revision);
       pulsar(0.6, 0.5);
     } catch (err) {
       actualizarAccion(m.id, i, { estado: 'error', detalle: err instanceof Error ? err.message : String(err) });
@@ -283,10 +332,10 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       return;
     }
     if (!proyecto || pensando) return;
-    const res = await fetch(`/api/chat?projectId=${encodeURIComponent(proyecto)}`, { method: 'DELETE' }).catch(() => null);
+    const res = await fetch(apiChat, { method: 'DELETE' }).catch(() => null);
     if (!res?.ok) return;
     setSesion(null);
-    setMensajes(run ? [{ ...avisoRevision(run), id: nuevoId() }, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'Conversación nueva', detalle: 'El agente abrirá otra sesión con el próximo mensaje.' }] : []);
+    setMensajes(run || esPi4 ? [{ ...(run ? avisoRevision(run) : avisoPi4(revPi4)), id: nuevoId() }, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'Conversación nueva', detalle: 'El agente abrirá otra sesión con el próximo mensaje.' }] : []);
   };
   const reaccionar = (id: string, r: Reaccion) => setLista((ms) => ms.map((m) => m.id !== id ? m
     : { ...m, reacciones: m.reacciones.includes(r) ? m.reacciones.filter((x) => x !== r) : [...m.reacciones, r] }));
@@ -308,7 +357,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       <header className="chat__head">
         <div>
           <span className="eyebrow">Contexto</span>
-          <h2 id="chat-titulo">Chat de la revisión</h2>
+          <h2 id="chat-titulo">{esPi4 && !esPc ? 'Chat · Raspberry Pi 4' : 'Chat de la revisión'}</h2>
         </div>
         {esPc
           ? <span className={`chat__estado${disponible ? ' is-on' : ''}`} title={pc.estado === 'conectado' ? `Claude Code en ${pc.info.equipo} · ${pc.info.carpeta}${sesionPc ? ` · retoma en la terminal: claude --resume ${sesionPc.id}` : ''}` : 'Sin conexión con el puente'}><i />Mi PC{sesionPc ? ` · ${sesionPc.id.slice(0, 8)}` : ''}</span>
@@ -347,7 +396,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       {fijados.length > 0 && <div className="chat__fijados"><IconoFijar /><span>{fijados.length} {fijados.length === 1 ? 'mensaje fijado' : 'mensajes fijados'}</span></div>}
 
       <ol className="chat__hilo" ref={hilo} aria-live="polite">
-        {lista.length === 0 && <li className="chat__vacio chat__vacio--hilo">{esPc ? 'Pide un cambio y Claude Code lo hará en tu Mac.' : 'Elige una revisión para empezar el hilo.'}</li>}
+        {lista.length === 0 && <li className="chat__vacio chat__vacio--hilo">{esPc ? 'Pide un cambio y Claude Code lo hará en tu Mac.' : 'Elige una revisión o abre la Raspberry Pi 4 para empezar el hilo.'}</li>}
         {lista.map((m) => {
           const f = m.tipo === 'documento' ? m.hallazgo : null;
           const deEstaRevision = m.tipo === 'documento' && m.runId === run?.runId;
@@ -373,7 +422,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
                   <b>{a.descripcion}</b>
                   {a.motivo && <p>{a.motivo}</p>}
                   {a.estado === 'propuesta' && <button type="button" className="dx-chip-btn dx-chip-btn--fuerte" onClick={() => aplicar(m, i)}>Aplicar en una copia<IconoFlecha /></button>}
-                  {a.estado === 'aplicando' && <span className="accion__estado" aria-busy="true">Editando la copia y corriendo el DRC…</span>}
+                  {a.estado === 'aplicando' && <span className="accion__estado" aria-busy="true">{esPi4 ? 'Editando una copia de la Pi 4…' : 'Editando la copia y corriendo el DRC…'}</span>}
                   {a.estado === 'aplicada' && <span className="accion__estado is-ok">Aplicado · {a.detalle}</span>}
                   {a.estado === 'error' && <>
                     <span className="accion__estado is-bad" role="alert">No se aplicó: {a.detalle} La propuesta sigue pendiente.</span>
@@ -411,10 +460,11 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       <form className="chat__composer" onSubmit={enviar}>
         <label className="sr-only" htmlFor="chat-texto">Mensaje para el agente</label>
         <textarea id="chat-texto" rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclas}
-          placeholder={esPc ? (disponible ? 'Pide un cambio a Claude Code en tu Mac…' : 'Conecta el puente para hablar con tu Mac') : !run ? 'Sin revisión activa' : run.isSampleData ? 'Elige una revisión real para hablar con el agente' : 'Pide un análisis o un cambio en la placa…'} disabled={!disponible || pensando} />
+          placeholder={esPc ? (disponible ? 'Pide un cambio a Claude Code en tu Mac…' : 'Conecta el puente para hablar con tu Mac') : esPi4 ? 'Pide un cambio en la Pi 4: «mueve J14 3 mm a la izquierda»…' : !run ? 'Sin revisión activa' : run.isSampleData ? 'Elige una revisión real para hablar con el agente' : 'Pide un análisis o un cambio en la placa…'} disabled={!disponible || pensando} />
         <button type="submit" className="chat__enviar" disabled={!texto.trim() || !disponible || pensando} aria-label="Enviar al agente"><IconoEnviar /></button>
         <p className="chat__pie">{esPc
           ? <>Enter envía · Claude Code edita y corre comandos en {pc.estado === 'conectado' ? pc.info.carpeta : 'tu Mac'} · pide confirmación antes de push, deploy o borrar{sesionPc ? <> · en la terminal: <span className="mono">claude --resume {sesionPc.id.slice(0, 8)}…</span></> : null}</>
+          : esPi4 ? 'Enter envía · cada mensaje invoca /knowledge-drc · los cambios solo se aplican si los apruebas, en una copia nueva de la Pi 4 · DRC no ejecutado'
           : 'Enter envía · cada mensaje invoca /knowledge-drc en la sesión del proyecto · los cambios solo se aplican si los apruebas, en una copia'}</p>
       </form>
     </section>

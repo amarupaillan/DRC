@@ -113,6 +113,16 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [findingId, setFindingId] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
   const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'pi4' | 'archivo'>(abrirPi4 ? 'pi4' : null);
+  // Revisión de la Pi 4 a la vista: llega en la URL y cambia cuando el chat aplica un cambio aprobado en una copia.
+  const [pi4Rev, setPi4Rev] = useState<string | undefined>(pi4Revision);
+  const verRevisionPi4 = useCallback((revision: string) => {
+    setPi4Rev(revision);
+    const url = new URL(location.href);
+    url.searchParams.set('placa', 'pi4');
+    url.searchParams.set('pi4Revision', revision);
+    url.searchParams.delete('revision');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }, []);
   const vistaRaspberry = vistaLibre !== null;
   const referenciaRaspberry = vistaLibre === 'pi4' ? 'pi4' : vistaLibre === 'raspberry' ? 'cm4io' : null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
@@ -471,7 +481,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
         </div>
 
         <section className={`dx-escenario${referenciaRaspberry === 'pi4' ? ' dx-escenario--pi4' : ''}`} aria-label="Placa" data-spotlight>
-          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} revision={referenciaRaspberry === 'pi4' ? pi4Revision : undefined} {...vista2D} {...vista3D} /></div>
+          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} revision={referenciaRaspberry === 'pi4' ? pi4Rev : undefined} {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)
@@ -501,7 +511,9 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
       <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
-          <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
+          <ChatContexto key={run?.projectId ?? (vistaLibre === 'pi4' ? 'raspberry-pi4' : 'sin-proyecto')} run={run}
+            pi4={vistaLibre === 'pi4' ? { revision: pi4Rev ?? null, onRevision: verRevisionPi4 } : null}
+            seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
             onVerEnPlaca={(id) => { seleccionarHallazgo(id); abrir(null); }} onIrPropuesta={(id) => { seleccionarHallazgo(id); abrir('propuesta'); }}
             ficha={ficha} onIrContexto={() => abrir('contexto')} onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
         </div>

@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { construirInventario } from '../../plataforma/src/kicad/inventario';
+import { aplicarCambio, describirCambio, type Cambio } from '@/huecos/edicion/cambios';
 import { referenciaKiCad } from '@/server/kicad/referencias';
 import { stateDir } from '@/server/state';
 
@@ -33,6 +35,59 @@ export function archivoPi4(revision?: string | null): string {
 
 export const leerPi4 = (revision?: string | null) => readFileSync(archivoPi4(revision), 'utf8');
 
+/** Escribe una copia nueva, nombrada por su sha256. Escritura atómica; si ya existía, queda igual. */
+function guardarCopia(texto: string): string {
+  const revision = createHash('sha256').update(texto).digest('hex');
+  const destino = archivoPi4(revision);
+  mkdirSync(path.dirname(destino), { recursive: true });
+  const temporal = path.join(path.dirname(destino), `${randomUUID()}.tmp`);
+  try {
+    writeFileSync(temporal, texto, { flag: 'wx' });
+    renameSync(temporal, destino);
+  } finally {
+    rmSync(temporal, { force: true });
+  }
+  return revision;
+}
+
+/**
+ * Aplica un cambio del catálogo de Manos (hueco 4) sobre la revisión `base` de la Pi 4 (o el original)
+ * y guarda el resultado como revisión nueva. Lo usa el chat cuando una persona aprueba una propuesta.
+ * El DRC no se ejecuta: el boardview 1.4 no trae Edge.Cuts y KiCad no puede juzgarlo como placa completa.
+ */
+export function editarPi4(base: string | null, cambio: Cambio) {
+  const original = leerPi4(base);
+  const r = aplicarCambio(original, cambio);
+  if (r.texto === original) throw new Error('El cambio no modifica la placa: la copia sería idéntica a la base.');
+  return { revision: guardarCopia(r.texto), base, descripcion: r.descripcion.replace(/: lo dice el DRC\./, '.'), cambio: describirCambio(cambio), drc: 'not_executed' as const };
+}
+
+/** Paquete del chat para la Pi 4: piezas con su posición en la revisión pedida, armado por el servidor. */
+export function contextoPi4(revision: string | null) {
+  const texto = leerPi4(revision);
+  const { componentes } = construirInventario(texto);
+  const [x0, y0, x1, y1] = limitesPi4();
+  return {
+    texto,
+    contexto: {
+      placa: 'Raspberry Pi 4 Model B · rev. 1.4 (reconstrucción pública de dpetzel, boardview KiCad)',
+      revision: revision ?? 'original',
+      drc: 'not_executed: el boardview no trae Edge.Cuts; ningún cambio se juzga con KiCad aquí',
+      envolventeMm: { x0, y0, x1, y1 },
+      catalogo: [
+        'mover_huella { referencia, dxMm, dyMm } — desplazamiento relativo en mm (−50 a 50). Las pistas no siguen a la pieza.',
+        'quitar_huella { referencia } — quita la pieza y el cobre que quede suelto.',
+      ],
+      huellas: componentes.filter((c) => c.referencia).map((c) => ({
+        referencia: c.referencia as string, valor: c.valor, huella: c.huella, capa: c.capa,
+        x: Number(c.x.toFixed(3)), y: Number(c.y.toFixed(3)), giro: c.giro,
+        redes: [...new Set(c.pads.flatMap((p) => (p.red ? [p.red] : [])))].slice(0, 8),
+      })),
+      pistasImplicadas: [] as { uuid: string }[],
+    },
+  };
+}
+
 /**
  * Mueve una pieza de la Pi 4 en una copia nueva. El original no se toca; cada revisión parte
  * de la referencia y se nombra por su hash. El DRC no se ejecuta aquí.
@@ -50,15 +105,6 @@ export function moverPiezaPi4(ref: string, x: number, y: number) {
   const texto = bloques.map((actual) => actual === bloque
     ? actual.replace(posicion, (_todo, prefijo: string) => `${prefijo}${x} ${y}`)
     : actual).join('');
-  const revision = createHash('sha256').update(texto).digest('hex');
-  const destino = archivoPi4(revision);
-  mkdirSync(path.dirname(destino), { recursive: true });
-  const temporal = path.join(path.dirname(destino), `${randomUUID()}.tmp`);
-  try {
-    writeFileSync(temporal, texto, { flag: 'wx' });
-    renameSync(temporal, destino);
-  } finally {
-    rmSync(temporal, { force: true });
-  }
+  const revision = guardarCopia(texto);
   return { revision, ref, antes: { x: Number(at[2]), y: Number(at[3]) }, despues: { x, y }, drc: 'not_executed' as const };
 }
