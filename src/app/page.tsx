@@ -107,7 +107,7 @@ export default async function Marco() {
                       <th scope="row" className="name mono">{r.runId}</th>
                       <td className="mono">{r.revisionId}</td>
                       <td className="mono">{r.checkType}</td>
-                      <td><ResultadoCorrida result={r.result} /></td>
+                      <td><ResultadoCorrida result={r.result} findings={r.findings} /></td>
                       <td className="mono">{r.result === 'findings' || r.result === 'no_findings' ? r.findings.length : '—'}</td>
                       <td className="mono dim">{r.engine.name} {r.engine.version}</td>
                       <td className="dim">{r.toolError?.message ?? r.notExecutedReason ?? ''}</td>

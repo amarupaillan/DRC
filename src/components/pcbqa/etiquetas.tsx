@@ -3,6 +3,7 @@
  * (forma + color + texto); se replican acá porque el marco no exporta `Etiqueta`. Pedido a Base.
  */
 import type { PcbQaComparison, PcbQaFinding } from '@/contracts/pcbqa';
+import { severidadMotor } from './severidad-motor';
 
 type Tono = 'ok' | 'warn' | 'bad' | 'neutral' | 'accent';
 type Forma = 'lleno' | 'medio' | 'hueco' | 'rombo' | 'triangulo' | 'raya';
@@ -36,9 +37,11 @@ export function Etiqueta({ tono, forma, texto, title }: { tono: Tono; forma: For
 
 export const EtiquetaEjemplo = () => <Etiqueta tono="warn" forma="medio" texto="EJEMPLO" title="Dato escrito a mano: ningún motor lo produjo (isSampleData)" />;
 
-export function Severidad({ f }: { f: Pick<PcbQaFinding, 'severity' | 'excluded'> }) {
-  if (f.excluded) return <Etiqueta tono="neutral" forma="raya" texto="EXCLUIDO" title="El reporte lo trae como excluido. No cuenta como corregido." />;
-  return f.severity === 'error' ? <Etiqueta tono="bad" forma="rombo" texto="ERROR" /> : <Etiqueta tono="warn" forma="triangulo" texto="AVISO" />;
+export function Severidad({ f }: { f: Pick<PcbQaFinding, 'engineSeverity' | 'excluded'> }) {
+  const severity = severidadMotor(f);
+  if (severity === 'exclusion') return <Etiqueta tono="neutral" forma="raya" texto="EXCLUIDO" title="El reporte lo trae como excluido. No cuenta como corregido." />;
+  if (severity === 'unknown') return <Etiqueta tono="warn" forma="hueco" texto="SEVERIDAD NO RECONOCIDA" title={f.engineSeverity} />;
+  return severity === 'error' ? <Etiqueta tono="bad" forma="rombo" texto="ERROR" /> : <Etiqueta tono="warn" forma="triangulo" texto="AVISO" />;
 }
 
 const COMPARACION: Record<PcbQaComparison['items'][number]['status'], [Tono, Forma, string]> = {

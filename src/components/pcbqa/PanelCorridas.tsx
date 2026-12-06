@@ -21,6 +21,8 @@ import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida }
 import { mensajeDescartar } from './borradores';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
+import { ResultadoCorrida } from '@/marco/marcas';
+import { contarSeveridades, severidadMotor } from './severidad-motor';
 import { IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaArchivo3D } from './VistaArchivo3D';
@@ -44,13 +46,6 @@ import './biblioteca.css';
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
 type Hoja = 'simplificar' | 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo' | 'testear' | 'modificar';
-
-const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
-  no_findings: { estado: 'Sin entradas', clase: 'ok' },
-  findings: { estado: 'Con hallazgos', clase: 'bad' },
-  tool_error: { estado: 'Error del motor', clase: 'bad' },
-  not_executed: { estado: 'No ejecutada', clase: 'idle' },
-};
 
 const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: ReactNode }> = {
   testear: { nombre: 'Testear', ayuda: 'Define qué comprobar y ejecuta las pruebas disponibles sobre esta revisión. El motor decide el resultado.', hash: '#testear', icono: <IconoDetalles /> },
@@ -314,8 +309,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const run = vistaRaspberry || !fuente ? null : fuente.runs.find((r) => r.runId === runId) ?? null;
   const proyectoArchivado = !!run && !!biblioteca?.some(p => p.projectId === run.projectId && p.archivado);
   const selected = run?.findings.find((f) => f.findingId === findingId) ?? null;
-  const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
-  const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
+  const errors = run?.findings.filter((f) => severidadMotor(f) === 'error') ?? [];
+  const warnings = run?.findings.filter((f) => severidadMotor(f) === 'warning') ?? [];
   const cad = fuenteCad(fuente?.origen ?? null, run);
   const real = cad.tipo === 'servidor' ? cad.runId : null;
   const refInventario = referenciaRaspberry
@@ -352,12 +347,12 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const { planes } = usePlanes(run);
   const arreglables = planes?.generales.reduce((s, g) => s + g.arreglables, 0) ?? 0;
   const modo3d = modoPlaca === '3d' && !!board;
-  const drc = run ? RESULTADO[run.result] : null;
+  const conteos = contarSeveridades(run?.findings ?? []);
 
   // Una frase que responde «¿qué pasó y qué hago ahora?» sin conocer el sistema.
   const frase = !run ? '' : selected
     ? 'Revisa dónde está en la placa y prepara una propuesta.'
-    : run.result === 'findings' ? `KiCad encontró ${plural(errors.length, 'error', 'errores')} y ${plural(warnings.length, 'aviso', 'avisos')}. Elige uno para ver dónde está.`
+    : run.result === 'findings' ? `KiCad encontró ${plural(errors.length, 'error', 'errores')} y ${plural(warnings.length, 'aviso', 'avisos')} y ${conteos.exclusiones} excluidos${conteos.desconocidos ? `, ${conteos.desconocidos} de severidad desconocida` : ''}. Elige uno para ver dónde está.`
     : run.result === 'no_findings' ? 'KiCad terminó y el reporte no trae entradas. Eso no confirma que la placa funcione.'
     : run.result === 'tool_error' ? `El motor no terminó${run.toolError ? `: ${run.toolError.message}` : ''}. No cuenta como aprobado.`
     : `La prueba no se ejecutó${run.notExecutedReason ? `: ${run.notExecutedReason}` : ''}.`;
@@ -429,18 +424,19 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
             <button type="button" className="dx-btn dx-btn--primary" onClick={() => abrir('subir')}><span className="dx-btn__label">Subir placa</span><span className="dx-btn__icon"><IconoFlecha /></span></button>
           </section>}
 
-          {run && drc && <>
+          {run && <>
             <section className="dx-card dx-resumen" aria-labelledby="resumen-titulo">
               <span className="eyebrow">{run.projectId} · revisión {run.revisionId}{info?.metricas?.areaMm2 != null ? ` · ${info.metricas.areaMm2} mm²` : ''}</span>
               {proyectoArchivado && <span className="status-mark status-mark--idle"><i />Proyecto archivado · enlace conservado</span>}
               <h1 id="resumen-titulo">{run.revisionLabel || run.projectId}</h1>
-              <span className={`status-mark status-mark--${drc.clase} dx-resumen__estado`}><i />{drc.estado}</span>
+              <ResultadoCorrida result={run.result} findings={run.findings} />
               <p className="dx-resumen__frase">{frase}</p>
               <div className="library-task-links"><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('testear')}><span className="dx-btn__label">Testear esta PCB</span></button><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('modificar')}><span className="dx-btn__label">Pedir un cambio</span></button>{real&&<Link className="dx-btn dx-btn--glass dx-btn--sm" href={`/pcbqa/encaje?runId=${encodeURIComponent(run.runId)}`} onClick={e=>{if(!puedeDescartar())e.preventDefault();}}><span className="dx-btn__label">Medir encaje</span></Link>}</div>
               {info?.origen && <p className="dx-resumen__origen">Creada en una copia: {info.origen.descripcion}</p>}
               <dl className="dx-cifras">
                 <div className={errors.length ? 'is-bad' : ''}><dt>Errores</dt><dd className="mono"><Cifra valor={errors.length} /></dd></div>
                 <div className={warnings.length ? 'is-warn' : ''}><dt>Avisos</dt><dd className="mono"><Cifra valor={warnings.length} /></dd></div>
+                <div><dt>Excluidos</dt><dd className="mono"><Cifra valor={conteos.exclusiones} /></dd></div>
                 <div><dt>En la placa</dt><dd className="mono"><Cifra valor={run.findings.filter((f) => f.location).length} /><small>/{run.findings.length}</small></dd></div>
               </dl>
               <div className="dx-progreso" aria-label={`Paso ${paso} de 4: ${PASOS[paso - 1]}`}>

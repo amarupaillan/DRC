@@ -32,7 +32,7 @@ export function DetalleCorrida({ run, hallazgo, onHallazgo }: { run: PcbQaRun; h
       <section className="area" aria-labelledby="t-corrida">
         <div className="area__head">
           <h2 className="area__title" id="t-corrida">Corrida <span className="mono">{run.runId}</span></h2>
-          <ResultadoCorrida result={run.result} />
+          <ResultadoCorrida result={run.result} findings={run.findings} />
           {run.isSampleData && <EtiquetaEjemplo />}
           <span className="area__count mono">{run.contractVersion}</span>
         </div>

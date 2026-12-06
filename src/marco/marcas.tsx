@@ -1,5 +1,5 @@
 import type { HuecoEstadoTipo } from '@/contracts/huecos';
-import type { PcbQaResult } from '@/contracts/pcbqa';
+import type { PcbQaFinding, PcbQaResult } from '@/contracts/pcbqa';
 
 type Tono = 'ok' | 'warn' | 'bad' | 'neutral';
 type Forma = 'lleno' | 'medio' | 'hueco' | 'rombo' | 'triangulo';
@@ -41,7 +41,7 @@ const HUECO: Record<HuecoEstadoTipo, [Tono, Forma, string]> = {
 /** `no_findings` dice «sin hallazgos», nunca «aprobado» (RU-2). */
 const RESULTADO: Record<PcbQaResult, [Tono, Forma, string]> = {
   no_findings: ['ok', 'lleno', 'SIN HALLAZGOS'],
-  findings: ['bad', 'rombo', 'HALLAZGOS'],
+  findings: ['warn', 'triangulo', 'HALLAZGOS · REVISAR SEVERIDAD'],
   tool_error: ['warn', 'triangulo', 'ERROR DE MOTOR'],
   not_executed: ['neutral', 'hueco', 'NO EJECUTADA'],
 };
@@ -51,7 +51,15 @@ export function EstadoHueco({ tipo }: { tipo: HuecoEstadoTipo }) {
   return <Etiqueta tono={tono} forma={forma} texto={texto} />;
 }
 
-export function ResultadoCorrida({ result }: { result: PcbQaResult }) {
+export function ResultadoCorrida({ result, findings }: { result: PcbQaResult; findings?: readonly PcbQaFinding[] }) {
+  if (result === 'findings' && findings) {
+    const excluido = (f: PcbQaFinding) => f.excluded || f.engineSeverity.toLowerCase() === 'exclusion';
+    const errores = findings.filter(f => !excluido(f) && f.engineSeverity.toLowerCase() === 'error').length;
+    const avisos = findings.filter(f => !excluido(f) && f.engineSeverity.toLowerCase() === 'warning').length;
+    const excluidos = findings.filter(excluido).length;
+    const desconocidos = findings.length - errores - avisos - excluidos;
+    return <Etiqueta tono={errores ? 'bad' : 'warn'} forma={errores ? 'rombo' : 'triangulo'} texto={`${errores} ERRORES · ${avisos} AVISOS · ${excluidos} EXCLUIDOS${desconocidos ? ` · ${desconocidos} SIN SEVERIDAD RECONOCIDA` : ''}`} />;
+  }
   const [tono, forma, texto] = RESULTADO[result];
   return <Etiqueta tono={tono} forma={forma} texto={texto} />;
 }

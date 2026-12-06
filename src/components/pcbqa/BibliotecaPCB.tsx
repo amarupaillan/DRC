@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { PcbQaRun } from '@/contracts/pcbqa';
 import { EspacioPCB } from './EspacioPCB';
 import { IconoFlecha } from './iconos';
+import { ResultadoCorrida } from '@/marco/marcas';
 
 const Proyecto = z.object({
   projectId: z.string(), archivado: z.boolean(), archivadoEn: z.string().nullable(),
@@ -21,16 +22,11 @@ type Biblioteca = z.infer<typeof Biblioteca>;
 type EstadoArchivo = 'activos' | 'archivados' | 'todos';
 type Tipo = 'todos' | 'reales' | 'ejemplos' | 'ensayos';
 
-const RESULTADOS: Record<PcbQaRun['result'], { texto: string; clase: string }> = {
-  no_findings: { texto: 'Sin entradas', clase: 'ok' }, findings: { texto: 'Con hallazgos', clase: 'bad' },
-  tool_error: { texto: 'Error del motor', clase: 'bad' }, not_executed: { texto: 'No ejecutada', clase: 'idle' },
-};
 const fecha = (valor: string) => new Date(valor).toLocaleString('es-CL', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const enlace = (run: PcbQaRun, hash = '') => `/pcbqa?revision=${encodeURIComponent(run.runId)}${hash}`;
 
 function EstadoCorrida({ run }: { run: PcbQaRun }) {
-  const resultado = RESULTADOS[run.result];
-  return <span className={`status-mark status-mark--${resultado.clase}`}><i />{resultado.texto}</span>;
+  return <ResultadoCorrida result={run.result} findings={run.findings} />;
 }
 
 function Cobertura({ run }: { run: PcbQaRun }) {

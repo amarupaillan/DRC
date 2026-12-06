@@ -51,7 +51,7 @@ export function TablaCorridas({ runs, seleccion, onSeleccion, origen }: {
                     <span className="cell-sub dim">{r.checkType} {r.isSampleData && <EtiquetaEjemplo />}</span>
                   </th>
                   <td className="mono">{r.revisionId}</td>
-                  <td><ResultadoCorrida result={r.result} /></td>
+                  <td><ResultadoCorrida result={r.result} findings={r.findings} /></td>
                   <td className="mono pq-r">{cuentaHallazgos(r)}</td>
                 </tr>
               ))}
