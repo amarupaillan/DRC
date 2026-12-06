@@ -1,0 +1,255 @@
+{
+  "schema": "pcbfi.simresult.v1",
+  "model": "demo-led sin θJA declarado",
+  "level": "simulation_model",
+  "notAGuarantee": true,
+  "formula": "I = max(0, (Vs − Vf)/R); LED como fuente de tensión ideal Vf; sin resistencia dinámica ni dependencia I–V real",
+  "assumptions": [
+    "I = max(0, (Vs − Vf)/R); LED como fuente de tensión ideal Vf; sin resistencia dinámica ni dependencia I–V real",
+    "Variaciones de parámetros independientes entre sí (sin correlación declarada).",
+    "Coeficientes de temperatura lineales si se declaran; si no, el parámetro no varía con T.",
+    "Temperatura ambiente entre -10.0 y 50.0 °C (referencia 25.0 °C)."
+  ],
+  "parameters": {
+    "Vs": {
+      "nominal": 3.3,
+      "min": 3.135,
+      "max": 3.465,
+      "source": "valor de la fixture demo-led; sin hoja de datos en el repo",
+      "sourceLevel": "fixture"
+    },
+    "R": {
+      "nominal": 100.0,
+      "min": 99.0,
+      "max": 101.0,
+      "source": "valor del campo Value de R1 (100) y tolerancia de fixture",
+      "sourceLevel": "fixture"
+    },
+    "Vf": {
+      "nominal": 2.0,
+      "min": 1.8,
+      "max": 2.2,
+      "source": "valor de la fixture demo-led; sin hoja de datos en el repo",
+      "sourceLevel": "fixture"
+    }
+  },
+  "sourceLevels": [
+    "fixture"
+  ],
+  "sourceWarning": "Hay parámetros de nivel fixture: el resultado ejercita el modelo y no respalda una decisión de diseño hasta tener dato de fabricante o medición.",
+  "nominal": {
+    "I": 0.012999999999999998,
+    "P_R": 0.016899999999999995,
+    "P_LED": 0.025999999999999995,
+    "V_R": 1.2999999999999998
+  },
+  "corners": {
+    "count": 16,
+    "variedParameters": [
+      "Vs",
+      "R",
+      "Vf"
+    ],
+    "extremes": {
+      "I": {
+        "min": 0.009234339892842149,
+        "minAt": {
+          "Vs": "min",
+          "R": "max",
+          "Vf": "max",
+          "T": 50.0
+        },
+        "max": 0.01687725220088491,
+        "maxAt": {
+          "Vs": "max",
+          "R": "min",
+          "Vf": "min",
+          "T": -10.0
+        }
+      },
+      "P_R": {
+        "min": 0.008634107799807406,
+        "minAt": {
+          "Vs": "min",
+          "R": "max",
+          "Vf": "max",
+          "T": 50.0
+        },
+        "max": 0.028100624914473373,
+        "maxAt": {
+          "Vs": "max",
+          "R": "min",
+          "Vf": "min",
+          "T": -10.0
+        }
+      },
+      "P_LED": {
+        "min": 0.020315547764252727,
+        "minAt": {
+          "Vs": "min",
+          "R": "max",
+          "Vf": "max",
+          "T": 50.0
+        },
+        "max": 0.030379053961592843,
+        "maxAt": {
+          "Vs": "max",
+          "R": "min",
+          "Vf": "min",
+          "T": -10.0
+        }
+      },
+      "V_R": {
+        "min": 0.9349999999999995,
+        "minAt": {
+          "Vs": "min",
+          "R": "min",
+          "Vf": "max",
+          "T": -10.0
+        },
+        "max": 1.665,
+        "maxAt": {
+          "Vs": "max",
+          "R": "max",
+          "Vf": "min",
+          "T": -10.0
+        }
+      }
+    },
+    "method": "evaluación de todas las combinaciones de extremos × {Tmin, Tmax}"
+  },
+  "specChecks": [
+    {
+      "output": "I",
+      "limitMin": 0.005,
+      "limitMax": 0.02,
+      "source": "intención de diseño de la fixture: 5 a 20 mA",
+      "worstMin": 0.009234339892842149,
+      "worstMax": 0.01687725220088491,
+      "status": "within_limits_in_model",
+      "marginMin": 0.0042343398928421485,
+      "marginMax": 0.0031227477991150887
+    },
+    {
+      "output": "P_R",
+      "limitMin": null,
+      "limitMax": 0.1,
+      "source": "potencia nominal declarada por la fixture para R1",
+      "worstMin": 0.008634107799807406,
+      "worstMax": 0.028100624914473373,
+      "status": "within_limits_in_model",
+      "marginMin": null,
+      "marginMax": 0.07189937508552663
+    }
+  ],
+  "sweep": {
+    "param": "Vs",
+    "rows": [
+      {
+        "value": 3.0,
+        "I": 0.01,
+        "P_R": 0.01,
+        "P_LED": 0.02,
+        "V_R": 1.0
+      },
+      {
+        "value": 3.135,
+        "I": 0.011349999999999997,
+        "P_R": 0.012882249999999993,
+        "P_LED": 0.022699999999999994,
+        "V_R": 1.1349999999999998
+      },
+      {
+        "value": 3.3,
+        "I": 0.012999999999999998,
+        "P_R": 0.016899999999999995,
+        "P_LED": 0.025999999999999995,
+        "V_R": 1.2999999999999998
+      },
+      {
+        "value": 3.465,
+        "I": 0.014649999999999998,
+        "P_R": 0.021462249999999992,
+        "P_LED": 0.029299999999999996,
+        "V_R": 1.4649999999999999
+      },
+      {
+        "value": 3.6,
+        "I": 0.016,
+        "P_R": 0.025599999999999998,
+        "P_LED": 0.032,
+        "V_R": 1.6
+      }
+    ],
+    "atTemperatureC": 25.0,
+    "otherParams": "nominal"
+  },
+  "monteCarlo": {
+    "samples": 20000,
+    "seed": 20261206,
+    "distribution": "uniform",
+    "stats": {
+      "I": {
+        "mean": 0.013013219638819917,
+        "stdev": 0.0014999754908604588,
+        "min": 0.00935320024887243,
+        "max": 0.01674829330402778,
+        "p0_135": 0.009550835364945111,
+        "p50": 0.013022119850021514,
+        "p99_865": 0.016506074153129772
+      },
+      "P_R": {
+        "mean": 0.017148150531851626,
+        "stdev": 0.0039061396929893936,
+        "min": 0.008809044632836362,
+        "max": 0.02778221813578536,
+        "p0_135": 0.009138357571480104,
+        "p50": 0.016945588387198417,
+        "p99_865": 0.027137163270624532
+      },
+      "P_LED": {
+        "mean": 0.025899694839951547,
+        "stdev": 0.0020879648625001523,
+        "min": 0.020554464009271998,
+        "max": 0.030255672143715513,
+        "p0_135": 0.020879013176626594,
+        "p50": 0.025963868863382363,
+        "p99_865": 0.03002382445126178
+      },
+      "V_R": {
+        "mean": 1.3005169487167072,
+        "stdev": 0.14970205460465646,
+        "min": 0.9413566919103444,
+        "max": 1.662762552879846,
+        "p0_135": 0.9566569262917995,
+        "p50": 1.3011144263195735,
+        "p99_865": 1.6457549114888381
+      }
+    },
+    "fractionWithinSpecsInModel": 1.0,
+    "temperature": "uniforme entre Tmin y Tmax",
+    "cornerDisagreement": false,
+    "note": "Fracción dentro de límites según el modelo, no rendimiento de producción."
+  },
+  "thermal": {
+    "model": "Tj = Ta + P·θJA (resistencia térmica concentrada, régimen permanente)",
+    "result": "not_executed",
+    "notExecutedReason": "θJA no declarado con fuente (hoja de datos o medición); no se usa un valor típico"
+  },
+  "result": "executed",
+  "requiresBench": [
+    "Curva I–V real del LED y su variación con temperatura (el modelo usa Vf constante).",
+    "Medir las salidas en banco con instrumentos calibrados en las esquinas de temperatura declaradas.",
+    "Verificar las distribuciones reales de los componentes del lote (las tolerancias de catálogo no son la distribución).",
+    "Ensayo térmico (termopar o cámara) en el montaje real; θJA de hoja de datos no representa la placa.",
+    "Envejecimiento, humedad, vibración y EMC: no modelados; requieren laboratorio."
+  ],
+  "ngspiceCrossCheck": {
+    "result": "not_executed",
+    "notExecutedReason": "ngspice no está instalado"
+  },
+  "environmentInfo": {
+    "python": "3.9.6",
+    "platform": "macOS-27.2-arm64-arm-64bit"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcbfi.editplan.v1",
+  "description": "Plan de edición. Se aplica solo a una copia y solo con aprobación humana ligada a planHash.",
+  "type": "object",
+  "required": ["schema", "board", "reason", "cites", "operations", "requiresHumanApproval", "approval"],
+  "properties": {
+    "schema": {"const": "pcbfi.editplan.v1"},
+    "board": {
+      "type": "object", "required": ["name", "sha256"],
+      "properties": {"name": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    },
+    "reason": {"type": "string"},
+    "cites": {"type": "array", "items": {"type": "object"}},
+    "operations": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["op"],
+        "properties": {
+          "op": {"enum": ["set_track_width", "move_track", "move_footprint", "set_footprint_value"]},
+          "uuid": {"type": "string"}, "reference": {"type": "string"},
+          "width": {"type": "number", "minimum": 0}, "dx": {"type": "number"}, "dy": {"type": "number"},
+          "value": {"type": "string"}
+        }
+      }
+    },
+    "requiresHumanApproval": {"const": true},
+    "planHashToApprove": {"type": ["string", "null"]},
+    "approval": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object", "required": ["approvedBy", "approvedAt", "planHash"],
+          "properties": {
+            "approvedBy": {"type": "string", "minLength": 1},
+            "approvedAt": {"type": "string", "minLength": 1},
+            "planHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        }
+      ]
+    }
+  }
+}

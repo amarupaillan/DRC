@@ -1,0 +1,15 @@
+{
+  "comparable": false,
+  "reason": "run_not_completed",
+  "items": [
+    {
+      "fingerprint": "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de",
+      "ruleCode": "track_width",
+      "status": "not_comparable"
+    }
+  ],
+  "counts": {
+    "not_comparable": 1
+  },
+  "note": "Cambiar, relajar o excluir una regla nunca cuenta como mejora (RU-17)."
+}

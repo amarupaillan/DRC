@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+  (lib (name "Sonda")(type "KiCad")(uri "${KIPRJMOD}/Sonda.kicad_sym")(options "")(descr "")))

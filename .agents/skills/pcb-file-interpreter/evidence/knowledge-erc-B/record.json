@@ -1,0 +1,112 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "sch",
+      "erc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "erc.json",
+      "circuito.kicad_sch"
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 193.5
+  },
+  "inputs": [
+    {
+      "name": "circuito.kicad_sch",
+      "sha256": "f284f39288fc0c0cc8de14ddb153e857156ae3cf21737032c34951f2f425c722",
+      "bytes": 2299
+    },
+    {
+      "name": "circuito.kicad_pro",
+      "sha256": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+      "bytes": 25
+    },
+    {
+      "name": "Sonda.kicad_sym",
+      "sha256": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+      "bytes": 1082
+    },
+    {
+      "name": "sym-lib-table",
+      "sha256": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c",
+      "bytes": 122
+    }
+  ],
+  "report": {
+    "name": "erc.json",
+    "sha256": "443a76bd3206478972b89af9fc7f4e37ef661041015c52e3838b9e9a2cbce9c8",
+    "bytes": 1002
+  },
+  "stderr": "",
+  "result": "no_findings",
+  "toolError": null,
+  "checkType": "sch_erc",
+  "argvNote": "El ERC conserva el nombre del proyecto porque las instancias de símbolos dependen de él.",
+  "rulesHash": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+  "rulesHashNote": "ERC: sha256 del .kicad_pro (el contrato pcbqa.v1 aún no define rulesHash para sch_erc)",
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "circuito.kicad_sch",
+      "date": "2026-12-06T00:25:27",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/erc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sheets": [
+      {
+        "path": "/",
+        "uuidPath": "/b6f2c593-4082-550f-8add-6209d08f8c59",
+        "count": 0
+      }
+    ],
+    "findings": [],
+    "summary": {
+      "total": 0,
+      "excluded": 0,
+      "bySeverity": {},
+      "activeBySeverity": {},
+      "byRuleCode": {},
+      "bySection": {}
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Topes de reporte del ERC no medidos: un conteo alto puede estar truncado."
+    },
+    "kind": "erc"
+  },
+  "interpretationMissing": [],
+  "case": "knowledge-erc-B"
+}

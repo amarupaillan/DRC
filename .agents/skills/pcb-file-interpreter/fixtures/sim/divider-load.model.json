@@ -1,0 +1,56 @@
+{
+  "schema": "pcbfi.simmodel.v1",
+  "name": "divisor 10k/10k con barrido de carga",
+  "circuit": "voltage_divider",
+  "parameters": {
+    "Vin": {
+      "nominal": 5.0,
+      "tolerance": 0.0,
+      "unit": "V",
+      "source": "fuente ideal de fixture (tolerancia 0 declarada)",
+      "sourceLevel": "fixture"
+    },
+    "R1": {
+      "nominal": 10000,
+      "tolerance": 0.01,
+      "unit": "ohm",
+      "source": "valor de fixture",
+      "sourceLevel": "fixture"
+    },
+    "R2": {
+      "nominal": 10000,
+      "tolerance": 0.01,
+      "unit": "ohm",
+      "source": "valor de fixture",
+      "sourceLevel": "fixture"
+    }
+  },
+  "environment": {
+    "tempMinC": 25,
+    "tempMaxC": 25,
+    "tempRefC": 25,
+    "source": "temperatura fija: caso analítico de referencia"
+  },
+  "specs": {
+    "Vout": {
+      "min": 2.47,
+      "max": 2.53,
+      "source": "límite de fixture para el caso sin carga"
+    }
+  },
+  "sweep": {
+    "param": "RL",
+    "values": [
+      "open",
+      1000000,
+      100000,
+      10000,
+      1000
+    ]
+  },
+  "monteCarlo": {
+    "samples": 5000,
+    "seed": 7,
+    "distribution": "normal_3sigma_truncated"
+  }
+}

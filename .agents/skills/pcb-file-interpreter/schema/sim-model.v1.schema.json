@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcbfi.simmodel.v1",
+  "description": "Modelo de simulación declarado. Cada parámetro y cada límite lleva su fuente; no hay valores por defecto.",
+  "type": "object",
+  "required": [
+    "schema",
+    "name",
+    "circuit",
+    "parameters",
+    "environment"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "pcbfi.simmodel.v1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "circuit": {
+      "enum": [
+        "led_series_resistor",
+        "voltage_divider",
+        "rc_lowpass"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/param"
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "tempMinC",
+        "tempMaxC",
+        "tempRefC",
+        "source"
+      ],
+      "properties": {
+        "tempMinC": {
+          "type": "number"
+        },
+        "tempMaxC": {
+          "type": "number"
+        },
+        "tempRefC": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "specs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/limit"
+      }
+    },
+    "sweep": {
+      "type": "object",
+      "required": [
+        "param",
+        "values"
+      ],
+      "properties": {
+        "param": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "monteCarlo": {
+      "type": "object",
+      "required": [
+        "samples",
+        "seed",
+        "distribution"
+      ],
+      "properties": {
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "distribution": {
+          "enum": [
+            "uniform",
+            "normal_3sigma_truncated"
+          ]
+        }
+      }
+    },
+    "thermal": {
+      "type": "object",
+      "required": [
+        "powerOutput",
+        "thetaJA_CperW"
+      ],
+      "properties": {
+        "powerOutput": {
+          "type": "string"
+        },
+        "thetaJA_CperW": {
+          "$ref": "#/$defs/sourced"
+        },
+        "tjMaxC": {
+          "$ref": "#/$defs/sourced"
+        },
+        "derating": {
+          "type": "object",
+          "required": [
+            "ratedPowerW",
+            "fullPowerUpToC",
+            "zeroPowerAtC",
+            "source"
+          ],
+          "properties": {
+            "ratedPowerW": {
+              "type": "number"
+            },
+            "fullPowerUpToC": {
+              "type": "number"
+            },
+            "zeroPowerAtC": {
+              "type": "number"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "param": {
+      "type": "object",
+      "required": [
+        "source",
+        "unit",
+        "sourceLevel"
+      ],
+      "properties": {
+        "nominal": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.99
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "tempcoPpmPerC": {
+          "type": "number"
+        },
+        "tempcoAbsPerC": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceLevel": {
+          "enum": [
+            "normativo",
+            "fabricante",
+            "medido",
+            "heuristica",
+            "fixture"
+          ]
+        }
+      }
+    },
+    "limit": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sourced": {
+      "type": "object",
+      "required": [
+        "value",
+        "source"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

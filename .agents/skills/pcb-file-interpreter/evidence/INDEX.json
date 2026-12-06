@@ -1,0 +1,1167 @@
+{
+  "schema": "pcbfi.evidence.v1",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8"
+  },
+  "cases": {
+    "demo-led-A-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+          "bytes": 6325
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "track_width": 1
+      },
+      "parity": "checked",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de"
+      ]
+    },
+    "demo-led-B-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "cd4277b2084e5679737676574f01694b580f26181dc900915abaf17a111055a6",
+          "bytes": 6325
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "checked",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "demo-led-A-erc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "sch_erc",
+      "rulesHash": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+      "inputs": [
+        {
+          "name": "demo.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "demo.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": null,
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "lib_symbol_issues",
+        "footprint_link_issues",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "demo-led-B-erc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "sch_erc",
+      "rulesHash": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+      "inputs": [
+        {
+          "name": "demo.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "demo.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": null,
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "lib_symbol_issues",
+        "footprint_link_issues",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "demo-led-unconnected-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "8716fcfaf654090cd68bd89fc4496960bd7e162a80e12ef6e192410cd56d293b",
+          "bytes": 6199
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "unconnected_items": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "unconnected_items": 1
+      },
+      "parity": "checked",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "4fe49bd96035f7ae4432d97dd0814cf63382b9fb437ffff97171c288ad4d348f"
+      ]
+    },
+    "demo-led-parity-value-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "deb1ff2e0d9e7746a77235c898743fe4cc4176610291e8611dc60f3752c41f18",
+          "bytes": 6326
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "schematic_parity": 1
+      },
+      "bySeverity": {
+        "warning": 1
+      },
+      "byRuleCode": {
+        "footprint_symbol_mismatch": 1
+      },
+      "parity": "checked",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "94180f81df46564efed8cd29219fdd4a8905bc6bea0026afb43f241fac6df256"
+      ]
+    },
+    "demo-led-marker-exclusion-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+          "bytes": 6325
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "5011bfb4bb77ae084028815b913ccfa4dde07a4678f4ac7c63bea6923d4f9d56",
+          "bytes": 1311
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 1,
+      "excluded": 1,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "track_width": 1
+      },
+      "parity": "checked",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de"
+      ]
+    },
+    "demo-led-B-drc-no-parity": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "cd4277b2084e5679737676574f01694b580f26181dc900915abaf17a111055a6",
+          "bytes": 6325
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        },
+        {
+          "name": "board.kicad_sch",
+          "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+          "bytes": 2524
+        },
+        {
+          "name": "led.kicad_sch",
+          "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+          "bytes": 3881
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "demo-led-v10-A-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "9b57476e644b1a0331bd39ee8fc337d842a407a29eceb6312aa0b05d4e95c0a1",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "86f894c4ed3ef73334e6511a2aab5c168ca0a508cf836e47173a8fa44e7cb120",
+          "bytes": 9195
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+          "bytes": 1089
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "track_width": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de"
+      ]
+    },
+    "legacy-v5-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": null,
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "f2728dabdf73432ec9d986c04d392616fe27e8e1651f437cca632b3bd422462b",
+          "bytes": 1646
+        }
+      ],
+      "total": 2,
+      "excluded": 0,
+      "bySection": {
+        "violations": 2
+      },
+      "bySeverity": {
+        "warning": 2
+      },
+      "byRuleCode": {
+        "lib_footprint_issues": 1,
+        "track_dangling": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "484ac1b9900889b1b3d45030253991b5b4a1753f2b781d2e2efda0b874969998",
+        "d6967ac26838e9c0cadb35fb33b85fa2770490d4f4d246a06b72fcc82ead0d8f"
+      ]
+    },
+    "knowledge-rule-A-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "a9d93d57610bce1a0f7d82e567f4766bcdb58209052db22e1bc0814548b4f4ea",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "1315ea95b01f0450d78897dfc08b4e0e4e922d0795207031b18db198fb2b34ce",
+          "bytes": 150
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "clearance": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "67c74f398322ba101de4e9c1e2971cc945680584cdacdeb52409c8a612ee7869"
+      ]
+    },
+    "knowledge-rule-B-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "a9d93d57610bce1a0f7d82e567f4766bcdb58209052db22e1bc0814548b4f4ea",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "f52f2ca45e65969a4f3dc89ee9761d4b52b654c4a5238cd4133340b9bb360fe4",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "1315ea95b01f0450d78897dfc08b4e0e4e922d0795207031b18db198fb2b34ce",
+          "bytes": 150
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "knowledge-class-A-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "c8e927c8235e5b4cf8320a146a9481c25e91d095df0933a9ab663d38d96ce9c9",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_pro",
+          "sha256": "5f31d23ae21dad56a70cd77f539198fd77c4588201ac45e0cfd1379f191b2951",
+          "bytes": 372
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "clearance": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "67c74f398322ba101de4e9c1e2971cc945680584cdacdeb52409c8a612ee7869"
+      ]
+    },
+    "knowledge-exclusion-A-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "ee1edac3c633e2bfa0b43c80367570a4b64d5040f2e184bdaf42a71e3660b834",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "3aa1701170365ff499ecf6f3c194be06f28e01c55ac43adee1f297d5b6748dc1",
+          "bytes": 173
+        }
+      ],
+      "total": 1,
+      "excluded": 1,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "clearance": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "67c74f398322ba101de4e9c1e2971cc945680584cdacdeb52409c8a612ee7869"
+      ]
+    },
+    "knowledge-norules-A-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": null,
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "knowledge-erc-A": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "sch_erc",
+      "rulesHash": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+      "inputs": [
+        {
+          "name": "circuito.kicad_sch",
+          "sha256": "e4e681c6a708652f49257852180309aa05df12e2de8c88aaae97592745c474f7",
+          "bytes": 2297
+        },
+        {
+          "name": "circuito.kicad_pro",
+          "sha256": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "bytes": 25
+        },
+        {
+          "name": "Sonda.kicad_sym",
+          "sha256": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "bytes": 1082
+        },
+        {
+          "name": "sym-lib-table",
+          "sha256": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c",
+          "bytes": 122
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "pin_to_pin": 1
+      },
+      "parity": null,
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "e84f6e8998a95c380d6039c6ca7fe0873437b43b63ec4eff1129d9aa207cb5b9"
+      ]
+    },
+    "knowledge-erc-B": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "sch_erc",
+      "rulesHash": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+      "inputs": [
+        {
+          "name": "circuito.kicad_sch",
+          "sha256": "f284f39288fc0c0cc8de14ddb153e857156ae3cf21737032c34951f2f425c722",
+          "bytes": 2299
+        },
+        {
+          "name": "circuito.kicad_pro",
+          "sha256": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "bytes": 25
+        },
+        {
+          "name": "Sonda.kicad_sym",
+          "sha256": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "bytes": 1082
+        },
+        {
+          "name": "sym-lib-table",
+          "sha256": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c",
+          "bytes": 122
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": null,
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "knowledge-erc-sin-cable": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "sch_erc",
+      "rulesHash": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+      "inputs": [
+        {
+          "name": "circuito.kicad_sch",
+          "sha256": "e49298d8f5f56e996b8067a196d5c4c1ecd1589defc1b281b48e08d387b8279b",
+          "bytes": 2172
+        },
+        {
+          "name": "circuito.kicad_pro",
+          "sha256": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "bytes": 25
+        },
+        {
+          "name": "Sonda.kicad_sym",
+          "sha256": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "bytes": 1082
+        },
+        {
+          "name": "sym-lib-table",
+          "sha256": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c",
+          "bytes": 122
+        }
+      ],
+      "total": 3,
+      "excluded": 0,
+      "bySection": {
+        "violations": 3
+      },
+      "bySeverity": {
+        "error": 3
+      },
+      "byRuleCode": {
+        "pin_not_connected": 2,
+        "pin_not_driven": 1
+      },
+      "parity": null,
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "268f086f3bb3a2e495b50ea0fdc92e3b30ac44a9f28fd2d2e926255b8764ed46",
+        "312358c1481c67d4660f07784b311884aefb3afa88202ddbb6bd72eedc138d73",
+        "bd34eb9d9bb2b61b40732e10dc40005f33f8d65c7c3c9649de8dca49152dc2ec"
+      ]
+    },
+    "same-name-last-0.3-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "992de8f735b6ae787d783c47a59f2bef4309d4c2e592e50f681885d0f224f2a2",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "8fd1f514238f36b28e38dfa92f184e344208c962a57a66ec85390de59b8df340",
+          "bytes": 248
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "same-name-last-0.8-drc": {
+      "result": "findings",
+      "toolError": null,
+      "exitCode": 5,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "42bb6c9d795351cd81012b0eaf228660ca53855374deb8671f76699036636ecc",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "bbcd6d03b847634633de1bacf5ba92f544495bccbbe944a1d3d6493651df390b",
+          "bytes": 248
+        }
+      ],
+      "total": 1,
+      "excluded": 0,
+      "bySection": {
+        "violations": 1
+      },
+      "bySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "clearance": 1
+      },
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": [
+        "67c74f398322ba101de4e9c1e2971cc945680584cdacdeb52409c8a612ee7869"
+      ]
+    },
+    "same-name-base-overlap-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "c5663af599bf05c5a699a962b9fd7641db01630d1cf45f94c146404b5dd43319",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "8e13be37e4f9f181d09cb41076a66b6aa4add38cf1d96493032456a26a0cb3bc",
+          "bytes": 233
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "same-name-no-unit-drc": {
+      "result": "no_findings",
+      "toolError": null,
+      "exitCode": 0,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": "47361b4a11b0cec079d75a384dec32400c08b3bfd4321a69d9d088a35c529908",
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "bytes": 825
+        },
+        {
+          "name": "board.kicad_dru",
+          "sha256": "8963c6670d306fc53335440f23a5b5f76a99ca3ed910b6d7f8a840f86035fed1",
+          "bytes": 128
+        }
+      ],
+      "total": 0,
+      "excluded": 0,
+      "bySection": {},
+      "bySeverity": {},
+      "byRuleCode": {},
+      "parity": "not_requested",
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "fingerprints": []
+    },
+    "invalid-truncated-drc": {
+      "result": "tool_error",
+      "toolError": "input_invalid",
+      "exitCode": 3,
+      "engineVersion": "10.0.8",
+      "checkType": "pcb_drc",
+      "rulesHash": null,
+      "inputs": [
+        {
+          "name": "board.kicad_pcb",
+          "sha256": "baf0cf9d5866f13e22e1dca3294e53f2a670eeeb8b6b43931ab5fd06629383e7",
+          "bytes": 3095
+        }
+      ],
+      "total": null,
+      "excluded": null,
+      "bySection": null,
+      "bySeverity": null,
+      "byRuleCode": null,
+      "parity": null,
+      "ignoredChecks": null,
+      "includedSeverities": null,
+      "fingerprints": []
+    }
+  },
+  "comparisons": {
+    "demo-led-A-drc__demo-led-B-drc": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "resolved": 1
+      }
+    },
+    "demo-led-B-drc__demo-led-unconnected-drc": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "new": 1
+      }
+    },
+    "demo-led-B-drc__demo-led-parity-value-drc": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "new": 1
+      }
+    },
+    "demo-led-A-drc__demo-led-marker-exclusion-drc": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "excluded": 1
+      }
+    },
+    "knowledge-rule-A-drc__knowledge-rule-B-drc": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "resolved": 1
+      }
+    },
+    "knowledge-rule-A-drc__knowledge-exclusion-A-drc": {
+      "comparable": false,
+      "reason": "rules_changed",
+      "counts": {
+        "not_comparable": 1
+      }
+    },
+    "same-name-last-0.8-drc__same-name-last-0.3-drc": {
+      "comparable": false,
+      "reason": "rules_changed",
+      "counts": {
+        "not_comparable": 1
+      }
+    },
+    "knowledge-erc-A__knowledge-erc-B": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "resolved": 1
+      }
+    },
+    "knowledge-erc-sin-cable__knowledge-erc-B": {
+      "comparable": true,
+      "reason": null,
+      "counts": {
+        "resolved": 3
+      }
+    },
+    "demo-led-A-drc__invalid-truncated-drc": {
+      "comparable": false,
+      "reason": "run_not_completed",
+      "counts": {
+        "not_comparable": 1
+      }
+    }
+  }
+}

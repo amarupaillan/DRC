@@ -1,0 +1,20 @@
+{
+  "comparable": true,
+  "reason": null,
+  "engineVersionChanged": false,
+  "items": [
+    {
+      "fingerprint": "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de",
+      "ruleCode": "track_width",
+      "severity": "error",
+      "section": "violations",
+      "pointerA": "/violations/0",
+      "pointerB": null,
+      "status": "resolved"
+    }
+  ],
+  "counts": {
+    "resolved": 1
+  },
+  "note": "Solo `resolved` cuenta como corregido y se lee junto a `new`. `moved` y `excluded` no son corrección."
+}

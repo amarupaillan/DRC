@@ -1,0 +1,4 @@
+Designator;Comment
+R1-R3;10k
+C1, C2;100n
+R3;dup

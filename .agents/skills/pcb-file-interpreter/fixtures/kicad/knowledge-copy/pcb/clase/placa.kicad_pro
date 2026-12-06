@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "version": 1
+  },
+  "net_settings": {
+    "meta": {
+      "version": 4
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2
+      },
+      {
+        "name": "SEPARADA",
+        "clearance": 0.8
+      }
+    ],
+    "netclass_patterns": [
+      {
+        "pattern": "SIG_B",
+        "netclass": "SEPARADA"
+      }
+    ]
+  }
+}

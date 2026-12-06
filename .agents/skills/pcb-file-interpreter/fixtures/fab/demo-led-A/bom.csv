@@ -1,0 +1,4 @@
+"Refs","Value","Footprint","Qty","DNP"
+"D1","LED_rojo","Fixture:LED_0603","1",""
+"J1","VIN_3V3","Fixture:Conn_1x02_P2.54","1",""
+"R1","100","Fixture:R_0603","1",""

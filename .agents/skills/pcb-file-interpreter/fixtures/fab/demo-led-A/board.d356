@@ -1,0 +1,15 @@
+P  JOB   board                                                                  
+P  CODE  00                                                                     
+P  UNITS CUST 0                                                                 
+P  arrayDim   N                                                                 
+P  VER   IPC-D-356A                                                             
+P  IMAGE PRIMARY                                                                
+317/LED/GND         VIA        MD0118PA00X+053150Y-023622X0236Y0000R000 S3      
+317/LED/GND         J1    -2    D0394PA00X+041339Y-026091X0669Y0000R000 S0      
+327/LED/GND         D1    -1          A01X+051496Y-023622X0315Y0374R000 S2      
+327/LED/LED_A       R1    -2          A01X+047559Y-023622X0315Y0374R000 S2      
+327/LED/LED_A       D1    -2          A01X+050866Y-023622X0315Y0374R000 S2      
+317/LED/VIN         J1    -1    D0394PA00X+041339Y-025091X0669Y0669R000 S0      
+327/LED/VIN         R1    -1          A01X+046929Y-023622X0315Y0374R000 S2      
+367N/C              H1         MD1260UA00X+052756Y-029134X1260Y0000R000 S0      
+999                                                                             

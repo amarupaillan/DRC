@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcbfi.simresult.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "level",
+    "notAGuarantee",
+    "result",
+    "requiresBench"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pcbfi.simresult.v1"
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "level": {
+      "const": "simulation_model"
+    },
+    "notAGuarantee": {
+      "const": true
+    },
+    "result": {
+      "enum": [
+        "executed",
+        "not_executed"
+      ]
+    },
+    "notExecutedReason": {
+      "type": "string"
+    },
+    "formula": {
+      "type": "string"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "nominal": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "corners": {
+      "type": "object",
+      "required": [
+        "count",
+        "variedParameters",
+        "extremes",
+        "method"
+      ]
+    },
+    "specChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "output",
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "within_limits_in_model",
+              "outside_limits_in_model",
+              "not_executed"
+            ]
+          }
+        }
+      }
+    },
+    "monteCarlo": {
+      "type": "object",
+      "required": [
+        "samples",
+        "seed",
+        "distribution",
+        "stats"
+      ]
+    },
+    "thermal": {
+      "type": "object",
+      "required": [
+        "model",
+        "result"
+      ]
+    },
+    "requiresBench": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "ngspiceCrossCheck": {
+      "type": "object",
+      "required": [
+        "result"
+      ]
+    },
+    "sourceLevels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sourceWarning": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

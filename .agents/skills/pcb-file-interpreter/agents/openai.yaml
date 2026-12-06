@@ -1,0 +1,4 @@
+interface:
+  display_name: "PCB File Interpreter"
+  short_description: "Interpreta archivos PCB y ejecuta DRC/ERC reales sobre copias"
+  default_prompt: "Use $pcb-file-interpreter to interpret these PCB files: report what each file declares, what is missing, and what the engine measured. Do not infer absent fields."

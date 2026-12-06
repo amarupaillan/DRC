@@ -1,0 +1,118 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 234.2
+  },
+  "inputs": [
+    {
+      "name": "board.kicad_pcb",
+      "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+      "bytes": 825
+    },
+    {
+      "name": "board.kicad_dru",
+      "sha256": "8963c6670d306fc53335440f23a5b5f76a99ca3ed910b6d7f8a840f86035fed1",
+      "bytes": 128
+    }
+  ],
+  "report": {
+    "name": "drc.json",
+    "sha256": "031a48bde77b093d33fc43c22ea0b59f941661d483a53052e4bb9a8bebcc0b7c",
+    "bytes": 1083
+  },
+  "stderr": "",
+  "result": "no_findings",
+  "toolError": null,
+  "checkType": "pcb_drc",
+  "parityRequested": false,
+  "rulesHash": "47361b4a11b0cec079d75a384dec32400c08b3bfd4321a69d9d088a35c529908",
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "board.kicad_pcb",
+      "date": "2026-12-06T00:25:28",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/drc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sections": {
+      "violations": {
+        "present": true,
+        "count": 0
+      },
+      "unconnected_items": {
+        "present": true,
+        "count": 0
+      },
+      "schematic_parity": {
+        "present": true,
+        "count": 0
+      }
+    },
+    "findings": [],
+    "summary": {
+      "total": 0,
+      "excluded": 0,
+      "bySeverity": {},
+      "activeBySeverity": {},
+      "byRuleCode": {},
+      "bySection": {}
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Ningún conteo alcanza un tope observado."
+    },
+    "parity": {
+      "status": "not_requested",
+      "entries": 0,
+      "note": "La corrida no pidió paridad; la sección vacía no dice nada sobre el esquema."
+    },
+    "unconnected": {
+      "entries": 0,
+      "note": "Conexiones pendientes calculadas por el motor; no son reglas de separación."
+    },
+    "kind": "drc"
+  },
+  "interpretationMissing": [],
+  "case": "same-name-no-unit-drc"
+}

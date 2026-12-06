@@ -1,0 +1,4 @@
+# Los hashes de las fixtures y reportes corresponden a los bytes originales.
+fixtures/** -text
+evidence/** -text
+fixtures/fab/**/*.d356 whitespace=-blank-at-eol

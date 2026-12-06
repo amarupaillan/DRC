@@ -1,0 +1,15 @@
+{
+  "schema": "pcbfi.simresult.v1",
+  "model": "demo-led sin Vf",
+  "level": "simulation_model",
+  "notAGuarantee": true,
+  "result": "not_executed",
+  "notExecutedReason": "faltan parámetros requeridos sin valor por defecto: ['Vf']",
+  "requiresBench": [
+    "Curva I–V real del LED y su variación con temperatura (el modelo usa Vf constante).",
+    "Medir las salidas en banco con instrumentos calibrados en las esquinas de temperatura declaradas.",
+    "Verificar las distribuciones reales de los componentes del lote (las tolerancias de catálogo no son la distribución).",
+    "Ensayo térmico (termopar o cámara) en el montaje real; θJA de hoja de datos no representa la placa.",
+    "Envejecimiento, humedad, vibración y EMC: no modelados; requieren laboratorio."
+  ]
+}
