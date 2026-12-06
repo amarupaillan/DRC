@@ -2,6 +2,8 @@
 
 Base técnica de ingeniería civil y electrónica de baja tensión. Comienza por el [catálogo de pruebas](tests/catalog.json) para elegir una comprobación y por la [matriz de cobertura](COVERAGE.md) para saber qué evidencia existe. Las [fuentes](SOURCES.md), los [datos faltantes](GAPS.md) y el [historial por tanda](CHANGELOG.md) delimitan cada conclusión.
 
+Usa [`$knowledge-drc`](skills/knowledge-drc/SKILL.md) para traducir un objetivo de hardware a pruebas, coordinar las skills y los agentes de DRC, reconstruir una placa o comparar generaciones de diez variantes con Monte Carlo. Por ejemplo, «quiero reducir el tamaño de esta Raspberry Pi conservando sus puertos y su rendimiento bajo carga».
+
 ## Checkpoint del 5 de diciembre de 2026
 
 Ocho disciplinas, 28 pruebas con ID único. **18 ejecutadas**, **0 implementadas pendientes de ejecución** y **10 documentadas**. La matriz contiene los ocho subhilos T3 y los tiempos de ejecución. Las ocho pruebas KiCad y la simulación de flexión mecánica se reprodujeron en la revisión de integración.
