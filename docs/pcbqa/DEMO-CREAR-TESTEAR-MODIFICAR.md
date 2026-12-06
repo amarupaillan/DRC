@@ -10,10 +10,11 @@ Las entradas de trabajo son:
 
 - `/pcbqa/biblioteca`: proyectos activos, archivo recuperable e historial.
 - `/pcbqa/crear?nueva=1`: empezar una entrevista nueva; reanudar una sesión es una acción distinta.
-- `/pcbqa#testear`: asistente de comprobaciones sobre una revisión seleccionada.
-- `/pcbqa#modificar`: asistente de propuestas de cambio sobre una revisión seleccionada.
+- `/pcbqa/agentes`: espacio compartido de Chat, Testear, Modificar y Arreglar, en el contenedor izquierdo del visor. Acepta `runId` o `productoId` para conservar la revisión exacta.
 
 El asistente de pruebas identifica los ensayos disponibles y explica su cobertura. Una repetición crea una corrida nueva con evidencia propia. No modifica el circuito. El asistente de modificación selecciona operaciones soportadas, exige aprobación y hash de la revisión, trabaja sobre una copia y repite los controles aplicables. No puede relajar reglas ni afirmar que el producto funciona.
+
+El centro usa `/api/pcbqa/ensayos`: ejecuta DRC, ERC, paridad, exportación de netlist, inspección estática y medidas cuando existen las entradas y el protocolo aplicables. Repite encaje si hay una ficha guardada para esa revisión y hash. SPICE, Monte Carlo y banco muestran qué modelo, escenario o medición falta; no se contabilizan como ejecutados. La repetición DRC de compatibilidad sigue siendo únicamente DRC. Más detalles en [Chat y agentes unificados](AGENTES-UNIFICADOS.md).
 
 La IA recibe el paquete del hueco 5. La ejecución de motores y las herramientas CAD mantienen sus adaptadores existentes. Los agentes de desarrollo utilizados para implementar esta entrega son distintos de los asistentes del producto.
 
