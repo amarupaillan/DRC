@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
 import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
+import type { GraficaProducto } from '@/huecos/contexto/inspeccion-producto';
 import { AccionesHallazgo, AgenteAutonomo, IconoAgente, ProblemasGenerales, usePlanes, type Pedido } from './AccionesRapidas';
 import type { Alcance } from '@/huecos/agente/acciones';
 import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
@@ -14,6 +15,7 @@ import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
 import { EditarPlaca } from './EditarPlaca';
+import { EditorHuella } from './EditorHuella';
 import { Entrevista } from './Entrevista';
 import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
 import { FlujoAgente } from './FlujoAgente';
@@ -112,7 +114,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const [versionDecisiones, setVersionDecisiones] = useState(0);
   const [adjuntos, setAdjuntos] = useState<string[]>([]);
   const hojaRef = useRef<HTMLDivElement>(null);
-  const [geometria, setGeometria] = useState<{ runId: string; board: Board | null } | null>(null);
+  const [geometria, setGeometria] = useState<{ runId: string; board: Board | null; grafica?: GraficaProducto } | null>(null);
   const [comparacionesServidor, setComparacionesServidor] = useState<PcbQaComparison[]>([]);
   const [ficha, setFicha] = useState<FichaGuardada | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
@@ -178,7 +180,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     let vivo = true;
     fetch(`/api/pcbqa/board?runId=${encodeURIComponent(runReal)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { board?: Board } | null) => { if (vivo) setGeometria({ runId: runReal, board: d?.board ?? null }); })
+      .then((d: { board?: Board; grafica?: GraficaProducto } | null) => {
+        if (vivo) setGeometria({ runId: runReal, board: d?.board ?? null, grafica: d?.grafica });
+      })
       .catch(() => { if (vivo) setGeometria({ runId: runReal, board: null }); });
     return () => { vivo = false; };
   }, [runReal]);
@@ -237,6 +241,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     : run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null;
   const explorador = useExploradorPlaca(real, refInventario);
   const { placa, controles } = explorador;
+  const pieza = placa?.componentes.find((componente) => componente.id === controles.seleccionado);
   const seleccionarHallazgo = (id: string | null) => {
     explorador.seleccionar(null);
     setFindingId(id);
@@ -382,11 +387,17 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           </>}
           {explorador.clave && <div className="dx-explorador">
             {placa && <>
-              <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" aria-expanded={hoja === 'grafo'}
-                onClick={() => abrir(hoja === 'grafo' ? null : 'grafo')}>
-                <span className="dx-btn__icon">{HOJAS.grafo.icono}</span><span className="dx-btn__label">Abrir grafo</span>
-              </button>
+              <div className="dx-explorador__acciones">
+                <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" aria-expanded={hoja === 'grafo'}
+                  onClick={() => abrir(hoja === 'grafo' ? null : 'grafo')}>
+                  <span className="dx-btn__icon">{HOJAS.grafo.icono}</span><span className="dx-btn__label">Abrir grafo</span>
+                </button>
+                {real && pieza && <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('editar')}>
+                  <span className="dx-btn__label">Editar {pieza.referencia ?? 'pieza'}</span>
+                </button>}
+              </div>
               <PanelCapas key={explorador.clave} inventario={placa}
+                claveRevision={run?.boardHash ?? explorador.clave ?? undefined}
                 niveles={controles.niveles} onNivel={explorador.ponerNivel} capaSolo={controles.capaSolo} onSolo={explorador.ponerSolo}
                 cara={controles.cara} onCara={explorador.ponerCara}
                 seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
@@ -401,7 +412,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)
-              : <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} {...vista2D} />}
+              : <VisorPlaca board={board} grafica={geometria?.runId === real ? geometria?.grafica : undefined}
+                  findings={run.findings} selectedId={findingId} onSelect={seleccionar} {...vista2D} />}
             <div className="dx-segment dx-escenario__modo" role="group" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={(m === '3d') === modo3d ? 'is-active' : undefined} aria-pressed={(m === '3d') === modo3d} disabled={m === '3d' && !board} title={m === '3d' && !board ? 'Esta corrida no expone la geometría de su placa' : m === '3d' ? 'Los hallazgos se marcan en la vista 2D' : undefined} onClick={() => setModoPlaca(m)}>{m.toUpperCase()}</button>)}</div>
             {board && !modo3d && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
           </> : <div className="dx-escenario__vacio"><span className="workbench__no-board-mark" aria-hidden="true">PCB</span><span>La placa aparece aquí</span></div>}
@@ -444,8 +456,17 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
             {h === 'propuesta' && (run && selected
               ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
               : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
-            {h === 'editar' && <EditarPlaca run={run} onCreada={agregarEditada} />}
-            {h === 'comparar' && fuente && <Comparacion runs={fuente.runs} comparisons={fuente.origen === 'servidor' ? comparacionesServidor : fuente.comparisons} origen={fuente.origen} />}
+            {h === 'editar' && <>{run && real && pieza && hoja === 'editar' &&
+              <EditorHuella key={`${run.runId}/${pieza.id}`} run={run} componente={pieza}
+                onCreada={(nueva, comparacion) => {
+                  explorador.seleccionarEnRevision(nueva.runId, pieza.id);
+                  agregarEditada(nueva, run.runId);
+                  if (comparacion) setComparacionesServidor((actuales) => [comparacion, ...actuales]);
+                  abrir('comparar');
+                }} />}
+              <EditarPlaca run={run} onCreada={agregarEditada} />
+            </>}
+            {h === 'comparar' && fuente && <Comparacion runs={fuente.runs} comparisons={fuente.origen === 'servidor' ? comparacionesServidor : fuente.comparisons} origen={fuente.origen} onAbrirRevision={abrirRevision} />}
             {h === 'decisiones' && <Decisiones version={versionDecisiones} />}
             {h === 'subir' && fuente && <FormSubida onCreada={agregar} servidorConectado={fuente.origen === 'servidor'} />}
             {h === 'detalles' && (run ? <div className="dx-detalles">

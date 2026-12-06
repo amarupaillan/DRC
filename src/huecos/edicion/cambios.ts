@@ -4,6 +4,8 @@
  * eso lo dice el DRC sobre la revisión nueva, y una persona aprueba antes de aplicarlo.
  */
 import { z } from 'zod';
+import { atomo, escribir, esLista, hijo, hijos, leer, mover, texto as leerAtomo } from '../../../plataforma/src/diseno/sexpr';
+import { construirInventario, type ComponenteInventario } from '../../../plataforma/src/kicad/inventario';
 import { bloquesPlaca, type Bloque } from '@/server/runs/sexpr-texto';
 import { EdicionImposible, MARGEN_MAX_MM, MARGEN_MIN_MM, recortarContorno } from './recortar';
 
@@ -18,7 +20,29 @@ export const Cambio = z.discriminatedUnion('tipo', [
 ]);
 export type Cambio = z.infer<typeof Cambio>;
 
+export const CambioHuella = z.object({
+  tipo: z.literal('editar_huella'),
+  componenteId: z.string().min(1).max(512),
+  operacion: z.discriminatedUnion('tipo', [
+    z.object({ tipo: z.literal('mover'), dxMm: desplazamiento, dyMm: desplazamiento }),
+    z.object({ tipo: z.literal('girar'), grados: z.number().min(-359).max(359) }),
+    z.object({ tipo: z.literal('valor'), valor: z.string().trim().min(1).max(120).regex(/^[^\p{Cc}]+$/u) }),
+  ]),
+});
+export type CambioHuella = z.infer<typeof CambioHuella>;
+export const CambioEdicion = z.discriminatedUnion('tipo', [...Cambio.options, CambioHuella]);
+export type CambioEdicion = z.infer<typeof CambioEdicion>;
+
 export interface ResultadoCambio { texto: string; descripcion: string }
+
+type EstadoHuella = Pick<ComponenteInventario, 'x' | 'y' | 'giro' | 'valor'>;
+export interface VistaPreviaHuella {
+  referencia: string | null;
+  antes: EstadoHuella;
+  despues: EstadoHuella;
+  redes: string[];
+  paridadPendiente: boolean;
+}
 
 const fmt = (n: number) => String(Math.round(n * 1e6) / 1e6);
 const reemplazar = (texto: string, b: Bloque, nuevo: string) => texto.slice(0, b.inicio) + nuevo + texto.slice(b.fin);
@@ -46,6 +70,63 @@ function nombreRed(placa: string, pista: string): string | null {
   if (!m) return null;
   if (m[2]) return m[2];
   return new RegExp(`\\(net\\s+${m[1]}\\s+"([^"]*)"\\)`).exec(placa)?.[1] ?? null;
+}
+
+function estadoHuella({ x, y, giro, valor }: ComponenteInventario): EstadoHuella {
+  return { x, y, giro, valor };
+}
+
+/** La posición ordinal identifica el bloque exacto que produjo el ID canónico. */
+export function aplicarCambioHuella(placa: string, cambio: CambioHuella): ResultadoCambio & { vistaPrevia: VistaPreviaHuella } {
+  const { componentes } = construirInventario(placa);
+  const indice = componentes.findIndex(({ id }) => id === cambio.componenteId);
+  const base = componentes[indice];
+  if (!base) throw new EdicionImposible('La huella no existe en esta revisión.');
+  const bloques = bloquesPlaca(placa).hijos.filter((h) => h.cabeza === 'footprint' || h.cabeza === 'module');
+  const bloque = bloques[indice];
+  const huella = bloque && leer(bloque.texto)[0];
+  if (bloques.length !== componentes.length || !bloque || !esLista(huella)) {
+    throw new EdicionImposible('No se pudo identificar la huella en el archivo de la placa.');
+  }
+
+  const operacion = cambio.operacion;
+  const referencia = base.referencia ?? base.huella;
+  let accion: string;
+  if (operacion.tipo === 'valor') {
+    const campo = hijos(huella, 'property').find((p) => leerAtomo(p, 1).toLowerCase() === 'value')
+      ?? hijos(huella, 'fp_text').find((p) => leerAtomo(p, 1) === 'value');
+    if (!campo) throw new EdicionImposible('La huella no declara un campo de valor editable.');
+    campo[2] = atomo(operacion.valor, true);
+    accion = 'Valor actualizado en la placa. Falta contrastarlo con el esquema.';
+  } else {
+    if (!hijo(huella, 'at')) throw new EdicionImposible('La huella no declara posición.');
+    if (hijo(huella, 'locked') || huella.some((n) => !esLista(n) && n.a === 'locked')) {
+      throw new EdicionImposible('La huella está bloqueada en KiCad.');
+    }
+    mover(huella, {
+      centro: { x: base.x, y: base.y },
+      dx: operacion.tipo === 'mover' ? operacion.dxMm : 0,
+      dy: operacion.tipo === 'mover' ? operacion.dyMm : 0,
+      giro: operacion.tipo === 'girar' ? operacion.grados : 0,
+    });
+    accion = operacion.tipo === 'mover' ? 'Posición actualizada.' : 'Ángulo actualizado.';
+    if (base.pads.some((p) => p.red)) accion += ' Las pistas conservan su posición. Revisa la conectividad en el DRC.';
+  }
+
+  const texto = reemplazar(placa, bloque, escribir(huella));
+  const resultante = construirInventario(texto).componentes[indice];
+  if (!resultante || resultante.id !== base.id) throw new EdicionImposible('El cambio no conserva la identidad de la huella.');
+  const antes = estadoHuella(base);
+  const despues = estadoHuella(resultante);
+  if (antes.x === despues.x && antes.y === despues.y && (antes.giro - despues.giro) % 360 === 0 && antes.valor === despues.valor) {
+    throw new EdicionImposible('La operación no cambia la huella.');
+  }
+  const redes = [...new Set(base.pads.flatMap(({ red }) => red === null ? [] : [red]))].sort();
+  return {
+    texto,
+    descripcion: `${referencia}. ${accion}`,
+    vistaPrevia: { referencia: base.referencia, antes, despues, redes, paridadPendiente: operacion.tipo === 'valor' },
+  };
 }
 
 export function aplicarCambio(texto: string, c: Cambio): ResultadoCambio {

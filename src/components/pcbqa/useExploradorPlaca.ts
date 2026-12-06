@@ -65,5 +65,9 @@ export function useExploradorPlaca(runId: string | null, ref: string | null) {
     ponerSolo: (capaSolo: string | null) => modificar((actual) => ({ ...actual, capaSolo })),
     ponerCara: (cara: Cara) => modificar((actual) => ({ ...actual, cara })),
     seleccionar: (seleccionado: string | null) => modificar((actual) => ({ ...actual, seleccionado })),
+    seleccionarEnRevision: (revisionId: string, seleccionado: string) => {
+      const destino = `runId=${encodeURIComponent(revisionId)}`;
+      setPreferencias((actual) => ({ ...actual, [destino]: { ...controles, seleccionado } }));
+    },
   };
 }

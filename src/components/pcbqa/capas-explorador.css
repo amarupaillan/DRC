@@ -31,6 +31,30 @@
   font-weight: 650;
 }
 
+.capas-explorador__pendientes {
+  margin-inline: .75rem;
+}
+
+.capas-explorador__correccion {
+  display: grid;
+  gap: .35rem;
+}
+
+.capas-explorador__correccion label {
+  display: grid;
+  gap: .2rem;
+}
+
+.capas-explorador__correccion input,
+.capas-explorador__correccion select {
+  min-width: 0;
+  padding: .35rem .5rem;
+  background: var(--surface-1);
+  color: var(--t1);
+  border: 1px solid var(--border);
+  border-radius: .3rem;
+}
+
 .capas-explorador__cabecera span,
 .capas-explorador__nota {
   color: var(--t2);
