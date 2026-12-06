@@ -10,11 +10,13 @@ const COLOR_CAPA: Record<string, string> = {
   'In3.Cu': 'var(--cu-in3)', 'In4.Cu': 'var(--cu-in4)',
 };
 
-export function VisorPlaca({ board, findings, selectedId, onSelect }: {
+export function VisorPlaca({ board, findings, selectedId, onSelect, selectedNet = null, showReferences = false }: {
   board: Board | null;
   findings: PcbQaFinding[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  selectedNet?: string | null;
+  showReferences?: boolean;
 }) {
   const [capasVisibles, setCapasVisibles] = useState<string[] | null>(null);
   // El zoom vuelve a su valor inicial cuando cambia el hallazgo elegido (patrón de prop previa, sin efecto).
@@ -42,6 +44,7 @@ export function VisorPlaca({ board, findings, selectedId, onSelect }: {
   const marker = Math.max(Math.min(x1 - x0, y1 - y0) * 0.017, 0.7);
   const at = findings.filter((f) => f.location);
   const visible = new Set(capasVisibles ?? board.copperLayers);
+  const netSelected = (net: string) => selectedNet !== null && net.replace(/^\//, '') === selectedNet.replace(/^\//, '');
   const toggleLayer = (layer: string) => setCapasVisibles((current) => {
     const next = new Set(current ?? board.copperLayers);
     if (next.has(layer)) next.delete(layer); else next.add(layer);
@@ -72,6 +75,13 @@ export function VisorPlaca({ board, findings, selectedId, onSelect }: {
           : <polygon key={`p${i}`} points={p.shape.pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="var(--cu-pad)" />)}
         {board.vias.filter((v) => v.layers.some((layer) => visible.has(layer))).map((v, i) => <circle key={`v${i}`} cx={v.at.x} cy={v.at.y} r={v.size / 2} fill="var(--cu-via)" stroke="var(--s0)" strokeWidth={Math.max(v.drill, .08)} />)}
       </g>
+      {selectedNet && <g aria-label={`Red seleccionada ${selectedNet}`}>
+        {board.tracks.filter((t) => visible.has(t.layer) && netSelected(t.net)).map((t, i) => <line key={`nt${i}`} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke="var(--accent)" strokeWidth={t.width + .15} />)}
+        {board.pads.filter((p) => p.layers.some((l) => visible.has(l)) && netSelected(p.net)).map((p, i) => <circle key={`np${i}`} cx={p.at.x} cy={p.at.y} r={Math.max(p.w, p.h) / 2 + .3} fill="none" stroke="var(--accent)" strokeWidth=".15" />)}
+      </g>}
+      {showReferences && <g fill="var(--t1)" fontFamily="var(--f-mono)" fontSize=".9" textAnchor="middle">
+        {[...new Map(board.pads.map((p) => [p.ref, p])).values()].map((p) => <text key={p.ref} x={p.at.x} y={p.at.y - Math.max(p.h, 1) - .6}>{p.ref}</text>)}
+      </g>}
       <g className="board-edge">
         {board.edges.map(([a, b], i) => <line key={`e${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}
       </g>
