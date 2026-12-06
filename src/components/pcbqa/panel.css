@@ -293,3 +293,9 @@ th.pq-wrap { white-space: normal; }
 .board-layers input { width: .75rem; height: .75rem; margin: 0; accent-color: var(--accent); }
 .board-layers i { width: .42rem; height: .42rem; }
 .board-layers .mono { font-size: .6rem; }
+
+.agent-capabilities { padding: .55rem .65rem; border: 1px solid var(--line); background: var(--s0); color: var(--t2); font-size: .7rem; }
+.agent-capabilities > summary { color: var(--accent); cursor: pointer; }
+.agent-capabilities__group { display: grid; gap: .25rem; margin-top: .55rem; }
+.agent-capabilities__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; padding: .35rem .4rem; border-top: 1px solid var(--line); }
+.agent-capabilities__row small { grid-column: 1 / -1; color: var(--t3); line-height: 1.4; }

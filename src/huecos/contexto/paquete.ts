@@ -14,6 +14,7 @@ import {
   type PcbQaFinding,
   type PcbQaRun,
 } from '@/contracts/pcbqa';
+import { INSTRUCCIONES_SKILL_EXPLICAR, SKILLS_AGENTE } from '@/huecos/agente/skills';
 
 export const PAQUETE_VERSION = 'pcbqa.contexto.v1' as const;
 /** Tope del paquete serializado. Un hallazgo con su fragmento cabe holgado; un diseño completo no. */
@@ -38,11 +39,13 @@ export type DatosPersona = z.infer<typeof DatosPersona>;
 
 /** Lo que el agente debe cumplir. Viaja dentro del paquete para que la persona lo lea también. */
 export const INSTRUCCIONES_AGENTE = [
+  `Skill activa: ${SKILLS_AGENTE.explicarHallazgo.id}.`,
   'El resultado lo decide el motor. No declares que la placa pasa ni que funciona.',
   'Cita el código de regla, el mensaje exacto del motor y el puntero de evidencia de este paquete.',
   'No agregues cifras, coordenadas ni referencias que no estén en la evidencia.',
   'No propongas relajar, excluir ni saltarse una regla. Si el cambio obvio rompe otra regla, dilo.',
   'Toda propuesta requiere aprobación humana: requiresHumanApproval es siempre true.',
+  ...INSTRUCCIONES_SKILL_EXPLICAR,
 ] as const;
 
 export const PaqueteContexto = z.object({

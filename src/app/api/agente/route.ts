@@ -5,7 +5,10 @@
  */
 import { MODELOS, configServicio, modeloFalso, modeloInfractor, modeloServicio, type Modelo, type ModeloId } from '@/huecos/agente/modelos';
 import { validarRespuesta } from '@/huecos/agente/validar';
+import { construirCapacidades } from '@/huecos/agente/capacidades';
+import { listarDecisiones } from '@/huecos/aprendizaje/almacen';
 import { validarPaquete } from '@/huecos/contexto/paquete';
+import { kicadCliStatus } from '@/server/kicad/locate';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -51,7 +54,10 @@ export async function POST(request: Request) {
 
 /** GET /api/agente → qué modelos hay disponibles en este servidor. Nunca devuelve la URL ni el token. */
 export async function GET() {
+  const [kicad, { decisiones }] = await Promise.all([kicadCliStatus(), listarDecisiones()]);
+  const agenteValidadoEnPlacaReal = decisiones.some((d) => !d.isSampleData && !d.respuesta.modelo.startsWith('falso'));
   return Response.json({
     modelos: Object.entries(MODELOS).map(([id, nombre]) => ({ id, nombre, disponible: id !== 'servicio' || configServicio() !== null })),
+    capacidades: construirCapacidades(kicad, agenteValidadoEnPlacaReal),
   });
 }

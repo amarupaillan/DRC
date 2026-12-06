@@ -6,6 +6,10 @@ import { armarPaquete, TIPOS_PLACA, type DatosPersona, type ResultadoPaquete, ty
 import { EstadoDecision, EstadoValidacion } from './etiquetas';
 
 interface ModeloDisponible { id: string; nombre: string; disponible: boolean }
+interface CapacidadesAgente {
+  habilidades: { id: string; nombre: string; estado: 'conectado' | 'ejemplo' | 'sin_conectar'; detalle: string }[];
+  conexiones: { id: string; nombre: string; estado: 'detectada' | 'sin_conectar'; version: string | null; detalle: string }[];
+}
 interface ResultadoAgente {
   modelo: string;
   estado: 'aceptada' | 'rechazada';
@@ -29,6 +33,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
   const [persona, setPersona] = useState<DatosPersona>(PERSONA_VACIA);
   const [paquete, setPaquete] = useState<ResultadoPaquete | null>(null);
   const [modelos, setModelos] = useState<ModeloDisponible[] | null>(null);
+  const [capacidades, setCapacidades] = useState<CapacidadesAgente | null>(null);
   const [modelo, setModelo] = useState('falso');
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<ResultadoAgente | null>(null);
@@ -46,7 +51,9 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
         if (!r.ok) throw new Error(`GET /api/agente respondió ${r.status}.`);
         return r.json();
       })
-      .then((d: { modelos: ModeloDisponible[] }) => { if (vivo) setModelos(d.modelos); })
+      .then((d: { modelos: ModeloDisponible[]; capacidades?: CapacidadesAgente }) => {
+        if (vivo) { setModelos(d.modelos); setCapacidades(d.capacidades ?? null); }
+      })
       .catch(() => { if (vivo) setModelos([{ id: 'falso', nombre: 'Modelo falso (local, determinista)', disponible: true }]); });
     return () => { vivo = false; };
   }, []);
@@ -165,6 +172,19 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
                     ))}
                   </select>
                 </label>
+                {capacidades && <details className="agent-capabilities">
+                  <summary>Skills y conexiones locales</summary>
+                  <div className="agent-capabilities__group"><span className="pq-sub">Skills</span>
+                    {capacidades.habilidades.map((h) => <div className="agent-capabilities__row" key={h.id}>
+                      <span>{h.nombre}</span><span className={`status-mark status-mark--${h.estado === 'conectado' ? 'ok' : h.estado === 'ejemplo' ? 'warn' : 'idle'}`}><i />{h.estado.replace('_', ' ')}</span><small>{h.detalle}</small>
+                    </div>)}
+                  </div>
+                  <div className="agent-capabilities__group"><span className="pq-sub">Conexiones</span>
+                    {capacidades.conexiones.map((c) => <div className="agent-capabilities__row" key={c.id}>
+                      <span>{c.nombre}{c.version && <span className="mono dim"> · {c.version}</span>}</span><span className={`status-mark status-mark--${c.estado === 'detectada' ? 'warn' : 'idle'}`}><i />{c.estado.replace('_', ' ')}</span><small>{c.detalle}</small>
+                    </div>)}
+                  </div>
+                </details>}
                 <div className="pq-actions">
                   <button type="button" className="pq-btn pq-btn--primary" onClick={enviar} disabled={enviando} aria-busy={enviando}>
                     {enviando ? 'Esperando al agente…' : 'Enviar el paquete'}
