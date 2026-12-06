@@ -160,7 +160,15 @@ export interface Hallazgo {
 }
 
 /** Fichas con fuente que aplican a un hallazgo, por relevancia. Vacío si la biblioteca no tiene ninguna. */
-export function fichasParaHallazgo({ ruleCode, message = '' }: Hallazgo, limite = LIMITE_FICHAS): Ficha[] {
+export function fichasParaHallazgo(h: Hallazgo, limite = LIMITE_FICHAS): Ficha[] {
+  return buscarFichas(h, limite).fichas;
+}
+
+/**
+ * Como `fichasParaHallazgo`, pero dice también cuántas fichas con fuente coinciden en total.
+ * Así quien muestra el resultado puede avisar que hay más de las que entrega.
+ */
+export function buscarFichas({ ruleCode, message = '' }: Hallazgo, limite = LIMITE_FICHAS): { fichas: Ficha[]; total: number } {
   const bib = biblioteca();
   const porId = bib.porId;
   const puntos = new Map<string, number>();
@@ -187,12 +195,11 @@ export function fichasParaHallazgo({ ruleCode, message = '' }: Hallazgo, limite 
   }
 
   const tope = Math.max(1, Math.min(10, Math.floor(limite)));
-  return [...puntos.entries()]
+  const conFuente = [...puntos.entries()]
     .map(([id, p]) => ({ f: porId.get(id) as Ficha, p }))
     .filter(({ f }) => tieneFuente(f))
-    .sort((a, b) => b.p - a.p || a.f.id.localeCompare(b.f.id))
-    .slice(0, tope)
-    .map(({ f }) => f);
+    .sort((a, b) => b.p - a.p || a.f.id.localeCompare(b.f.id));
+  return { fichas: conFuente.slice(0, tope).map(({ f }) => f), total: conFuente.length };
 }
 
 /** El tema de la tabla para un código, o `null` si el código no está en la tabla. */

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { estadoBiblioteca, fichasParaHallazgo, temaDeRegla } from '@/huecos/conocimiento/fichas';
+import { buscarFichas, estadoBiblioteca, temaDeRegla } from '@/huecos/conocimiento/fichas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,15 +26,19 @@ export async function GET(request: Request) {
     );
   }
 
-  const fichas = fichasParaHallazgo({ ruleCode, message });
+  const { fichas, total } = buscarFichas({ ruleCode, message });
   const tema = temaDeRegla(ruleCode);
+  const sobre = `para «${ruleCode}»${tema ? ` (${tema.tema})` : ', encontradas por el mensaje'}`;
   let detalle: string;
-  if (fichas.length) detalle = `${fichas.length} ${fichas.length === 1 ? 'ficha' : 'fichas'} con fuente para «${ruleCode}»${tema ? ` (${tema.tema})` : ', encontradas por el mensaje'}.`;
+  // Si hay más coincidencias que las entregadas, se dice: nunca «5 fichas» cuando hay 6.
+  if (fichas.length && total > fichas.length) detalle = `Se muestran las ${fichas.length} más pertinentes de ${total} fichas con fuente ${sobre}.`;
+  else if (fichas.length) detalle = `${fichas.length} ${fichas.length === 1 ? 'ficha' : 'fichas'} con fuente ${sobre}.`;
   else if (tema) detalle = `knowledge/ no tiene ficha con fuente para «${ruleCode}» (${tema.tema}).`;
   else detalle = `«${ruleCode}» no está en la tabla de códigos y el mensaje no coincide con ninguna ficha de knowledge/.`;
 
   return Response.json({
     fichas,
+    total,
     biblioteca: { fichas: biblioteca.fichas, conFuente: biblioteca.conFuente },
     detalle,
     ...(biblioteca.errores.length ? { erroresBiblioteca: biblioteca.errores } : {}),
