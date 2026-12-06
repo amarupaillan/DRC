@@ -68,14 +68,19 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
     if(ancho<(s.familia==='gps'?85:70)||alto<50||ancho>200||alto>150)bloqueos.push('La envolvente no es compatible con esta receta. Hace falta otro layout antes de construir.');
     else construccion={tipo:'producto',receta:s.familia==='gps'?'gps-usb':'temperatura-usb',anchoMm:ancho,altoMm:alto,controlExterno:s.familia==='temperatura'&&/termostato|controlar|control.*equipo/i.test(s.idea+' '+valor('control')+' '+valor('funcion'))&&!/solo medir|sin control/i.test(valor('control')+' '+valor('funcion')),descripcion:s.idea};
     if(valor('energia')&&!/usb|flexible/i.test(valor('energia')))bloqueos.push('El constructor actual se alimenta por USB. Falta resolver la fuente de energía solicitada; no se sustituye tu requisito.');
-    if(s.familia==='gps'&&/externa/i.test(valor('antena'))&&!/dentro|interna/i.test(valor('antena')))bloqueos.push('Esta receta utiliza la antena integrada del SAM-M8Q. Falta un bloque para la antena externa solicitada.');
+    const antena=valor('antena');
+    // «Puede ser externa» permite una ubicación; no exige un conector RF externo.
+    const antenaFlexible=/^(?:puede|podr[ií]a)\s+ser\s+externa[.!]?$/i.test(antena.trim());
+    if(s.familia==='gps'&&/externa/i.test(antena)&&!antenaFlexible&&!/dentro|interna|integrada/i.test(antena))bloqueos.push('Esta receta utiliza la antena integrada del SAM-M8Q. Falta un bloque para la antena externa solicitada.');
+    if(s.familia==='gps'&&antenaFlexible)limitaciones.push('Indicaste que la antena puede ser externa, sin exigirlo. Este candidato propone la antena integrada del SAM-M8Q; revisa esta elección antes de aprobar.');
     const restricciones=[s.idea,...s.requisitos.map(r=>r.valor??'')].join(' ').replace(/sin\s+(?:una?\s+)?bater[ií]a|no\s+(?:quiero|necesita|lleva|incluye)\s+bater[ií]a/gi,'');
     if(/bater[ií]a|solar|(?:12|24)\s*v(?:oltios)?\b|(?:220|230|110)\s*v\b/i.test(restricciones)&&!bloqueos.some(b=>b.includes('energía')))bloqueos.push('El pedido incluye una etapa de energía que esta receta USB no implementa. Debe añadirse antes de construir este producto.');
     if(/celular|\blte\b|\b4g\b|\b5g\b|antirrobo|consultar.*a distancia|ubicaci[oó]n.*a distancia|localiz.*remot|fuera.*alcance/i.test(restricciones))bloqueos.push('Falta comunicación remota: el hardware USB/Bluetooth no permite localizar una bicicleta fuera del alcance del teléfono.');
     if(s.familia==='gps'&&/antena\s+externa/i.test(s.idea))bloqueos.push('La antena externa solicitada requiere otra receta de GNSS y RF.');
     if(/pantalla|\boled\b|display/i.test(valor('interfaz'))&&!/tel[eé]fono/i.test(valor('interfaz')))bloqueos.push('La pantalla solicitada todavía no tiene un constructor conectado.');
     if(/(?:micro\s?sd|tarjeta\s+sd)/i.test(restricciones))bloqueos.push('La ranura de tarjeta solicitada requiere un bloque de almacenamiento que esta receta no incorpora.');
-    if(/usb[-\s]*(?:tipo\s*)?a\b|micro[-\s]*usb|usb[-\s]*b\b/i.test(valor('conectores')))bloqueos.push('La receta utiliza el USB-C del XIAO. No implementa el tipo de conector solicitado.');
+    // La preposición «a» en «USB a la placa» no es el tipo USB-A.
+    if(/\busb(?:-\s*[ab]\b|\s+tipo\s+[ab]\b|\s+[ab]\b(?!\s+(?:la|las|los|un|una|mi|tu|su)\b))|\bmicro[-\s]*usb\b/i.test(valor('conectores')))bloqueos.push('La receta utiliza el USB-C del XIAO. No implementa el tipo de conector solicitado.');
     limitaciones.push(...LIMITES_PRODUCTO,`Propuesta: ${ancho} × ${alto} mm; ${medidas?'medidas tomadas del requisito de envolvente':'envolvente provisional del constructor, pendiente de encaje real'}.`,
       'USB-C y regulación de 3.3 V pertenecen al XIAO montado. No incluye batería ni etapa para alimentar cargas.',
       'Conectores, valores de desacoplo y arquitectura se aceptan al aprobar este plan; no se atribuyen a decisiones previas del usuario.');
@@ -100,6 +105,13 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
       {nombre:'Prueba eléctrica y carga',estado:!bloqueos.length && s.familia==='divisor'?'disponible':'not_executed',motivo:s.familia==='divisor'?'Modelo resistivo DC; requiere ficha confirmada.':'Faltan modelos y criterios específicos. Markov no simula la física del producto.'},
       {nombre:'Pruebas de hardware y radio',estado:'not_executed',motivo:'Requieren placa física, instrumentos y protocolo.'}],
     requiresHumanApproval:true,creado:new Date().toISOString(),modelo:'gpt-6.1-sol · high',estado:bloqueos.length?'bloqueado':'propuesto'};
+}
+
+async function prepararPlanActual(s:SesionDiseno){
+  const fuentes=await recuperarConocimientoDiseno(s);
+  let seleccion=bloquesParaFamilia(s,fuentes).map(b=>b.id);
+  if(s.familia==='raspberry')seleccion=seleccion.filter(id=>id==='modulo'||id==='entrada-dc'||id==='ethernet'&&/ethernet/i.test(s.idea)||id==='usb'&&/usb/i.test(s.idea));
+  return crearPlan(s,seleccion);
 }
 
 async function turno(s:SesionDiseno) {
@@ -160,6 +172,9 @@ export async function actuarDiseno(raw:unknown) {
   try {
     s=await leer(s.id);
     if (p.accion!=='iniciar' && p.revision!==s.revision) throw Error('La sesión cambió en otra pestaña. Recarga antes de continuar.');
+    const planPreparado=p.accion==='preparar'?await prepararPlanActual(s):null;
+    // Una revisión idéntica devuelve el resultado existente sin consumir mensajes ni revisiones.
+    if(planPreparado&&s.plan&&!s.error&&!s.productoId&&!s.revisionCad&&s.plan.hash===planPreparado.hash&&s.plan.estado===planPreparado.estado&&JSON.stringify(s.plan.bloqueos)===JSON.stringify(planPreparado.bloqueos))return s;
     if (s.mensajes.length>=94) throw Error('La sesión alcanzó el límite de mensajes. Crea una nueva idea.');
     await mkdir(path.join(dir(s.id),'historial'),{recursive:true});
     await writeFile(path.join(dir(s.id),'historial',`${s.revision}.json`),JSON.stringify(s,null,2),{flag:'wx'}).catch((e:NodeJS.ErrnoException)=>{if(e.code!=='EEXIST')throw e;});
@@ -169,10 +184,8 @@ export async function actuarDiseno(raw:unknown) {
       const r=await ejecutarProducto(s.productoId,p.fase);s.productoId=r.id;s.evidenciaProductoId=r.id;s.estado='artefactos';s.error=r.error;
       mensaje(s,'sistema',r.fases[p.fase].detalle,'herramienta local');
     }else if(p.accion==='preparar'){
-      s.error=null;s.evidenciaProductoId=s.productoId??s.evidenciaProductoId;s.productoId=null;s.fuentes=await recuperarConocimientoDiseno(s);
-      const bloques=bloquesParaFamilia(s,s.fuentes);let seleccion=bloques.map(b=>b.id);
-      if(s.familia==='raspberry')seleccion=seleccion.filter(id=>id==='modulo'||id==='entrada-dc'||id==='ethernet'&&/ethernet/i.test(s.idea)||id==='usb'&&/usb/i.test(s.idea));
-      s.plan=await crearPlan(s,seleccion);s.estado=s.plan.estado==='bloqueado'?'bloqueado':'plan_propuesto';s.pregunta=null;
+      s.error=null;s.evidenciaProductoId=s.productoId??s.evidenciaProductoId;s.productoId=null;
+      s.plan=planPreparado!;s.fuentes=s.plan.fuentes;s.estado=s.plan.estado==='bloqueado'?'bloqueado':'plan_propuesto';s.pregunta=null;
       await writeFile(path.join(dir(s.id),`plan-${s.plan.id}.json`),JSON.stringify(s.plan,null,2),{flag:'wx'});
       mensaje(s,'sistema',s.plan.estado==='propuesto'?'Primer diseño preparado con los requisitos actuales y las hipótesis indicadas. Revisa y aprueba la propuesta antes de generar el CAD.':s.plan.bloqueos.join(' '),'planificador local · catálogo y requisitos');
     }else if (p.accion==='construir') {
