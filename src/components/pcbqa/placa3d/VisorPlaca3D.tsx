@@ -37,8 +37,10 @@ export function VisorPlaca3D({ fuente, ...seleccion }: { fuente: FuentePlaca } &
 
   if (!estado || estado.fuente !== origen) return <p className="pq-empty" aria-busy="true">Preparando la vista 3D…</p>;
   if (estado.tipo === 'error') return <p className="pq-empty" role="alert">No se pudo armar la vista 3D. {estado.mensaje}</p>;
-  const realistaInicial = ref === 'pi4' || ref === 'cm4io' || ref === 'cm5io';
-  return <Lienzo3D key={estado.escena.nombre} escena={estado.escena} pi4={ref === 'pi4'} realistaInicial={realistaInicial} {...seleccion} />;
+  // `pi4-<sha256>` es una copia de demo: usa los modelos de la Pi 4. La pieza movida no calza con su modelo y se dibuja estimada.
+  const pi4 = ref === 'pi4' || !!ref?.startsWith('pi4-');
+  const realistaInicial = pi4 || ref === 'cm4io' || ref === 'cm5io';
+  return <Lienzo3D key={ref ?? estado.escena.nombre} escena={estado.escena} pi4={pi4} realistaInicial={realistaInicial} {...seleccion} />;
 }
 
 function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean; realistaInicial: boolean } & Seleccion3D) {
