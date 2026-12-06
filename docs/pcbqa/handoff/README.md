@@ -15,6 +15,7 @@ Fecha de corte: **2026-12-05**, tras el commit `efc5abf` de `main` en `hardby` (
 | [05-carriles-ramas-y-commits.md](05-carriles-ramas-y-commits.md) | ¿Quién toca qué, cómo se ramifica y cómo se integra? |
 | [06-roadmap-hitos-y-tickets.md](06-roadmap-hitos-y-tickets.md) | ¿Para qué existe cada pieza, en qué orden y con qué criterio? |
 | [07-decisiones-abiertas-y-discrepancias.md](07-decisiones-abiertas-y-discrepancias.md) | ¿Qué no está decidido y qué contradice a qué? |
+| [08-reglas-de-construccion.md](08-reglas-de-construccion.md) | Resumen para construir: objetivo, bases, reglas por fase de testeo, funcionamiento del agente, carriles y decisiones abiertas (fecha 2026-12-06) |
 
 ## Propósito en una frase
 
