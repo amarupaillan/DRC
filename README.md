@@ -2,7 +2,7 @@
 
 Este repositorio guarda el contexto del proyecto: las reglas, los procesos de testeo, la arquitectura, el roadmap y las decisiones abiertas para la revisión automática de placas KiCad.
 
-Empezar por [`docs/pcbqa/handoff/README.md`](docs/pcbqa/handoff/README.md).
+**Objetivo actual (2026-12-06):** diseñar la placa a partir de lo que describe el usuario, verificarla con motores reales y mostrarla en 2D y 3D. Empezar por [`docs/pcbqa/OBJETIVO-DISENO.md`](docs/pcbqa/OBJETIVO-DISENO.md); el contexto previo está en [`docs/pcbqa/handoff/README.md`](docs/pcbqa/handoff/README.md).
 
 ## Contenido
 

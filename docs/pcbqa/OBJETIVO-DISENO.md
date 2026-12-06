@@ -1,0 +1,144 @@
+# Objetivo: diseño autónomo de placas
+
+Decidido el 2026-12-06. Este documento reemplaza el objetivo de [`ROADMAP.md`](ROADMAP.md). El bucle de QA que ya construimos no se descarta: pasa a ser la etapa de verificación de este flujo.
+
+## 1. Qué cambia
+
+| Antes | Ahora |
+| ----- | ----- |
+| El usuario trae una placa y el sistema la revisa | El usuario describe lo que necesita y el sistema diseña la placa |
+| El agente propone correcciones a un diseño ajeno | El agente diseña, verifica, corrige y propone mejoras de eficiencia |
+| Panel de hallazgos | Vista 2D y 3D de la placa que se arma y se prueba frente al usuario |
+
+**Objetivo en una frase:** una persona sin equipo de ingeniería describe su producto, y el sistema entrega una placa diseñada (componentes, conectores, esquema y layout), verificada con motores reales y con sus posibles mejoras medidas. Después la persona ajusta dimensiones u otros detalles y el sistema vuelve a verificar.
+
+## 2. Alcance honesto: qué placa diseñamos primero
+
+La investigación que ya tenemos marca un límite claro ([`CONOCIMIENTO-PRACTICO.md` A8](CONOCIMIENTO-PRACTICO.md#a8-lo-que-enseña-la-investigación-con-agentes)):
+
+- **Lo que se puede automatizar hoy:** placas de 2 a 4 capas con microcontrolador o módulo (ESP32, RP2040, STM32), USB-C, batería, reguladores, sensores, actuadores y conectores comunes. Señales lentas o de velocidad media.
+- **Lo que no:** una placa madre de servidor (DDR5, PCIe Gen5, VRM de CPU). Requiere guías de plataforma bajo NDA, simulación de integridad de señal y laboratorio. Queda como meta de largo plazo, fuera del camino crítico.
+
+«Placa madre» en este documento significa **la placa principal del producto del usuario**, no una placa de servidor. Si el equipo quiere apuntar a servidores desde el inicio, hay que decidirlo explícitamente (ver §9).
+
+## 3. El flujo de punta a punta
+
+| # | Etapa | Qué hace | Quién decide | Salida |
+| - | ----- | -------- | ------------ | ------ |
+| 1 | **Entender** | Entrevista al usuario y llena la [ficha de producto](CONOCIMIENTO-PRACTICO.md#a9-plantilla-ficha-de-producto). Lo que falta se pregunta | Usuario | Ficha con cada valor y su origen |
+| 2 | **Traducir** | Convierte la ficha en requisitos técnicos: bloques, rieles de potencia, interfaces, conectores, envolvente, número de capas. Cada requisito cita la regla de la base de conocimiento que lo justifica | Skill, con la base | Lista de requisitos medibles |
+| 3 | **Viabilidad** | Cierra presupuestos de potencia, área y costo. Si no cierran, propone concesiones | Usuario aprueba concesiones | Requisitos viables |
+| 4 | **Elegir componentes** | Busca cada componente con disponibilidad y hoja de datos (LCSC, DigiKey, Mouser o Nexar, con fecha). Nunca de memoria | Skill | BOM con fuente por línea |
+| 5 | **Esquema como código** | Ensambla bloques del catálogo (SKiDL o atopile) y genera la netlist de KiCad | Skill | Esquema y netlist |
+| 6 | **Placa** | Contorno desde la envolvente, ubicación de conectores fijos, ubicación del resto y ruteo con autorruteador | Motor + skill | `.kicad_pcb` |
+| 7 | **Verificar** | ERC, DRC, perfil del fabricante y cálculos (ancho de pista, térmico). Es el bucle de QA actual | Motor | Reporte con evidencia |
+| 8 | **Iterar** | Corrige lo que falló en una nueva revisión y vuelve a 7, con límite de intentos | Skill, motor decide | Revisión sin hallazgos o estado entregado al usuario |
+| 9 | **Mejorar** | Propone variantes más eficientes (área, capas, vías, costo) y las mide contra la base | Usuario elige | Variantes comparadas |
+| 10 | **Ajustar** | El usuario cambia dimensiones o requisitos; se repite desde la etapa afectada (ver [C3](CONOCIMIENTO-PRACTICO.md#c3-qué-repetir-después-de-cada-cambio)) | Usuario | Nueva revisión verificada |
+
+Las etapas 7 a 9 ya existen en el roadmap (H0 a H5). Lo nuevo son la 1 a la 6 y la 10.
+
+## 4. La skill que diseña
+
+Una sola skill orquesta el flujo. No contiene conocimiento eléctrico: lo consulta. Así la base de conocimiento crece sin reescribir la skill.
+
+```
+skill disenar-placa
+├── entender      → ficha de producto (pregunta, no inventa)
+├── traducir      → requisitos, citando CONOCIMIENTO-PRACTICO.md
+├── componentes   → herramienta de búsqueda de distribuidor (MCP o API)
+├── esquema       → catálogo de bloques como código → netlist
+├── placa         → kicad-cli + autorruteador, cada uno como proceso aparte
+├── verificar     → adaptadores actuales (DRC, ERC, cálculos)
+└── comparar      → compare.ts actual (hallazgos y métricas entre revisiones)
+```
+
+Reglas de la skill:
+
+1. **Cada decisión técnica cita su origen:** requisito del usuario, regla de la base (con su marca de confianza) o hoja de datos. Sin origen, la decisión no se toma; se pregunta.
+2. **Un dato `Supuesta` puede orientar el diseño, pero no lo aprueba.** El reporte final lista qué decisiones se apoyan en datos no verificados.
+3. **El motor decide si pasa.** La skill nunca declara que una placa funciona.
+4. **Ubicación y ruteo no los hace el modelo a mano.** Los modelos fallan en razonamiento espacial (PCB-Bench); el modelo fija restricciones (zonas, conectores en el borde, separaciones) y el autorruteador traza.
+5. **Nada se fabrica ni se compra sin aprobación humana.**
+6. **Cada capacidad es un servicio del servidor**, no lógica dentro de la skill, para que la misma acción esté disponible desde la interfaz, MCP y tareas programadas.
+
+## 5. Piezas que faltan construir
+
+| Pieza | Para qué | Estado |
+| ----- | -------- | ------ |
+| Catálogo de bloques como código | USB-C, batería y carga, reguladores, MCU con Wi-Fi, sensores comunes. Cada bloque con hoja de datos, diseño de referencia y prueba de primer encendido | Elegido en la investigación; nada escrito |
+| Búsqueda de componentes | Disponibilidad, precio y hoja de datos con fecha | No existe |
+| Generador de placa | Contorno, ubicación de conectores fijos y llamada al autorruteador | No existe. Candidato: Freerouting (verificar licencia y formato de intercambio) |
+| Perfil de fabricante | Reglas del fabricante como `.kicad_dru` | Datos copiados en A7, no aprobados |
+| Exportador visual | 2D por capa y modelo 3D por revisión | No existe (§6) |
+| Evaluaciones de la skill | Casos de ficha → placa, con HWE-Bench y nuestras fichas (termostato, sensor con batería) | No existe |
+
+## 6. Frontend: la placa en 2D y 3D
+
+La vista principal muestra la placa mientras se diseña y se prueba. Mismo archivo, dos vistas.
+
+**De dónde salen los datos.** KiCad exporta desde la línea de comandos: SVG por capa para la vista 2D y GLB (con modelos 3D de los componentes) para la 3D. Confirmar los subcomandos exactos con `kicad-cli pcb export -h` en la versión que usemos. El servidor genera ambos por revisión y los guarda junto a la evidencia; el cliente nunca corre KiCad.
+
+**Cómo se ve.**
+
+- Sustrato con máscara de soldadura verde, cobre expuesto dorado (acabado ENIG) y pistas de cobre visibles bajo la máscara.
+- Chips y conectores con su modelo 3D; serigrafía blanca.
+- Cambio entre 2D (capas, como plano) y 3D (perspectiva, orbitable).
+- Los hallazgos del DRC se marcan sobre la placa en su coordenada; al elegir uno, la cámara va hacia él.
+
+**Animaciones, con una regla del proyecto encima.** La aplicación base (T3 Code) prohíbe animaciones que repinten continuamente porque saturan la GPU en pantallas de alta frecuencia. Por eso todas las animaciones son **transiciones con principio y fin**, disparadas por un evento:
+
+| Evento | Animación |
+| ------ | --------- |
+| Nueva revisión generada | La placa se arma por capas: sustrato, cobre, máscara, componentes que bajan a su lugar |
+| Verificación en curso | Se resalta el bloque o la red que se está comprobando |
+| Hallazgo | La cámara se acerca y la zona se marca en rojo |
+| Variante comparada | Transición entre revisión A y B con las diferencias marcadas |
+
+Fuera de esas transiciones la escena no se vuelve a dibujar (render bajo demanda). Nada de rotación automática infinita ni brillos en bucle.
+
+**Tecnología propuesta:** three.js con `@react-three/fiber` en `apps/web`, con render bajo demanda. Agrega una dependencia pesada: la carga de la vista 3D debe ser diferida para no afectar el resto de la app.
+
+**Superficies:** web y escritorio muestran 2D y 3D. En móvil, la primera versión muestra el 2D (SVG) y el estado de cada etapa; el 3D en móvil se decide después de medir rendimiento.
+
+## 7. Qué se mantiene del roadmap
+
+- Las seis reglas de [`ROADMAP.md`](ROADMAP.md#reglas-que-nadie-rompe) siguen vigentes. La regla 2 («la revisión original no cambia») ahora protege cada revisión generada: un ajuste crea una revisión nueva.
+- El contrato `pcbqa.v1`, el DRC y la comparación A → B son la etapa 7 y 8 sin cambios.
+- H2 (métricas de eficiencia) y H5 (optimización multi-objetivo) son la etapa 9.
+- Los niveles de autonomía de [C2](CONOCIMIENTO-PRACTICO.md#c2-autonomía-del-agente-por-tipo-de-cambio) se aplican a lo que el sistema diseña: lo que C2 deja como «solo asiste» (radio y antena, memoria DDR, pares diferenciales rápidos, regulador principal, red eléctrica) no se diseña solo.
+
+## 8. Hitos nuevos
+
+Se suman antes de los hitos existentes; H0 (sprint) no cambia.
+
+**D1 · De ficha a requisitos.** La skill entrevista, llena la ficha y produce requisitos con su origen. Sin placa todavía. *Aceptación:* con tres fichas de ejemplo, cada requisito cita su fuente y nada se inventa (lo desconocido queda como pregunta).
+
+**D2 · De requisitos a esquema.** Cinco bloques del catálogo como código y un esquema generado que pasa ERC. *Aceptación:* el esquema de una ficha simple (sensor con batería y Wi-Fi) pasa ERC sin intervención.
+
+**D3 · De esquema a placa verificada.** Contorno, ubicación, ruteo y DRC limpio con el perfil del fabricante. *Aceptación:* la placa de D2 sale sin hallazgos o con su estado entregado tras el límite de intentos.
+
+**D4 · Vista 2D y 3D.** La revisión de D3 se ve en la web con las transiciones de §6. *Aceptación:* sin repintado fuera de las transiciones (medido con el perfilador del navegador).
+
+**D5 · Ajuste y mejora.** El usuario cambia una dimensión, el sistema rediseña desde la etapa afectada y compara con la revisión anterior. Une con H2 y H5.
+
+## 9. Qué hace cada persona con el nuevo foco
+
+Reparto propuesto según los carriles de [`OWNERSHIP.md`](OWNERSHIP.md). Lo que esté en curso del sprint (H0) se termina primero: el DRC real y la comparación A → B son la base de la etapa 7.
+
+| Persona | Carril | Pasos en orden | Hito |
+| ------- | ------ | -------------- | ---- |
+| **Benjamín Caldera** | Arquitectura e integración | 1. Cerrar C2 del sprint. 2. Escribir la skill `disenar-placa` (§4) con sus reglas y etapas. 3. Extender el contrato con ficha, requisito (con origen) y revisión generada (con revisión de origen). 4. Decidir SKiDL o atopile con Hitschfeld. 5. Integrar D1 → D3 de punta a punta | D1, D2 |
+| **Eduardo Hitschfeld** | Servidor, KiCad y API | 1. Cerrar E1 y E2 del sprint. 2. Servicio de búsqueda de componentes (distribuidor con fecha de consulta). 3. Netlist → `.kicad_pcb`: contorno desde la envolvente y conectores fijos en su borde. 4. Probar el autorruteador como proceso aparte (licencia, formato, calidad en 2 y 4 capas). 5. Exportar SVG por capa y GLB por revisión | D3 |
+| **Amaro Guayllán** | UX/UI | 1. Cerrar A1 y A2 del sprint. 2. Diseñar el flujo de entrevista (ficha) y el avance por etapas en la interfaz. 3. Actualizar el [mockup](mockup/index.html) con la vista 2D/3D. 4. Construir la vista 3D con render bajo demanda y las transiciones de §6. 5. Medir que no haya repintado fuera de las transiciones | D4 |
+| **Benjamín Fiora** | Requisitos, evaluación y evidencia | 1. Cerrar F1 y F2 del sprint. 2. Escribir tres fichas de ejemplo (sensor con batería y Wi-Fi, termostato, una más). 3. Especificar los cinco primeros bloques del catálogo: hoja de datos, diseño de referencia y prueba de primer encendido. 4. Aprobar el perfil de fabricante (A7) como reglas. 5. Escribir las evaluaciones de la skill: ficha → requisitos con fuente, y que diga «no sé» cuando falte un dato | D1, D2 |
+
+Cada persona confirma o corrige su fila en el issue del equipo antes de empezar. Qué persona corresponde a qué carril sigue sin verificar (ver [handoff/07](handoff/07-decisiones-abiertas-y-discrepancias.md)).
+
+## 10. Decisiones abiertas
+
+1. **Tipo de placa del primer caso.** Propuesta: sensor con batería y Wi-Fi (ficha ya escrita en la investigación). Alternativa: apuntar a servidores, lo que requiere NDA y queda fuera del alcance automatizable.
+2. **Lenguaje de circuito como código:** SKiDL (Python, genera netlist KiCad) o atopile (lenguaje propio, más estructurado). Hay que elegir uno para el catálogo.
+3. **Autorruteador:** confirmar Freerouting (licencia, formato Specctra DSN/SES y calidad en 2 y 4 capas) o alternativa.
+4. **API de componentes:** cuál distribuidor y con qué cuenta.
+5. **Rutas nuevas en `OWNERSHIP.md`:** la skill, el catálogo de bloques y la vista 3D necesitan ruta y dueño cuando se cree el código.

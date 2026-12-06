@@ -2,6 +2,8 @@
 
 ## 6.1 Objetivo común
 
+> **Cambió el 2026-12-06:** el producto ahora diseña la placa desde la descripción del usuario. El objetivo, los hitos D1 a D5 y los pasos por persona están en [`OBJETIVO-DISENO.md`](../OBJETIVO-DISENO.md). Lo que sigue en este archivo es el bucle de verificación, que pasa a ser una etapa de ese flujo.
+
 Un agente recibe un diseño de hardware, lo mide con motores reales, explica lo que falla, propone variantes, las prueba en copias y compara cada una con métricas medidas. Una persona decide qué entra al diseño.
 
 Cada ticket aporta una pieza de ese bucle. **Si una pieza no sirve para el bucle, no entra al roadmap.**
