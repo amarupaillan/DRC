@@ -1,0 +1,23 @@
+.dx .ar-pcb { padding: clamp(20px, 3vw, 32px); }
+.dx .ar-pcb__heading, .dx .ar-pcb__actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dx .ar-pcb h2 { margin: 8px 0 16px; font-size: clamp(22px, 3vw, 30px); font-weight: 400; letter-spacing: -.04em; }
+.dx .ar-pcb p { line-height: 1.6; }
+.dx .ar-pcb__eyebrow { color: var(--t3); font-size: 10px; letter-spacing: .14em; }
+.dx .ar-pcb__source, .dx .ar-pcb__model, .dx .ar-pcb__note { font-size: 12px; color: var(--t3); overflow-wrap: anywhere; }
+.dx .ar-pcb code, .dx .ar-pcb pre, .dx .ar-pcb__model { font-family: 'IBM Plex Mono', monospace; }
+.dx .ar-pcb form { display: grid; gap: 12px; margin: 24px 0 16px; }
+.dx .ar-pcb textarea { min-height: 100px; width: 100%; resize: vertical; border: 1px solid var(--border-strong); background: transparent; border-radius: 8px; color: inherit; padding: 12px 14px; font: inherit; line-height: 1.5; }
+.dx .ar-pcb textarea:focus-visible, .dx .ar-pcb button:focus-visible, .dx .ar-pcb summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.dx .ar-pcb button:disabled { opacity: .45; cursor: not-allowed; }
+.dx .ar-pcb[aria-busy='true'] { cursor: progress; }
+.dx .ar-pcb__answer, .dx .ar-pcb__pending { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.dx .ar-pcb blockquote { margin: 20px 0; padding-left: 16px; border-left: 1px solid var(--border-strong); }
+.dx .ar-pcb cite { font-style: normal; font-size: 11px; overflow-wrap: anywhere; }
+.dx .ar-pcb pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; max-height: 300px; overflow: auto; }
+.dx .ar-pcb__proposal { padding: 20px; margin-top: 20px; }
+.dx .ar-pcb__approval { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0; font-size: 13px; }
+.dx .ar-pcb__approval input { margin-top: 4px; }
+.dx .ar-pcb__error { border-left: 2px solid var(--bad, #ce6767); padding-left: 12px; }
+.dx .ar-pcb__model { display: block; margin-top: 8px; }
+.dx .ar-pcb details summary { cursor: pointer; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .dx .ar-pcb * { animation: none; transition: none; } }
