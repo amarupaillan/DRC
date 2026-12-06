@@ -7,7 +7,7 @@ import { stateDir } from '@/server/state';
 import { kicadEnv, locateKicadCli } from '@/server/kicad/locate';
 import { parseBoard } from '../../../../prototipo-vite/src/lib/kicad';
 import type { PcbQaFinding } from '@/contracts/pcbqa';
-import { FASES_LAB, PeticionLab, prepararContextoDiseno, puedeRegistrarMejora, type FaseLabId, type FichaDivisor, type RevisionLab, type EstadoLab } from '@/huecos/contexto/laboratorio';
+import { FASES_LAB, PeticionLab, prepararContextoDiseno, puedeRegistrarMejora, varianteDeAceptacion, type FaseLabId, type FichaDivisor, type RevisionLab, type EstadoLab } from '@/huecos/contexto/laboratorio';
 
 const sha = (v: string | Buffer) => createHash('sha256').update(v).digest('hex');
 const root = () => path.join(stateDir(), 'laboratorio');
@@ -106,6 +106,12 @@ export async function construirRevisionDiseno(idea: string, ficha: FichaDivisor,
   finally { await lock.close(); await unlink(lockPath); }
 }
 
+/** Todas las revisiones guardadas, sin el tope de la lista del panel. */
+async function todasLasRevisiones() {
+  const ids = (await readdir(root())).filter((id) => z.string().uuid().safeParse(id).success);
+  return (await Promise.all(ids.map((id) => revision(id).catch(() => null)))).filter((r): r is RevisionLab => !!r);
+}
+
 export async function listarLaboratorio() {
   await mkdir(root(), { recursive: true });
   const files = (await readdir(root())).filter((id) => z.string().uuid().safeParse(id).success);
@@ -132,6 +138,9 @@ export async function actuarLaboratorio(raw: unknown, aprobacionOrigen: 'usuario
     if (p.accion === 'aplicar') {
       const pr = r.propuesta;
       if (!pr || pr.id !== p.propuestaId || pr.boardHash !== r.boardHash || pr.rulesHash !== r.fases.tecnica.datos.rulesHash) throw Error('La propuesta ya no corresponde a esta revisión.');
+      // Una aceptación crea una sola variante (#33). El candado de archivo serializa: la segunda la encuentra.
+      const existente = varianteDeAceptacion(await todasLasRevisiones(), r.id, pr.id);
+      if (existente) return await revision(existente.id);
       const nueva = await crear(r.idea, pr.ficha, r.cargaEsfuerzo, r);
       nueva.aprobacion = { propuestaId: pr.id, fecha: new Date().toISOString(), boardHash: pr.boardHash, origen: aprobacionOrigen };
       await guardar(nueva); return nueva;

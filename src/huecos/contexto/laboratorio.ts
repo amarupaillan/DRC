@@ -51,6 +51,15 @@ export const PeticionLab = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('aplicar'), id: z.string().uuid(), propuestaId: z.string().uuid(), aprobada: z.literal(true) }).strict(),
 ]);
 
+/**
+ * La variante que ya salió de aceptar esta propuesta, si existe (#33). Aplicar la misma aceptación dos
+ * veces (otra pestaña, otra sesión, un doble clic) devuelve la misma variante en vez de crear otra.
+ */
+export function varianteDeAceptacion(revisiones: Pick<RevisionLab, 'id' | 'padre' | 'aprobacion' | 'creada'>[], padreId: string, propuestaId: string) {
+  return revisiones.filter((r) => r.padre === padreId && r.aprobacion?.propuestaId === propuestaId)
+    .sort((a, b) => a.creada.localeCompare(b.creada))[0] ?? null;
+}
+
 /** Hueco 5: solo requisitos, resultados normalizados y una opción revisable. Sin CAD ni reportes crudos. */
 export function prepararContextoDiseno(r: RevisionLab) {
   const opciones: { id: string; ficha: FichaDivisor; motivo: string }[] = [];
