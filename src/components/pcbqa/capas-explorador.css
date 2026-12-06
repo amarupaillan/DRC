@@ -1,0 +1,191 @@
+.capas-explorador {
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--t1);
+  font-size: .78rem;
+}
+
+@media (min-width: 901px) {
+  .dx-columna:has(> .dx-explorador > .capas-explorador) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.capas-explorador__cabecera,
+.capas-explorador__opciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .75rem;
+  padding: .5rem .75rem;
+}
+
+.capas-explorador__cabecera {
+  border-bottom: 1px solid var(--border);
+}
+
+.capas-explorador h2 {
+  margin: 0;
+  font-size: .89rem;
+  font-weight: 650;
+}
+
+.capas-explorador__cabecera span,
+.capas-explorador__nota {
+  color: var(--t2);
+}
+
+.capas-explorador__modos {
+  display: flex;
+  gap: .22rem;
+  min-width: 0;
+}
+
+.capas-explorador > .capas-explorador__modos {
+  padding: .45rem .75rem .1rem;
+}
+
+.capas-explorador button {
+  cursor: pointer;
+  min-height: 1.75rem;
+  border: 1px solid transparent;
+  color: var(--t2);
+  background: transparent;
+  font: inherit;
+}
+
+.capas-explorador button:hover,
+.capas-explorador button[aria-pressed="true"] {
+  color: var(--t1);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.capas-explorador button:focus-visible,
+.capas-explorador input:focus-visible,
+.capas-explorador summary:focus-visible {
+  outline: 2px solid var(--t1);
+  outline-offset: 2px;
+}
+
+.capas-explorador__modos button,
+.capas-explorador__solo {
+  padding: .15rem .36rem;
+  border-radius: .3rem;
+}
+
+.capas-explorador__opciones {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.capas-explorador__lista {
+  display: grid;
+  gap: .1rem;
+  max-height: clamp(4.6rem, 13vh, 8rem);
+  padding: .08rem .55rem .35rem;
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.capas-explorador__capa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(2.9rem, 5vw, 4.8rem) auto;
+  align-items: center;
+  gap: .25rem;
+  min-height: 1.8rem;
+  padding: .05rem .2rem;
+}
+
+.capas-explorador__capa[data-aislada="true"] {
+  background: var(--surface-2);
+}
+
+.capas-explorador__capa label {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  min-width: 0;
+}
+
+.capas-explorador__capa label span,
+.capas-explorador__piezas button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capas-explorador__capa input {
+  accent-color: var(--t1);
+}
+
+.capas-explorador__capa input[type="range"] {
+  width: 100%;
+}
+
+.capas-explorador__filtro,
+.capas-explorador__inspector {
+  display: grid;
+  gap: .25rem;
+  padding: .4rem .75rem;
+}
+
+.capas-explorador__filtro input {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: .3rem;
+  padding: .35rem .5rem;
+  color: var(--t1);
+  background: var(--surface-2);
+  font: inherit;
+}
+
+.capas-explorador__inspector {
+  max-height: 8rem;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.capas-explorador__inspector > :is(span, p) {
+  overflow-wrap: anywhere;
+}
+
+.capas-explorador__inspector p {
+  margin: 0;
+  color: var(--t2);
+}
+
+.capas-explorador__inspector summary {
+  cursor: pointer;
+}
+
+.capas-explorador__piezas button {
+  display: grid;
+  grid-template-columns: minmax(2.8rem, auto) minmax(0, 1fr);
+  gap: .65rem;
+  width: 100%;
+  padding: .15rem .3rem;
+  text-align: left;
+}
+
+.capas-explorador__nota {
+  padding: 0 .75rem .55rem;
+  margin: .2rem 0 0;
+}
+
+.board-huella {
+  cursor: pointer;
+  outline: none;
+}
+
+.board-huella:focus-visible .board-huella__punto {
+  stroke: var(--t1);
+  stroke-width: .65;
+}
+
+@media (max-width: 760px) {
+  .capas-explorador__lista { max-height: 11rem; }
+}

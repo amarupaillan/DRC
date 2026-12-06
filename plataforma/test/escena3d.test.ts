@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { construirEscena } from "../src/kicad/escena3d.ts";
+import { construirInventario } from "../src/kicad/inventario.ts";
 
 const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
@@ -24,7 +25,12 @@ test("una placa sin modelos 3D declarados igual levanta contorno y componentes",
 });
 
 test("la CM4 IO de referencia conserva tamaño, módulo y conectores altos", () => {
-  const e = construirEscena(leer("pcbqa/references/raspberry-pi/CM4IO/CM4IOv5.kicad_pcb"), "CM4 IO");
+  const placa = leer("pcbqa/references/raspberry-pi/CM4IO/CM4IOv5.kicad_pcb");
+  const e = construirEscena(placa, "CM4 IO");
+  const inventario = construirInventario(placa);
+  const porId = new Map(inventario.componentes.map((c) => [c.id, c]));
+  for (const c of e.componentes) assert.equal(porId.get(c.id)?.referencia, c.ref || null);
+  assert.ok(inventario.componentes.some((c) => c.hoja?.includes("RTC")));
   assert.deepEqual([e.bbox[2] - e.bbox[0], e.bbox[3] - e.bbox[1]], [160, 90]);
   const modulo = e.componentes.find((c) => c.clase === "modulo");
   assert.deepEqual([modulo?.w, modulo?.h, modulo?.z0], [40, 55, 1.5]);

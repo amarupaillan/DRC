@@ -1,4 +1,5 @@
 import { capa, esAtomo, esLista, hijo, hijos, leer, nombre, num, red, rotar, texto, type Lista, type Pt } from '../diseno/sexpr.ts';
+import { asignarId, idHuella, uuidKiCad } from './identidad-huella.ts';
 
 export const VERSION_INVENTARIO = 1;
 
@@ -27,6 +28,7 @@ export interface ComponenteInventario extends Pt {
   referencia: string | null;
   valor: string | null;
   huella: string;
+  hoja: string | null;
   capa: string | null;
   giro: number;
   pads: PadInventario[];
@@ -75,21 +77,8 @@ export interface InventarioPlaca {
   zonas: ZonaInventario[];
 }
 
-const UUID = /^(?:[a-f0-9]{8}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
-
-function uuidKiCad(nodo: Lista): string | null {
-  for (const campo of ['uuid', 'tstamp']) {
-    const valor = texto(hijo(nodo, campo), 1);
-    if (UUID.test(valor)) return valor.toLowerCase();
-  }
-  return null;
-}
-
-/** Para elementos indistinguibles sin UUID, el orden del archivo solo desempata dentro del grupo. */
-function asignarId(usados: Map<string, number>, base: string): string {
-  const n = (usados.get(base) ?? 0) + 1;
-  usados.set(base, n);
-  return n === 1 ? base : `${base}~${n}`;
+function uuidNodo(nodo: Lista): string | null {
+  return uuidKiCad(texto(hijo(nodo, 'uuid'), 1), texto(hijo(nodo, 'tstamp'), 1));
 }
 
 function propiedadHuella(nodo: Lista, campo: 'reference' | 'value'): string | null {
@@ -130,6 +119,7 @@ export function construirInventario(contenido: string): InventarioPlaca {
   const redes = new Map<string, RedInventario>();
   const inventario: InventarioPlaca = { version: VERSION_INVENTARIO, capas, componentes: [], redes: [], pistas: [], vias: [], zonas: [] };
   const ids = new Map<string, number>();
+  const idsHuellas = new Map<string, number>();
 
   function registrarRed(nombreRed: string): RedInventario | null {
     if (!nombreRed) return null;
@@ -153,7 +143,7 @@ export function construirInventario(contenido: string): InventarioPlaca {
   for (const nodo of raiz.slice(1)) {
     if (!esLista(nodo)) continue;
     const tipo = nombre(nodo);
-    const uuid = uuidKiCad(nodo);
+    const uuid = uuidNodo(nodo);
     if (tipo === 'footprint' || tipo === 'module') {
       const at = hijo(nodo, 'at');
       const origen = punto(at);
@@ -161,10 +151,11 @@ export function construirInventario(contenido: string): InventarioPlaca {
       const huella = texto(nodo, 1);
       const referencia = propiedadHuella(nodo, 'reference');
       // La referencia única mantiene la identidad al cambiar valor, posición u orientación.
-      const id = asignarId(ids, uuid ?? `huella:${JSON.stringify([referencia, referencia ? null : huella])}`);
+      const id = idHuella(idsHuellas, uuid, referencia, huella);
+      const hoja = hijos(nodo, 'property').find((p) => texto(p, 1).toLowerCase() === 'sheetname');
       const pads = hijos(nodo, 'pad').map((p): PadInventario => {
         const numero = texto(p, 1);
-        const uuidPad = uuidKiCad(p);
+        const uuidPad = uuidNodo(p);
         const idPad = asignarId(ids, uuidPad ?? `pad:${JSON.stringify([id, numero])}`);
         const posicion = rotar(punto(hijo(p, 'at')), giro);
         const redPad = redDelNodo(p);
@@ -180,7 +171,7 @@ export function construirInventario(contenido: string): InventarioPlaca {
       });
       inventario.componentes.push({
         id, uuid, referencia, valor: propiedadHuella(nodo, 'value'), huella,
-        capa: capa(nodo) || null, ...origen, giro, pads,
+        hoja: texto(hoja, 2) || null, capa: capa(nodo) || null, ...origen, giro, pads,
       });
     } else if (tipo === 'segment' || tipo === 'arc') {
       const medio = hijo(nodo, 'mid');

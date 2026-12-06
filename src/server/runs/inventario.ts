@@ -9,9 +9,9 @@ type Inventario = ReturnType<typeof construirInventario>;
 const MAX_INVENTARIOS = 4;
 const cache = new Map<string, Inventario>();
 
-export function inventariarCopia(placa: Buffer, hashEsperado: string): Inventario | null {
+export function inventariarCopia(placa: Buffer, hashEsperado?: string): Inventario | null {
   const hash = createHash('sha256').update(placa).digest('hex');
-  if (hash !== hashEsperado) return null;
+  if (hashEsperado !== undefined && hash !== hashEsperado) return null;
 
   const clave = `${VERSION_INVENTARIO}:${hash}`;
   const previo = cache.get(clave);

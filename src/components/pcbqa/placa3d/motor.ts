@@ -10,6 +10,7 @@ export interface Motor {
   mascara(visible: boolean): void;
   componentes(visible: boolean): void;
   vista(v: Vista): void;
+  seleccionar(id: string | null): void;
   destruir(): void;
 }
 
@@ -260,6 +261,13 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
       inst.malla.instanceColor!.needsUpdate = true;
     }
   };
+  const seleccionar = (indice: number | null) => {
+    if (elegido === indice) return;
+    pintarSeleccion(elegido, null);
+    elegido = indice;
+    pintarSeleccion(elegido, acento);
+    pedir();
+  };
   const alBajar = (ev: PointerEvent) => { abajo = { x: ev.clientX, y: ev.clientY }; };
   const alSoltar = (ev: PointerEvent) => {
     if (!abajo || Math.hypot(ev.clientX - abajo.x, ev.clientY - abajo.y) > 4) return;
@@ -267,9 +275,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
     const hit = ray.intersectObjects([mallas.cuerpo, mallas.metal], false).find((h) => h.object.visible && h.instanceId !== undefined);
     const inst = hit ? instancias.find((x) => x.malla === hit.object && x.i === hit.instanceId) : undefined;
-    pintarSeleccion(elegido, null);
-    elegido = inst ? inst.comp : null;
-    pintarSeleccion(elegido, acento);
+    seleccionar(inst?.comp ?? null);
     onSeleccion(elegido === null ? null : e.componentes[elegido]);
     pedir();
   };
@@ -292,6 +298,10 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     mascara(visible) { cortarEntrada(); mascaras.forEach((m) => (m.visible = visible)); pedir(); },
     componentes(visible) { cortarEntrada(); Object.values(mallas).forEach((m) => (m.visible = visible)); pedir(); },
     vista(v) { cortarEntrada(); moverCamara(posVista(v), reducido ? 0.001 : 650); },
+    seleccionar(id) {
+      const indice = e.componentes.findIndex((componente) => componente.id === id);
+      seleccionar(indice === -1 ? null : indice);
+    },
     destruir() {
       destruido = true;
       cancelAnimationFrame(pendiente);

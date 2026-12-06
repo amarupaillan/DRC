@@ -1,23 +1,17 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { construirEscena, type Escena3D } from '../../../../plataforma/src/kicad/escena3d';
+import { referenciaKiCad, referenciasKiCad } from '@/server/kicad/referencias';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Placas de `pcbqa/` que se pueden pedir por nombre. Ninguna ruta del usuario llega al disco. */
-const REFERENCIAS: Record<string, { archivo: string; nombre: string }> = {
-  cm4io: { archivo: 'references/raspberry-pi/CM4IO/CM4IOv5.kicad_pcb', nombre: 'Raspberry Pi CM4 IO' },
-  cm5io: { archivo: 'references/raspberry-pi/CM5IO/CM5IO.kicad_pcb', nombre: 'Raspberry Pi CM5 IO' },
-  'fixture-A': { archivo: 'examples/kicad-10.0.8-sonda/A/placa.kicad_pcb', nombre: 'Fixture A' },
-  'fixture-B': { archivo: 'examples/kicad-10.0.8-sonda/B/placa.kicad_pcb', nombre: 'Fixture B' },
-};
 const cache = new Map<string, { mtime: number; escena: Escena3D }>();
 
 export async function GET(request: Request) {
   const ref = new URL(request.url).searchParams.get('ref') ?? '';
-  const entrada = Object.hasOwn(REFERENCIAS, ref) ? REFERENCIAS[ref] : undefined;
-  if (!entrada) return Response.json({ error: `Referencia desconocida. Usa una de: ${Object.keys(REFERENCIAS).join(', ')}.` }, { status: 404 });
+  const entrada = referenciaKiCad(ref);
+  if (!entrada) return Response.json({ error: `Referencia desconocida. Usa una de: ${referenciasKiCad.join(', ')}.` }, { status: 404 });
   const file = path.join(process.cwd(), 'pcbqa', entrada.archivo);
   try {
     const mtime = statSync(file).mtimeMs;

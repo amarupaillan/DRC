@@ -4,10 +4,15 @@ import { useEffect, useState } from 'react';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import { VisorPlaca } from './VisorPlaca';
 import { Visor3D } from './placa3d/Visor3D';
+import type { InventarioPlaca } from '../../../plataforma/src/kicad/inventario';
+import type { Seleccion3D } from './placa3d/Visor3D';
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; mensaje: string } | { tipo: 'lista'; board: Board };
 
-export function VistaRaspberry() {
+export function VistaRaspberry({ nivelesCapas, componentesInventario, ...seleccion }: Seleccion3D & {
+  nivelesCapas?: Readonly<Record<string, number>>;
+  componentesInventario?: InventarioPlaca['componentes'];
+}) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const [modo, setModo] = useState<'2d' | '3d'>('2d');
   useEffect(() => {
@@ -28,7 +33,11 @@ export function VistaRaspberry() {
   const { board } = estado;
   return <section className="raspberry-preview" aria-labelledby="rpi-title">
     <div className="visual-panel__head"><div><span className="eyebrow">Referencia pública del repositorio · solo visualización</span><h2 id="rpi-title">Raspberry Pi Compute Module 4 IO</h2></div><div className="view-switch" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={modo === m ? 'is-active' : undefined} aria-pressed={modo === m} onClick={() => setModo(m)}>{m.toUpperCase()}</button>)}</div></div>
-    <div className="board-stage">{modo === '2d' ? <VisorPlaca board={board} findings={[]} selectedId={null} onSelect={() => {}} /> : <Visor3D fuente={{ ref: 'cm4io' }} />}</div>
+    <div className="board-stage">{modo === '2d'
+      ? <VisorPlaca board={board} findings={[]} selectedId={null} onSelect={() => {}}
+          nivelesCapas={nivelesCapas} componentesInventario={componentesInventario}
+          componenteSeleccionado={seleccion.componenteSeleccionado} onComponente={seleccion.onComponente} />
+      : <Visor3D fuente={{ ref: 'cm4io' }} {...seleccion} />}</div>
     <div className="visual-caption"><span>{modo === '2d' ? 'Geometría leída del archivo KiCad de referencia; no se ejecutó ningún test.' : 'Caras pintadas desde el archivo KiCad. Componentes como cajas con alto estimado por tipo: faltan sus modelos 3D.'}</span><span className="mono">{board.copperLayers.length} capas · {board.footprints} huellas · {board.tracks.length} segmentos</span></div>
     <div className="raspberry-preview__note"><span className="status-mark status-mark--idle"><i />Sin corrida asociada</span><span>No se muestran errores DRC de otra placa ni se afirma un resultado del motor.</span></div>
   </section>;

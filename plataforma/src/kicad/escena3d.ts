@@ -1,7 +1,7 @@
 // .kicad_pcb → escena 3D liviana: contorno, caras exteriores (cobre, máscara, serigrafía) y una caja por componente.
 // Las caras se pintan como textura en el cliente; cada componente es una caja con altura estimada por
 // tipo hasta que exista el GLB de su modelo. Sirve para cualquier placa KiCad 6 a 10.
-// Sin imports a propósito: el mismo archivo corre en la CLI (Node con tipos), en Next y en el navegador.
+import { idHuella, uuidKiCad } from './identidad-huella.ts';
 
 type SNode = string | SNode[];
 interface Pt { x: number; y: number }
@@ -95,6 +95,7 @@ export type Clase =
   | 'metal' | 'plastico' | 'gris' | 'modulo';
 
 export interface Componente {
+  id: string;
   ref: string;
   huella: string;
   modelo: string;
@@ -214,6 +215,7 @@ function tipo(huella: string, modelo: string, ref: string): { clase: Clase; alto
 }
 
 export function construirEscena(text: string, nombre: string): Escena3D {
+  const idsHuellas = new Map<string, number>();
   const root = parseSexpr(text).find((n) => head(n) === 'kicad_pcb') as SNode[] | undefined;
   if (!root) throw new Error('No es un archivo .kicad_pcb: falta el bloque (kicad_pcb …).');
 
@@ -305,8 +307,11 @@ export function construirEscena(text: string, nombre: string): Escena3D {
       const lado: Lado = str(child(n, 'layer'), 1) === 'B.Cu' ? 'B' : 'F';
       const aPlaca = (p: Pt): Pt => { const r = rot(p, angulo); return { x: origen.x + r.x, y: origen.y + r.y }; };
       const huella = str(n, 1);
-      let ref = '';
-      for (const p of children(n, 'property')) if (str(p, 1) === 'Reference') ref = str(p, 2);
+      const propiedadRef = children(n, 'property').find((p) => str(p, 1).toLowerCase() === 'reference');
+      const legadoRef = children(n, 'fp_text').find((p) => str(p, 1) === 'reference');
+      const ref = str(propiedadRef ?? legadoRef, 2);
+      const uuid = uuidKiCad(str(child(n, 'uuid'), 1), str(child(n, 'tstamp'), 1));
+      const id = idHuella(idsHuellas, uuid, ref || null, huella);
 
       const cajas: Record<'fab' | 'crt' | 'serig' | 'pads', [number, number, number, number]> = {
         fab: [Infinity, Infinity, -Infinity, -Infinity], crt: [Infinity, Infinity, -Infinity, -Infinity],
@@ -322,7 +327,6 @@ export function construirEscena(text: string, nombre: string): Escena3D {
       for (const c of n) {
         if (!isList(c) || typeof c[0] !== 'string') continue;
         if (c[0] === 'fp_text') {
-          if (str(c, 1) === 'reference') ref ||= str(c, 2);
           const ls = ladoSerigrafia(str(child(c, 'layer'), 1));
           const cat = child(c, 'at');
           if (ls && str(c, 1) !== 'value') texto(c, ls, aPlaca(xy(cat)), num(cat, 3), str(c, 2) === '%R' ? ref : str(c, 2));
@@ -395,7 +399,7 @@ export function construirEscena(text: string, nombre: string): Escena3D {
         }
       }
       componentes.push({
-        ref, huella, modelo, lado,
+        id, ref, huella, modelo, lado,
         x: r3(centro.x), y: r3(centro.y), a: angulo, w: r3(w), h: r3(h),
         alto: t.alto, z0: t.z0 ?? 0, clase: t.clase,
         pines: t.pines ? pines : [], terminales,

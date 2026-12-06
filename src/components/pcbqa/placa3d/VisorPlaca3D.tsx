@@ -6,6 +6,11 @@ import { montarMotor, type Motor, type Vista } from './motor';
 
 /** Una placa del repositorio por nombre, o cualquier .kicad_pcb que el usuario abra (se convierte en el navegador). */
 export type FuentePlaca = { ref: string; archivo?: undefined } | { archivo: File; ref?: undefined };
+export type Seleccion3D = {
+  componenteSeleccionado?: string | null;
+  onComponente?: (id: string | null) => void;
+  cara?: 'todas' | 'frente' | 'reverso';
+};
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; mensaje: string } | { tipo: 'lista'; escena: Escena3D };
 
 async function cargarEscena(fuente: FuentePlaca): Promise<Escena3D> {
@@ -16,7 +21,7 @@ async function cargarEscena(fuente: FuentePlaca): Promise<Escena3D> {
   return body.escena;
 }
 
-export function VisorPlaca3D({ fuente }: { fuente: FuentePlaca }) {
+export function VisorPlaca3D({ fuente, ...seleccion }: { fuente: FuentePlaca } & Seleccion3D) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const { ref, archivo } = fuente;
   useEffect(() => {
@@ -29,29 +34,53 @@ export function VisorPlaca3D({ fuente }: { fuente: FuentePlaca }) {
 
   if (estado.tipo === 'cargando') return <p className="pq-empty" aria-busy="true">Preparando la vista 3D…</p>;
   if (estado.tipo === 'error') return <p className="pq-empty" role="alert">No se pudo armar la vista 3D. {estado.mensaje}</p>;
-  return <Lienzo3D escena={estado.escena} />;
+  return <Lienzo3D escena={estado.escena} {...seleccion} />;
 }
 
-function Lienzo3D({ escena }: { escena: Escena3D }) {
+function Lienzo3D({ escena, componenteSeleccionado, onComponente, cara }: { escena: Escena3D } & Seleccion3D) {
   const caja = useRef<HTMLDivElement>(null);
   const motor = useRef<Motor | null>(null);
   const [mascara, setMascara] = useState(true);
   const [componentes, setComponentes] = useState(true);
-  const [vista, setVista] = useState<Vista>('iso');
-  const [elegido, setElegido] = useState<Componente | null>(null);
+  const [vistaLocal, setVistaLocal] = useState<{ cara: typeof cara; vista: Vista } | null>(null);
+  const vista: Vista = vistaLocal && vistaLocal.cara === cara ? vistaLocal.vista : cara === 'frente' ? 'arriba' : cara === 'reverso' ? 'abajo' : 'iso';
+  const [elegidoLocal, setElegidoLocal] = useState<Componente | null>(null);
+  const emitir = useRef(onComponente);
+  const vistaAplicada = useRef<Vista>('iso');
+  const elegido = componenteSeleccionado === undefined
+    ? elegidoLocal
+    : escena.componentes.find((componente) => componente.id === componenteSeleccionado) ?? null;
   // Este componente solo se carga en el cliente (dynamic con ssr: false).
   const [webgl] = useState(() => !!document.createElement('canvas').getContext('webgl2'));
 
   // three.js es un sistema externo: se monta una vez por escena y se libera al salir.
+  useEffect(() => { emitir.current = onComponente; }, [onComponente]);
+
   useEffect(() => {
     if (!caja.current || !webgl) return;
-    motor.current = montarMotor(caja.current, escena, setElegido);
+    vistaAplicada.current = 'iso';
+    motor.current = montarMotor(caja.current, escena, (componente) => {
+      setElegidoLocal(componente);
+      emitir.current?.(componente?.id ?? null);
+    });
     return () => { motor.current?.destruir(); motor.current = null; };
   }, [escena, webgl]);
+  useEffect(() => {
+    if (componenteSeleccionado !== undefined) motor.current?.seleccionar(componenteSeleccionado);
+  }, [escena, componenteSeleccionado]);
+  useEffect(() => {
+    if (vistaAplicada.current === vista) return;
+    vistaAplicada.current = vista;
+    motor.current?.vista(vista);
+  }, [escena, vista]);
 
   if (!webgl) return <p className="pq-empty" role="alert">Este navegador no ofrece WebGL: usa la vista 2D.</p>;
 
-  const cambiarVista = (v: Vista) => { setVista(v); motor.current?.vista(v); };
+  const cambiarVista = (v: Vista) => {
+    setVistaLocal({ cara, vista: v });
+    vistaAplicada.current = v;
+    motor.current?.vista(v);
+  };
   return (
     <div className="board-viewer board-viewer--3d">
       <div className="board-controls" aria-label="Controles de vista 3D">
@@ -73,6 +102,9 @@ function Lienzo3D({ escena }: { escena: Escena3D }) {
           <span>Caja {elegido.w.toFixed(1)} × {elegido.h.toFixed(1)} mm · alto estimado {elegido.alto} mm · cara {elegido.lado === 'F' ? 'superior' : 'inferior'}</span>
           <span>Modelo declarado <span className="mono">{elegido.modelo || '—'}</span> · aún sin GLB en la biblioteca</span>
         </div>
+      )}
+      {componenteSeleccionado && !elegido && (
+        <p className="board-3d__ficha" role="status">La pieza seleccionada no tiene geometría 3D en esta revisión.</p>
       )}
     </div>
   );

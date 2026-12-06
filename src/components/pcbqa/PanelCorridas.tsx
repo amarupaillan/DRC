@@ -25,6 +25,9 @@ import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
 import { Visor3D } from './placa3d/Visor3D';
 import { Visor3DCorrida } from './Visor3DCorrida';
+import { PanelCapas } from './PanelCapas';
+import { GrafoInventario } from './GrafoInventario';
+import { useExploradorPlaca } from './useExploradorPlaca';
 import './panel.css';
 import './estudio.css';
 
@@ -34,7 +37,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
+type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -53,9 +56,14 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
   subir: { nombre: 'Subir placa', ayuda: 'Crea una revisión desde un archivo KiCad. El original no cambia.', hash: '#subir-revision', icono: <IconoSubir /> },
   detalles: { nombre: 'Detalles', ayuda: 'Métricas, reglas congeladas, qué no se comprobó y controles del motor.', hash: '#detalles', icono: <IconoDetalles /> },
   chat: { nombre: 'Chat', ayuda: 'Conversación con el agente (knowledge-drc) sobre esta revisión; los cambios se aplican solo si los apruebas.', hash: '#chat', icono: <IconoChat /> },
+  grafo: { nombre: 'Grafo', ayuda: 'Recorre las hojas, componentes y redes de esta placa.', hash: '#grafo', icono: (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M5.5 14 9 6m2 0 3.5 8M7 15h6" /><circle cx="10" cy="4" r="2" /><circle cx="5" cy="15" r="2" /><circle cx="15" cy="15" r="2" />
+    </svg>
+  ) },
 };
 const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
-const PANELES = DOCK;
+const PANELES: Hoja[] = [...DOCK, 'grafo'];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
 const ARCHIVO = '__archivo__';
@@ -209,7 +217,6 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       comparable: !!d.comparacion?.comparable,
     };
   };
-  const seleccionar = (id: string) => { setFindingId((actual) => actual === id ? null : id); pulsar(0.6, 0.5); };
   /** Una revisión creada por una acción rápida o el agente: entra a la lista sin cambiar la vista. */
   const agregarSinElegir = useCallback((run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
@@ -226,6 +233,32 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
   const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
   const real = run && !run.isSampleData ? run.runId : null;
+  const refInventario = vistaLibre === 'raspberry' ? 'cm4io'
+    : run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null;
+  const explorador = useExploradorPlaca(real, refInventario);
+  const { placa, controles } = explorador;
+  const seleccionarHallazgo = (id: string | null) => {
+    explorador.seleccionar(null);
+    setFindingId(id);
+  };
+  const seleccionar = (id: string) => {
+    seleccionarHallazgo(findingId === id ? null : id);
+    pulsar(0.6, 0.5);
+  };
+  const seleccionarComponente = (id: string | null) => {
+    explorador.seleccionar(id);
+    setFindingId(null);
+  };
+  const seleccionPlaca = placa ? {
+    componenteSeleccionado: controles.seleccionado,
+    onComponente: seleccionarComponente,
+  } : {};
+  const vista2D = {
+    ...seleccionPlaca,
+    nivelesCapas: explorador.nivelesEfectivos,
+    componentesInventario: placa?.componentes,
+  };
+  const vista3D = { ...seleccionPlaca, cara: placa ? controles.cara : undefined };
   const board = run?.isSampleData ? boards[run.revisionId] ?? null : geometria && geometria.runId === real ? geometria.board : null;
   const info = useInfoCorrida(run);
   const { planes } = usePlanes(run);
@@ -347,14 +380,28 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
               </div>}
             </section>
           </>}
+          {explorador.clave && <div className="dx-explorador">
+            {placa && <>
+              <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" aria-expanded={hoja === 'grafo'}
+                onClick={() => abrir(hoja === 'grafo' ? null : 'grafo')}>
+                <span className="dx-btn__icon">{HOJAS.grafo.icono}</span><span className="dx-btn__label">Abrir grafo</span>
+              </button>
+              <PanelCapas key={explorador.clave} inventario={placa}
+                niveles={controles.niveles} onNivel={explorador.ponerNivel} capaSolo={controles.capaSolo} onSolo={explorador.ponerSolo}
+                cara={controles.cara} onCara={explorador.ponerCara}
+                seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
+            </>}
+            {explorador.cargando && <p className="dx-hoja__vacio" aria-busy="true">Leyendo las capas y componentes…</p>}
+            {explorador.error && <p className="dx-hoja__vacio" role="status">Inventario no disponible. {explorador.error}</p>}
+          </div>}
         </div>
 
         <section className="dx-escenario" aria-label="Placa" data-spotlight>
-          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry /></div>
+          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
-            {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} /> : <Visor3DCorrida runId={run.runId} />)
-              : <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} />}
+            {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)
+              : <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} {...vista2D} />}
             <div className="dx-segment dx-escenario__modo" role="group" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={(m === '3d') === modo3d ? 'is-active' : undefined} aria-pressed={(m === '3d') === modo3d} disabled={m === '3d' && !board} title={m === '3d' && !board ? 'Esta corrida no expone la geometría de su placa' : m === '3d' ? 'Los hallazgos se marcan en la vista 2D' : undefined} onClick={() => setModoPlaca(m)}>{m.toUpperCase()}</button>)}</div>
             {board && !modo3d && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
           </> : <div className="dx-escenario__vacio"><span className="workbench__no-board-mark" aria-hidden="true">PCB</span><span>La placa aparece aquí</span></div>}
@@ -377,10 +424,10 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       </nav>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
-      <div className={hoja === 'contexto' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
+      <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
           <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
-            onVerEnPlaca={(id) => { setFindingId(id); abrir(null); }} onIrPropuesta={(id) => { setFindingId(id); abrir('propuesta'); }}
+            onVerEnPlaca={(id) => { seleccionarHallazgo(id); abrir(null); }} onIrPropuesta={(id) => { seleccionarHallazgo(id); abrir('propuesta'); }}
             ficha={ficha} onIrContexto={() => abrir('contexto')} onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
         </div>
         {PANELES.map((h) => <div key={h} className={`dx-hoja__panel${hoja === h ? ' is-on' : ''}`}>
@@ -389,6 +436,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
             <button type="button" className="dx-icon-btn" onClick={() => abrir(null)} aria-label={`Cerrar ${HOJAS[h].nombre}`}><IconoCerrar /></button>
           </header>
           <div className="dx-hoja__cuerpo">
+            {h === 'grafo' && (placa
+              ? <GrafoInventario key={explorador.clave} inventario={placa} seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
+              : <p className="dx-hoja__vacio">Elige una revisión o una placa de referencia con inventario.</p>)}
             {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
             {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
             {h === 'propuesta' && (run && selected
