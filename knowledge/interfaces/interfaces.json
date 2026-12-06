@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "creado": "2026-12-06",
+  "unidades": "Longitudes en mm. Impedancias en ohm. Los valores de TI-HS se convirtieron de mils (1 mil = 0,0254 mm).",
+  "marcas": {
+    "V": "Leído en el texto de la fuente citada",
+    "Extraída": "Leído en un diseño publicado; punto de partida, no prueba de que funcione",
+    "Supuesta": "Sin fuente verificada; orienta, nunca decide. Una ficha con un valor obligatorio Supuesta queda en revisión humana"
+  },
+  "reglas_generales": [
+    { "regla": "Separación entre pares de alta velocidad de al menos 5 veces el ancho de pista (regla 5W)", "fuente": "TI-HS §3.1", "marca": "V" },
+    { "regla": "Zona libre de 0,762 mm (30 mils) hacia cualquier otra señal; 1,27 mm (50 mils) hacia relojes o señales periódicas", "fuente": "TI-HS §3.1", "marca": "V" },
+    { "regla": "Al cambiar de referencia de tierra entre capas, vías de costura simétricas a menos de 5,08 mm (200 mils) centro a centro de las vías de señal", "fuente": "TI-HS §2.4", "marca": "V" },
+    { "regla": "Si es inevitable cruzar una división de plano, condensadores de costura de 1 µF o menos junto al cruce", "fuente": "TI-HS §2.4", "marca": "V" },
+    { "regla": "Stubs de vía menores a 0,381 mm (15 mils); si no, retroperforado", "fuente": "TI-HS §3.6–3.7", "marca": "V" },
+    { "regla": "Igual número de vías en cada miembro del par, lo más simétricas posible y cerca del procesador", "fuente": "TI-HS §3.9", "marca": "V" },
+    { "regla": "Componentes en serie sobre el par: máximo 0603, preferible 0402, ubicados simétricamente", "fuente": "TI-HS §3.10", "marca": "V" },
+    { "regla": "Curvas con ángulo mayor a 135°", "fuente": "TI-HS §3.11", "marca": "V" },
+    { "regla": "ESD y EMI lo más cerca posible del conector; ESD que permita ruteo pasante; trazas sin proteger alejadas de las protegidas", "fuente": "TI-HS §3.13–3.14", "marca": "V" },
+    { "regla": "Condensadores de acoplo AC del lado protegido del filtro de modo común y cerca de él; todo el conjunto (acoplo, filtro, ESD) corto y junto al conector", "fuente": "TI-HS §3.14", "marca": "V" },
+    { "regla": "Las reglas del fabricante del procesador o módulo mandan sobre las de esta lista", "fuente": "Decisión del proyecto", "marca": "V" }
+  ],
+  "interfaces": [
+    {
+      "id": "USB2",
+      "nombre": "USB 2.0 alta velocidad (480 Mb/s)",
+      "clase_de_red": "USB2",
+      "impedancia_diferencial": { "valor": 90, "tolerancia": "81–99 en el ejemplo de TI", "fuente": "CM4-DS §2.4; TI-HS tabla A-3", "marca": "V" },
+      "desfase_intrapar_max": { "valor": 0.15, "fuente": "CM4-DS §2.4 («ideally»)", "marca": "V", "nota": "TI-HS A-3 permite 1,27 mm para sus procesadores; con CM4 manda 0,15" },
+      "vias_max_por_miembro": { "valor": 4, "fuente": "TI-HS tabla A-3 (procesador de TI)", "marca": "V", "nota": "Orientativo si la fuente no da límite" },
+      "stubs_y_puntos_de_prueba": { "valor": 0, "fuente": "TI-HS tabla A-3", "marca": "V" },
+      "componentes_obligatorios": [
+        { "pieza": "Protección ESD junto al conector", "fuente": "TI-HS §3.14", "marca": "V" },
+        { "pieza": "TPD4EUSB30 como ESD en el puerto micro-USB", "fuente": "CM4IO-DS, esquema USB", "marca": "Extraída" }
+      ],
+      "capas_minimas": { "valor": 2, "fuente": "", "marca": "Supuesta", "nota": "Con plano de referencia continuo bajo el par" },
+      "prueba_hardware": "El dispositivo se enumera a 480 Mb/s (en Linux, `lsusb -t` muestra 480M) y una copia de un archivo grande termina sin errores.",
+      "bloque_referencia": "CM4 IO: hub USB 2 con conectores USB-A apilados y micro-USB",
+      "autonomia": "C"
+    },
+    {
+      "id": "USB3",
+      "nombre": "USB 3 SuperSpeed (5 Gb/s)",
+      "clase_de_red": "USB3",
+      "impedancia_diferencial": { "valor": 90, "tolerancia": "83,7–96,3", "fuente": "TI-HS tabla A-3", "marca": "V" },
+      "desfase_intrapar_max": { "valor": 0.127, "fuente": "TI-HS tabla A-3 (5 mils)", "marca": "V" },
+      "vias_max_por_miembro": { "valor": 2, "fuente": "TI-HS tabla A-3", "marca": "V" },
+      "stubs_y_puntos_de_prueba": { "valor": 0, "fuente": "TI-HS tabla A-3", "marca": "V" },
+      "componentes_obligatorios": [
+        { "pieza": "Condensadores de acoplo AC en TX, 0402 (máximo 0603), simétricos", "fuente": "TI-HS §3.10", "marca": "V" },
+        { "pieza": "Valor de 100 nF para el acoplo AC", "fuente": "", "marca": "Supuesta" },
+        { "pieza": "ESD de baja capacitancia con ruteo pasante junto al conector", "fuente": "TI-HS §3.13–3.14", "marca": "V" }
+      ],
+      "fuente_tipica": "El CM4 no tiene USB 3 nativo: hace falta un controlador PCIe→USB 3 (la Raspberry Pi 4 usa VL805)",
+      "fuente_tipica_ref": "CM4-DS §2.3",
+      "capas_minimas": { "valor": 4, "fuente": "", "marca": "Supuesta" },
+      "prueba_hardware": "Un disco USB 3 se enumera a 5000M en `lsusb -t` y sostiene la velocidad de lectura esperada.",
+      "bloque_referencia": "CM4 IO USB3 (variante con controlador USB 3)",
+      "autonomia": "C"
+    },
+    {
+      "id": "USBC_SINK",
+      "nombre": "USB-C como entrada de alimentación (sin negociación PD)",
+      "clase_de_red": "USB2 para D+/D-; potencia para VBUS",
+      "componentes_obligatorios": [
+        { "pieza": "Resistencia de 5,1 kΩ a tierra en CC1 y otra en CC2", "fuente": "Especificación USB Type-C (por copiar de USB-IF)", "marca": "Supuesta" },
+        { "pieza": "Protección ESD en CC y D+/D-", "fuente": "TI-HS §3.14", "marca": "V" },
+        { "pieza": "Protección de VBUS (fusible o limitador)", "fuente": "", "marca": "Supuesta" }
+      ],
+      "prueba_hardware": "Con un cargador USB-C estándar la placa recibe 5 V; la tensión en CC queda en el rango que indica la especificación.",
+      "bloque_referencia": "Pendiente",
+      "autonomia": "B cuando las resistencias de CC tengan fuente V"
+    },
+    {
+      "id": "HDMI",
+      "nombre": "HDMI 2.0 (TMDS)",
+      "clase_de_red": "HDMI",
+      "impedancia_diferencial": { "valor": 100, "fuente": "CM4-DS §2.6", "marca": "V" },
+      "desfase_intrapar_max": { "valor": 0.15, "fuente": "CM4-DS §2.6", "marca": "V" },
+      "desfase_entre_pares_max": { "valor": 25, "fuente": "CM4-DS §2.6", "marca": "V" },
+      "componentes_obligatorios": [
+        { "pieza": "ESD adicional según la aplicación (el CM4 solo protege EDID y CEC)", "fuente": "CM4-DS §2.6", "marca": "V" },
+        { "pieza": "Pull-up interno de 27 kΩ en CEC ya incluido en el CM4", "fuente": "CM4-DS §2.6", "marca": "V" },
+        { "pieza": "Alimentación de 5 V del conector con limitación de corriente", "fuente": "", "marca": "Supuesta" }
+      ],
+      "capas_minimas": { "valor": 4, "fuente": "", "marca": "Supuesta" },
+      "prueba_hardware": "Un monitor lee el EDID y muestra imagen estable en la resolución objetivo (1080p y, si aplica, 4K).",
+      "bloque_referencia": "CM4 IO: HDMI0 y HDMI1",
+      "autonomia": "C"
+    },
+    {
+      "id": "ETH1G",
+      "nombre": "Ethernet 1000BASE-T (lado MDI, entre PHY y conector)",
+      "clase_de_red": "ETH",
+      "impedancia_diferencial": { "valor": 100, "fuente": "CM4-DS §2.2", "marca": "V" },
+      "desfase_intrapar_max": { "valor": 0.15, "fuente": "CM4-DS §2.2", "marca": "V" },
+      "desfase_entre_pares_max": { "valor": 50, "fuente": "CM4-DS §2.2 (en la práctica no hace falta igualar pares)", "marca": "V" },
+      "componentes_obligatorios": [
+        { "pieza": "RJ45 MagJack 1:1 estándar", "fuente": "CM4-DS §2.2", "marca": "V" },
+        { "pieza": "MagJack A70-112-331N126 y ESD TPD4EUSB30", "fuente": "CM4IO-DS, esquema Ethernet", "marca": "Extraída" },
+        { "pieza": "ESD adicional cuando hay PoE", "fuente": "CM4IO-DS", "marca": "V" }
+      ],
+      "prueba_hardware": "`ethtool` informa 1000 Mb/s full duplex y una prueba de throughput (iperf3) se acerca a la velocidad de enlace.",
+      "bloque_referencia": "CM4 IO: Ethernet con MagJack y PoE",
+      "autonomia": "C"
+    },
+    {
+      "id": "PCIE2X1",
+      "nombre": "PCIe Gen2 x1",
+      "clase_de_red": "PCIE",
+      "impedancia_diferencial": { "valor": 90, "fuente": "CM4-DS §2.3", "marca": "V", "nota": "TI-HS A-3 usa 100 Ω para sus procesadores: manda la guía del host" },
+      "desfase_intrapar_max": { "valor": 0.1, "fuente": "CM4-DS §2.3", "marca": "V" },
+      "desfase_entre_pares_max": { "valor": null, "fuente": "CM4-DS §2.3: no hace falta igualar entre pares", "marca": "V" },
+      "componentes_obligatorios": [
+        { "pieza": "Condensadores de acoplo en PCIe_RX junto a la fuente (el TX del dispositivo); el CM4 ya trae los de CLK y TX", "fuente": "CM4-DS §2.3", "marca": "V" },
+        { "pieza": "PCIe_CLK_nREQ conectado para que el CM4 genere reloj; PCIe_nRST conectado", "fuente": "CM4-DS §2.3", "marca": "V" },
+        { "pieza": "Cruce TX→RX si se conecta directo a un chip; sin cruce si va a un conector rotulado desde el host", "fuente": "CM4-DS §2.3", "marca": "V" }
+      ],
+      "capas_minimas": { "valor": 4, "fuente": "", "marca": "Supuesta" },
+      "prueba_hardware": "`lspci -vv` muestra el enlace en 5GT/s x1 y el dispositivo funciona con su driver.",
+      "bloque_referencia": "CM4 IO: conector PCIe x1",
+      "autonomia": "C"
+    },
+    {
+      "id": "MIPI",
+      "nombre": "MIPI CSI-2 (cámara) y DSI (pantalla)",
+      "clase_de_red": "MIPI",
+      "impedancia_diferencial": { "valor": 100, "fuente": "CM4-DS §2.7–2.8", "marca": "V" },
+      "desfase_intrapar_max": { "valor": 0.15, "fuente": "CM4-DS §2.7–2.8", "marca": "V" },
+      "datos": [ { "dato": "DSI hasta 1 Gb/s por carril", "fuente": "CM4-DS §2.8", "marca": "V" } ],
+      "componentes_obligatorios": [
+        { "pieza": "Conector FPC del formato de la cámara o pantalla elegida", "fuente": "", "marca": "Supuesta" }
+      ],
+      "prueba_hardware": "Cámara: captura una imagen con un sensor soportado. Pantalla: muestra imagen con una pantalla DSI soportada.",
+      "bloque_referencia": "CM4 IO: CAM0/CAM1 y DISP0/DISP1",
+      "autonomia": "C"
+    },
+    {
+      "id": "SDIO",
+      "nombre": "microSD o eMMC externo por SDIO (CM4 Lite)",
+      "clase_de_red": "SDIO",
+      "componentes_obligatorios": [
+        { "pieza": "Interruptor de alimentación controlado por SD_PWR_ON; pull-up para arrancar desde la tarjeta", "fuente": "CM4-DS §2.11", "marca": "V" },
+        { "pieza": "SD_VDD_OVERRIDE en alto fuerza señalización de 1,8 V (uso típico con eMMC)", "fuente": "CM4-DS §2.11", "marca": "V" },
+        { "pieza": "Pull-ups en CMD y DAT", "fuente": "", "marca": "Supuesta" }
+      ],
+      "impedancia_simple": { "valor": 50, "fuente": "", "marca": "Supuesta" },
+      "prueba_hardware": "El sistema arranca desde la tarjeta y una prueba de lectura y escritura termina sin errores.",
+      "bloque_referencia": "CM4 IO: ranura microSD",
+      "autonomia": "B cuando la impedancia y los pull-ups tengan fuente"
+    },
+    {
+      "id": "RF50",
+      "nombre": "Antena o conector RF de 50 Ω (U.FL, SMA)",
+      "clase_de_red": "RF",
+      "impedancia_simple": { "valor": 50, "fuente": "", "marca": "Supuesta" },
+      "componentes_obligatorios": [
+        { "pieza": "Red de adaptación en pi con huellas para ajustar", "fuente": "", "marca": "Supuesta" },
+        { "pieza": "Zona sin cobre según la hoja de datos del módulo o la antena", "fuente": "Hoja de datos del módulo", "marca": "Supuesta" }
+      ],
+      "prueba_hardware": "RSSI y alcance comparados con el módulo de referencia; con analizador vectorial, adaptación medida en la banda.",
+      "bloque_referencia": "Preferir un módulo certificado con antena; diseño propio solo con medición",
+      "autonomia": "C"
+    }
+  ]
+}

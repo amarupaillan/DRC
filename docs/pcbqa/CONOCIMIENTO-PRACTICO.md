@@ -241,6 +241,7 @@ derivado: # lo llena el orquestador; cada valor con su motivo
 4. **KiCad instalado** para verificar con el motor cada esquema y cada placa.
 5. **Evaluación del orquestador** con casos de HWE-Bench y con nuestras propias fichas (termostato, lentes, sensor con batería).
 6. **Registro del primer encendido** de cada placa fabricada: cada falla vuelve como regla o prueba nueva.
+7. **Interfaces rápidas:** fichas con fuente, bloques de referencia, apilado del fabricante, reglas de DRC y verificadores en [`knowledge/interfaces/`](../../knowledge/interfaces/README.md). Faltan los valores del apilado y la extracción de los bloques de la CM4 IO.
 
 ## Parte B · Reglas prácticas
 
@@ -466,6 +467,8 @@ Siguiente paso propuesto: convertir las reglas `Auto = sí` en pruebas del catá
 | C · Solo asiste | Radio y antena, memoria DDR, pares diferenciales rápidos, regulador principal, número de capas, cualquier cosa conectada a la red eléctrica | Prepara datos, lista riesgos y pruebas |
 
 Un tipo de cambio sube de nivel solo cuando las evaluaciones del agente lo demuestran ([IA-TESTS.md](IA-TESTS.md)).
+
+Las interfaces rápidas (USB, HDMI, Ethernet, PCIe, MIPI, SDIO y RF) tienen fichas, bloques, reglas y criterios para pasar de C a B en [`knowledge/interfaces/`](../../knowledge/interfaces/README.md).
 
 ### C3. Qué repetir después de cada cambio
 

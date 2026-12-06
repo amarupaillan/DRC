@@ -6,13 +6,13 @@ Usa [`$knowledge-drc`](skills/knowledge-drc/SKILL.md) para traducir un objetivo 
 
 ## Checkpoint del 5 de diciembre de 2026
 
-Ocho disciplinas, 28 pruebas con ID único. **18 ejecutadas**, **0 implementadas pendientes de ejecución** y **10 documentadas**. La matriz contiene los ocho subhilos T3 y los tiempos de ejecución. Las ocho pruebas KiCad y la simulación de flexión mecánica se reprodujeron en la revisión de integración.
+Ocho disciplinas, 32 pruebas con ID único. **18 ejecutadas**, **0 implementadas pendientes de ejecución** y **14 documentadas**. Las cuatro pruebas `IFZ-` (interfaces rápidas, 6 de diciembre) están documentadas; su base está en [interfaces/](interfaces/README.md). La matriz contiene los ocho subhilos T3 y los tiempos de ejecución. Las ocho pruebas KiCad y la simulación de flexión mecánica se reprodujeron en la revisión de integración.
 
 | Para revisar primero | Comando desde la raíz del repo | Resultado de referencia |
 | --- | --- | --- |
 | [DRC y ERC](kicad/README.md) | `python3 -B knowledge/kicad/verificar.py` | Cinco IDs, 13 invocaciones. Cada corrección geométrica o eléctrica elimina los marcadores previstos. La exclusión conserva su marcador al mostrar exclusiones. |
 | [Voladizo](mecanica/README.md) | `python3 -B knowledge/mecanica/runner.py` y luego repetir con `--control-signo` | Flecha analítica −0,300000 mm. La integración con 64 tramos da −0,299982 mm. El control de signo devuelve 1. |
-| [Catálogo](tests/catalog.json) | `python3 -B knowledge/tests/validar_catalogo.py` | 28 IDs distintos, con evidencia local por prueba y procedencia verificable. |
+| [Catálogo](tests/catalog.json) | `python3 -B knowledge/tests/validar_catalogo.py` | 32 IDs distintos, con evidencia local por prueba y procedencia verificable. |
 
 ## Cómo leer un resultado
 

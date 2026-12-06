@@ -75,6 +75,8 @@ Reglas de la skill:
 
 ## 6. Frontend: la placa en 2D y 3D
 
+Detalle de la biblioteca de modelos, el método de capas como texturas y los tres niveles de vista (inmediata, horneada con Blender en el servidor y render fotográfico): [`BIBLIOTECA-3D.md`](BIBLIOTECA-3D.md).
+
 La vista principal muestra la placa mientras se diseña y se prueba. Mismo archivo, dos vistas.
 
 **De dónde salen los datos.** KiCad exporta desde la línea de comandos: SVG por capa para la vista 2D y GLB (con modelos 3D de los componentes) para la 3D. Confirmar los subcomandos exactos con `kicad-cli pcb export -h` en la versión que usemos. El servidor genera ambos por revisión y los guarda junto a la evidencia; el cliente nunca corre KiCad.
