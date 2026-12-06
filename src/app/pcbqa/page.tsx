@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PCBQA_CONTRACT_VERSION } from '@/contracts/pcbqa';
@@ -11,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export const metadata: Metadata = {
-  title: 'PCB QA · panel de corridas',
+  title: 'DRC · revisión de placa',
   description: 'Corridas del DRC, hallazgos con su evidencia y propuestas revisadas por una persona.',
 };
 
@@ -28,23 +27,5 @@ export default function PaginaPanel() {
       // La indicación de visor no conectado es la salida correcta si falta la fixture.
     }
   }
-  return (
-    <>
-      <header className="bar">
-        <span className="bar__name">PCB QA</span>
-        <span className="bar__sep">/</span>
-        <span>Revisión de placa</span>
-        <nav className="bar__nav" aria-label="Secciones">
-          <Link href="/">Marco</Link>
-          <Link href="#subir-revision">Nueva revisión</Link>
-          <Link href="#comparacion">Comparar</Link>
-          <Link href="#decisiones">Decisiones</Link>
-        </nav>
-        <div className="bar__meta mono">
-          <span>contrato <b>{PCBQA_CONTRACT_VERSION}</b></span>
-        </div>
-      </header>
-      <PanelCorridas boards={boards} />
-    </>
-  );
+  return <PanelCorridas boards={boards} contrato={PCBQA_CONTRACT_VERSION} />;
 }

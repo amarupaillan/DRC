@@ -50,14 +50,14 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
             <span>Revisión A (base)</span>
             <select className="pq-input mono" value={base} onChange={(e) => { setBase(e.target.value); setHead(''); setError(null); }}>
               <option value="">Elegir corrida</option>
-              {runs.map((r) => <option key={r.runId} value={r.runId}>{r.runId} · {r.projectId}/{r.revisionId}</option>)}
+              {runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
           </label>
           <label className="pq-field">
             <span>Revisión B</span>
             <select className="pq-input mono" value={head} onChange={(e) => { setHead(e.target.value); setError(null); }} disabled={!base}>
               <option value="">{base && !candidatos.length ? 'No hay otra corrida de este proyecto' : 'Elegir corrida'}</option>
-              {candidatos.map((r) => <option key={r.runId} value={r.runId}>{r.runId} · {r.projectId}/{r.revisionId}</option>)}
+              {candidatos.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
           </label>
         </div>
