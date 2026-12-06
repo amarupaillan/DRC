@@ -142,7 +142,7 @@ C1 ─┬─> E1 ──> E2 ─┐
 ## Pendiente de acceso
 
 - **Linear:** workspace y equipo por confirmar; conector sin autorizar. Los tickets no están creados ni asignados.
-- **GitHub:** el repo tiene un solo colaborador (`itsbenjax`). Eduardo, Amaro y Fiora necesitan acceso de escritura; falta el usuario de GitHub de cada uno. No se invitó a nadie por coincidencia de nombre.
+- **GitHub:** invitaciones de escritura enviadas el 2026-12-05 a `eduardoh89`, `amarupaillan` y `benjvfigueroa-bit`, los mismos colaboradores del otro repo del equipo. Cada uno debe aceptarla en https://github.com/itsbenjax/hardby/invitations antes de clonar.
 
 ## Avance de PCBQA-C1
 
@@ -150,3 +150,4 @@ C1 ─┬─> E1 ──> E2 ─┐
 - T3 levanta en local (`pnpm dev`); `/api/pcbqa/examples` responde 401 sin sesión y 200 con sesión, también a través de la web.
 - Contrato `pcbqa.v1` con pruebas, ejemplos JSON y una sonda real de `kicad-cli` 10.0.8.
 - Ruta `/pcbqa` y enlace en la barra lateral montados; la carpeta del panel y la del servidor quedan listas para sus dueños.
+- Comparación A → B (`comparePcbQaRuns`) integrada en `main` por el PR #1, con pruebas sobre los reportes reales de la sonda. Falta la ruta `POST /api/pcbqa/comparisons`, que espera el almacén de corridas de PCBQA-E2.
