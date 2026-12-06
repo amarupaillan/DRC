@@ -1,20 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import type { PcbQaRun } from '@/contracts/pcbqa';
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import type { PcbQaComparison, PcbQaRun } from '@/contracts/pcbqa';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
+import { ChatContexto, MIME_HALLAZGO } from './ChatContexto';
 import { Comparacion } from './Comparacion';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
+import { EditarPlaca } from './EditarPlaca';
+import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
 import { FlujoAgente } from './FlujoAgente';
+import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
+import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
+import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
+import { Visor3D } from './placa3d/Visor3D';
+import { Visor3DCorrida } from './Visor3DCorrida';
 import './panel.css';
+import './estudio.css';
+
+/**
+ * Una pantalla principal mínima (placa, resumen y hallazgos) y paneles que se abren a pedido.
+ * Cada panel vive en el hash (#comparacion, #decisiones…) para poder enlazarlo.
+ */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Fase = 'revision' | 'drc' | 'erc' | 'propuesta' | 'comparar';
+type Hoja = 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -23,123 +38,311 @@ const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> =
   not_executed: { estado: 'No ejecutada', clase: 'idle' },
 };
 
-export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
+const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: ReactNode }> = {
+  propuesta: { nombre: 'Proponer', ayuda: 'Arma el paquete de un hallazgo, pide una propuesta y decide.', hash: '#propuesta', icono: <IconoPropuesta /> },
+  editar: { nombre: 'Editar', ayuda: 'Aplica un cambio a una copia de la placa, vuelve a medir y compara.', hash: '#editar', icono: <IconoEditar /> },
+  comparar: { nombre: 'Comparar', ayuda: 'Qué cambió entre dos revisiones del mismo proyecto.', hash: '#comparacion', icono: <IconoComparar /> },
+  decisiones: { nombre: 'Decisiones', ayuda: 'Lo que aprobaste o rechazaste, con su motivo.', hash: '#decisiones', icono: <IconoDecisiones /> },
+  subir: { nombre: 'Subir placa', ayuda: 'Crea una revisión desde un archivo KiCad. El original no cambia.', hash: '#subir-revision', icono: <IconoSubir /> },
+  detalles: { nombre: 'Detalles', ayuda: 'Métricas, reglas congeladas, qué no se comprobó y controles del motor.', hash: '#detalles', icono: <IconoDetalles /> },
+  chat: { nombre: 'Chat', ayuda: 'Notas y hallazgos adjuntos de esta revisión. No se envía a un modelo.', hash: '#chat', icono: <IconoChat /> },
+};
+const DOCK: Hoja[] = ['subir', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
+const PANELES: Hoja[] = ['propuesta', 'editar', 'comparar', 'decisiones', 'subir', 'detalles'];
+const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
+const RASPBERRY = '__raspberry_cm4io__';
+const ARCHIVO = '__archivo__';
+const PASOS = ['Subir la placa', 'Revisar con KiCad', 'Elegir un hallazgo', 'Proponer y decidir'];
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+/** Cifra que cuenta hasta su valor al cambiar. Con reduced-motion aparece directa. */
+function Cifra({ valor }: { valor: number }) {
+  const [vista, setVista] = useState(valor);
+  const previo = useRef(valor);
+  useEffect(() => {
+    const desde = previo.current;
+    previo.current = valor;
+    if (desde === valor) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { requestAnimationFrame(() => setVista(valor)); return; }
+    const t0 = performance.now();
+    let raf = 0;
+    const paso = (t: number) => {
+      const k = Math.min((t - t0) / 600, 1);
+      setVista(Math.round(desde + (valor - desde) * (1 - Math.pow(1 - k, 4))));
+      if (k < 1) raf = requestAnimationFrame(paso);
+    };
+    raf = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(raf);
+  }, [valor]);
+  return <>{vista}</>;
+}
+
+/** Luz que sigue al puntero en toda superficie con [data-spotlight]. Un solo oyente para el panel. */
+function moverLuz(e: ReactPointerEvent<HTMLDivElement>) {
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-spotlight]');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+}
+
+export function PanelCorridas({ boards, contrato }: { boards: Record<string, Board>; contrato: string }) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
-  const [fase, setFase] = useState<Fase>('drc');
-  const [vistaRaspberry, setVistaRaspberry] = useState(false);
+  const [hoja, setHoja] = useState<Hoja | null>(null);
+  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(null);
+  const vistaRaspberry = vistaLibre !== null;
+  const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
   const [versionDecisiones, setVersionDecisiones] = useState(0);
+  const [adjuntos, setAdjuntos] = useState<string[]>([]);
+  const hojaRef = useRef<HTMLDivElement>(null);
+  const [geometria, setGeometria] = useState<{ runId: string; board: Board | null } | null>(null);
+  const [comparacionesServidor, setComparacionesServidor] = useState<PcbQaComparison[]>([]);
 
   const leer = useCallback(() => {
     cargarFuente()
       .then((fuente) => {
         setEstado({ tipo: 'listo', fuente });
+        if (fuente.origen === 'servidor') fetch('/api/pcbqa/comparisons', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).then(setComparacionesServidor).catch(() => {});
         setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual : fuente.runs[0]?.runId ?? null);
       })
       .catch((e: unknown) => setEstado({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }));
   }, []);
-
   useEffect(leer, [leer]);
+
+  const abrir = useCallback((h: Hoja | null) => {
+    setHoja(h);
+    const hash = h ? HOJAS[h].hash : '';
+    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+    if (h) pulsar(0.9, 0.5);
+  }, []);
+
+  // El panel abierto vive en el hash: un enlace a #comparacion lo abre.
+  useEffect(() => {
+    const leerHash = () => setHoja(hojaDeHash(location.hash));
+    const raf = requestAnimationFrame(leerHash);
+    addEventListener('hashchange', leerHash);
+    return () => { cancelAnimationFrame(raf); removeEventListener('hashchange', leerHash); };
+  }, []);
+  useEffect(() => {
+    if (!hoja) return;
+    hojaRef.current?.focus({ preventScroll: true });
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') abrir(null); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [hoja, abrir]);
+
+  // Geometría de la placa real que recibió el motor, para dibujarla.
+  const runReal = estado.tipo === 'listo' && !vistaRaspberry ? estado.fuente.runs.find((r) => r.runId === runId && !r.isSampleData)?.runId ?? null : null;
+  useEffect(() => {
+    if (!runReal) return;
+    let vivo = true;
+    fetch(`/api/pcbqa/board?runId=${encodeURIComponent(runReal)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { board?: Board } | null) => { if (vivo) setGeometria({ runId: runReal, board: d?.board ?? null }); })
+      .catch(() => { if (vivo) setGeometria({ runId: runReal, board: null }); });
+    return () => { vivo = false; };
+  }, [runReal]);
+
   const reintentar = () => { setEstado({ tipo: 'cargando' }); leer(); };
-  const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setFase('drc'); };
+  const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
   const agregar = (run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
+    setVistaLibre(null);
     elegirCorrida(run.runId);
+    abrir(null);
   };
+  /** Una revisión nueva creada por una edición: se agrega y se elige, sin cerrar el panel que muestra el resultado. */
+  const agregarEditada = (run: PcbQaRun) => {
+    setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
+    elegirCorrida(run.runId);
+    pulsar(0.6, 0.5);
+  };
+  const seleccionar = (id: string) => { setFindingId((actual) => actual === id ? null : id); pulsar(0.6, 0.5); };
+  const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
+  const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
 
-  if (estado.tipo === 'cargando') return <main className="pq-page"><p className="pq-empty" aria-busy="true">Cargando revisiones…</p></main>;
-  if (estado.tipo === 'error') return <main className="pq-page"><div className="pq-alert pq-alert--bad" role="alert"><p>No se pudieron cargar las corridas. {estado.motivo}</p><button className="pq-btn" type="button" onClick={reintentar}>Reintentar</button></div></main>;
-
-  const { fuente } = estado;
-  const run = vistaRaspberry ? null : fuente.runs.find((r) => r.runId === runId) ?? null;
+  const fuente = estado.tipo === 'listo' ? estado.fuente : null;
+  const run = vistaRaspberry || !fuente ? null : fuente.runs.find((r) => r.runId === runId) ?? null;
   const selected = run?.findings.find((f) => f.findingId === findingId) ?? null;
   const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
   const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
-  const board = run?.isSampleData ? boards[run.revisionId] ?? null : null;
-  const drc = run ? RESULTADO[run.result] : { estado: 'Sin corrida', clase: 'idle' };
-  const fases: { id: Fase; numero: string; nombre: string; estado: string; clase: string; resumen: string }[] = [
-    { id: 'revision', numero: '01', nombre: 'Revisión', estado: run ? 'Lista' : 'Sin datos', clase: run ? 'ok' : 'idle', resumen: run ? `${run.revisionId} · ${run.inputs.board.bytes.toLocaleString('es-CL')} B` : 'Sube una placa' },
-    { id: 'drc', numero: '02', nombre: 'DRC', estado: drc.estado, clase: drc.clase, resumen: run ? `${errors.length} ${errors.length === 1 ? 'error' : 'errores'} · ${warnings.length} ${warnings.length === 1 ? 'aviso' : 'avisos'}` : 'Sin corrida' },
-    { id: 'erc', numero: '03', nombre: 'ERC', estado: 'No ejecutada', clase: 'idle', resumen: 'Esta corrida es DRC' },
-    { id: 'propuesta', numero: '04', nombre: 'Propuesta', estado: selected ? 'Disponible' : 'Pendiente', clase: selected ? 'action' : 'idle', resumen: selected ? 'Revisar hallazgo' : 'Selecciona un hallazgo' },
-    { id: 'comparar', numero: '05', nombre: 'Comparar', estado: 'A demanda', clase: 'action', resumen: 'Revisiones del proyecto' },
-  ];
-  const seleccionarFase = (id: Fase) => {
-    setFase(id);
-    if (id === 'propuesta' && selected) document.getElementById('propuesta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (id === 'comparar') document.getElementById('comparacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (id === 'revision') document.getElementById('subir-revision')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const real = run && !run.isSampleData ? run.runId : null;
+  const board = run?.isSampleData ? boards[run.revisionId] ?? null : geometria && geometria.runId === real ? geometria.board : null;
+  const info = useInfoCorrida(run);
+  const modo3d = modoPlaca === '3d' && !!board;
+  const drc = run ? RESULTADO[run.result] : null;
+
+  // Una frase que responde «¿qué pasó y qué hago ahora?» sin conocer el sistema.
+  const frase = !run ? '' : selected
+    ? 'Revisa dónde está en la placa y prepara una propuesta.'
+    : run.result === 'findings' ? `KiCad encontró ${plural(errors.length, 'error', 'errores')} y ${plural(warnings.length, 'aviso', 'avisos')}. Elige uno para ver dónde está.`
+    : run.result === 'no_findings' ? 'KiCad terminó y el reporte no trae entradas. Eso no confirma que la placa funcione.'
+    : run.result === 'tool_error' ? `El motor no terminó${run.toolError ? `: ${run.toolError.message}` : ''}. No cuenta como aprobado.`
+    : `La prueba no se ejecutó${run.notExecutedReason ? `: ${run.notExecutedReason}` : ''}.`;
+  const paso = !run ? 1 : selected ? 4 : run.findings.length ? 3 : 2;
 
   return (
-    <main className="pq-page workbench">
-      {fuente.origen === 'ejemplo' && !vistaRaspberry && <div className="sample-banner" role="status"><span className="sample-banner__pip" /> <span><b>Modo de ejemplo</b> · la corrida proviene de datos de muestra; el motor no la produjo en esta sesión.</span><button type="button" className="pq-btn" onClick={reintentar}>Actualizar</button></div>}
+    <div className={`dx${hoja ? ' dx--hoja' : ''}`} onPointerMove={moverLuz}>
+      <FondoVivo />
+      <a className="dx-skip" href="#contenido">Saltar al contenido</a>
 
-      <div className="workbench__context">
-        <div>
-          <span className="eyebrow">Espacio de revisión</span>
-          <h1>{vistaRaspberry ? 'Raspberry Pi' : run?.revisionLabel || run?.projectId || 'Revisión de PCB'}</h1>
-          <p>{vistaRaspberry ? 'Diseño descargado · vista 2D · sin test ejecutado' : run ? <><span className="mono">{run.projectId}</span><span className="context-divider">/</span>revisión <span className="mono">{run.revisionId}</span><span className="context-divider">·</span> corrida <span className="mono">{run.runId}</span></> : 'Selecciona o sube una revisión para comenzar.'}</p>
+      {/* Barra superior: qué es, qué placa estás viendo y si los datos son de ejemplo */}
+      <header className="dx-top">
+        <Link href="/" className="dx-marca" title="Marco: estado de los huecos del sistema">DRC</Link>
+        <span className="dx-top__producto">Revisión de placas KiCad</span>
+        <label className="dx-picker">
+          <span className="sr-only">Placa o revisión activa</span>
+          <select className="mono" value={vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
+            onChange={(e) => { const v = e.target.value; if (v === RASPBERRY) setVistaLibre('raspberry'); else if (v === ARCHIVO) setVistaLibre('archivo'); else { setVistaLibre(null); elegirCorrida(v); } }}>
+            <option value="">Sin revisión</option>
+            <option value={RASPBERRY}>Raspberry Pi CM4 IO · solo vista</option>
+            <option value={ARCHIVO}>Abrir archivo .kicad_pcb · 3D</option>
+            {fuente?.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.isSampleData ? 'EJEMPLO' : new Date(r.startedAt).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</option>)}
+          </select>
+        </label>
+        {fuente?.origen === 'ejemplo' && !vistaRaspberry && <span className="dx-muestra" role="status" title="La corrida proviene de datos de muestra; el motor no la produjo en esta sesión."><i />Ejemplo</span>}
+      </header>
+
+      {/* Pantalla principal: resumen y hallazgos a la izquierda, la placa ocupa el resto */}
+      <main className="dx-main" id="contenido" tabIndex={-1}>
+        <div className="dx-columna">
+          {estado.tipo === 'cargando' && <section className="dx-card dx-resumen" aria-busy="true"><span className="dx-carga" /><p className="dx-resumen__frase">Cargando revisiones…</p></section>}
+          {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
+
+          {fuente && vistaLibre && <section className="dx-card dx-resumen">
+            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
+            <p className="dx-resumen__frase">{vistaLibre === 'raspberry' ? 'Diseño de referencia del repositorio, en 2D y 3D. No tiene una prueba ejecutada.' : 'Cualquier placa KiCad 6 a 10, convertida en este navegador. No se sube ni se ejecuta ningún test.'}</p>
+            <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
+          </section>}
+
+          {fuente && !vistaRaspberry && !run && <section className="dx-card dx-resumen">
+            <span className="eyebrow">Para empezar</span><h1>Sube una placa KiCad</h1>
+            <p className="dx-resumen__frase">DRC la revisa con KiCad, marca cada hallazgo sobre la placa y te ayuda a preparar una propuesta. Tú decides qué entra al diseño.</p>
+            <button type="button" className="dx-btn dx-btn--primary" onClick={() => abrir('subir')}><span className="dx-btn__label">Subir placa</span><span className="dx-btn__icon"><IconoFlecha /></span></button>
+          </section>}
+
+          {run && drc && <>
+            <section className="dx-card dx-resumen" aria-labelledby="resumen-titulo">
+              <span className="eyebrow">{run.projectId} · revisión {run.revisionId}{info?.metricas?.areaMm2 != null ? ` · ${info.metricas.areaMm2} mm²` : ''}</span>
+              <h1 id="resumen-titulo">{run.revisionLabel || run.projectId}</h1>
+              <span className={`status-mark status-mark--${drc.clase} dx-resumen__estado`}><i />{drc.estado}</span>
+              <p className="dx-resumen__frase">{frase}</p>
+              {info?.origen && <p className="dx-resumen__origen">Creada en una copia: {info.origen.descripcion}</p>}
+              <dl className="dx-cifras">
+                <div className={errors.length ? 'is-bad' : ''}><dt>Errores</dt><dd className="mono"><Cifra valor={errors.length} /></dd></div>
+                <div className={warnings.length ? 'is-warn' : ''}><dt>Avisos</dt><dd className="mono"><Cifra valor={warnings.length} /></dd></div>
+                <div><dt>En la placa</dt><dd className="mono"><Cifra valor={run.findings.filter((f) => f.location).length} /><small>/{run.findings.length}</small></dd></div>
+              </dl>
+              <div className="dx-progreso" aria-label={`Paso ${paso} de 4: ${PASOS[paso - 1]}`}>
+                <div className="dx-progreso__barra" aria-hidden="true">{PASOS.map((p, i) => <i key={p} className={i < paso - 1 ? 'is-hecho' : i === paso - 1 ? 'is-ahora' : ''} />)}</div>
+                <span>Paso {paso} de 4 · <b>{PASOS[paso - 1]}</b></span>
+              </div>
+            </section>
+
+            <section className="dx-card dx-hallazgos" aria-labelledby="hallazgos-titulo">
+              <div className="dx-card__head"><h2 id="hallazgos-titulo">Hallazgos</h2><span className="dx-contador mono">{run.findings.length}</span></div>
+              {run.findings.length === 0 ? <p className="dx-hallazgos__vacio">El reporte no trae entradas. No confirma el comportamiento funcional de la placa.</p>
+              : <div className="dx-lista" role="listbox" aria-label="Hallazgos del DRC">
+                {run.findings.map((f, i) => {
+                  const activo = findingId === f.findingId;
+                  return <div key={f.findingId} className={`dx-hallazgo${activo ? ' is-selected' : ''}`} style={{ ['--i' as string]: i }}>
+                    <div role="option" aria-selected={activo} tabIndex={0} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
+                      onClick={() => seleccionar(f.findingId)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(f.findingId); } }}
+                      onDragStart={(e) => { e.dataTransfer.setData(MIME_HALLAZGO, f.findingId); e.dataTransfer.effectAllowed = 'copy'; abrir('chat'); }}>
+                      <span className="dx-hallazgo__top"><Severidad f={f} /><span className="mono dx-hallazgo__regla">{f.ruleCode}</span><span className="mono dx-hallazgo__pos">{f.location ? `${f.location.x.toFixed(1)}, ${f.location.y.toFixed(1)}` : 'sin posición'}</span></span>
+                      <span className="dx-hallazgo__msg">{f.message}</span>
+                    </div>
+                    {activo && <div className="dx-detalle">
+                      <dl>
+                        <div><dt>Regla</dt><dd className="mono">{f.ruleCode}</dd></div>
+                        <div><dt>Coordenadas</dt><dd className="mono">{f.location ? `${f.location.x}, ${f.location.y} mm` : 'sin coordenadas'}</dd></div>
+                        <div><dt>Sección</dt><dd className="mono">{f.section}</dd></div>
+                        <div><dt>Evidencia</dt><dd className="mono">{f.evidence.jsonPointer}</dd></div>
+                      </dl>
+                      <details className="dx-detalle__fichas"><summary>Fichas que aplican</summary><FichasHallazgo ruleCode={f.ruleCode} message={f.message} /></details>
+                      <details><summary>Evidencia original</summary><pre>{JSON.stringify(f.evidence.raw, null, 2)}</pre></details>
+                      <div className="dx-detalle__acciones">
+                        <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" onClick={() => abrir('propuesta')}><span className="dx-btn__label">Preparar propuesta</span><span className="dx-btn__icon"><IconoFlecha /></span></button>
+                        <button type="button" className="dx-icon-btn dx-icon-btn--sm" onClick={() => { adjuntar(f.findingId); abrir('chat'); }} aria-label={`Adjuntar ${f.ruleCode} al chat`} title="Adjuntar al chat"><IconoAdjuntar /></button>
+                      </div>
+                    </div>}
+                  </div>;
+                })}
+              </div>}
+            </section>
+          </>}
         </div>
-        <label className="run-picker"><span>Placa / revisión activa</span><select className="pq-input mono" value={vistaRaspberry ? '__raspberry_cm4io__' : runId ?? ''} onChange={(e) => { if (e.target.value === '__raspberry_cm4io__') setVistaRaspberry(true); else { setVistaRaspberry(false); elegirCorrida(e.target.value); } }}><option value="">Sin revisión</option><option value="__raspberry_cm4io__">Raspberry Pi CM4 IO · solo vista</option>{fuente.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.runId.slice(0, 10)}{r.isSampleData ? ' · EJEMPLO' : ''}</option>)}</select></label>
-      </div>
 
-      <nav className="phase-strip" aria-label="Fases de revisión">
-        {fases.map((p) => <button key={p.id} type="button" className={`phase${fase === p.id ? ' is-active' : ''}`} onClick={() => seleccionarFase(p.id)} aria-current={fase === p.id ? 'step' : undefined}>
-          <span className="phase__top"><span className="phase__number">{p.numero}</span><span className={`status-mark status-mark--${p.clase}`}><i />{p.estado}</span></span>
-          <strong>{p.nombre}</strong><span className="phase__summary">{p.resumen}</span>
-        </button>)}
+        <section className="dx-escenario" aria-label="Placa" data-spotlight>
+          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry /></div>
+          : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
+          : run ? <>
+            {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} /> : <Visor3DCorrida runId={run.runId} />)
+              : <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} />}
+            <div className="dx-segment dx-escenario__modo" role="group" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={(m === '3d') === modo3d ? 'is-active' : undefined} aria-pressed={(m === '3d') === modo3d} disabled={m === '3d' && !board} title={m === '3d' && !board ? 'Esta corrida no expone la geometría de su placa' : m === '3d' ? 'Los hallazgos se marcan en la vista 2D' : undefined} onClick={() => setModoPlaca(m)}>{m.toUpperCase()}</button>)}</div>
+            {board && !modo3d && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
+          </> : <div className="dx-escenario__vacio"><span className="workbench__no-board-mark" aria-hidden="true">PCB</span><span>La placa aparece aquí</span></div>}
+        </section>
+      </main>
+
+      {/* Dock: lo que no es la tarea principal se abre a pedido */}
+      <nav className="dx-dock" aria-label="Más herramientas">
+        {DOCK.map((h) => {
+          const bloqueado = h === 'propuesta' && !selected;
+          return <button key={h} type="button" className={`dx-dock__item${hoja === h ? ' is-on' : ''}`} onClick={() => abrir(hoja === h ? null : h)} disabled={bloqueado} aria-pressed={hoja === h}
+            title={bloqueado ? 'Elige un hallazgo primero' : HOJAS[h].ayuda}>
+            {HOJAS[h].icono}<span>{HOJAS[h].nombre}</span>
+          </button>;
+        })}
+        <span className="dx-dock__sep" aria-hidden="true" />
+        <button type="button" className={`dx-dock__item${hoja === 'chat' ? ' is-on' : ''}`} onClick={() => abrir(hoja === 'chat' ? null : 'chat')} aria-pressed={hoja === 'chat'} title={HOJAS.chat.ayuda}>
+          <IconoChat /><span>Chat</span>{adjuntos.length > 0 && <b className="dx-badge mono">{adjuntos.length}</b>}
+        </button>
       </nav>
 
-      {!run ? vistaRaspberry ? <div className="raspberry-preview-wrap"><VistaRaspberry /><button type="button" className="pq-btn" onClick={() => setVistaRaspberry(false)}>Volver a la corrida seleccionada</button></div> : <section className="empty-workspace"><h2>Comienza con una revisión</h2><p>Sube una placa KiCad para crear una corrida DRC y recorrer sus resultados.</p><a className="pq-btn pq-btn--primary" href="#subir-revision">Subir placa</a></section> : <>
-        <div className="run-summary">
-          <div className={`run-summary__result status-mark status-mark--${drc.clase}`}><i />{drc.estado}<small>resultado del motor DRC</small></div>
-          <div className="run-summary__metric run-summary__metric--bad"><b>{errors.length}</b><span>Críticos / errores</span></div>
-          <div className="run-summary__metric run-summary__metric--warn"><b>{warnings.length}</b><span>Avisos</span></div>
-          <div className="run-summary__metric"><b>{run.findings.filter((f) => f.location).length}<small>/{run.findings.length}</small></b><span>Ubicados en placa</span></div>
-          <div className="run-summary__engine"><span className="eyebrow">Motor</span><b>{run.engine.name}</b><span className="mono">{run.engine.version}</span></div>
+      {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
+      <div className="dx-hoja" ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
+        <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
+          <ChatContexto key={run?.runId ?? 'sin-corrida'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
+            onVerEnPlaca={(id) => { setFindingId(id); abrir(null); }} onIrPropuesta={(id) => { setFindingId(id); abrir('propuesta'); }}
+            onCerrar={() => abrir(null)} />
         </div>
-
-        {fase === 'erc' ? <section className="phase-status-panel" aria-live="polite"><span className="status-mark status-mark--idle"><i />No ejecutada</span><h2>El test ERC no se ejecutó en esta corrida</h2><p>La revisión seleccionada contiene una comprobación DRC de placa. No hay un reporte ERC asociado, así que no se muestran errores ni se estima un resultado.</p><span className="mono">{run.coverage.notChecked.find((x) => /ERC|schematic/i.test(x)) ?? 'ERC no está incluido en el alcance de esta corrida.'}</span></section> : <>
-        {fase === 'propuesta' && !selected && <section className="phase-status-panel phase-status-panel--compact" aria-live="polite"><span className="status-mark status-mark--idle"><i />Pendiente</span><h2>Elige un hallazgo para preparar una propuesta</h2><p>La lista DRC sigue disponible a la derecha. El agente solo recibirá el paquete de contexto que armes y revises.</p></section>}
-        <div className="workbench-grid">
-          <section className="visual-panel" aria-labelledby="visual-title">
-            <div className="visual-panel__head"><div><span className="eyebrow">Vista de placa</span><h2 id="visual-title">{board ? 'Vista 2D · geometría KiCad' : 'Vista 2D'}</h2></div><div className="view-switch" aria-label="Modo de vista"><button type="button" className="is-active" aria-pressed="true">2D</button><button type="button" disabled title="El render 3D aún no está conectado">3D <span>no disponible</span></button></div></div>
-            <div className="board-stage">{board ? <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={setFindingId} /> : <VisorPlaca board={null} findings={run.findings} selectedId={findingId} onSelect={setFindingId} />}
-              {board && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
-            </div>
-            <div className="visual-caption"><span>{board ? `Geometría cargada desde fixture ${run.revisionId} · ${board.copperLayers.length} capas de cobre` : 'No hay geometría disponible para esta corrida.'}</span><span className="mono">{run.inputs.board.sha256.slice(0, 12)}…</span></div>
-          </section>
-
-          <aside className="finding-panel" aria-labelledby="finding-title">
-            <div className="finding-panel__head"><div><span className="eyebrow">Test 02 · DRC</span><h2 id="finding-title">Hallazgos</h2></div><span className="finding-count mono">{run.findings.length}</span></div>
-            {run.findings.length === 0 ? <div className="finding-empty"><span className="status-mark status-mark--ok"><i />Sin entradas</span><p>KiCad terminó y el reporte no trae entradas. Esto no confirma el comportamiento funcional de la placa.</p></div> : <div className="finding-list" role="listbox" aria-label="Hallazgos del DRC">
-              {run.findings.map((f) => <button type="button" role="option" aria-selected={findingId === f.findingId} key={f.findingId} className={`finding-row${findingId === f.findingId ? ' is-selected' : ''}`} onClick={() => { setFindingId(f.findingId); setFase('drc'); }}>
-                <span className="finding-row__top"><Severidad f={f} /><span className="mono finding-row__code">{f.ruleCode}</span><span className="finding-row__position mono">{f.location ? `${f.location.x.toFixed(2)}, ${f.location.y.toFixed(2)}` : 'sin posición'}</span></span>
-                <span className="finding-row__message">{f.message}</span>
-              </button>)}
-            </div>}
-            {selected && <div className="finding-detail"><div className="finding-detail__head"><span className="eyebrow">Detalle seleccionado</span><span className="mono">{selected.findingId}</span></div><blockquote>{selected.message}</blockquote><dl>
-              <div><dt>Regla</dt><dd className="mono">{selected.ruleCode}</dd></div><div><dt>Sección</dt><dd className="mono">{selected.section}</dd></div><div><dt>Coordenadas</dt><dd className="mono">{selected.location ? `${selected.location.x}, ${selected.location.y} mm` : 'sin coordenadas'}</dd></div><div><dt>Evidencia</dt><dd className="mono">{selected.evidence.jsonPointer}</dd></div>
-            </dl><details><summary>Ver evidencia original</summary><pre>{JSON.stringify(selected.evidence.raw, null, 2)}</pre></details></div>}
-          </aside>
-
-          <section className="activity-panel" aria-labelledby="activity-title"><div className="activity-panel__head"><div><span className="eyebrow">Proceso</span><h2 id="activity-title">Actividad y siguientes pasos</h2></div><span className="activity-label">REGISTRO</span></div><ol className="activity-list">
-            <li className="activity-item is-done"><span className="activity-node" /><div><b>Corrida registrada</b><p><span className="mono">{run.runId}</span> · revisión {run.revisionId}</p><time>{new Date(run.startedAt).toLocaleString('es-CL')}</time></div><span className="activity-origin">SISTEMA</span></li>
-            <li className="activity-item is-done"><span className="activity-node" /><div><b>DRC ejecutado por {run.engine.name}</b><p>{run.engine.durationMs === null ? 'Duración no medida' : `${run.engine.durationMs} ms`} · salida {run.engine.exitCode ?? 'no disponible'}</p></div><span className="activity-origin">MOTOR</span></li>
-            <li className="activity-item"><span className="activity-node" /><div><b>Propuesta del agente</b><p>{selected ? 'Pendiente: prepara el contexto y revisa el paquete antes de enviarlo.' : 'Pendiente: selecciona un hallazgo para preparar contexto.'}</p></div><span className="activity-origin">NO INICIADO</span></li>
-          </ol><p className="activity-foot">Las propuestas requieren revisión humana. Ningún cambio se aplica automáticamente.</p></section>
-
-          <section className="coverage-panel" aria-labelledby="coverage-title"><div className="coverage-panel__head"><span className="eyebrow">Alcance del test</span><h2 id="coverage-title">Qué no se comprobó</h2></div><ul>{run.coverage.notChecked.map((item) => <li key={item}>{item}</li>)}</ul><details><summary>Más detalles de cobertura</summary><p>Severidades incluidas: <span className="mono">{run.coverage.includedSeverities.join(', ') || 'ninguna declarada'}</span></p><p>Códigos reportados: <span className="mono">{run.coverage.ruleCodesReported.join(', ') || 'ninguno'}</span></p>{run.coverage.ignoredChecks.length > 0 && <ul>{run.coverage.ignoredChecks.map((x) => <li key={x.key}><span className="mono">{x.key}</span> · {x.description}</li>)}</ul>}</details></section>
-
-          {selected && <section className="agent-panel" id="propuesta"><FlujoAgente key={`${run.runId}/${selected.findingId}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} /></section>}
-        </div></>}
-
-        <section id="subir-revision" className="lower-tools"><FormSubida onCreada={agregar} servidorConectado={fuente.origen === 'servidor'} /></section>
-        <section id="comparacion" className="lower-tools"><Comparacion runs={fuente.runs} comparisons={fuente.comparisons} origen={fuente.origen} /></section>
-        <section id="decisiones" className="lower-tools"><Decisiones version={versionDecisiones} /></section>
-      </>}
-    </main>
+        {PANELES.map((h) => <div key={h} className={`dx-hoja__panel${hoja === h ? ' is-on' : ''}`}>
+          <header className="dx-hoja__head">
+            <div><h2>{HOJAS[h].nombre}</h2><p>{HOJAS[h].ayuda}</p></div>
+            <button type="button" className="dx-icon-btn" onClick={() => abrir(null)} aria-label={`Cerrar ${HOJAS[h].nombre}`}><IconoCerrar /></button>
+          </header>
+          <div className="dx-hoja__cuerpo">
+            {h === 'propuesta' && (run && selected
+              ? <FlujoAgente key={`${run.runId}/${selected.findingId}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
+              : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
+            {h === 'editar' && <EditarPlaca run={run} onCreada={agregarEditada} />}
+            {h === 'comparar' && fuente && <Comparacion runs={fuente.runs} comparisons={fuente.origen === 'servidor' ? comparacionesServidor : fuente.comparisons} origen={fuente.origen} />}
+            {h === 'decisiones' && <Decisiones version={versionDecisiones} />}
+            {h === 'subir' && fuente && <FormSubida onCreada={agregar} servidorConectado={fuente.origen === 'servidor'} />}
+            {h === 'detalles' && (run ? <div className="dx-detalles">
+              <section><h3>Métricas de la placa</h3><FichaMetricas info={info} /></section>
+              <section><h3>Reglas congeladas</h3><FichaReglas info={info} rulesHash={run.rulesHash} /></section>
+              <section><h3>Qué no se comprobó</h3><ul className="dx-reglas">{run.coverage.notChecked.map((item) => <li key={item}>{item}</li>)}</ul>
+                <p className="dx-nota">Severidades incluidas: <span className="mono">{run.coverage.includedSeverities.join(', ') || 'ninguna declarada'}</span> · Códigos reportados: <span className="mono">{run.coverage.ruleCodesReported.join(', ') || 'ninguno'}</span></p>
+                {run.coverage.ignoredChecks.length > 0 && <ul className="dx-reglas">{run.coverage.ignoredChecks.map((x) => <li key={x.key}><span className="mono">{x.key}</span> · {x.description}</li>)}</ul>}</section>
+              <section><h3>Registro de la corrida</h3><ol className="dx-timeline">
+                <li className="is-done"><span className="dx-timeline__n mono">01</span><div><b>Corrida registrada</b><p><span className="mono">{run.runId}</span> · revisión {run.revisionId}</p><time className="mono">{new Date(run.startedAt).toLocaleString('es-CL')}</time></div><span className="mono dx-timeline__origen">SISTEMA</span></li>
+                <li className="is-done"><span className="dx-timeline__n mono">02</span><div><b>DRC ejecutado por {run.engine.name} {run.engine.version}</b><p>{run.engine.durationMs === null ? 'Duración no medida' : `${run.engine.durationMs} ms`} · salida {run.engine.exitCode ?? 'no disponible'}</p></div><span className="mono dx-timeline__origen">MOTOR</span></li>
+                <li><span className="dx-timeline__n mono">03</span><div><b>Propuesta del agente</b><p>Requiere revisión humana. Ningún cambio se aplica solo.</p></div><span className="mono dx-timeline__origen">PENDIENTE</span></li>
+              </ol></section>
+              <section><h3>Archivo</h3><dl className="dx-ficha">
+                <div><dt>SHA-256 de la placa</dt><dd className="mono">{run.inputs.board.sha256}</dd></div>
+                <div><dt>Tamaño</dt><dd className="mono">{run.inputs.board.bytes.toLocaleString('es-CL')} B</dd></div>
+                <div><dt>Contrato</dt><dd className="mono">{contrato}</dd></div>
+              </dl></section>
+              <section><h3>Controles del motor</h3><Controles /></section>
+            </div> : <p className="dx-hoja__vacio">Sin revisión activa. Contrato <span className="mono">{contrato}</span>.</p>)}
+          </div>
+        </div>)}
+      </div>
+    </div>
   );
 }

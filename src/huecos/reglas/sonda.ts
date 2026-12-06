@@ -1,21 +1,16 @@
 import type { Sonda } from '@/contracts/huecos';
-import { listRuns } from '@/server/pcbqa/store';
+import { leerReglas, listarCorridas } from '@/server/runs/almacen';
 
-/** `conectado` solo si alguna corrida real congeló reglas propias (`rulesHash` no nulo). */
+/** `conectado` cuando las corridas reales guardan sus reglas congeladas y su `rulesHash`. */
 export const sonda: Sonda = async () => {
-  const runs = (await listRuns()).filter((r) => !r.isSampleData);
-  const withRules = runs.filter((r) => r.rulesHash !== null);
-  if (withRules.length === 0) {
-    return {
-      tipo: 'sin_conectar',
-      detalle: runs.length
-        ? `rulesHash implementado; las ${runs.length} corridas usaron las reglas por defecto del motor (sin .kicad_pro ni .kicad_dru).`
-        : 'rulesHash implementado; ninguna corrida real con .kicad_pro o .kicad_dru todavía.',
-    };
-  }
-  const last = withRules[0];
+  const runs = await listarCorridas();
+  const conReglas = (await Promise.all(runs.map(async (r) => ({ r, g: await leerReglas(r.runId) })))).filter((x) => x.g && x.r.rulesHash === x.g.rulesHash);
+  if (!conReglas.length) return { tipo: 'sin_conectar', detalle: 'Ninguna corrida real con reglas congeladas todavía.' };
+  const hashes = new Set(conReglas.map((x) => x.g!.rulesHash)).size;
+  const porDefecto = conReglas.filter((x) => x.g!.reglasPorDefectoDelMotor).length;
   return {
     tipo: 'conectado',
-    detalle: `${withRules.length} corridas con reglas congeladas. Última: ${last.projectId}/${last.revisionId}, rulesHash ${last.rulesHash!.slice(0, 12)}. Solo reglas de KiCad; fabricante y normas no conectados.`,
+    detalle: `${conReglas.length} corridas con reglas congeladas (${hashes} rulesHash distintos). ${porDefecto} usan las reglas de la placa sin .kicad_pro ni .kicad_dru; las reglas del fabricante no se cargan todavía.`,
+    ruta: '/pcbqa#detalles',
   };
 };

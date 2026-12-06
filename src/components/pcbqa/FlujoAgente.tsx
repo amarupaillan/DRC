@@ -52,7 +52,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
         return r.json();
       })
       .then((d: { modelos: ModeloDisponible[]; capacidades?: CapacidadesAgente }) => {
-        if (vivo) { setModelos(d.modelos); setCapacidades(d.capacidades ?? null); }
+        if (vivo) { setModelos(d.modelos); setCapacidades(d.capacidades ?? null); if (d.modelos.some((m) => m.id === 'servicio' && m.disponible)) setModelo('servicio'); }
       })
       .catch(() => { if (vivo) setModelos([{ id: 'falso', nombre: 'Modelo falso (local, determinista)', disponible: true }]); });
     return () => { vivo = false; };
@@ -123,7 +123,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
       <div className="pq-steps">
         {/* 1 · Contexto (hueco 5) */}
         <div className="pq-step">
-          <div className="pq-step__head"><span className="pq-step__n">05</span><h3 className="pq-step__t">Contexto</h3></div>
+          <div className="pq-step__head"><span className="pq-step__n">1</span><h3 className="pq-step__t">Contexto</h3></div>
           <div className="pq-form">
             <label className="pq-field">
               <span>Tipo de placa</span>
@@ -158,7 +158,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
 
         {/* 2 · Agente (hueco 6) */}
         <div className="pq-step" aria-disabled={!paquete?.ok}>
-          <div className="pq-step__head"><span className="pq-step__n">06</span><h3 className="pq-step__t">Agente</h3></div>
+          <div className="pq-step__head"><span className="pq-step__n">2</span><h3 className="pq-step__t">Agente</h3></div>
           <div className="pq-form">
             {!paquete?.ok ? (
               <p className="pq-hint">Arma y revisa el paquete primero.</p>
@@ -227,7 +227,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
 
         {/* 3 · Decisión (hueco 7) */}
         <div className="pq-step" aria-disabled={resultado?.estado !== 'aceptada'}>
-          <div className="pq-step__head"><span className="pq-step__n">07</span><h3 className="pq-step__t">Decisión</h3></div>
+          <div className="pq-step__head"><span className="pq-step__n">3</span><h3 className="pq-step__t">Decisión</h3></div>
           <div className="pq-form">
             {resultado?.estado !== 'aceptada' ? (
               <p className="pq-hint">
@@ -251,7 +251,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
                   <span>Por qué</span>
                   <textarea className="pq-input" disabled={guardando} rows={3} value={motivo} maxLength={2000} onChange={(e) => setMotivo(e.target.value)} aria-invalid={!!errorDecision && !motivo.trim()} />
                 </label>
-                <p className="pq-hint">Aprobar registra tu decisión; no cambia la placa. La edición (hueco 4) todavía no está conectada.</p>
+                <p className="pq-hint">Aprobar registra tu decisión; no cambia la placa. Para probar un cambio en una copia, usa Editar.</p>
                 {errorDecision && <div className="pq-alert pq-alert--bad" role="alert"><p>{errorDecision}</p></div>}
                 <div className="pq-actions">
                   <button type="button" className="pq-btn pq-btn--primary" onClick={guardar} disabled={!decision || guardando} aria-busy={guardando}>

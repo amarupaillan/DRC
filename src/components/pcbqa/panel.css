@@ -299,3 +299,10 @@ th.pq-wrap { white-space: normal; }
 .agent-capabilities__group { display: grid; gap: .25rem; margin-top: .55rem; }
 .agent-capabilities__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; padding: .35rem .4rem; border-top: 1px solid var(--line); }
 .agent-capabilities__row small { grid-column: 1 / -1; color: var(--t3); line-height: 1.4; }
+.board-viewer--3d { min-height: clamp(20rem, 49vh, 38rem); }
+.board-3d { width: 100%; height: clamp(20rem, 49vh, 38rem); touch-action: none; cursor: grab; }
+.board-3d:active { cursor: grabbing; }
+.board-3d canvas { display: block; }
+.board-controls button.is-active { background: var(--accent-subtle); color: var(--accent); }
+.board-3d__ficha { z-index: 1; position: absolute; left: .65rem; bottom: .65rem; display: grid; gap: .15rem; max-width: min(90%, 30rem); padding: .45rem .6rem; border: 1px solid var(--line); background: var(--s1); color: var(--t2); font-size: .64rem; }
+.board-3d__ficha strong { color: var(--accent); font-size: .75rem; }
