@@ -110,7 +110,7 @@ Fuera de esas transiciones la escena no se vuelve a dibujar (render bajo demanda
 
 ## 8. Hitos nuevos
 
-Se suman antes de los hitos existentes; H0 (sprint) no cambia. Las pruebas concretas para llegar a cada hito y el aprendizaje a partir de sus resultados están en [`PLAN-PRUEBAS-AGENTE.md`](PLAN-PRUEBAS-AGENTE.md).
+Se suman antes de los hitos existentes; H0 (sprint) no cambia. Las pruebas concretas para llegar a cada hito y el aprendizaje a partir de sus resultados están en [`PLAN-PRUEBAS-AGENTE.md`](PLAN-PRUEBAS-AGENTE.md), y el orden completo de trabajo en [`ROADMAP-DISENO.md`](ROADMAP-DISENO.md).
 
 **D1 · De ficha a requisitos.** La skill entrevista, llena la ficha y produce requisitos con su origen. Sin placa todavía. *Aceptación:* con tres fichas de ejemplo, cada requisito cita su fuente y nada se inventa (lo desconocido queda como pregunta).
 
