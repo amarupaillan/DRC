@@ -36,6 +36,7 @@ export default function PaginaPanel() {
         <span>Revisión de placa</span>
         <nav className="bar__nav" aria-label="Secciones">
           <Link href="/">Marco</Link>
+          <Link href="/pcbqa/entrevista">Entrevista</Link>
           <Link href="#subir-revision">Nueva revisión</Link>
           <Link href="#comparacion">Comparar</Link>
           <Link href="#decisiones">Decisiones</Link>
