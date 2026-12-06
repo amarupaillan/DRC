@@ -124,6 +124,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [ficha, setFicha] = useState<FichaGuardada | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
   const [pedidoAgente, setPedidoAgente] = useState<Pedido | null>(null);
+  /** Copia editable de la CM4 IO: estado del POST a /api/pcbqa/referencias. */
+  const [copiaCm4, setCopiaCm4] = useState<{ ocupado: boolean; error: string | null }>({ ocupado: false, error: null });
 
   useEffect(() => {
     let activo = true;
@@ -280,6 +282,24 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
     if (!puedeDescartar()) return;
     setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null);
   }, [abrir, puedeDescartar]);
+  /**
+   * Crea (o reutiliza) una corrida sobre una copia de la CM4 IO y la abre como revisión activa:
+   * así aparecen el visor 2D de la corrida, el explorador de piezas y el editor de huellas.
+   */
+  const editarCm4io = async () => {
+    if (copiaCm4.ocupado) return;
+    setCopiaCm4({ ocupado: true, error: null });
+    try {
+      const res = await fetch('/api/pcbqa/referencias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referencia: 'cm4io' }) });
+      const d = await res.json().catch(() => null) as { run?: unknown; error?: string } | null;
+      if (!res.ok || !d?.run) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
+      const nuevo = PcbQaRun.parse(d.run);
+      setCopiaCm4({ ocupado: false, error: null });
+      agregar(nuevo);
+    } catch (e: unknown) {
+      setCopiaCm4({ ocupado: false, error: `No se pudo crear la copia editable. ${e instanceof Error ? e.message : String(e)}` });
+    }
+  };
   const lanzarAgente = (alcance: Alcance) => { setPedidoAgente((p) => ({ alcance, n: (p?.n ?? 0) + 1 })); abrir('agente'); };
   const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
   const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
@@ -374,6 +394,14 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
           {fuente && vistaLibre && <section className="dx-card dx-resumen">
             <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'pi4' ? 'Raspberry Pi 4 Model B' : referenciaRaspberry ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
             <p className="dx-resumen__frase">{referenciaRaspberry ? 'Referencia en 2D y 3D. Sin corrida DRC asociada.' : 'Placa KiCad 6 a 10 convertida en este navegador.'}</p>
+            {referenciaRaspberry === 'cm4io' && <>
+              <p className="dx-resumen__frase">Para editarla se crea una copia como revisión nueva y se mide con el DRC de KiCad. El original no cambia. El motor decide el resultado; tú decides qué cambios entran.</p>
+              <button type="button" className="dx-btn dx-btn--primary" disabled={copiaCm4.ocupado} aria-busy={copiaCm4.ocupado} onClick={editarCm4io}>
+                <span className="dx-btn__label">{copiaCm4.ocupado ? 'Creando corrida y midiendo con KiCad…' : 'Editar CM4 IO en una copia'}</span><span className="dx-btn__icon"><IconoEditar /></span>
+              </button>
+              {copiaCm4.ocupado && <p className="dx-resumen__frase" role="status">Puede tardar decenas de segundos.</p>}
+              {copiaCm4.error && <div className="pq-alert pq-alert--bad" role="alert"><p>{copiaCm4.error}</p></div>}
+            </>}
             <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
 
