@@ -1,0 +1,65 @@
+'use client';
+
+import type { Board } from '../../../prototipo-vite/src/lib/kicad';
+import type { PcbQaFinding } from '@/contracts/pcbqa';
+
+const COLOR_CAPA: Record<string, string> = {
+  'F.Cu': 'var(--cu-f)', 'B.Cu': 'var(--cu-b)',
+  'In1.Cu': 'var(--cu-in1)', 'In2.Cu': 'var(--cu-in2)',
+  'In3.Cu': 'var(--cu-in3)', 'In4.Cu': 'var(--cu-in4)',
+};
+
+export function VisorPlaca({ board, findings, selectedId, onSelect }: {
+  board: Board | null;
+  findings: PcbQaFinding[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  if (!board) return (
+    <div className="workbench__no-board">
+      <span className="workbench__no-board-mark" aria-hidden="true">PCB</span>
+      <strong>Vista 2D no conectada para esta corrida</strong>
+      <span>La corrida no expone la geometría de su archivo KiCad. No se dibuja una placa estimada.</span>
+    </div>
+  );
+
+  const [x0, y0, x1, y1] = board.bbox;
+  const pad = Math.max((x1 - x0) * 0.07, (y1 - y0) * 0.07, 2);
+  const viewBox = `${x0 - pad} ${y0 - pad} ${Math.max(x1 - x0, 1) + pad * 2} ${Math.max(y1 - y0, 1) + pad * 2}`;
+  const marker = Math.max(Math.min(x1 - x0, y1 - y0) * 0.017, 0.7);
+  const at = findings.filter((f) => f.location);
+
+  return (
+    <svg className="board-svg" viewBox={viewBox} role="img" aria-label={`Geometría 2D de la placa ${board.file}; ${at.length} hallazgos con coordenadas.`}>
+      <g className="board-copper">
+        {board.zones.map((z, i) => <polygon key={`z${i}`} points={z.pts.map((p) => `${p.x},${p.y}`).join(' ')} fill={COLOR_CAPA[z.layer] ?? 'var(--cu-in1)'} opacity=".13" />)}
+        {board.tracks.map((t, i) => <line key={`t${i}`} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke={COLOR_CAPA[t.layer] ?? 'var(--cu-in1)'} strokeWidth={Math.max(t.width, 0.06)} strokeLinecap="round" />)}
+        {board.pads.map((p, i) => p.shape.pts.length === 1
+          ? <circle key={`p${i}`} cx={p.shape.pts[0].x} cy={p.shape.pts[0].y} r={Math.max(p.shape.r, .12)} fill="var(--cu-pad)" />
+          : <polygon key={`p${i}`} points={p.shape.pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="var(--cu-pad)" />)}
+        {board.vias.map((v, i) => <circle key={`v${i}`} cx={v.at.x} cy={v.at.y} r={v.size / 2} fill="var(--cu-via)" stroke="var(--s0)" strokeWidth={Math.max(v.drill, .08)} />)}
+      </g>
+      <g className="board-edge">
+        {board.edges.map(([a, b], i) => <line key={`e${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}
+      </g>
+      <g className="board-markers">
+        {at.map((f) => {
+          const x = f.location!.x, y = f.location!.y;
+          const selected = f.findingId === selectedId;
+          const tone = f.severity === 'error' ? 'var(--bad)' : 'var(--warn)';
+          return (
+            <g key={f.findingId} className={`board-marker${selected ? ' is-selected' : ''}`} role="button" tabIndex={0}
+              aria-label={`${f.severity === 'error' ? 'Error' : 'Aviso'} ${f.ruleCode}: ${f.message}`} aria-pressed={selected}
+              onClick={() => onSelect(f.findingId)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(f.findingId))}>
+              <circle cx={x} cy={y} r={marker * 2.1} fill={tone} opacity=".15" />
+              {f.severity === 'error'
+                ? <polygon points={`${x},${y-marker} ${x+marker},${y} ${x},${y+marker} ${x-marker},${y}`} fill="var(--s0)" stroke={tone} strokeWidth={marker * .2} />
+                : <polygon points={`${x},${y-marker} ${x+marker},${y+marker*.8} ${x-marker},${y+marker*.8}`} fill="var(--s0)" stroke={tone} strokeWidth={marker * .2} />}
+              {selected && <circle cx={x} cy={y} r={marker * 1.6} fill="none" stroke="var(--t1)" strokeWidth={marker * .1} />}
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
