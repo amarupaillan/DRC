@@ -52,6 +52,13 @@ completo 846 de DRC y 736 de ERC. Ambos proyectos exportaron netlist. Son fuente
 con hallazgos previos; no son patrones limpios de aceptación funcional. El recuento
 de «nuevos» corresponde solo a la comparación de la API bajo el mismo alcance.
 
+El entorno aislado del verificador conserva avisos `lib_symbol_issues` y
+`footprint_link_issues`. La biblioteca Pi 4 `../lib/` está fuera de la carpeta de
+revisión que copia ese adaptador y no se resuelve allí. Por tanto, «proyecto
+completo» identifica la ruta que intenta ERC/paridad/netlist, no garantiza que
+todas las dependencias externas estén resueltas. Estos controles deben repetirse
+con bibliotecas materializadas y configuradas antes de aceptar una revisión.
+
 La API no transporta esquema/bibliotecas: lo declara pendiente. El ensayo usa el
 verificador completo por separado, con relleno y paridad. Cambiar C1 agrega
 `footprint_symbol_mismatch`: el esquema no se actualizó. Quitar el punto de prueba

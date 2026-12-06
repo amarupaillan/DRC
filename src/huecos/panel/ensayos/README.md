@@ -73,6 +73,11 @@ del DRC de la API; sus cuentas no se mezclan. No se invoca ningún LLM ni se aut
 el ruteo de las interfaces rápidas. En la Pi 4, el contorno del visor es aproximado y
 el archivo comunitario no representa un diseño completo validado.
 
+Revisar siempre los avisos de bibliotecas: el verificador copia el directorio del
+proyecto, no sus dependencias externas. En la primera tanda quedaron enlaces sin
+resolver, incluida la biblioteca Pi 4 `../lib/`. ERC/paridad/netlist se ejecutaron,
+pero eso no demuestra una verificación sin dependencias pendientes.
+
 El panel **Editar → Proponer un contorno propio** y
 `POST /api/agente/editar-existente` usan el mismo servicio. Enviar `modo:
 "previsualizar"`, `baseRunId`, `boardHash` y `cambio`. Confirmar con `modo: "aplicar"`,
