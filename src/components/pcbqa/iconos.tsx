@@ -21,3 +21,4 @@ export const IconoFijar = () => <Svg size={16}><path d="M7.5 3.5h5l-.8 4.2 2.3 2
 export const IconoFlecha = () => <Svg size={16}><path d="M4 10h11M11 6l4 4-4 4" /></Svg>;
 export const IconoDetalles = () => <Svg><circle cx="10" cy="10" r="7" /><path d="M10 9v4.5M10 6.5v.01" /></Svg>;
 export const IconoEditar = () => <Svg><path d="M3.5 6.5h13M3.5 13.5h13" /><circle cx="7" cy="6.5" r="1.8" /><circle cx="13" cy="13.5" r="1.8" /></Svg>;
+export const IconoContexto = () => <Svg><rect x="4" y="2.5" width="12" height="15" rx="2" /><path d="M7.5 7h5M7.5 10h5M7.5 13h2.5" /><path d="M8 2.5v1.5h4V2.5" /></Svg>;

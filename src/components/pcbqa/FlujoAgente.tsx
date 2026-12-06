@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
 import { armarPaquete, TIPOS_PLACA, type DatosPersona, type ResultadoPaquete, type TipoPlaca } from '@/huecos/contexto/paquete';
@@ -135,8 +134,8 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
             <div className="pq-field">
               <span>Ficha de producto</span>
               {ficha === undefined ? <small aria-busy="true">Buscando la ficha…</small>
-                : ficha ? <small><span className="mono">{ficha.id.slice(0, 15)}</span> · {ficha.modo === 'placa' ? 'placa existente' : 'idea'} · {ficha.campos.filter((c) => c.origen === 'usuario').length} datos · {ficha.abiertas.length} abiertos · viaja con el paquete. <Link href="/pcbqa/entrevista">Editar</Link></small>
-                : <small>Sin ficha: el agente no sabe qué quieres lograr. <Link href="/pcbqa/entrevista">Hacer la entrevista</Link> (1 minuto).</small>}
+                : ficha ? <small><span className="mono">{ficha.id.slice(0, 15)}</span> · {ficha.modo === 'placa' ? 'placa existente' : 'idea'} · {ficha.campos.filter((c) => c.origen === 'usuario').length} datos · {ficha.abiertas.length} abiertos · viaja con el paquete. <a href="#contexto">Editar</a></small>
+                : <small>Sin ficha: el agente no sabe qué quieres lograr. <a href="#contexto">Hacer la entrevista</a> (1 minuto).</small>}
             </div>
             <label className="pq-field">
               <span>Tipo de placa</span>

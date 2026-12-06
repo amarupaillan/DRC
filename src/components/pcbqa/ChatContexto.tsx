@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
+import type { FichaGuardada } from '@/huecos/contexto/entrevista';
 import { pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
 import { IconoAdjuntar, IconoCerrar, IconoEnviar, IconoFijar, IconoFlecha, IconoPlaca } from './iconos';
@@ -18,7 +19,8 @@ type Reaccion = 'visto' | 'revisar' | 'fijado';
 type Mensaje =
   | { id: string; tipo: 'sistema'; texto: string; detalle?: string; hora: number; reacciones: Reaccion[] }
   | { id: string; tipo: 'documento'; findingId: string; reacciones: Reaccion[] }
-  | { id: string; tipo: 'persona'; texto: string; hora: number; reacciones: Reaccion[] };
+  | { id: string; tipo: 'persona'; texto: string; hora: number; reacciones: Reaccion[] }
+  | { id: string; tipo: 'ficha'; ficha: FichaGuardada; hora: number; reacciones: Reaccion[] };
 
 const REACCIONES: { id: Reaccion; marca: string; nombre: string }[] = [
   { id: 'visto', marca: '✓', nombre: 'Visto' },
@@ -36,14 +38,17 @@ function inicio(run: PcbQaRun): Mensaje {
 }
 const hora = (t: number) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 
-export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onCerrar }: {
+export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onIrContexto, onCerrar }: {
   run: PcbQaRun | null;
   seleccionado: PcbQaFinding | null;
   adjuntos: string[];
+  /** Ficha de producto vigente. Viaja con el paquete del agente; aquí se muestra como adjunto fijo. */
+  ficha: FichaGuardada | null;
   onAdjuntar: (findingId: string) => void;
   onQuitar: (findingId: string) => void;
   onVerEnPlaca: (findingId: string) => void;
   onIrPropuesta: (findingId: string) => void;
+  onIrContexto: () => void;
   onCerrar: () => void;
 }) {
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => run ? [inicio(run)] : []);
@@ -59,6 +64,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
     setUltimo(actual);
     if (actual && !mensajes.some((m) => m.tipo === 'documento' && m.findingId === actual))
       setMensajes([...mensajes, { id: `doc-${actual}`, tipo: 'documento', findingId: actual, reacciones: [] }]);
+  }
+
+  // Una ficha nueva (o la que llega al abrir el panel) queda en el hilo con su enlace a la vista Contexto.
+  const fichaId = ficha?.id ?? null;
+  const [fichaVista, setFichaVista] = useState<string | null>(null);
+  if (fichaId !== fichaVista) {
+    setFichaVista(fichaId);
+    if (ficha) setMensajes((ms) => [...ms, { id: `ficha-${ficha.id}`, tipo: 'ficha', ficha, hora: Date.now(), reacciones: [] }]);
   }
 
   useEffect(() => {
@@ -108,10 +121,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
       </header>
 
       <div className="chat__paquete" aria-label="Contexto adjunto">
-        <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length}</span></div>
-        {adjuntos.length === 0
+        <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length + (ficha ? 1 : 0)}</span></div>
+        {adjuntos.length === 0 && !ficha
           ? <p className="chat__vacio">Arrastra un hallazgo aquí o usa <IconoAdjuntar /> para sumarlo al contexto.</p>
-          : <ul className="chat__chips">{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
+          : <ul className="chat__chips">{ficha && <li className="chip">
+            <span className="chip__pip chip__pip--ficha" />
+            <span className="mono">FICHA · {ficha.modo === 'placa' ? 'PLACA' : 'IDEA'}</span>
+            <button type="button" onClick={onIrContexto} aria-label="Ver la ficha de producto"><IconoFlecha /></button>
+          </li>}{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
             <span className={`chip__pip chip__pip--${f.severity === 'error' ? 'bad' : 'warn'}`} />
             <span className="mono">{f.ruleCode}</span>
             <button type="button" onClick={() => onQuitar(id)} aria-label={`Quitar ${f.ruleCode} del contexto`}><IconoCerrar /></button>
@@ -127,6 +144,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
           return (
             <li key={m.id} className={`msg msg--${m.tipo}${m.reacciones.includes('fijado') ? ' is-pinned' : ''}`} style={{ ['--i' as string]: i }}>
               {m.tipo === 'sistema' && <><span className="msg__autor mono">SISTEMA · {hora(m.hora)}</span><p className="msg__texto">{m.texto}</p>{m.detalle && <p className="msg__detalle">{m.detalle}</p>}</>}
+              {m.tipo === 'ficha' && <>
+                <span className="msg__autor mono">FICHA DE PRODUCTO · {hora(m.hora)}</span>
+                <article className="doc">
+                  <div className="doc__top"><span className="status-mark status-mark--ok"><i />guardada</span><span className="mono doc__regla">{m.ficha.modo === 'placa' ? 'placa existente' : 'idea'}</span><span className="mono doc__pos">{m.ficha.id.slice(0, 15)}</span></div>
+                  <p className="doc__texto">{m.ficha.campos.filter((c) => c.origen === 'usuario').length} datos de la persona · {m.ficha.abiertas.length} preguntas abiertas. Viaja con el paquete del agente.</p>
+                  <div className="doc__acciones"><button type="button" className="dx-chip-btn" onClick={onIrContexto}>Ver ficha<IconoFlecha /></button></div>
+                </article>
+              </>}
               {m.tipo === 'persona' && <><span className="msg__autor mono">TÚ · {hora(m.hora)}</span><p className="msg__texto">{m.texto}</p></>}
               {m.tipo === 'documento' && f && <>
                 <span className="msg__autor mono">HALLAZGO ABIERTO</span>

@@ -1,13 +1,20 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as TeclaReact } from 'react';
 import {
   fichaYaml, opcionDe, podar, recorrer, revisarRespuesta, secuencia,
   type Disponibilidad, type FichaGuardada, type Opcion, type Pregunta, type Respuesta, type Respuestas,
 } from '@/huecos/contexto/entrevista';
-import './panel.css';
-import './entrevista.css';
+import { pulsar } from './FondoVivo';
+import { IconoEnviar, IconoFlecha } from './iconos';
+import './contexto.css';
+
+/**
+ * Vista 01 · Contexto. Entrevista de la ficha de producto (A9) con el lenguaje del chat del dock:
+ * el sistema pregunta, la persona responde. Es un árbol fijo de preguntas, no un modelo: cada
+ * respuesta escribe un campo y «No sé» lo deja en null. Las respuestas viven en el panel, así
+ * que cambiar de vista no las pierde.
+ */
 
 const MARCA: Record<Disponibilidad, { clase: string; texto: string }> = {
   hoy: { clase: 'ok', texto: 'hoy' },
@@ -15,7 +22,7 @@ const MARCA: Record<Disponibilidad, { clase: string; texto: string }> = {
   aun_no: { clase: 'idle', texto: 'aún no' },
 };
 
-/** Texto corto de la respuesta, para la fila ya contestada. */
+/** Texto corto de la respuesta, para la burbuja ya contestada. */
 function resumen(p: Pregunta, r: Respuesta): string {
   if (p.tipo === 'texto') return `«${(r.texto ?? '').trim()}»`;
   const o = opcionDe(p, r);
@@ -60,6 +67,30 @@ function contorno(r: Respuestas): { w: number; h: number; etiqueta: string; redo
   return { w: 180, h: 100, etiqueta: 'contorno actual', redondo: false, ancladoDerecha, placa };
 }
 
+/** YAML con la clave atenuada y los valores desconocidos (null) en gris: se lee qué falta de un vistazo. */
+function Yaml({ texto }: { texto: string }) {
+  return (
+    <>
+      {texto.split('\n').map((linea, i) => {
+        const c = linea.indexOf(' #');
+        const cuerpo = c >= 0 ? linea.slice(0, c) : linea;
+        const nota = c >= 0 ? linea.slice(c) : '';
+        const dos = cuerpo.indexOf(':');
+        const clave = dos >= 0 ? cuerpo.slice(0, dos + 1) : cuerpo;
+        const valor = dos >= 0 ? cuerpo.slice(dos + 1) : '';
+        return (
+          <span key={i} className="cx-yaml__l">
+            <span className={cuerpo.trimStart().startsWith('#') ? 'cx-yaml__nota' : 'cx-yaml__k'}>{clave}</span>
+            {valor && <span className={valor.trim() === 'null' ? 'cx-yaml__nulo' : 'cx-yaml__v'}>{valor}</span>}
+            {nota && <span className="cx-yaml__nota">{nota}</span>}
+            {'\n'}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 function DatoExtra({ opcion, onListo }: { opcion: Opcion; onListo: (r: Partial<Respuesta>) => void }) {
   const [a, setA] = useState('');
   const [b, setB] = useState('');
@@ -67,47 +98,44 @@ function DatoExtra({ opcion, onListo }: { opcion: Opcion; onListo: (r: Partial<R
   if (opcion.pide === 'medidas') {
     const ok = Number(a) > 0 && Number(b) > 0;
     return (
-      <form className="ent-extra" onSubmit={(e) => { e.preventDefault(); if (ok) onListo({ medidas: { largo_mm: Number(a), ancho_mm: Number(b) } }); }}>
+      <form className="cx-extra" onSubmit={(e) => { e.preventDefault(); if (ok) onListo({ medidas: { largo_mm: Number(a), ancho_mm: Number(b) } }); }}>
         <label><span className="sr-only">Largo en mm</span><input className="pq-input mono" autoFocus inputMode="decimal" placeholder="largo" value={a} onChange={(e) => setA(e.target.value)} /></label>
-        <span className="mono" aria-hidden="true">×</span>
+        <span className="mono cx-extra__x" aria-hidden="true">×</span>
         <label><span className="sr-only">Ancho en mm</span><input className="pq-input mono" inputMode="decimal" placeholder="ancho" value={b} onChange={(e) => setB(e.target.value)} /></label>
-        <span className="mono dim">mm</span>
-        <button className="pq-btn pq-btn--primary" type="submit" disabled={!ok}>Usar</button>
+        <span className="mono cx-extra__x">mm</span>
+        <button className="dx-chip-btn dx-chip-btn--fuerte" type="submit" disabled={!ok}>Usar<IconoFlecha /></button>
       </form>
     );
   }
   const lista = refs.split(/[\s,;]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
   return (
-    <form className="ent-extra" onSubmit={(e) => { e.preventDefault(); if (lista.length) onListo({ referencias: lista }); }}>
-      <label className="ent-extra__wide"><span className="sr-only">Referencias fijas</span><input className="pq-input mono" autoFocus placeholder="J1, U3, SW2" value={refs} onChange={(e) => setRefs(e.target.value)} /></label>
-      <button className="pq-btn pq-btn--primary" type="submit" disabled={!lista.length}>Usar</button>
+    <form className="cx-extra" onSubmit={(e) => { e.preventDefault(); if (lista.length) onListo({ referencias: lista }); }}>
+      <label className="cx-extra__ancho"><span className="sr-only">Referencias fijas</span><input className="pq-input mono" autoFocus placeholder="J1, U3, SW2" value={refs} onChange={(e) => setRefs(e.target.value)} /></label>
+      <button className="dx-chip-btn dx-chip-btn--fuerte" type="submit" disabled={!lista.length}>Usar<IconoFlecha /></button>
     </form>
   );
 }
 
-export function Entrevista() {
-  const [r, setR] = useState<Respuestas>({});
+export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuardada }: {
+  respuestas: Respuestas;
+  onRespuestas: (r: Respuestas) => void;
+  /** La ficha más reciente guardada en el servidor, si hay. */
+  anterior: FichaGuardada | null;
+  onGuardada: (f: FichaGuardada) => void;
+}) {
   const [extra, setExtra] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [anterior, setAnterior] = useState<FichaGuardada | null>(null);
   const [guardando, setGuardando] = useState(false);
-  const [guardada, setGuardada] = useState<FichaGuardada | null>(null);
-  const [cambio, setCambio] = useState<string | null>(null);
+  const [guardadaId, setGuardadaId] = useState<string | null>(null);
   const actual = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    let vivo = true;
-    fetch('/api/contexto/ficha', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d: { ficha: FichaGuardada | null } | null) => { if (vivo && d?.ficha) setAnterior(d.ficha); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
+  const hilo = useRef<HTMLOListElement>(null);
+  const montada = useRef(false);
 
   const estado = recorrer(r);
   const preguntas = secuencia(r);
   const idxActual = estado.completa ? preguntas.length : preguntas.findIndex((p) => p.id === estado.siguiente.id);
+  const pregunta = estado.completa ? null : estado.siguiente;
 
   const responder = (p: Pregunta, resp: Respuesta) => {
     const motivo = revisarRespuesta(p, resp);
@@ -116,12 +144,13 @@ export function Entrevista() {
     const i = preguntas.findIndex((x) => x.id === p.id);
     const previas = Object.fromEntries(preguntas.slice(0, i).filter((x) => r[x.id]).map((x) => [x.id, r[x.id]]));
     setR(podar({ ...previas, [p.id]: resp }));
-    setExtra(null); setTexto(''); setError(null); setGuardada(null); setCambio(p.id);
+    setExtra(null); setTexto(''); setError(null); setGuardadaId(null);
+    pulsar(0.32, 0.55);
   };
 
   const volverA = (i: number) => {
     const conservar = Object.fromEntries(preguntas.slice(0, i).filter((x) => r[x.id]).map((x) => [x.id, r[x.id]]));
-    setR(conservar); setExtra(null); setError(null); setGuardada(null);
+    setR(conservar); setExtra(null); setError(null); setGuardadaId(null);
     const p = preguntas[i];
     setTexto(p.tipo === 'texto' ? (r[p.id]?.texto ?? '') : '');
   };
@@ -132,15 +161,15 @@ export function Entrevista() {
     responder(p, { opcionId: o.id });
   };
 
-  // Teclado: 1–4 elige en la pregunta actual; Retroceso vuelve a la anterior.
+  // Teclado: 1–4 elige en la pregunta actual; Retroceso vuelve a la anterior. Nunca dentro de un campo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (!estado.completa && /^[1-4]$/.test(e.key) && estado.siguiente.tipo === 'opciones') {
-        const o = estado.siguiente.opciones[Number(e.key) - 1];
-        if (o) { e.preventDefault(); elegir(estado.siguiente, o); }
+      if (pregunta?.tipo === 'opciones' && /^[1-4]$/.test(e.key)) {
+        const o = pregunta.opciones[Number(e.key) - 1];
+        if (o) { e.preventDefault(); elegir(pregunta, o); }
       }
       if (e.key === 'Backspace' && idxActual > 0) { e.preventDefault(); volverA(idxActual - 1); }
     };
@@ -148,8 +177,12 @@ export function Entrevista() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Al avanzar: el hilo baja al final y el foco pasa a la primera opción. Al abrir la vista no se roba el foco.
   useEffect(() => {
-    actual.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"]), input')?.focus({ preventScroll: true });
+    const el = hilo.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!montada.current) { montada.current = true; return; }
+    actual.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"]), input, textarea')?.focus({ preventScroll: true });
   }, [idxActual, extra]);
 
   const guardar = async () => {
@@ -157,7 +190,7 @@ export function Entrevista() {
     try {
       const res = await fetch('/api/contexto/ficha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ respuestas: r }) });
       const d = await res.json().catch(() => null) as { ficha?: FichaGuardada; error?: string } | null;
-      if (res.status === 201 && d?.ficha) { setGuardada(d.ficha); setAnterior(d.ficha); }
+      if (res.status === 201 && d?.ficha) { setGuardadaId(d.ficha.id); onGuardada(d.ficha); pulsar(0.72, 0.4); }
       else setError(d?.error ?? `El servidor respondió ${res.status}.`);
     } catch (e) {
       setError(`No se pudo guardar (${e instanceof Error ? e.message : String(e)}).`);
@@ -166,62 +199,80 @@ export function Entrevista() {
     }
   };
 
+  const enviarTexto = (p: Pregunta) => { if (texto.trim()) responder(p, { texto }); };
+  const teclasTexto = (p: Pregunta) => (e: TeclaReact<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); enviarTexto(p); }
+  };
+
   const yaml = r.modo ? fichaYaml(estado.campos, estado.completa ? estado.abiertas : []) : '';
   const forma = contorno(r);
   const lista = avisos(r);
-  const progreso = r.modo ? Math.round((Math.max(idxActual, 0) / preguntas.length) * 100) : 0;
+  const respondidas = Math.max(idxActual, 0);
+  const progreso = r.modo ? respondidas / preguntas.length : 0;
+  const etapa = r.modo?.opcionId === 'placa' ? 'etapas 9–10 · mejorar' : 'etapa 1 de 10';
+  const sello = guardadaId ? { clase: 'ok', texto: 'Guardada' }
+    : estado.completa ? { clase: 'action', texto: 'Lista para guardar' }
+    : r.modo ? { clase: 'idle', texto: 'En curso' } : { clase: 'idle', texto: 'Sin empezar' };
 
   return (
-    <main className="pq-page ent">
-      <div className="ent-grid">
-        <section className="ent-col" aria-labelledby="ent-t">
-          <header className="ent-head">
-            <span className="ent-head__n mono">01</span>
-            <h1 id="ent-t">Entender</h1>
-            <span className="ent-head__meta mono">{r.modo?.opcionId === 'placa' ? 'etapas 9–10 · mejorar' : 'etapa 1 de 10'}</span>
-          </header>
-          <div className="ent-progress" aria-hidden="true"><i style={{ width: `${progreso}%` }} /></div>
+    <>
+      <div className="dx-head">
+        <div className="dx-head__label"><span className="eyebrow">01 · Contexto</span><span className="mono dx-head__id">{anterior ? anterior.id : 'sin ficha guardada'}</span></div>
+        <div className="dx-head__titulo">
+          <h1>¿Qué quieres lograr con la placa?</h1>
+          <p>Preguntas cortas con opciones. Cada respuesta llena un campo de la ficha de producto; «No sé» lo deja abierto y nada se inventa. El agente recibe la ficha junto a cada hallazgo.</p>
+        </div>
+      </div>
 
-          {anterior && !r.modo && (
-            <div className="ent-resume">
-              <span>Hay una ficha guardada · <span className="mono">{anterior.id.slice(0, 15)}</span> · {anterior.modo === 'idea' ? 'idea' : 'placa existente'}</span>
-              <button type="button" className="pq-btn" onClick={() => setR(anterior.respuestas)}>Retomarla</button>
-            </div>
-          )}
+      <div className="dx-grid">
+        <section className="dx-card cx-hilo" aria-labelledby="cx-titulo">
+          <div className="dx-card__head">
+            <div><span className="eyebrow">Entrevista · {etapa}</span><h2 id="cx-titulo">Entender</h2></div>
+            {r.modo && <span className="dx-contador mono" aria-label={`${respondidas} de ${preguntas.length} respondidas`}>{respondidas}/{preguntas.length}</span>}
+          </div>
+          <div className="cx-progreso" aria-hidden="true"><i style={{ transform: `scaleX(${progreso})` }} /></div>
 
-          <ol className="ent-thread" aria-live="polite">
+          <ol className="cx-mensajes" ref={hilo} aria-live="polite">
+            {anterior && !r.modo && (
+              <li className="msg msg--sistema">
+                <span className="msg__autor mono">SISTEMA · FICHA GUARDADA</span>
+                <article className="doc">
+                  <div className="doc__top"><span className="status-mark status-mark--ok"><i />guardada</span><span className="mono doc__regla">{anterior.modo === 'placa' ? 'placa existente' : 'idea'}</span><span className="mono doc__pos">{new Date(anterior.guardadoEn).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
+                  <p className="doc__texto">{anterior.campos.filter((c) => c.origen === 'usuario').length} datos respondidos · {anterior.abiertas.length} preguntas abiertas para la etapa 2.</p>
+                  <p className="doc__evidencia mono">{anterior.id}</p>
+                  <div className="doc__acciones"><button type="button" className="dx-chip-btn dx-chip-btn--fuerte" onClick={() => setR(anterior.respuestas)}>Retomarla<IconoFlecha /></button></div>
+                </article>
+              </li>
+            )}
+
             {preguntas.map((p, i) => {
               if (i > idxActual) return null;
               const k = String(i + 1).padStart(2, '0');
               if (i < idxActual) {
                 return (
-                  <li key={p.id} className="ent-q ent-q--done">
-                    <span className="ent-q__k mono">{k}</span>
-                    <p className="ent-q__p">{p.texto} <b>{resumen(p, r[p.id])}</b>
-                      <button type="button" className="ent-edit" onClick={() => volverA(i)} aria-label={`Cambiar: ${p.texto}`}>cambiar</button></p>
+                  <li key={p.id} className="cx-par">
+                    <div className="msg msg--sistema"><span className="msg__autor mono">{k} · PREGUNTA</span><p className="msg__texto">{p.texto}</p></div>
+                    <div className="msg msg--persona">
+                      <p className="msg__texto">{resumen(p, r[p.id])}</p>
+                      <button type="button" className="cx-cambiar mono" onClick={() => volverA(i)} aria-label={`Cambiar la respuesta: ${p.texto}`}>Cambiar</button>
+                    </div>
                   </li>
                 );
               }
               return (
-                <li key={p.id} className="ent-q ent-q--now" ref={actual}>
-                  <span className="ent-q__k mono">{k}</span>
-                  <div>
-                    <h2 className="ent-q__p" id={`q-${p.id}`}>{p.texto}</h2>
-                    <p className="ent-q__why">{p.porque}</p>
-                    {p.tipo === 'texto' ? (
-                      <form className="ent-extra" onSubmit={(e) => { e.preventDefault(); responder(p, { texto }); }}>
-                        <label className="ent-extra__wide"><span className="sr-only">{p.texto}</span>
-                          <input className="pq-input" maxLength={280} placeholder={p.ejemplo} value={texto} onChange={(e) => setTexto(e.target.value)} /></label>
-                        <button className="pq-btn pq-btn--primary" type="submit" disabled={!texto.trim()}>Seguir</button>
-                      </form>
-                    ) : (
-                      <div className="ent-opts" role="group" aria-labelledby={`q-${p.id}`}>
+                <li key={p.id} className="cx-par" ref={actual}>
+                  <div className="msg msg--sistema cx-pregunta">
+                    <span className="msg__autor mono">{k} · PREGUNTA</span>
+                    <h3 className="cx-pregunta__texto" id={`cx-q-${p.id}`}>{p.texto}</h3>
+                    <p className="msg__detalle">{p.porque}</p>
+                    {p.tipo === 'opciones' && (
+                      <div className="cx-opciones" role="group" aria-labelledby={`cx-q-${p.id}`}>
                         {p.opciones.map((o, j) => (
-                          <div key={o.id}>
-                            <button type="button" className={`ent-opt${extra === o.id ? ' is-active' : ''}`} aria-disabled={o.bloqueada ? 'true' : undefined}
-                              title={o.bloqueada} onClick={() => elegir(p, o)}>
+                          <div key={o.id} style={{ ['--i' as string]: j }} className="cx-opcion-caja">
+                            <button type="button" className={`cx-opcion${extra === o.id ? ' is-active' : ''}`} aria-disabled={o.bloqueada ? 'true' : undefined}
+                              aria-expanded={o.pide ? extra === o.id : undefined} title={o.bloqueada} onClick={() => elegir(p, o)}>
                               <kbd className="mono">{j + 1}</kbd>
-                              <span>{o.texto}{o.detalle && <small>{o.detalle}</small>}</span>
+                              <span className="cx-opcion__texto">{o.texto}{o.detalle && <small>{o.detalle}</small>}</span>
                               {o.disponibilidad && <span className={`status-mark status-mark--${MARCA[o.disponibilidad].clase}`}><i />{MARCA[o.disponibilidad].texto}</span>}
                             </button>
                             {extra === o.id && <DatoExtra opcion={o} onListo={(x) => responder(p, { opcionId: o.id, ...x })} />}
@@ -233,62 +284,76 @@ export function Entrevista() {
                 </li>
               );
             })}
+
             {estado.completa && (
-              <li className="ent-q ent-q--now">
-                <span className="ent-q__k mono">OK</span>
-                <div>
-                  <h2 className="ent-q__p">Ficha lista para revisar.</h2>
-                  <p className="ent-q__why">Lo que quedó en <span className="mono">null</span> se pregunta en la etapa 2 o se propone con su motivo. Nada se inventa.</p>
-                </div>
+              <li className="msg msg--sistema cx-fin">
+                <span className="msg__autor mono">SISTEMA · FICHA LISTA</span>
+                <p className="msg__texto">La ficha está completa. Revísala y guárdala.</p>
+                <p className="msg__detalle">Lo que quedó en <span className="mono">null</span> se pregunta en la etapa 2 o se propone con su motivo.</p>
               </li>
             )}
           </ol>
-          {error && <div className="pq-alert pq-alert--bad ent-error" role="alert"><p>{error}</p></div>}
-          <footer className="ent-foot"><span><kbd className="mono">1–4</kbd> elegir</span><span><kbd className="mono">⌫</kbd> volver</span><span>«No sé» siempre vale: queda como pregunta abierta.</span></footer>
+
+          {error && <p className="cx-error" role="alert">{error}</p>}
+
+          {pregunta?.tipo === 'texto' ? (
+            <form className="chat__composer cx-composer" onSubmit={(e) => { e.preventDefault(); enviarTexto(pregunta); }}>
+              <label className="sr-only" htmlFor="cx-texto">{pregunta.texto}</label>
+              <textarea id="cx-texto" rows={1} maxLength={280} value={texto} placeholder={pregunta.ejemplo} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclasTexto(pregunta)} />
+              <button type="submit" className="chat__enviar" disabled={!texto.trim()} aria-label="Responder"><IconoEnviar /></button>
+              <p className="chat__pie">Enter responde · <span className="mono">{texto.length}/280</span> · queda textual en la ficha</p>
+            </form>
+          ) : (
+            <footer className="cx-pie">
+              <span><kbd className="mono">1–4</kbd> elige</span>
+              <span><kbd className="mono">⌫</kbd> vuelve</span>
+              <span>«No sé» siempre vale: queda como pregunta abierta.</span>
+            </footer>
+          )}
         </section>
 
-        <aside className="ent-col" aria-labelledby="ent-ficha">
-          <header className="ent-head">
-            <span className="ent-head__n mono">01·b</span>
-            <h2 id="ent-ficha">Ficha de producto</h2>
-            <span className="ent-head__meta mono">A9 · pcbqa.ficha.v1</span>
-          </header>
-          <div className="ent-side">
-            <div className="ent-stage">
-              <span className="ent-stage__lbl mono">{forma?.etiqueta ?? 'envolvente · sin definir'}</span>
-              <svg viewBox="0 0 240 150" role="img" aria-label={forma?.etiqueta ?? 'Envolvente sin definir'}>
-                <rect x="30" y="25" width="180" height="100" className={forma?.placa ? 'ent-svg-old' : 'ent-svg-ghost'} />
-                {forma?.placa && (
-                  <g className="ent-svg-parts">
-                    <rect x="48" y="42" width="22" height="14" /><rect x="96" y="40" width="34" height="34" /><rect x="150" y="50" width="14" height="8" />
-                    <rect x="64" y="96" width="12" height="18" /><rect x="120" y="98" width="30" height="16" />
-                    <rect x="190" y="62" width="20" height="26" className={forma.ancladoDerecha ? 'ent-svg-fixed' : 'ent-svg-pad'} />
-                  </g>
-                )}
-                {forma && (
-                  <rect className="ent-svg-target" x={forma.ancladoDerecha ? 210 - forma.w : 30} y={25} width={forma.w} height={forma.h} rx={forma.redondo ? forma.h / 2 : 0} />
-                )}
-              </svg>
-            </div>
-            <pre className="ent-yaml" aria-label="Ficha en YAML">{yaml || '# Elige cómo empiezas para ver la ficha.'}</pre>
-            {lista.length > 0 && <ul className="ent-limits">{lista.map((t) => <li key={t}>{t}</li>)}</ul>}
-            <div className="pq-actions">
-              <button type="button" className="pq-btn pq-btn--primary" disabled={!estado.completa || guardando} onClick={guardar}>
-                {guardando ? 'Guardando…' : 'Guardar ficha'}
-              </button>
-              <button type="button" className="pq-btn" onClick={() => { setR({}); setGuardada(null); setError(null); setCambio(null); }}>Empezar de nuevo</button>
-            </div>
-            {guardada && (
-              <div className="pq-alert pq-alert--info" role="status">
-                <p>Ficha guardada · <span className="mono">{guardada.id}</span>. {guardada.modo === 'placa'
-                  ? <>El agente la recibe junto a cada hallazgo. <Link href="/pcbqa">Ir al panel</Link>.</>
-                  : <>Queda lista para la etapa 2 (requisitos). <Link href="/pcbqa">Ir al panel</Link>.</>}</p>
-              </div>
-            )}
-            {cambio && <span className="sr-only" aria-live="polite">Ficha actualizada.</span>}
+        <aside className="dx-card cx-ficha" aria-labelledby="cx-ficha-titulo" data-spotlight>
+          <div className="dx-card__head">
+            <div><span className="eyebrow">A9 · pcbqa.ficha.v1</span><h2 id="cx-ficha-titulo">Ficha de producto</h2></div>
+            <span className={`status-mark status-mark--${sello.clase}`}><i />{sello.texto}</span>
           </div>
+
+          <div className="cx-escena">
+            <span className="cx-escena__lbl mono">{forma?.etiqueta ?? 'envolvente · sin definir'}</span>
+            <svg viewBox="0 0 240 150" role="img" aria-label={forma?.etiqueta ?? 'Envolvente sin definir'}>
+              <rect x="30" y="25" width="180" height="100" className={forma?.placa ? 'cx-svg-actual' : 'cx-svg-fantasma'} />
+              {forma?.placa && (
+                <g className="cx-svg-piezas">
+                  <rect x="48" y="42" width="22" height="14" /><rect x="96" y="40" width="34" height="34" /><rect x="150" y="50" width="14" height="8" />
+                  <rect x="64" y="96" width="12" height="18" /><rect x="120" y="98" width="30" height="16" />
+                  <rect x="190" y="62" width="20" height="26" className={forma.ancladoDerecha ? 'cx-svg-fija' : 'cx-svg-pad'} />
+                </g>
+              )}
+              {forma && <rect className="cx-svg-objetivo" x={forma.ancladoDerecha ? 210 - forma.w : 30} y={25} width={forma.w} height={forma.h} rx={forma.redondo ? forma.h / 2 : 0} />}
+            </svg>
+          </div>
+
+          <pre className="cx-yaml" aria-label="Ficha en YAML">{yaml ? <Yaml texto={yaml} /> : <span className="cx-yaml__nota"># Elige cómo empiezas para ver la ficha.</span>}</pre>
+
+          {lista.length > 0 && <ul className="cx-avisos" aria-label="Lo que no se va a poder comprobar">{lista.map((t) => <li key={t}>{t}</li>)}</ul>}
+
+          <div className="cx-acciones">
+            <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" disabled={!estado.completa || guardando} aria-busy={guardando} onClick={guardar}>
+              <span className="dx-btn__label">{guardando ? 'Guardando…' : 'Guardar ficha'}</span>
+            </button>
+            <button type="button" className="dx-btn dx-btn--ghost" disabled={!r.modo} onClick={() => { setR({}); setGuardadaId(null); setError(null); setExtra(null); setTexto(''); }}>
+              <span className="dx-btn__label">Empezar de nuevo</span>
+            </button>
+          </div>
+          {guardadaId && (
+            <p className="cx-guardada" role="status">
+              Guardada como <span className="mono">{guardadaId}</span>. {r.modo?.opcionId === 'placa'
+                ? 'Viaja con el paquete del agente en cada hallazgo (vista Propuesta).'
+                : 'Queda lista para la etapa 2 (requisitos).'}
+            </p>
+          )}
         </aside>
       </div>
-    </main>
+    </>
   );
 }
