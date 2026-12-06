@@ -45,8 +45,18 @@ export const INSTRUCCIONES_AGENTE = [
   'No agregues cifras, coordenadas ni referencias que no estén en la evidencia.',
   'No propongas relajar, excluir ni saltarse una regla. Si el cambio obvio rompe otra regla, dilo.',
   'Toda propuesta requiere aprobación humana: requiresHumanApproval es siempre true.',
+  'Si viene la ficha de producto, respétala. Un campo en null es desconocido: no lo supongas, pregúntalo.',
   ...INSTRUCCIONES_SKILL_EXPLICAR,
 ] as const;
+
+/** Resumen de la ficha de producto (entrevista) que acompaña al hallazgo: solo campos con su origen. */
+export const FichaParaAgente = z.object({
+  fichaId: z.string(),
+  modo: z.enum(['idea', 'placa']),
+  campos: z.array(z.object({ campo: z.string(), valor: z.unknown(), origen: z.enum(['usuario', 'no_sabe']) }).strict()).max(40),
+  abiertas: z.array(z.string()).max(40),
+}).strict();
+export type FichaParaAgente = z.infer<typeof FichaParaAgente>;
 
 export const PaqueteContexto = z.object({
   version: z.literal(PAQUETE_VERSION),
@@ -75,6 +85,8 @@ export const PaqueteContexto = z.object({
   }).strict(),
   cobertura: z.object({ notChecked: z.array(z.string()) }).strict(),
   persona: DatosPersona,
+  /** Ausente si la persona no hizo la entrevista. Lo que no sabe viaja como null, nunca inventado. */
+  ficha: FichaParaAgente.optional(),
   instrucciones: z.array(z.string()),
 }).strict();
 export type PaqueteContexto = z.infer<typeof PaqueteContexto>;
@@ -113,7 +125,7 @@ export function validarPaquete(raw: unknown): ResultadoPaquete {
   return { ok: true, paquete: p.data, bytes };
 }
 
-export function armarPaquete(run: PcbQaRun, finding: PcbQaFinding, persona: DatosPersona): ResultadoPaquete {
+export function armarPaquete(run: PcbQaRun, finding: PcbQaFinding, persona: DatosPersona, ficha?: FichaParaAgente | null): ResultadoPaquete {
   if (!run.findings.some((f) => f.findingId === finding.findingId)) {
     return { ok: false, motivo: `El hallazgo ${finding.findingId} no pertenece a la corrida ${run.runId}.` };
   }
@@ -144,6 +156,7 @@ export function armarPaquete(run: PcbQaRun, finding: PcbQaFinding, persona: Dato
     },
     cobertura: { notChecked: run.coverage.notChecked },
     persona: { tipoPlaca: persona.tipoPlaca, fabricante: persona.fabricante.trim(), notas: persona.notas.trim() },
+    ...(ficha ? { ficha } : {}),
     instrucciones: [...INSTRUCCIONES_AGENTE],
   });
 }
