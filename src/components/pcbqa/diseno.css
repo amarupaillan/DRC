@@ -1,6 +1,7 @@
 .design-mode { display:flex; flex-wrap:wrap; gap:.6rem; padding:1rem 1.4rem 0; }
 .design-page { max-width:118rem; }
 .design-start { max-width:65rem; }
+.design-start__acciones { display:flex; flex-wrap:wrap; gap:.5rem; }
 .design-start textarea,.design-answer textarea { min-height:7rem; resize:vertical; }
 .design-history { display:flex; align-items:end; gap:.6rem; }
 .design-history select { max-width:22rem; }
