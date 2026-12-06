@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { contextoAsistentePCB } from '@/huecos/contexto/asistente-pcb';
 import { consultarAsistentePCB } from '@/huecos/agente/asistente-pcb';
+import { ErrorModeloDiseno } from '@/huecos/agente/diseno/modelo';
 import { ErrorClaude } from '@/huecos/agente/claude';
 import { accesoAgenteLocal } from '../acceso-local';
 import { repetirEnsayoPCB } from './ensayo';
@@ -33,9 +34,10 @@ export async function POST(request: Request) {
     const paquete = await contextoAsistentePCB(b.runId, b.boardHash, b.modo, b.objetivo);
     const respuesta = await consultarAsistentePCB(paquete);
     const auditoria = path.join(stateDir(), 'asistentes-pcb'); await mkdir(auditoria, { recursive: true });
-    await writeFile(path.join(auditoria, `${randomUUID()}.json`), JSON.stringify({ runId: b.runId, boardHash: b.boardHash, modo: b.modo, objetivoHash: createHash('sha256').update(b.objetivo).digest('hex'), estado: respuesta.estado, hallazgoIds: respuesta.hallazgoIds, accionId: respuesta.accionId, registro: respuesta.registro }, null, 2), { flag: 'wx' });
+    await writeFile(path.join(auditoria, `${randomUUID()}.json`), JSON.stringify({ runId: b.runId, boardHash: b.boardHash, modo: b.modo, isSampleData: paquete.revision.isSampleData, objetivoHash: createHash('sha256').update(b.objetivo).digest('hex'), estado: respuesta.estado, hallazgoIds: respuesta.hallazgoIds, accionId: respuesta.accionId, registro: respuesta.registro }, null, 2), { flag: 'wx' });
     return Response.json({ paquete, respuesta }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : 'No se pudo consultar el asistente.' }, { status: e instanceof ErrorClaude ? (e.tipo === 'timeout' ? 504 : 502) : 400 });
+    const codigo = e instanceof ErrorModeloDiseno ? e.codigo : e instanceof ErrorClaude ? e.tipo : 'solicitud_invalida';
+    return Response.json({ error: e instanceof Error ? e.message : 'No se pudo consultar el asistente.', codigo, reintentable: e instanceof ErrorModeloDiseno ? e.reintentable : e instanceof ErrorClaude && e.tipo === 'timeout' }, { status: e instanceof ErrorModeloDiseno || e instanceof ErrorClaude ? (codigo === 'timeout' || codigo === 'tiempo_agotado' ? 504 : 502) : 400 });
   }
 }
