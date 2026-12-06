@@ -1,0 +1,519 @@
+{
+  "kind": "public_reference_designs",
+  "publisher": "Raspberry Pi Ltd",
+  "licenseUrl": "https://www.raspberrypi.com/licensing/",
+  "designsModified": false,
+  "sources": [
+    {
+      "id": "CM4IO",
+      "url": "https://pip-assets.raspberrypi.com/categories/1210-design-files/documents/RP-008173-DS-1-CM4IO-KiCAD.zip",
+      "archiveSha256": "5ea867e17968cb9c117fbce7a982ea395d66a6ee605253a9a0879483bbfcb0aa"
+    },
+    {
+      "id": "CM5IO",
+      "url": "https://pip-assets.raspberrypi.com/categories/1098-design-files/documents/RP-008099-DD-1-CM5%20IO%20Board,%20revision%202,%20KiCAD%20files..zip",
+      "archiveSha256": "48b14a6757b0edc0ac110331445f35a4212b5ce432bdcec6605c99431b59496b"
+    },
+    {
+      "id": "RPi4-reduced-schematics",
+      "url": "https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-reduced-schematics.pdf"
+    }
+  ],
+  "files": [
+    {
+      "path": "CM4IO/CM4IO.kicad_sym",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.kicad_sym",
+      "bytes": 117847,
+      "sha256": "7be55729cc3473c23bd71fcc09f23e3537b10da1146563929f0f2ecaa7f7d5ec"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/BarrelJack_Horizontal.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/BarrelJack_Horizontal.kicad_mod",
+      "bytes": 3037,
+      "sha256": "2308501e4340b8b9af8855fdbfcd95f1cf70fed2501c0665e9e46fc7fd845fea"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/EDAC 690-019-298-412.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/EDAC 690-019-298-412.kicad_mod",
+      "bytes": 5111,
+      "sha256": "9b7a1a21827411cc445381f9fa133f685528cc221db0776aed314f2152dade50"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal.kicad_mod",
+      "bytes": 6241,
+      "sha256": "1d97a8fac7310874bd780c8cff0351d6808a931a5b756884960bb811f01cdd38"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/L_Bourns_SRN6045TA.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/L_Bourns_SRN6045TA.kicad_mod",
+      "bytes": 1824,
+      "sha256": "ff22c96c00a1121adf119d3de3f9d04cf78e9e5a1647ad5123afc5730859fb04"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/MOLEX_USB_67298-4090.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/MOLEX_USB_67298-4090.kicad_mod",
+      "bytes": 3701,
+      "sha256": "f977c8ee1a79287481a558e6bada2a6557718ad48caa9c20a3043e9af23bf748"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/PCIex1-36.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/PCIex1-36.kicad_mod",
+      "bytes": 6138,
+      "sha256": "250ec81a246c4758126755df35351e066b75bd8244dd03fd8947d29a788708cd"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/Raspberry-Pi-4-Compute-Module.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/Raspberry-Pi-4-Compute-Module.kicad_mod",
+      "bytes": 31964,
+      "sha256": "6ffd8121b216859594e847692611250e2ed0441936fd9a5e81c949ffaccf412f"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/SDCARD_MOLEX_503398-1892.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/SDCARD_MOLEX_503398-1892.kicad_mod",
+      "bytes": 5359,
+      "sha256": "2839802e5b5831de74ed37a51ac771b3042f4214f33f7afe67f874fe4ef5cc09"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias.kicad_mod",
+      "bytes": 5294,
+      "sha256": "e06aa982ab6fa1c3ca2b802a497dd67b59d3c981ff94b9360e29b3b2a6c9389b"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/TRJG0926HENL.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/TRJG0926HENL.kicad_mod",
+      "bytes": 5713,
+      "sha256": "f16b289bd2fcf2a535bc1cf3916da97b03b41e4795b4c5c1492bd9c663a56c3b"
+    },
+    {
+      "path": "CM4IO/CM4IO.pretty/USB_Micro-B_EDAC_UCON00686.kicad_mod",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IO.pretty/USB_Micro-B_EDAC_UCON00686.kicad_mod",
+      "bytes": 4716,
+      "sha256": "516c87a44d87ad763257ca61d73cd16f154ad1236888633b48dd34c4da201549"
+    },
+    {
+      "path": "CM4IO/CM4IOv5.kicad_pcb",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IOv5.kicad_pcb",
+      "bytes": 5183652,
+      "sha256": "ccbe95fe3c0c395f8c5c06342d6724b9e49980a1d74c3f4008a6c4d81f00e0a1"
+    },
+    {
+      "path": "CM4IO/CM4IOv5.kicad_pro",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IOv5.kicad_pro",
+      "bytes": 19029,
+      "sha256": "3a86a8e8e1191cc61902bd1d10b3beabe3c35bbc60847c95e6a34ca50e71f345"
+    },
+    {
+      "path": "CM4IO/CM4IOv5.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "CM4IOv5.kicad_sch",
+      "bytes": 74831,
+      "sha256": "9d54c31f46f1a1814c6e9dff711b01bc167563988775ba14805b4bead4753a4b"
+    },
+    {
+      "path": "CM4IO/CM4_GPIO.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "CM4_GPIO.kicad_sch",
+      "bytes": 276143,
+      "sha256": "6325d1943cf992534aa1e117a05655feee1e06de09b19da6198de11b513695e7"
+    },
+    {
+      "path": "CM4IO/CM4_HighSpeed.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "CM4_HighSpeed.kicad_sch",
+      "bytes": 200054,
+      "sha256": "fca60c8f294777d25c0cd664ec0bdd5f61a82e1fb0d88a9b1f7533cbcd6e56de"
+    },
+    {
+      "path": "CM4IO/PCIe.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "PCIe.kicad_sch",
+      "bytes": 92223,
+      "sha256": "0b217074de82fa319ef64860e3e3fc374832dc82c066278fff30e6d0efbd652e"
+    },
+    {
+      "path": "CM4IO/PSUs.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "PSUs.kicad_sch",
+      "bytes": 105425,
+      "sha256": "719afbf5aec8e0f8ac55c5d91346074daee196097f89f937e70dcac2fd71b084"
+    },
+    {
+      "path": "CM4IO/README.TXT",
+      "source": "CM4IO",
+      "archiveEntry": "README.TXT",
+      "bytes": 663,
+      "sha256": "10b980d8fde9417c0d90396db33fa5bde1f69e536f6d378cdc6c5eb71fe5eddb"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-B_Cu.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-B_Cu.gbr",
+      "bytes": 1235899,
+      "sha256": "d59e65f4702f50ff4610b1467acb87b91db8ee6209160ccadb676b926eed3e91"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-B_Mask.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-B_Mask.gbr",
+      "bytes": 12147,
+      "sha256": "62824562bc289c7ca23fb24611492ac9a77a2f236eb9d846287d588a7156ddae"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-Edge_Cuts.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-Edge_Cuts.gbr",
+      "bytes": 1480,
+      "sha256": "491d9f3b826f47a8a7a73d246995dd6a8b8f4eb7ffe0554a2ce1ec6a77d2b372"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-F_Cu.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-F_Cu.gbr",
+      "bytes": 1938694,
+      "sha256": "be6a99984b0233a4fd171b4c8d9d7846321fd1f191e447b22bc6d9516530362f"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-F_Mask.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-F_Mask.gbr",
+      "bytes": 312486,
+      "sha256": "8091860a8502ce6dcc4c8c995c9a0697c29f7f8bfc8e41b6db7d575944e62afb"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-F_Paste.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-F_Paste.gbr",
+      "bytes": 24343,
+      "sha256": "0fa28e2fdbe114dd1f898bd8482fc17e2c7e7e81a6b709925746b5d68909afc4"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-F_Silkscreen.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-F_Silkscreen.gbr",
+      "bytes": 251438,
+      "sha256": "5fb3c2e12e508ed9e8c1510d6e1d588f8ef799136e94f8c3921b995e1b4708ff"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-In1_Cu.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-In1_Cu.gbr",
+      "bytes": 1293463,
+      "sha256": "56d6e170f4e012cb8afc080c6616a6e4ddf0d7f36619f81ad10a256bb7751cc3"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-In2_Cu.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-In2_Cu.gbr",
+      "bytes": 1315115,
+      "sha256": "f3820c3de750c59991a65251cab523c5371f842bbc535cc7b1a330b0db1ccdf5"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5-drl_map.gbr",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5-drl_map.gbr",
+      "bytes": 236936,
+      "sha256": "20cbc70ec3645c3b6e428db11b5b7d358b4cbc4474a8a64a2c9ac249d1abf88d"
+    },
+    {
+      "path": "CM4IO/RPI-CM4IO-Gerber/CM4IOv5.drl",
+      "source": "CM4IO",
+      "archiveEntry": "RPI-CM4IO-Gerber/CM4IOv5.drl",
+      "bytes": 16396,
+      "sha256": "660a80c1db2e33122e2ee7db55026f9d775a501f6412c0e5bbb7da18903e3b74"
+    },
+    {
+      "path": "CM4IO/RTC.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "RTC.kicad_sch",
+      "bytes": 66019,
+      "sha256": "3c0dae6d072d6e4f8ecd313cf227c5d758854284ba7a0088f88efacfc218fce2"
+    },
+    {
+      "path": "CM4IO/USB2-HUB.kicad_sch",
+      "source": "CM4IO",
+      "archiveEntry": "USB2-HUB.kicad_sch",
+      "bytes": 159878,
+      "sha256": "acd403dcb09586557b889f68eafd53bb85b834e20196b95b10d4dcfc37291b44"
+    },
+    {
+      "path": "CM4IO/fp-lib-table",
+      "source": "CM4IO",
+      "archiveEntry": "fp-lib-table",
+      "bytes": 110,
+      "sha256": "6e1930102a084d48080b21b46e9798f45fe43c29e3e266e3096630ffa275c1b5"
+    },
+    {
+      "path": "CM4IO/sym-lib-table",
+      "source": "CM4IO",
+      "archiveEntry": "sym-lib-table",
+      "bytes": 114,
+      "sha256": "48839be3ee702bb64734c0bdd3020c2c1f2b0f819af6e731f04390f12f1966f4"
+    },
+    {
+      "path": "CM5IO/CM5IO.kicad_pcb",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.kicad_pcb",
+      "bytes": 3290850,
+      "sha256": "728ec772d1bdf6ff2c9f7a81fd8ff00164c894d002221f522f627ae3f8945026"
+    },
+    {
+      "path": "CM5IO/CM5IO.kicad_pro",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.kicad_pro",
+      "bytes": 22064,
+      "sha256": "386f9b8ecb3360d78a84a1c070d483aac7dcbae6ef794af2d900dad77bd21d17"
+    },
+    {
+      "path": "CM5IO/CM5IO.kicad_sch",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.kicad_sch",
+      "bytes": 67179,
+      "sha256": "a8604cf65c9eba3f6621ad77a071f1420c6625c50a4a69c30be837b8d883c942"
+    },
+    {
+      "path": "CM5IO/CM5IO.kicad_sym",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.kicad_sym",
+      "bytes": 153205,
+      "sha256": "4e1e9690b249e4a4765b4a4571fe1affc5c4e7a0439d515476b5a91cfc8b7e20"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/BatteryHolder_Keystone_3034_1x20mm.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/BatteryHolder_Keystone_3034_1x20mm.kicad_mod",
+      "bytes": 11210,
+      "sha256": "b0818bfb7ed55f3c5b06e3b0961ab819745996c03c9f9329e561627b29ba3a65"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/EDAC 690-019-298-412.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/EDAC 690-019-298-412.kicad_mod",
+      "bytes": 6853,
+      "sha256": "92f6ebdd814a8fede996f3e4af0013750bcedb8e7bf16c3bf6e8b3d13f54e6fa"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal.kicad_mod",
+      "bytes": 8634,
+      "sha256": "08d8a615e4290cce31be2c7821aead6d2e52fc539f0e8ca1b75ed071b43ae9e0"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/L_Bourns_SRP5030CC.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/L_Bourns_SRP5030CC.kicad_mod",
+      "bytes": 6396,
+      "sha256": "8bfca20281eb64e279fb0c33c2720c0243c1d37fe5190d8d25592db0afbf457c"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/M.2 M Key socket.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/M.2 M Key socket.kicad_mod",
+      "bytes": 21784,
+      "sha256": "848a305b7773f93b74069c05a4fec3c5f6abe50e63290e3c4b65c559a5c2c898"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/MTCONN_UBAF30-D2011.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/MTCONN_UBAF30-D2011.kicad_mod",
+      "bytes": 7170,
+      "sha256": "059b2681c590dc25027cdc11a969bc98a0d57610c1e83212cb0adfb3e27e4cf3"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/MountingHole_2.7mm_M2.5_DIN965.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/MountingHole_2.7mm_M2.5_DIN965.kicad_mod",
+      "bytes": 1291,
+      "sha256": "72d6fc6bed92535ad798581a9b3c99eeff801bb8222aa1b6a338427a46a238c4"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/Raspberry-Pi-5-Compute-Module.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/Raspberry-Pi-5-Compute-Module.kicad_mod",
+      "bytes": 39053,
+      "sha256": "70bd19374c5861502cbc9d0fbb22de7dc719d676a69b33d224be1bb88c10afe1"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/SDCARD_MOLEX_503398-1892.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/SDCARD_MOLEX_503398-1892.kicad_mod",
+      "bytes": 8182,
+      "sha256": "c224179c1b3bdf5d739d8b2bb39e84428aececa0cc2d69c366dfba26231c9b25"
+    },
+    {
+      "path": "CM5IO/CM5IO.pretty/TRJG0926HENL.kicad_mod",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IO.pretty/TRJG0926HENL.kicad_mod",
+      "bytes": 7903,
+      "sha256": "d315560ad9a1dfb7af75b7ce58d268d8e0f431d30c4c5b7e66774e47814217e3"
+    },
+    {
+      "path": "CM5IO/CM5IOBOM.txt",
+      "source": "CM5IO",
+      "archiveEntry": "CM5IOBOM.txt",
+      "bytes": 2109,
+      "sha256": "ffe2f88a3d6294f5c75f2183cd2f251eb35a1a9be718ad8b2a2d39b8e1edf193"
+    },
+    {
+      "path": "CM5IO/CM5_GPIO.kicad_sch",
+      "source": "CM5IO",
+      "archiveEntry": "CM5_GPIO.kicad_sch",
+      "bytes": 352085,
+      "sha256": "8ffe39b0224a6934c04516d779c69923ef5c033de557275619377f67e2ea3593"
+    },
+    {
+      "path": "CM5IO/CM5_HighSpeed.kicad_sch",
+      "source": "CM5IO",
+      "archiveEntry": "CM5_HighSpeed.kicad_sch",
+      "bytes": 278391,
+      "sha256": "ead80a54b3366cbf6f8a5eddc490536fa208ed5a4967ead22a70ea2c3dca8bee"
+    },
+    {
+      "path": "CM5IO/PCIe-M2.kicad_sch",
+      "source": "CM5IO",
+      "archiveEntry": "PCIe-M2.kicad_sch",
+      "bytes": 137236,
+      "sha256": "0b4f7edabc427c4b78d48a779318731013ea34b3b614f6963836e9b5c81ea13e"
+    },
+    {
+      "path": "CM5IO/README.TXT",
+      "source": "CM5IO",
+      "archiveEntry": "README.TXT",
+      "bytes": 548,
+      "sha256": "fda12849a155e136e43a299ff379dd54eb78375a5cc0e42b540d34400c2169ee"
+    },
+    {
+      "path": "CM5IO/fp-lib-table",
+      "source": "CM5IO",
+      "archiveEntry": "fp-lib-table",
+      "bytes": 125,
+      "sha256": "975ba00b1a64681474af79b0104a8f1f25214488e357cb2295647b1c353f6560"
+    },
+    {
+      "path": "CM5IO/sym-lib-table",
+      "source": "CM5IO",
+      "archiveEntry": "sym-lib-table",
+      "bytes": 129,
+      "sha256": "8b85ba132a2b5a5d41ddc82fac92a063ebbc5714a11a3320b8e881d4d6dbd67c"
+    },
+    {
+      "path": "raspberry-pi-4-reduced-schematics.pdf",
+      "source": "RPi4-reduced-schematics",
+      "bytes": 337685,
+      "sha256": "0ee3fd2b4976b1d614fc817b0d28564226d3ee8656a9108ccb69c099715d2374"
+    }
+  ],
+  "omitted": [
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/DC-001-A-2.1mm-R.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/DF40C-100DS.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/FH12-22S-0.5SH.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/JTHDA-19F08.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/PowerDI3333-8_Type-UX.STP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/TRJG0926HENL .stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/UBAF-0110.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IO.3dshapes/UBF-2305-xx .STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM4IO",
+      "path": "CM4IOv5.kicad_prl",
+      "reason": "editor_preferences_or_cache"
+    },
+    {
+      "source": "CM4IO",
+      "path": "fp-info-cache",
+      "reason": "editor_preferences_or_cache"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/10164227-1001a1rlf.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/471511051.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/BM04B-SRSS-TB.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/FH12-22S-0.5SH.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/MTSSD03-67MSW337.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/SRP5030CC.stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/TRJG0926HENL .stp",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.3dshapes/USB3stacked.STEP",
+      "reason": "third_party_3d_model_redistribution_not_established"
+    },
+    {
+      "source": "CM5IO",
+      "path": "CM5IO.kicad_prl",
+      "reason": "editor_preferences_or_cache"
+    }
+  ]
+}

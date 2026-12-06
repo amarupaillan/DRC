@@ -1,0 +1,2 @@
+# Preserve upstream bytes so sources.json hashes remain valid across clones.
+* -text
