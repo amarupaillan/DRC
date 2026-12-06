@@ -83,3 +83,61 @@ describe('recortarContorno y métricas', () => {
     expect(() => recortarContorno(placa, 0)).toThrow(EdicionImposible);
   });
 });
+
+describe('regresiones del informe de bugs', () => {
+  const hallazgo = (over: Record<string, unknown>) => ({
+    findingId: 'violations/0', fingerprint: 'f1', section: 'violations', ruleCode: 'clearance', severity: 'error', engineSeverity: 'error',
+    message: 'm', items: [], location: null, references: [], excluded: false,
+    evidence: { reportName: 'drc.json', jsonPointer: '/violations/0', raw: {} }, proposal: null, verification: { status: 'pending', verifiedByRunId: null }, ...over,
+  });
+  const conHallazgos = (rev: 'A' | 'B', findings: unknown[]) => PcbQaRun.parse({ ...corrida(rev), findings, result: findings.length ? 'findings' : 'no_findings' });
+
+  it('una exclusión que desaparece no cuenta como resuelta', () => {
+    const c = comparar(conHallazgos('A', [hallazgo({ excluded: true })]), conHallazgos('B', []));
+    expect(c.items.map((i) => i.status)).toEqual(['excluded']);
+  });
+  it('dos hallazgos con la misma huella en B: uno sigue y el otro es nuevo', () => {
+    const c = comparar(conHallazgos('A', [hallazgo({})]), conHallazgos('B', [hallazgo({}), hallazgo({ findingId: 'violations/1' })]));
+    expect(c.items.map((i) => i.status).sort()).toEqual(['new', 'still_present']);
+  });
+  it('invertir el orden de los objetos no es un movimiento', () => {
+    const it1 = { description: 'a', uuid: 'u1', position: { x: 1, y: 1, units: 'mm' } };
+    const it2 = { description: 'b', uuid: 'u2', position: { x: 5, y: 5, units: 'mm' } };
+    const c = comparar(conHallazgos('A', [hallazgo({ items: [it1, it2], location: it1.position })]), conHallazgos('B', [hallazgo({ items: [it2, it1], location: it2.position })]));
+    expect(c.items.map((i) => i.status)).toEqual(['still_present']);
+  });
+  it('si cambia la versión del motor, no se compara', () => {
+    const b = PcbQaRun.parse({ ...corrida('B'), engine: { ...corrida('B').engine, version: '10.0.9' } });
+    const c = comparar(corrida('A'), b);
+    expect(c.comparable).toBe(false);
+    expect(c.notComparableReasons.join(' ')).toMatch(/versión/);
+  });
+  it('cambiar una clase de red cambia el rulesHash', () => {
+    const pro = (clearance: number) => Buffer.from(JSON.stringify({ board: { design_settings: {} }, net_settings: { classes: [{ name: 'Default', clearance }] } }));
+    const a = leer('A/placa.kicad_pcb');
+    expect(congelarReglas(a, pro(0.2), null).rulesHash).not.toBe(congelarReglas(a, pro(0.3), null).rulesHash);
+  });
+
+  const placaCon = (graficos: string, conCapas = true) => `(kicad_pcb (version 20240108) (generator "t")${conCapas ? ' (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))' : ''}
+  ${graficos}
+  (segment (start 1 1) (end 2 1) (width 0.2) (layer "F.Cu") (net 0) (uuid "s1"))
+)`;
+  it('el área resta un calado interior', () => {
+    const m = medirTexto(placaCon('(gr_rect (start 0 0) (end 10 10) (layer "Edge.Cuts")) (gr_rect (start 4 4) (end 6 6) (layer "Edge.Cuts"))'), 'h');
+    expect(m.areaMm2).toBe(96);
+    expect(m.metodoArea).toBe('poligono');
+  });
+  it('un contorno con una cadena abierta no se presenta como polígono', () => {
+    const m = medirTexto(placaCon('(gr_rect (start 4 4) (end 6 6) (layer "Edge.Cuts")) (gr_line (start 0 0) (end 10 0) (layer "Edge.Cuts"))'), 'h');
+    expect(m.metodoArea).toBe('caja');
+  });
+  it('un arco cuenta como una pista y sin tabla de capas no se infieren capas', () => {
+    const t = `(kicad_pcb (version 20240108) (generator "t")
+  (gr_rect (start -1 -1) (end 3 3) (layer "Edge.Cuts"))
+  (arc (start 0 0) (mid 1 1) (end 2 0) (width 0.2) (layer "F.Cu") (net 0) (uuid "a1"))
+)`;
+    const m = medirTexto(t, 'h');
+    expect(m.pistas).toBe(1);
+    expect(m.capasCobre).toBeNull();
+  });
+});

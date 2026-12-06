@@ -267,6 +267,7 @@
 .dx-timeline li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
 .dx-timeline__n { color: var(--t3); font-size: 0.7rem; padding-top: 0.15rem; }
 .dx-timeline li.is-done .dx-timeline__n { color: var(--ok); }
+.dx-timeline li.is-fallo .dx-timeline__n, .dx-timeline li.is-fallo b { color: var(--bad); }
 .dx-timeline b { font-weight: 600; font-size: 0.86rem; }
 .dx-timeline p { margin: 0.15rem 0 0; color: var(--t2); font-size: 0.78rem; }
 .dx-timeline time { display: block; margin-top: 0.2rem; color: var(--t3); font-size: 0.68rem; }
@@ -353,6 +354,32 @@
 .chat__head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; }
 .chat__estado { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; border: 1px solid var(--border); border-radius: var(--r-pill); color: var(--t2); font: 500 0.66rem/1 var(--f-mono); }
 .chat__estado i { width: 0.4rem; height: 0.4rem; border: 1px solid currentColor; border-radius: 50%; }
+.chat__estado.is-on { color: var(--t1); border-color: var(--border-strong); }
+.chat__estado.is-on i { background: var(--ok); border-color: var(--ok); }
+.msg--agente { padding: 0.75rem 0.85rem; border: 1px solid var(--border-strong); border-radius: 4px 16px 16px 16px; background: var(--surface-2); }
+.msg__fuentes { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.15rem 0 0; padding: 0; list-style: none; }
+.msg__fuentes li { padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: var(--r-pill); color: var(--t2); font-size: 0.62rem; }
+.accion { display: grid; gap: 0.4rem; margin-top: 0.35rem; padding: 0.75rem; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-0); }
+.accion b { font-size: 0.84rem; }
+.accion p { margin: 0; color: var(--t2); font-size: 0.76rem; line-height: 1.45; }
+.accion .dx-chip-btn { justify-self: start; }
+.accion--aplicada { border-color: color-mix(in oklch, var(--ok) 45%, var(--border)); }
+.accion--error { border-color: color-mix(in oklch, var(--bad) 45%, var(--border)); }
+.accion__estado { color: var(--t2); font-size: 0.75rem; }
+.accion__estado.is-ok { color: var(--ok); }
+.accion__estado.is-bad { color: var(--bad); }
+.chat__nueva { width: 2.25rem; height: 2.25rem; }
+.chat__nueva:disabled { opacity: 0.35; cursor: not-allowed; }
+.msg__pasos { color: var(--t3); font-size: 0.68rem; }
+.msg__pasos summary { cursor: pointer; }
+.msg__pasos ol, .msg__pasos-vivos { margin: 0.3rem 0 0; padding-left: 1.1rem; color: var(--t3); font-size: 0.68rem; line-height: 1.5; }
+.msg__pasos-vivos li { animation: dx-msg var(--d-3) var(--ease-out) both; }
+.msg--pensando .msg__texto { display: flex; align-items: center; gap: 0.6rem; color: var(--t2); }
+.chat__puntos { display: inline-flex; gap: 3px; }
+.chat__puntos i { width: 5px; height: 5px; border-radius: 50%; background: var(--t2); animation: dx-punto 1.2s var(--ease-in-out) infinite; }
+.chat__puntos i:nth-child(2) { animation-delay: 0.15s; }
+.chat__puntos i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dx-punto { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
 .chat__paquete { padding: 0.8rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .chat__paquete-top { display: flex; justify-content: space-between; margin-bottom: 0.45rem; color: var(--t3); font-size: 0.7rem; }
 .chat__vacio { margin: 0; color: var(--t3); font-size: 0.78rem; line-height: 1.5; }
@@ -442,6 +469,11 @@
 .dx-fichas__fuente { color: var(--t2); font-size: 0.7rem; }
 .dx-fichas__fuente a { text-decoration: underline; text-underline-offset: 2px; }
 
+.dx-segment { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); }
+.dx-segment button { min-width: 2.75rem; height: 2rem; padding: 0 0.85rem; border: 0; border-radius: var(--r-pill); background: none; color: var(--t2); font: 500 0.72rem/1 var(--f-mono); cursor: pointer; transition: background var(--d-2) var(--ease-out), color var(--d-2) var(--ease-out); }
+.dx-segment button:hover:not(:disabled):not(.is-active) { background: var(--surface-3); color: var(--t1); }
+.dx-segment button.is-active { background: var(--white); color: #000; }
+.dx-segment button:disabled { cursor: not-allowed; opacity: 0.4; }
 .dx-escenario__modo { position: absolute; top: 0.85rem; left: 50%; z-index: 2; transform: translateX(-50%); background: var(--surface); }
 .dx .board-viewer--3d { min-height: 0; height: 100%; }
 .dx .board-3d { height: 100%; min-height: 0; }

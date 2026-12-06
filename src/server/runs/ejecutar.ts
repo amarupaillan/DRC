@@ -39,7 +39,7 @@ export interface EntradaCorrida {
 export interface ReglasCongeladas {
   rulesHash: string;
   reglasPorDefectoDelMotor: boolean;
-  fuentes: { tipo: 'kicad_dru' | 'kicad_pro.design_settings' | 'kicad_pcb.setup'; sha256: string }[];
+  fuentes: { tipo: 'kicad_dru' | 'kicad_pro.design_settings' | 'kicad_pro.net_settings' | 'kicad_pcb.setup'; sha256: string }[];
 }
 
 export const carpetaCorridas = () => path.join(stateDir(), 'pcbqa', 'runs');
@@ -53,9 +53,14 @@ export function congelarReglas(board: string, project: Buffer | null, rules: Buf
   if (rules) { partes.dru = rules.toString('utf8'); fuentes.push({ tipo: 'kicad_dru', sha256: sha(rules) }); }
   if (project) {
     try {
-      const ds = JSON.stringify((JSON.parse(project.toString('utf8')) as { board?: { design_settings?: unknown } }).board?.design_settings ?? null);
+      // Reglas efectivas del proyecto: ajustes de diseño y clases de red con sus asignaciones y patrones.
+      const pro = JSON.parse(project.toString('utf8')) as { board?: { design_settings?: unknown }; net_settings?: unknown };
+      const ds = JSON.stringify(pro.board?.design_settings ?? null);
+      const ns = JSON.stringify(pro.net_settings ?? null);
       partes.proyecto = ds;
+      partes.clasesDeRed = ns;
       fuentes.push({ tipo: 'kicad_pro.design_settings', sha256: sha(ds) });
+      fuentes.push({ tipo: 'kicad_pro.net_settings', sha256: sha(ns) });
     } catch { partes.proyecto = 'ilegible'; }
   }
   const setup = bloquesPlaca(board).hijos.find((b) => b.cabeza === 'setup')?.texto ?? '';

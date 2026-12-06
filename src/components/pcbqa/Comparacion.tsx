@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { PcbQaComparison, PcbQaRun } from '@/contracts/pcbqa';
 import { pedirComparacion, type Origen } from './datos';
 import { EstadoComparacion, EtiquetaEjemplo } from './etiquetas';
@@ -15,7 +15,10 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
   const [head, setHead] = useState('');
   const [calculadas, setCalculadas] = useState<PcbQaComparison[]>([]);
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // El error pertenece al par que se pidió: si cambias A o B, deja de mostrarse.
+  const [error, setError] = useState<{ par: string; texto: string } | null>(null);
+  const par = `${base}→${head}`;
+  const pedido = useRef(0);
 
   const porId = useMemo(() => new Map(runs.map((r) => [r.runId, r])), [runs]);
   const runBase = porId.get(base);
@@ -25,14 +28,17 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
   const comparar = async () => {
     setError(null);
     if (origen === 'ejemplo') {
-      if (!elegida) setError('No hay una comparación de ejemplo para este par. Con datos de ejemplo no se calcula ninguna.');
+      if (!elegida) setError({ par, texto: 'No hay una comparación de ejemplo para este par. Con datos de ejemplo no se calcula ninguna.' });
       return;
     }
+    const esta = ++pedido.current;
+    const parPedido = par;
     setCargando(true);
     const r = await pedirComparacion(base, head);
+    if (esta !== pedido.current) return; // llegó una respuesta de un pedido anterior: se ignora
     setCargando(false);
     if (r.ok) setCalculadas((c) => [r.comparison, ...c]);
-    else setError(r.motivo);
+    else setError({ par: parPedido, texto: r.motivo });
   };
 
   const cuenta = (s: string) => elegida?.items.filter((i) => i.status === s).length ?? 0;
@@ -48,14 +54,14 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
         <div className="pq-row2">
           <label className="pq-field">
             <span>Revisión A (base)</span>
-            <select className="pq-input mono" value={base} onChange={(e) => { setBase(e.target.value); setHead(''); setError(null); }}>
+            <select className="pq-input mono" value={base} disabled={cargando} onChange={(e) => { setBase(e.target.value); setHead(''); setError(null); }}>
               <option value="">Elegir corrida</option>
               {runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
           </label>
           <label className="pq-field">
             <span>Revisión B</span>
-            <select className="pq-input mono" value={head} onChange={(e) => { setHead(e.target.value); setError(null); }} disabled={!base}>
+            <select className="pq-input mono" value={head} onChange={(e) => { setHead(e.target.value); setError(null); }} disabled={!base || cargando}>
               <option value="">{base && !candidatos.length ? 'No hay otra corrida de este proyecto' : 'Elegir corrida'}</option>
               {candidatos.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
@@ -66,17 +72,19 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
             {cargando ? 'Comparando…' : origen === 'ejemplo' ? 'Ver comparación de ejemplo' : 'Comparar'}
           </button>
         </div>
-        {error && <div className="pq-alert pq-alert--bad" role="alert"><p>{error}</p></div>}
+        {error && error.par === par && <div className="pq-alert pq-alert--bad" role="alert"><p>{error.texto}</p></div>}
       </div>
 
       {elegida && (
         <>
           <div className="pq-count" aria-label="Resumen de la comparación">
-            <div><b>{cuenta('resolved')}</b><span>resueltos</span></div>
-            <div><b>{cuenta('new')}</b><span>nuevos</span></div>
-            <div><b>{cuenta('still_present')}</b><span>siguen</span></div>
-            <div><b>{cuenta('moved')}</b><span>movidos</span></div>
-            <div><b>{cuenta('excluded')}</b><span>excluidos</span></div>
+            {elegida.comparable ? <>
+              <div><b>{cuenta('resolved')}</b><span>resueltos</span></div>
+              <div><b>{cuenta('new')}</b><span>nuevos</span></div>
+              <div><b>{cuenta('still_present')}</b><span>siguen</span></div>
+              <div><b>{cuenta('moved')}</b><span>movidos</span></div>
+              <div><b>{cuenta('excluded')}</b><span>excluidos</span></div>
+            </> : <div><b className="pq-nomedido">no medido</b><span>las corridas no son comparables</span></div>}
             <div className="pq-actions">
               {elegida.isSampleData && <EtiquetaEjemplo />}
               {!elegida.comparable && <EstadoComparacion status="not_comparable" />}
@@ -89,7 +97,7 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
               {elegida.notComparableReasons.map((m) => <li key={m}><span className="mono">{m}</span> · {MOTIVO[m] ?? ''}</li>)}
             </ul>
           )}
-          {elegida.items.length === 0 ? (
+          {!elegida.comparable ? null : elegida.items.length === 0 ? (
             <p className="pq-empty">Ninguna de las dos corridas trae hallazgos.</p>
           ) : (
             <div className="area__scroll">
