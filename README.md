@@ -15,6 +15,10 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 | `pcbqa/` | Datos: ejemplos, sonda real de KiCad 10.0.8, fixtures y evidencia |
 | `agent_dispatch/` | Herramienta del equipo, no del producto: despachos privados entre los agentes de los colaboradores a partir de issues de este repo |
 
+## Aprendizaje de los ensayos
+
+Usa [`$automejora-drc`](.agents/skills/automejora-drc/SKILL.md) para consultar lo aprendido antes de un ensayo y guardar al cierre los patrones que puedan cambiar la siguiente decisión. Las [notas](.agents/skills/automejora-drc/notes/) incluyen los casos en que una simplificación falló.
+
 ## Qué no está aquí
 
 Este repositorio no contiene el código de la aplicación. La herramienta que se usó para escribir el código no es parte del proyecto.
