@@ -41,3 +41,25 @@ test("la CM4 IO de referencia conserva tamaño, módulo y conectores altos", () 
 test("un archivo que no es una placa se rechaza con un mensaje claro", () => {
   assert.throws(() => construirEscena("(kicad_sch)", "x"), /No es un archivo \.kicad_pcb/);
 });
+
+test("las aperturas respetan cara y margen y las piezas conservan el ID canónico", () => {
+  const placa = `(kicad_pcb (version 20240108)
+    (setup (pad_to_mask_clearance 0.1))
+    (gr_rect (start 0 0) (end 30 20) (layer "Edge.Cuts"))
+    (footprint "Capacitor_SMD:C_0603_1608Metric" (layer "B.Cu") (at 12 10 90)
+      (uuid AA819C4D-A2AC-443B-BF8A-27DC1D74EE31)
+      (property "Reference" "C1" (at 1 0 90) (layer "B.Silkscreen") (effects (font (size 1 1))))
+      (solder_mask_margin 0.2)
+      (pad "1" smd rect (at -1 0 90) (size 1 2) (layers "B.Cu" "B.Mask") (solder_mask_margin -0.1))
+      (pad "2" smd rect (at 1 0 90) (size 1 2) (layers "B.Cu" "F.Mask")))
+    (footprint "MountingHole" (layer "F.Cu") (at 2 3)
+      (pad "" np_thru_hole circle (at 0 0) (size 2 2) (drill 1) (layers "*.Cu" "*.Mask"))))`;
+  const e = construirEscena(placa, "máscara");
+  assert.equal(e.componentes[0].id, construirInventario(placa).componentes[0].id);
+  assert.deepEqual(e.componentes[0].origen, [12, 10]);
+  assert.deepEqual(e.caras.B.textos.map((t) => t.t), ["C1"]);
+  assert.deepEqual(e.caras.B.pads.map((p) => p.abierto), [true, false]);
+  assert.equal(e.caras.F.pads.length, 0);
+  assert.deepEqual(e.caras.B.aperturas.map((p) => [p.x, p.y, p.w, p.h]), [[12, 11, 0.8, 1.8], [2, 3, 2.2, 2.2]]);
+  assert.deepEqual(e.caras.F.aperturas.map((p) => [p.x, p.y, p.w, p.h]), [[12, 9, 1.4, 2.4], [2, 3, 2.2, 2.2]]);
+});

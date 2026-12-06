@@ -87,6 +87,8 @@ export interface Cara {
   pistas: number[];
   zonas: number[][];
   pads: PadPlano[];
+  /** Geometría de aperturas de máscara, independiente del cobre. */
+  aperturas: PadPlano[];
   serigrafia: Trazo[];
   textos: Texto[];
 }
@@ -100,6 +102,7 @@ export interface Componente {
   huella: string;
   modelo: string;
   lado: Lado;
+  origen: [number, number];
   /** Centro del cuerpo en la placa, ángulo KiCad en grados (antihorario en pantalla). */
   x: number; y: number; a: number;
   w: number; h: number;
@@ -214,18 +217,18 @@ function tipo(huella: string, modelo: string, ref: string): { clase: Clase; alto
   return { clase: 'ic', alto: 1 };
 }
 
-export function construirEscena(text: string, nombre: string): Escena3D {
+export function construirEscena(text: string, nombre: string, contornoVisual?: number[]): Escena3D {
   const idsHuellas = new Map<string, number>();
   const root = parseSexpr(text).find((n) => head(n) === 'kicad_pcb') as SNode[] | undefined;
   if (!root) throw new Error('No es un archivo .kicad_pcb: falta el bloque (kicad_pcb …).');
 
   const avisos: string[] = [];
   const caras: Record<Lado, Cara> = {
-    F: { pistas: [], zonas: [], pads: [], serigrafia: [], textos: [] },
-    B: { pistas: [], zonas: [], pads: [], serigrafia: [], textos: [] },
+    F: { pistas: [], zonas: [], pads: [], aperturas: [], serigrafia: [], textos: [] },
+    B: { pistas: [], zonas: [], pads: [], aperturas: [], serigrafia: [], textos: [] },
   };
   const ladoCobre = (l: string): Lado | null => (l === 'F.Cu' ? 'F' : l === 'B.Cu' ? 'B' : null);
-  const ladoSerigrafia = (l: string): Lado | null => (l === 'F.SilkS' ? 'F' : l === 'B.SilkS' ? 'B' : null);
+  const ladoSerigrafia = (l: string): Lado | null => (l === 'F.SilkS' || l === 'F.Silkscreen' ? 'F' : l === 'B.SilkS' || l === 'B.Silkscreen' ? 'B' : null);
   const capas = (n: SNode[]): string[] => {
     const l = child(n, 'layers');
     if (l) return l.slice(1).filter((v): v is string => typeof v === 'string');
@@ -240,6 +243,8 @@ export function construirEscena(text: string, nombre: string): Escena3D {
   const taladros: number[] = [];
   const vias: number[] = [];
   const componentes: Componente[] = [];
+  const setup = child(root, 'setup') ?? [];
+  const margenPlaca = num(child(setup, 'pad_to_mask_clearance'), 1);
   let grosor = num(child(child(root, 'general') ?? [], 'thickness'), 1, 1.6);
 
   const texto = (n: SNode[], lado: Lado, pos: Pt, absAngle: number, contenido: string) => {
@@ -312,6 +317,7 @@ export function construirEscena(text: string, nombre: string): Escena3D {
       const ref = str(propiedadRef ?? legadoRef, 2);
       const uuid = uuidKiCad(str(child(n, 'uuid'), 1), str(child(n, 'tstamp'), 1));
       const id = idHuella(idsHuellas, uuid, ref || null, huella);
+      const margenHuella = num(child(n, 'solder_mask_margin'), 1, margenPlaca);
 
       const cajas: Record<'fab' | 'crt' | 'serig' | 'pads', [number, number, number, number]> = {
         fab: [Infinity, Infinity, -Infinity, -Infinity], crt: [Infinity, Infinity, -Infinity, -Infinity],
@@ -326,10 +332,10 @@ export function construirEscena(text: string, nombre: string): Escena3D {
       const padsLocales: Pt[] = [];
       for (const c of n) {
         if (!isList(c) || typeof c[0] !== 'string') continue;
-        if (c[0] === 'fp_text') {
+        if (c[0] === 'fp_text' || c[0] === 'property') {
           const ls = ladoSerigrafia(str(child(c, 'layer'), 1));
           const cat = child(c, 'at');
-          if (ls && str(c, 1) !== 'value') texto(c, ls, aPlaca(xy(cat)), num(cat, 3), str(c, 2) === '%R' ? ref : str(c, 2));
+          if (ls) texto(c, ls, aPlaca(xy(cat)), num(cat, 3), str(c, 2) === '%R' ? ref : str(c, 2));
         } else if (c[0] === 'pad') {
           const pat = child(c, 'at');
           const local = xy(pat);
@@ -343,13 +349,20 @@ export function construirEscena(text: string, nombre: string): Escena3D {
           crecer('pads', local.x - reach, local.y - reach);
           crecer('pads', local.x + reach, local.y + reach);
           padsLocales.push(local);
+          const margen = num(child(c, 'solder_mask_margin'), 1, margenHuella);
+          const pad: Omit<PadPlano, 'abierto'> = {
+            f: forma === 'circle' ? 'c' : forma === 'oval' ? 'o' : forma === 'roundrect' ? 'rr' : 'r',
+            x: r3(centro.x), y: r3(centro.y), w, h, a: num(pat, 3),
+            rr: num(child(c, 'roundrect_rratio'), 1, 0.25),
+          };
+          const aw = w + 2 * margen, ah = h + 2 * margen;
           for (const l of ['F', 'B'] as const) {
-            if (tipoPad === 'np_thru_hole' || !tiene(ls, l, 'Cu')) continue;
-            caras[l].pads.push({
-              f: forma === 'circle' ? 'c' : forma === 'oval' ? 'o' : forma === 'roundrect' ? 'rr' : 'r',
-              x: r3(centro.x), y: r3(centro.y), w, h, a: num(pat, 3),
-              rr: num(child(c, 'roundrect_rratio'), 1, 0.25), abierto: tiene(ls, l, 'Mask'),
-            });
+            const abierto = tiene(ls, l, 'Mask') && aw > 0 && ah > 0;
+            if (tipoPad !== 'np_thru_hole' && tiene(ls, l, 'Cu') && w > 0 && h > 0) caras[l].pads.push({ ...pad, abierto });
+            if (abierto) {
+              const radio = Math.max(0, Math.min(w, h) * pad.rr + margen);
+              caras[l].aperturas.push({ ...pad, w: aw, h: ah, rr: Math.min(0.5, radio / Math.min(aw, ah)), abierto });
+            }
           }
           const drill = child(c, 'drill');
           if (drill) {
@@ -399,7 +412,7 @@ export function construirEscena(text: string, nombre: string): Escena3D {
         }
       }
       componentes.push({
-        id, ref, huella, modelo, lado,
+        id, ref, huella, modelo, lado, origen: [r3(origen.x), r3(origen.y)],
         x: r3(centro.x), y: r3(centro.y), a: angulo, w: r3(w), h: r3(h),
         alto: t.alto, z0: t.z0 ?? 0, clase: t.clase,
         pines: t.pines ? pines : [], terminales,
@@ -408,6 +421,10 @@ export function construirEscena(text: string, nombre: string): Escena3D {
   }
 
   const contornos = cerrarContornos(bordes);
+  if (!contornos.length && contornoVisual) {
+    contornos.push(contornoVisual);
+    avisos.push('Contorno aproximado para la vista previa.');
+  }
   if (!contornos.length) throw new Error('Sin contorno cerrado en Edge.Cuts: no se puede levantar la placa en 3D.');
   const ext = contornos[0];
   const bbox: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
