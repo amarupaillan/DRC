@@ -25,6 +25,6 @@ export type RevisionProducto = z.infer<typeof RevisionProducto>;
 export const LIMITES_PRODUCTO = [
   'Prototipo de ingeniería: no constituye un diseño aprobado para fabricación.',
   'No se comprobó funcionamiento, autonomía, temperatura, EMC ni recepción de radio en una placa física.',
-  'La carcasa, el montaje en bicicleta y la protección contra agua y vibraciones requieren diseño mecánico y ensayo.',
-  'Las prestaciones del teléfono y el registro de recorridos requieren firmware y aplicación; no están verificadas.',
+  'La carcasa, el montaje y la protección mecánica y ambiental (agua, polvo, vibraciones) requieren diseño mecánico y ensayo.',
+  'El firmware, la aplicación y las funciones de uso (registro de datos, conexión con el computador o el teléfono) no están escritos ni verificados.',
 ];
