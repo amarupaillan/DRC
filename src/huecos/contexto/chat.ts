@@ -114,10 +114,13 @@ export function validarAcciones(crudas: unknown, placa: string, contexto: Pick<C
       if (!pistasDelPaquete.has(c.uuid)) { descartadas.push(`La pista ${c.uuid} no está entre las pistas del contexto.`); continue; }
     }
     if ((c.tipo === 'mover_huella' || c.tipo === 'quitar_huella') && !huellasDelPaquete.has(c.referencia)) { descartadas.push(`La huella ${c.referencia} no está en esta revisión.`); continue; }
-    try { aplicarCambio(placa, c); } catch (e) {
+    let resultado: string;
+    try { resultado = aplicarCambio(placa, c).texto; } catch (e) {
       descartadas.push(`${describirCambio(c)}: no se puede aplicar a esta revisión (${e instanceof Error ? e.message : String(e)}).`);
       continue;
     }
+    // Una hija idéntica a la madre no sirve para nada (#41).
+    if (resultado === placa) { descartadas.push(`${describirCambio(c)}: no cambia la placa; la revisión sería idéntica a la base.`); continue; }
     acciones.push({ cambio: c, motivo, descripcion: describirCambio(c) });
   }
   return { acciones, descartadas };

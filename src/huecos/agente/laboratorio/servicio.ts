@@ -7,7 +7,7 @@ import { stateDir } from '@/server/state';
 import { kicadEnv, locateKicadCli } from '@/server/kicad/locate';
 import { parseBoard } from '../../../../prototipo-vite/src/lib/kicad';
 import type { PcbQaFinding } from '@/contracts/pcbqa';
-import { FASES_LAB, PeticionLab, prepararContextoDiseno, puedeRegistrarMejora, varianteDeAceptacion, type FaseLabId, type FichaDivisor, type RevisionLab, type EstadoLab } from '@/huecos/contexto/laboratorio';
+import { FASES_LAB, PeticionLab, prepararContextoDiseno, puedeRegistrarMejora, propuestaSinCambios, varianteDeAceptacion, type FaseLabId, type FichaDivisor, type RevisionLab, type EstadoLab } from '@/huecos/contexto/laboratorio';
 
 const sha = (v: string | Buffer) => createHash('sha256').update(v).digest('hex');
 const root = () => path.join(stateDir(), 'laboratorio');
@@ -141,6 +141,7 @@ export async function actuarLaboratorio(raw: unknown, aprobacionOrigen: 'usuario
       // Una aceptación crea una sola variante (#33). El candado de archivo serializa: la segunda la encuentra.
       const existente = varianteDeAceptacion(await todasLasRevisiones(), r.id, pr.id);
       if (existente) return await revision(existente.id);
+      if (propuestaSinCambios(r, pr)) throw Error('La propuesta no cambia el diseño: la variante sería idéntica a la base.');
       const nueva = await crear(r.idea, pr.ficha, r.cargaEsfuerzo, r);
       nueva.aprobacion = { propuestaId: pr.id, fecha: new Date().toISOString(), boardHash: pr.boardHash, origen: aprobacionOrigen };
       await guardar(nueva); return nueva;

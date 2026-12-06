@@ -144,7 +144,9 @@ export function comprobador(placa: string): (c: Cambio) => string | null {
     const clave = c.tipo === 'mover_huella' || c.tipo === 'quitar_huella' ? `${c.tipo}:${c.referencia}` : c.tipo === 'recortar_contorno' ? 'recortar' : null;
     if (clave === null) return null;
     if (!memoria.has(clave)) {
-      try { aplicarCambio(placa, c); memoria.set(clave, null); } catch (e) { memoria.set(clave, e instanceof Error ? e.message : String(e)); }
+      try {
+        memoria.set(clave, aplicarCambio(placa, c).texto === placa ? 'El cambio no modifica la placa: la revisión sería idéntica a la base.' : null);
+      } catch (e) { memoria.set(clave, e instanceof Error ? e.message : String(e)); }
     }
     return memoria.get(clave) ?? null;
   };
@@ -196,7 +198,8 @@ export function planearHallazgo(f: PcbQaFinding, placa: string, pistas = pistasP
     }
     case 'track_width': {
       if (!medida) break;
-      for (const { it, p } of conPista) add({ tipo: 'ancho_pista', uuid: p.uuid, anchoMm: r3(medida.exigido) },
+      // Si la pista ya tiene ese ancho, el cambio sería nulo (#41).
+      for (const { it, p } of conPista.filter(({ p }) => r3(p.ancho) !== r3(medida.exigido))) add({ tipo: 'ancho_pista', uuid: p.uuid, anchoMm: r3(medida.exigido) },
         `Ancho de ${etiqueta(it.description)} a ${r3(medida.exigido)} mm`,
         `La regla pide ${medida.exigido} mm y la pista mide ${medida.real} mm.`,
         'Una pista más ancha puede quedar a menos margen de sus vecinas: el DRC lo dirá.', 'alta');
