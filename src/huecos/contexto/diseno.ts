@@ -79,7 +79,7 @@ export function detectarFamilia(idea: string): FamiliaDiseno {
   if (/\b(gps|gnss|localizador|rastreador)\b/.test(t)) candidatas.push('gps');
   if (/\b(termostato|termometro|temperatura)\b/.test(t)) candidatas.push('temperatura');
   if (/\bdivisor\b/.test(t)) candidatas.push('divisor');
-  if (/\b(raspberry|cm4|cm5|compute module)\b/.test(t)) candidatas.push('raspberry');
+  if (/\b(raspberry|cm4|cm5|compute module|camera module|imx708)\b/.test(t)) candidatas.push('raspberry');
   return candidatas.length === 1 ? candidatas[0] : 'otro';
 }
 

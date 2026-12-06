@@ -1,0 +1,22 @@
+# Camera Module 3 Standard sobre CM4/CM5
+
+Consultado el 6 de diciembre de 2026. Alcance: cámara comercial completa Raspberry Pi Camera Module 3 Standard con filtro IR, IMX708; una cámara en CAM0; cable oficial de cámara Standard-Mini. No se trata del sensor desnudo. Wide, NoIR, USB, HDMI y multicámara requieren otro caso.
+
+## Fuentes y traducción a CAD
+
+- [Producto Camera Module 3](https://www.raspberrypi.com/products/camera-module-3/): identifica IMX708 y conector de 15 pines de la cámara completa.
+- [Conectores y mapa CSI](https://www.raspberrypi.com/documentation/accessories/camera.html#camera-connector-pinout-22-pin): el conector de portadora de 22 pines usa 3,3 V nominales en 22; I2C en 20/21; enable en 17. La correspondencia por nombre entre interfaces de 22 y 15 pines queda en `camara.json`; no prueba continuidad del cable comprado.
+- [Compute Module: cámara](https://www.raspberrypi.com/documentation/computers/compute-module.html#attach-a-camera-module): Standard-Mini es un cable de cámara, distinto del de pantalla. CAM0 CM4 exige dos jumpers verticales J6; CAM/DISP0 CM5 no los necesita. Configuración de firmware y `rpicam-hello --list-cameras` son pasos de laboratorio, no operaciones que esta construcción haya ejecutado.
+- [Esquema oficial Camera Module 3 RP-008969-SD](https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008969-SD-3-Raspberry%20Pi%20Camera%20Module%203%20Reference%20Schematic.pdf): la cámara completa utiliza lanes 0/1 y oscilador propio; los lanes 2/3 del sensor no salen en su conector de 15 contactos. La línea CAM_IO1 no debe presentarse como un reloj externo requerido por esta cámara.
+
+En CM4 se conserva J4; en CM5 J5. Los seis conductores D-PHY (datos 0/1 y reloj, positivos/negativos) mantienen todos los pads, segmentos, arcos y vías de la referencia en las mismas coordenadas. Una firma de geometría por red y los hashes de ambas placas lo comprueban después de normalizar con KiCad. Se conserva el módulo junto con el bloque de cámara; una envolvente que no contiene esas posiciones queda rechazada. Freerouting sólo intenta las uniones faltantes con todo el cobre existente bloqueado. Como el formato SES omite ese cobre fijo, el importador específico conserva clones nativos y repone los de una red CSI sólo si toda esa red está ausente del SES. Si el SES contiene pistas de esa red, no se reconstruye: debe superar la misma firma exacta contra la referencia. Una diferencia rechaza el ensayo y conserva la revisión base activa. El resultado necesita un DRC nuevo para detectar interferencias con las conexiones añadidas.
+
+Alimentación: CM4 conserva entrada DC de 12 V, convertidor de 5 V y la fuente de 3,3 V del CM; CM5 conserva USB-C nominal de 5 V y las selecciones de referencia del módulo. Esto comprueba selección de arquitectura, no corriente disponible, negociación de fuente, ruido, estabilidad o temperatura. Estas magnitudes siguen sin medir.
+
+## Esquema y controles
+
+El constructor copia la jerarquía `.kicad_sch` nativa con sus símbolos/unidades, cableado y etiquetas. Retira únicamente las instancias de componentes ajenos a los bloques elegidos, conserva símbolos de potencia y copia las bibliotecas locales. No sustituye símbolos por conectores genéricos ni cambia sus tipos eléctricos para silenciar ERC. Esto deja cables y etiquetas abiertos; se requieren ERC y paridad. La construcción guarda las referencias conservadas/retiradas y no se declara terminada para fabricar.
+
+La ejecución real de desarrollo conservó paridad sin diferencias en el caso CM5 de 160 × 100 mm; el caso CM4 mantiene conflictos de nombres NC y campos de la referencia antigua. Ambos conservan hallazgos de ERC y DRC y conexiones lentas/planos pendientes. Las primeras corridas CLI no verificaban la compilación de reglas y se conservan sólo como diagnóstico. Las corridas posteriores del producto comprobaron un canario real positivo antes de ejecutar; la plantilla tenía comentarios inline que KiCad descartaba, corregidos sin cambiar ninguna de sus 14 reglas. Sus reportes completos están en `.pcbqa-state/incrementos-camaras/`, separados de los archivos originales. La guarda de compilación del adaptador local queda activa: una regla no cargada produce `tool_error` antes de correr DRC; no se usa su reporte como una medición válida.
+
+`camara.json` documenta únicamente mapa nominal, conservación de cobre y contorno CAD. No acredita impedancia, skew, retorno, continuidad física, calidad de imagen, óptica, EMC, consumo, firmware ni fabricación.

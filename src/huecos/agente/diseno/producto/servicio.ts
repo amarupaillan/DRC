@@ -10,7 +10,7 @@ import { congelarReglas } from '@/server/runs/ejecutar';
 import { parseBoard } from '../../../../../prototipo-vite/src/lib/kicad';
 import { ejecutarFijo } from './proceso';
 import { PcbQaRun } from '@/contracts/pcbqa';
-import { ConstruccionDiseno, RevisionProducto, FASES_PRODUCTO, LIMITES_PRODUCTO, type FaseProductoId } from '@/huecos/contexto/construccion';
+import { ConstruccionDiseno, RevisionProducto, FASES_PRODUCTO, LIMITES_PRODUCTO, limitesConstruccion, type FaseProductoId } from '@/huecos/contexto/construccion';
 import { graficaProducto } from '@/huecos/panel/geometria-producto';
 import { inspeccionarCad } from './inspeccion';
 import { InspeccionProductoSchema } from '@/huecos/contexto/inspeccion-producto';
@@ -58,7 +58,7 @@ async function ejecutar(r:RevisionProducto,nombre:string,bin:string,args:string[
 export async function crearProducto(sesionId:string,planHash:string,requisitosHash:string,ficha:ConstruccionDiseno,isSampleData=false){
   await mkdir(root(),{recursive:true});const id=randomUUID();await mkdir(dir(id));
   const r:RevisionProducto={id,sesionId,planHash,requisitosHash,creada:new Date().toISOString(),boardHash:null,rulesHash:null,isSampleData,construccion:ConstruccionDiseno.parse(ficha),archivos:[],actividad:[],error:null,
-    fases:Object.fromEntries(FASES_PRODUCTO.map(id=>[id,{estado:'not_executed',detalle:id==='electrica'?'Pendiente: no hay modelo SPICE de este producto.':id==='esfuerzo'?'Pendiente: requiere modelos y condiciones de uso. Markov no sustituye una prueba eléctrica.':'No ejecutada.',evidencia:null,notChecked:LIMITES_PRODUCTO,fecha:null}])) as RevisionProducto['fases']};
+    fases:Object.fromEntries(FASES_PRODUCTO.map(id=>[id,{estado:'not_executed',detalle:id==='electrica'?'Pendiente: no hay modelo SPICE de este producto.':id==='esfuerzo'?'Pendiente: requiere modelos y condiciones de uso. Markov no sustituye una prueba eléctrica.':'No ejecutada.',evidencia:null,notChecked:limitesConstruccion(ficha),fecha:null}])) as RevisionProducto['fases']};
   await writeFile(path.join(dir(id),'ficha.json'),JSON.stringify(ficha,null,2));await guardar(r);
   try{
     const out=await ejecutar(r,'construir',process.env.PCBQA_NODE||process.execPath,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/herramienta.mjs')],JSON.stringify(ficha));
@@ -66,9 +66,10 @@ export async function crearProducto(sesionId:string,planHash:string,requisitosHa
     const python=process.env.PCBQA_KICAD_PYTHON||'/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';
     const canon=await ejecutar(r,'normalizar-kicad',python,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/kicad_puente.py'),'normalizar']);
     if(canon.exitCode!==0)throw Error('KiCad no pudo abrir el CAD generado. Consulta normalizar-kicad.stderr.');
+    if(ficha.tipo==='referencia'&&ficha.camara){const camara=await ejecutar(r,'comprobar-camara',process.env.PCBQA_NODE||process.execPath,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/camara.mjs')]);if(camara.exitCode!==0)throw Error('El CAD de cámara normalizado no conserva el pinout o el cobre de referencia.');}
     await inventario(r);parseBoard(await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'),'PCB generada');
-    fase(r,'construccion','completed',isSampleData?'Prototipo de desarrollo generado con datos de ejemplo. No registra aprobación de producto.':'Proyecto KiCad generado desde el plan aprobado. Ruteo y pruebas pendientes.','construccion.json',LIMITES_PRODUCTO);
-  }catch(e){r.error=(e as Error).message;fase(r,'construccion','tool_error',r.error,'proceso-construir.json',LIMITES_PRODUCTO);}
+    fase(r,'construccion','completed',isSampleData?'Prototipo de desarrollo generado con datos de ejemplo. No registra aprobación de producto.':'Proyecto KiCad generado desde el plan aprobado. Ruteo y pruebas pendientes.','construccion.json',limitesConstruccion(r.construccion));
+  }catch(e){r.error=(e as Error).message;fase(r,'construccion','tool_error',r.error,'proceso-construir.json',limitesConstruccion(r.construccion));}
   await guardar(r);return r;
 }
 export async function detalleProducto(id:string){
@@ -121,7 +122,7 @@ export async function recomprobarProducto(id:string,progreso:(etapa:string)=>Pro
     const reglasOrigen=congelarReglas(pcb,await readFile(path.join(dir(id),'cad/board.kicad_pro')),await readFile(path.join(dir(id),'cad/board.kicad_dru')).catch(()=>null));
     if(r.boardHash!==base.boardHash||r.rulesHash!==reglasOrigen.rulesHash)throw Error('La recuperación alteró la PCB o las reglas.');
     for(const f of base.archivos.filter(f=>!cambios.some(c=>c.nombre===f.nombre)))if(r.archivos.find(n=>n.nombre===f.nombre)?.sha256!==f.sha256)throw Error('La recuperación alteró un archivo ajeno a las cabeceras.');
-    for(const ensayo of ['drc','erc','paridad','electrica'] as const)r.fases[ensayo]={estado:'not_executed',detalle:'Pendiente de nueva comprobación con el proyecto completo.',evidencia:null,notChecked:LIMITES_PRODUCTO,fecha:null};
+    for(const ensayo of ['drc','erc','paridad','electrica'] as const)r.fases[ensayo]={estado:'not_executed',detalle:'Pendiente de nueva comprobación con el proyecto completo.',evidencia:null,notChecked:limitesConstruccion(r.construccion),fecha:null};
     await writeFile(path.join(dir(nuevo),'origen.json'),JSON.stringify({padre:id,accion:'recuperar_bibliotecas_y_recomprobar',boardHash:base.boardHash,rulesHashHistorico:base.rulesHash,rulesHashActual:r.rulesHash,recetaDeHashCambio:base.rulesHash!==r.rulesHash,cambios},null,2));
     r.actividad.push({fecha:new Date().toISOString(),origen:'Corrección de serialización',estado:'observado',texto:`${cambios.length} cabeceras de biblioteca recuperadas en una revisión hija. PCB, esquema y reglas conservados por hash.`});await guardar(r);await intacta(base);
   }finally{await lock.close();await unlink(lockPath);}
@@ -144,17 +145,17 @@ async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'par
       // El ruteo cambia CAD: siempre crea una hija, incluso si el motor falla.
       const nuevo=randomUUID();await mkdir(dir(nuevo));await cp(path.join(dir(id),'cad'),path.join(dir(nuevo),'cad'),{recursive:true});
       r={...structuredClone(original),id:nuevo,creada:new Date().toISOString(),actividad:[...original.actividad],error:null};
-      for(const f of ['ruteo','drc','erc','paridad','electrica'] as const)r.fases[f]={estado:'not_executed',detalle:'Pendiente en esta revisión.',evidencia:null,notChecked:LIMITES_PRODUCTO,fecha:null};
+      for(const f of ['ruteo','drc','erc','paridad','electrica'] as const)r.fases[f]={estado:'not_executed',detalle:'Pendiente en esta revisión.',evidencia:null,notChecked:limitesConstruccion(r.construccion),fecha:null};
       await writeFile(path.join(dir(nuevo),'origen.json'),JSON.stringify({padre:id,boardHash:original.boardHash,rulesHash:original.rulesHash,accion:reparacion?'reparacion':accion,...(reparacion?{propuestaId:reparacion.id,operacion:reparacion.operacion}:{} )}));await guardar(r);
     }else if(r.fases[accion].fecha)throw Error('La fase ya tiene un resultado. Conserva su evidencia o crea otra revisión.');
     r.error=null;
-    if(r.construccion.tipo==='referencia'&&['erc','paridad','electrica'].includes(accion)){
-      fase(r,accion,'not_executed',accion==='electrica'?'Faltan los presupuestos y modelos eléctricos de esta composición.':'El compositor Raspberry no entrega esquema; esta comprobación no se ejecutó.',null,LIMITES_PRODUCTO);
+    if(r.construccion.tipo==='referencia'&&(accion==='electrica'||!r.construccion.camara&&['erc','paridad'].includes(accion))){
+      fase(r,accion,'not_executed',accion==='electrica'?'Faltan los presupuestos y modelos eléctricos de esta composición.':'El compositor Raspberry no entrega esquema; esta comprobación no se ejecutó.',null,limitesConstruccion(r.construccion));
       await guardar(r);return r;
     }
     try{
       if(accion==='ruteo'){
-        if(r.construccion.tipo==='referencia')throw Error('El ruteo automático de interfaces rápidas requiere conservar pares y largos. Esta ruta queda pendiente de un adaptador específico.');
+        if(r.construccion.tipo==='referencia'&&!r.construccion.camara)throw Error('El ruteo automático de interfaces rápidas requiere conservar pares y largos. Esta ruta queda pendiente de un adaptador específico.');
         const jar=path.join(os.homedir(),'.cache/drc-freerouting/freerouting-2.6.0.jar');
         if(sha(await readFile(jar))!=='a2929fe37767a71d119f52ac99a1615a9aa2b0538742fa514ddafd72a7785729')throw Error('Falta Freerouting 2.6.0 con hash fijado.');
         const python=process.env.PCBQA_KICAD_PYTHON||'/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';
@@ -167,9 +168,11 @@ async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'par
         const java=process.env.PCBQA_JAVA||'/usr/bin/java';const version=await ejecutar(r,'java-version',java,['-version']);if(!/version "25\./.test(version.stderr+version.stdout))throw Error('El ruteo requiere Java 25.');
         const fr=await ejecutar(r,'freerouting',java,['-Djava.awt.headless=true','-jar',jar,'-de','board.dsn','-do','board.ses','--gui.enabled=false','--usage_and_diagnostic_data.disable_analytics=true','--api_server.enabled=false','--router.max_threads=1','--router.autorouter.max_passes=10']);
         if(fr.exitCode!==0)throw Error('Freerouting no completó el ruteo. Consulta su registro.');
-        const im=await ejecutar(r,'importar-ses',python,[bridge,'importar']);if(im.exitCode!==0)throw Error('No se pudo importar SES.');
+        if(r.construccion.tipo==='referencia'&&r.construccion.camara)await writeFile(path.join(dir(r.id),'ficha.json'),JSON.stringify(r.construccion),{flag:'wx'});
+        const im=await ejecutar(r,'importar-ses',python,[bridge,r.construccion.tipo==='referencia'&&r.construccion.camara?'importar-camara':'importar']);if(im.exitCode!==0)throw Error('No se pudo importar SES.');
+        if(r.construccion.tipo==='referencia'&&r.construccion.camara){const camara=await ejecutar(r,'comprobar-camara',process.env.PCBQA_NODE||process.execPath,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/camara.mjs')]);if(camara.exitCode!==0)throw Error('La hija ruteada cambió el cobre protegido CSI. Se conserva como ensayo fallido, no como mejora.');}
         await inventario(r);if(r.rulesHash!==original.rulesHash)throw Error('El ruteo cambió las reglas; la hija requiere revisión y no cuenta como mejora.');
-        fase(r,'ruteo','completed','SES importada y zonas rellenadas en una revisión hija. Falta DRC; no implica que todas las conexiones estén resueltas.','proceso-freerouting.json',LIMITES_PRODUCTO);
+        fase(r,'ruteo','completed','SES importada y zonas rellenadas en una revisión hija. Falta DRC; no implica que todas las conexiones estén resueltas.','proceso-freerouting.json',limitesConstruccion(r.construccion));
       }else if(accion==='drc'||accion==='erc'||accion==='paridad'){
         const out=await correrMotorProducto(path.join(dir(id),'cad'),r,accion),run=out.run;
         await writeFile(path.join(dir(id),`${accion}-run.json`),JSON.stringify(run,null,2));
@@ -194,7 +197,7 @@ async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'par
         await writeFile(path.join(dir(id),'electrica.json'),JSON.stringify({motor:'pcbqa-static-product-v2',boardHash:r.boardHash,origen:'Pads del PCB; no se lee bom.json. La tensión es una hipótesis nominal del plan, no una medida.',reglas,notChecked,fuentes:'catálogo documentado incluido en el plan aprobado'},null,2));
         fase(r,'electrica',reglas.every(r=>r.cumple)?'completed':'findings','Comprobación estática de rangos nominales y conexiones; no es una prueba eléctrica bajo carga.','electrica.json',notChecked);
       }
-    }catch(e){r.error=(e as Error).message;fase(r,accion,'tool_error',r.error,null,LIMITES_PRODUCTO);}
+    }catch(e){r.error=(e as Error).message;fase(r,accion,'tool_error',r.error,null,limitesConstruccion(r.construccion));}
     // Un fallo de importación puede haber dejado una hija parcial: conservarla con su hash, nunca alterar la base.
     if(accion==='ruteo')await inventario(r);
     await intacta(original);await guardar(r);return r;
@@ -290,7 +293,7 @@ export async function aplicarReparacionProducto(id:string,propuestaId:string,pro
   }finally{await lock.close();await unlink(lockFile);}
 }
 
-const permitidos={ciclo:'ciclo-producto.json',recomprobacion:'recomprobacion.json',ercNormalizado:'erc-run.json',placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',reparacion:'reparacion-resultado.json',comparacion:'comparacion-drc.json',movimiento:'movimiento-c1.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
+const permitidos={preservacionCobre:'preservacion-cobre.json',camara:'cad/camara.json',esquemaComposicion:'cad/esquema-composicion.json',ciclo:'ciclo-producto.json',recomprobacion:'recomprobacion.json',ercNormalizado:'erc-run.json',placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',reparacion:'reparacion-resultado.json',comparacion:'comparacion-drc.json',movimiento:'movimiento-c1.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
 export async function archivoProducto(id:string,key:string){
   const r=await read(id);if(r.boardHash)await intacta(r);
   if(key==='proyecto-zip'){

@@ -12,8 +12,9 @@ import { buscarCredencial } from '@/huecos/contexto/paquete';
 import { construirRevisionDiseno } from '../laboratorio/servicio';
 import { responderDiseno, estadoModeloDiseno, type SalidaDiseno } from './modelo';
 import { crearProducto, ejecutarProducto,inspeccionarProducto,proponerReparacionProducto,aplicarReparacionProducto,recomprobarProducto } from './producto/servicio';
-import { LIMITES_PRODUCTO, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
+import { LIMITES_PRODUCTO, limitesConstruccion, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
+import { seleccionCamara } from '@/huecos/contexto/camaras';
 import { dimensionesRaspberry } from '@/huecos/contexto/dimensiones-raspberry';
 
 const root = () => path.join(stateDir(),'disenos');
@@ -63,6 +64,8 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
   const permitidos=bloquesParaFamilia(s,fuentes);
   if(s.familia!=='raspberry'&&permitidos.some(b=>!seleccion.includes(b.id)))throw Error('El agente omitió bloques necesarios de esta familia. No se generó una PCB.');
   if(seleccion.some(id=>!permitidos.some(b=>b.id===id)))throw Error('El plan solicita un bloque fuera del catálogo recuperado.');
+  const camara=seleccionCamara([s.idea,...s.requisitos.map(r=>r.valor??'')].join(' '));
+  if(s.familia==='raspberry'&&camara.solicitada)seleccion=[...new Set([...seleccion,...camara.bloques])].filter(id=>permitidos.some(b=>b.id===id));
   const bloques=permitidos.filter(b=>seleccion.includes(b.id));
   const bloqueos:string[]=[];
   const limitaciones:string[]=[];
@@ -104,8 +107,9 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
     const requisito=s.requisitos.find(r=>r.campo==='dimensiones');
     const envolvente=dimensionesRaspberry(requisito?.valor??(/\d\s*(?:mm|cm)?\s*[x×]\s*\d/i.test(s.idea)?s.idea:null));
     if(envolvente.bloqueo)bloqueos.push(envolvente.bloqueo);
-    if(envolvente.medidas)construccion={tipo:'referencia',fuente:/cm5/i.test(s.idea)?'cm5io':'cm4io',bloques:bloques.map(b=>b.id),...envolvente.medidas};
-    limitaciones.push(...LIMITES_PRODUCTO,envolvente.limitacion,'El compositor conserva bloques de una sola referencia.','Sin esquema por composición ni ruteo garantizado entre bloques. Las interfaces rápidas requieren revisión específica.');
+    if(camara.solicitada){bloqueos.push(...camara.bloqueos);limitaciones.push(...camara.limitaciones);for(const id of camara.bloques)if(!bloques.some(b=>b.id===id))bloqueos.push(`Falta el bloque de cámara o alimentación ${id}.`);}
+    if(envolvente.medidas&&!camara.bloqueos.length)construccion={tipo:'referencia',fuente:camara.fuente??(/cm5/i.test(s.idea)?'cm5io':'cm4io'),bloques:bloques.map(b=>b.id),...envolvente.medidas,...(camara.camara?{camara:camara.camara}:{})};
+    limitaciones.push(...(construccion?limitesConstruccion(construccion):['Prototipo de ingeniería: no constituye un diseño aprobado para fabricación.','Funcionamiento, energía bajo carga, montaje físico y firmware siguen pendientes.']),envolvente.limitacion,'El compositor conserva bloques de una sola referencia.',camara.camara?'Esquema nativo compuesto por subconjunto. ERC/paridad y conexiones entre bloques deben comprobarse; no hay ruteo automático de pares rápidos.':'Sin esquema por composición ni ruteo garantizado entre bloques. Las interfaces rápidas requieren revisión específica.');
   }else{
     if(camposPendientes(s).length)bloqueos.push('Faltan decisiones de la entrevista antes de construir.');
     if(s.requisitos.some(r=>r.valor===null))bloqueos.push('Hay decisiones desconocidas: falta una recomendación técnica respaldada.');
@@ -116,7 +120,7 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
   const payload={...(construccion?.tipo==='producto'?{automatizacion:VERSION_CICLO}:{}),familia:s.familia,requisitosHash:requisitosHash(s),bloques,fuentes,ficha:s.fichaTecnica,cargaEsfuerzo:s.cargaEsfuerzo,construccion,limitaciones};
   return {id:randomUUID(),hash:hashDiseno(JSON.stringify(payload)),...payload,bloqueos,
     pruebas:[{nombre:'DRC de KiCad',estado:bloqueos.length?'not_executed':'disponible',motivo:bloqueos.length?'Aún no hay una PCB construible.':'Disponible sobre el CAD generado; los hallazgos conservan su evidencia.'},
-      {nombre:'ERC y paridad esquema–PCB',estado:bloqueos.length||construccion?.tipo==='referencia'?'not_executed':'disponible',motivo:construccion?.tipo==='referencia'?'El compositor Raspberry todavía no genera esquema.':'Disponible si el constructor entrega esquema y PCB.'},
+      {nombre:'ERC y paridad esquema–PCB',estado:bloqueos.length||construccion?.tipo==='referencia'&&!construccion.camara?'not_executed':'disponible',motivo:construccion?.tipo==='referencia'&&!construccion.camara?'El compositor Raspberry todavía no genera esquema.':'Disponible si el constructor entrega esquema y PCB.'},
       {nombre:'Rangos nominales y topología',estado:!bloqueos.length&&construccion?.tipo==='producto'?'disponible':'not_executed',motivo:'Comprobación estática con fuentes; no es simulación bajo carga.'},
       {nombre:'Prueba eléctrica y carga',estado:!bloqueos.length && s.familia==='divisor'?'disponible':'not_executed',motivo:s.familia==='divisor'?'Modelo resistivo DC; requiere ficha confirmada.':'Faltan modelos y criterios específicos. Markov no simula la física del producto.'},
       {nombre:'Pruebas de hardware y radio',estado:'not_executed',motivo:'Requieren placa física, instrumentos y protocolo.'}],
@@ -228,8 +232,10 @@ export async function actuarDiseno(raw:unknown) {
       await inspeccionarProducto(s.productoId);
     }else if(p.accion==='ejecutar'){
       if(!s.productoId)throw Error('Primero genera una PCB desde un plan aprobado.');
-      const r=await ejecutarProducto(s.productoId,p.fase);s.productoId=r.id;s.evidenciaProductoId=r.id;s.estado='artefactos';s.error=r.error;
-      mensaje(s,'sistema',r.fases[p.fase].detalle,'herramienta local');
+      const baseId=s.productoId,r=await ejecutarProducto(baseId,p.fase);
+      const fallida=p.fase==='ruteo'&&r.construccion.tipo==='referencia'&&!!r.construccion.camara&&!!r.error;
+      s.productoId=fallida?baseId:r.id;s.evidenciaProductoId=r.id;s.estado='artefactos';s.error=r.error;
+      mensaje(s,'sistema',fallida?`${r.fases[p.fase].detalle} Ensayo ${r.id} conservado; la revisión base permanece activa.`:r.fases[p.fase].detalle,'herramienta local');
     }else if(p.accion==='preparar'){
       s.error=null;s.evidenciaProductoId=s.productoId??s.evidenciaProductoId;s.productoId=null;
       s.plan=planPreparado!;s.fuentes=s.plan.fuentes;s.estado=s.plan.estado==='bloqueado'?'bloqueado':'plan_propuesto';s.pregunta=null;
