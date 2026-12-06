@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>DRC · Pitch</title>
+<title>EasyWare · Pitch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -38,173 +38,385 @@
     mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%);
   }
   .grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .center { position: relative; text-align: center; justify-items: center; display: grid; }
 
   .kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); margin-bottom: 20px; display: flex; gap: 12px; align-items: center; }
   .kicker b { color: var(--fg); font-weight: 500; }
-  h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.02; }
-  h1 { font-size: clamp(44px, 6.4vw, 96px); }
-  h2 { font-size: clamp(34px, 4.4vw, 64px); }
+  h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.04; }
+  h1 { font-size: clamp(42px, 5.8vw, 92px); }
+  h2 { font-size: clamp(32px, 4.2vw, 62px); }
+  .lead { font-size: clamp(19px, 1.7vw, 26px); line-height: 1.4; color: var(--fg-2); margin-top: 26px; max-width: 30em; }
+  .lead strong { color: var(--fg); font-weight: 600; }
   .grad { background: var(--accent); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 8s linear infinite; }
   @keyframes flow { to { background-position: -200% 0; } }
-
-  ul.b { list-style: none; padding: 0; margin-top: 32px; display: grid; gap: 14px; max-width: 34em; }
-  ul.b li { position: relative; padding-left: 26px; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.35; color: var(--fg-2); }
-  ul.b li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 1px; background: var(--fg); }
-  ul.b li strong { color: var(--fg); font-weight: 600; }
   .mono { font-family: var(--mono); font-feature-settings: "tnum"; }
 
   .glass { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 30px 80px -40px rgba(0,0,0,.8); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 
-  /* vista en vivo de la landing */
-  .live { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-  .live iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
-  .live .bar { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: rgba(0,0,0,.6); border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--fg-3); }
-  .live .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--g, #3a3a3f); }
-  .live .bar span { margin-left: 8px; }
-  .live .frame { position: absolute; inset: 34px 0 0 0; overflow: hidden; }
-
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
   .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .2s, border-color .2s, transform .2s var(--ease); }
   .btn:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.4); transform: translateY(-1px); }
   .btn--pri { background: var(--fg); color: #000; border-color: var(--fg); }
   .btn--pri:hover { background: #fff; }
   .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-  .btn small { font: 12px var(--mono); color: var(--fg-3); }
-  .btn--pri small { color: #555; }
+  .btn small { font: 12px var(--mono); color: #555; }
 
-  /* problema */
-  .hero-num { font-family: var(--mono); font-weight: 500; letter-spacing: -.05em; font-size: clamp(64px, 10vw, 156px); line-height: .95; }
-  .hero-num .cur { font-size: .3em; letter-spacing: 0; color: var(--fg-2); margin-right: .35em; vertical-align: .9em; }
-  .eq { font-family: var(--mono); color: var(--fg-2); font-size: clamp(14px, 1.2vw, 18px); margin-top: 14px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 16px; overflow: hidden; margin-top: 36px; }
-  .stat { background: var(--bg-2); padding: 20px 22px; }
-  .stat .n { font-family: var(--mono); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -.03em; }
-  .stat .l { color: var(--fg-2); font-size: 14px; margin-top: 6px; line-height: 1.35; }
-  .loop { display: grid; gap: 10px; }
-  .loop div { display: flex; align-items: center; gap: 14px; padding: 16px 18px; font-size: clamp(16px, 1.3vw, 20px); }
-  .loop .k { font: 13px var(--mono); color: var(--fg-3); width: 22px; }
-  .loop .bad { color: var(--bad); }
-  .loop .tag { margin-left: auto; font: 12px var(--mono); color: var(--fg-3); }
-  .src { margin-top: 22px; font: 12px/1.5 var(--mono); color: var(--fg-3); }
-  .src a { color: var(--fg-3); text-underline-offset: 3px; }
+  .mark { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .mark--ok { color: var(--ok); border-color: rgba(52,199,89,.4); }
+  .mark--warn { color: var(--warn); border-color: rgba(255,176,32,.4); }
+  .mark--mute { color: var(--fg-3); border-color: var(--line-2); }
+  .mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-  /* solución */
+  /* 1 · antes / hoy */
+  .vs { display: grid; gap: 12px; }
+  .vs > div { padding: 22px 24px; display: grid; gap: 8px; }
+  .vs .t { font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); display: flex; align-items: center; gap: 10px; }
+  .vs .t .mark { margin-left: auto; letter-spacing: 0; text-transform: none; }
+  .vs .q { font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -.02em; }
+  .vs .old .q { color: var(--fg-3); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
+  .vs .new { border-color: var(--line-2); }
+
+  /* 2 · barreras */
+  .walls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .walls > div { padding: 22px; display: grid; gap: 10px; align-content: start; }
+  .walls .k { font: 12px var(--mono); color: var(--fg-3); }
+  .walls h3 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; letter-spacing: -.02em; }
+  .walls p { color: var(--fg-2); font-size: 15px; line-height: 1.4; }
+  .walls .lock { justify-self: start; }
+
+  /* 3 · prompt y tubería */
+  .prompt { padding: 18px 20px; font: clamp(15px, 1.25vw, 19px)/1.5 var(--mono); color: var(--fg); min-height: 4.6em; }
+  .prompt .p { color: var(--fg-3); margin-right: 10px; }
+  .caret { display: inline-block; width: .55em; height: 1.1em; vertical-align: -.18em; background: var(--fg); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pipe { display: grid; gap: 10px; margin-top: 12px; }
+  .pipe > div { display: flex; align-items: center; gap: 14px; padding: 15px 18px; font-size: clamp(16px, 1.3vw, 20px); opacity: .35; transition: opacity .4s var(--ease), border-color .4s; }
+  .pipe > div.on { opacity: 1; border-color: var(--line-2); }
+  .pipe .k { font: 13px var(--mono); color: var(--fg-3); width: 22px; }
+  .pipe .tag { margin-left: auto; font: 12px var(--mono); color: var(--fg-3); }
+  .proofline { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 13px var(--mono); color: var(--fg-2); }
+
+  /* 4 · cadena */
+  .chain { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 48px; }
+  .chain > div { padding: 22px; display: grid; gap: 10px; align-content: start; position: relative; }
+  .chain .k { font: 12px var(--mono); color: var(--fg-3); }
+  .chain h3 { font-size: clamp(19px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.02em; }
+  .chain p { color: var(--fg-2); font-size: 15px; line-height: 1.4; }
+  .chain .ours { border-color: rgba(143,114,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(61,125,255,.18), 0 30px 80px -40px rgba(61,125,255,.5); }
+  .chain .who { font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+  .chain .ours .who { color: var(--fg); }
+  .chain > div:not(:last-child)::after { content: "→"; position: absolute; right: -16px; top: 50%; transform: translate(50%, -50%); font: 16px var(--mono); color: var(--fg-2); }
+
+  /* 5 · por qué ahora */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 44px; }
+  .two > div { padding: 28px; display: grid; gap: 14px; align-content: start; }
+  .two .k { font: 12px var(--mono); color: var(--fg-3); }
+  .two h3 { font-size: clamp(22px, 2vw, 32px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; }
+  .two p { color: var(--fg-2); font-size: clamp(15px, 1.15vw, 18px); line-height: 1.45; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chips span { font: 13px var(--mono); padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--fg-2); }
+
+  /* 6 · mercado */
+  .rings { width: 100%; max-width: 520px; justify-self: center; }
+  .rings text { font-family: var(--sans); fill: var(--fg); }
+  .rings .s { font-family: var(--mono); fill: var(--fg-3); font-size: 11px; letter-spacing: .12em; }
+  .legend { display: grid; gap: 14px; margin-top: 30px; }
+  .legend > div { display: flex; gap: 14px; align-items: baseline; font-size: clamp(17px, 1.45vw, 22px); color: var(--fg-2); line-height: 1.35; }
+  .legend strong { color: var(--fg); font-weight: 600; }
+  .legend .k { font: 12px var(--mono); color: var(--fg-3); min-width: 74px; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* 7 · modelo */
+  .model > div { padding: 30px; }
+  .model .big { font-size: clamp(30px, 3vw, 46px); font-weight: 600; letter-spacing: -.03em; color: var(--fg); line-height: 1.1; }
+
+  /* 8 · por qué nosotros */
   .proof { display: grid; gap: 12px; }
   .card { padding: 20px 22px; }
   .card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .card h3 .mark { margin-left: auto; }
   .card .row { display: flex; gap: 22px; margin-top: 12px; flex-wrap: wrap; }
   .card .row div { font-family: var(--mono); font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -.02em; }
   .card .row small { display: block; font: 12px var(--sans); color: var(--fg-3); letter-spacing: 0; margin-top: 2px; }
-  .mark { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; margin-left: auto; }
-  .mark--ok { color: var(--ok); border-color: rgba(52,199,89,.4); }
-  .mark--warn { color: var(--warn); border-color: rgba(255,176,32,.4); }
-  .mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .flow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; font: 13px var(--mono); color: var(--fg-2); }
-  .flow span { padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 999px; }
-  .flow em { font-style: normal; color: var(--fg-3); align-self: center; }
+  ul.b { list-style: none; padding: 0; margin-top: 28px; display: grid; gap: 14px; max-width: 34em; }
+  ul.b li { position: relative; padding-left: 26px; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.35; color: var(--fg-2); }
+  ul.b li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 1px; background: var(--fg); }
+  ul.b li strong { color: var(--fg); font-weight: 600; }
+
+  /* 9 · cierre */
+  .close h1 { font-size: clamp(44px, 6.6vw, 108px); }
+  .close .lead { margin-left: auto; margin-right: auto; }
+  .brand { margin-top: 56px; font-size: clamp(28px, 2.6vw, 40px); font-weight: 700; letter-spacing: -.04em; display: inline-flex; align-items: center; gap: 14px; }
+  .brand i { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); background-size: 200% 100%; animation: flow 8s linear infinite; }
 
   /* chrome del deck */
   .hud { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 18px clamp(24px, 6vw, 96px); font: 12px var(--mono); color: var(--fg-3); z-index: 10; }
   .dots { display: flex; gap: 8px; }
-  .dots button { width: 28px; height: 3px; border: 0; padding: 0; border-radius: 2px; background: var(--line-2); cursor: pointer; transition: background .3s; }
+  .dots button { width: 22px; height: 3px; border: 0; padding: 0; border-radius: 2px; background: var(--line-2); cursor: pointer; transition: background .3s; }
   .dots button.is-on { background: var(--fg); }
   .hud .sp { flex: 1; }
   .hud kbd { font: inherit; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; }
   #timer.over { color: var(--warn); }
 
-  .notes { position: fixed; right: 16px; bottom: 56px; width: min(440px, calc(100vw - 32px)); max-height: 46vh; overflow: auto; padding: 18px 20px; font-size: 15px; line-height: 1.5; color: var(--fg-2); z-index: 11; display: none; background: rgba(12,12,14,.92); }
+  .notes { position: fixed; right: 16px; bottom: 56px; width: min(460px, calc(100vw - 32px)); max-height: 50vh; overflow: auto; padding: 18px 20px; font-size: 15px; line-height: 1.5; color: var(--fg-2); z-index: 11; display: none; background: rgba(12,12,14,.92); }
   .notes.is-on { display: block; }
   .notes b { color: var(--fg); }
+
+  /* demo integrado: Raspberry Pi 4 editada en copia */
+  .demo { position: fixed; inset: 0; z-index: 30; background: #000; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
+  .demo.is-on { opacity: 1; pointer-events: auto; }
+  .demo::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .4; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: calc(100% / 12) calc(100% / 8); mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%); }
+  .demo > * { position: relative; }
+  .demo-top { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .demo-top .kicker { margin-bottom: 8px; }
+  .demo-top h2 { font-size: clamp(24px, 2.4vw, 36px); letter-spacing: -.025em; }
+  .demo-top .sp { flex: 1; }
+  .rev { font: 12px var(--mono); color: var(--fg-2); padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; }
+  .rev b { color: var(--fg); font-weight: 500; }
+  .x { font: 12px var(--mono); color: var(--fg-2); background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .x:hover { color: var(--fg); border-color: rgba(255,255,255,.4); }
+  .demo-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; min-height: 0; }
+  .board { margin: 0; padding: 14px; display: grid; grid-template-rows: 1fr auto; gap: 10px; min-height: 0; }
+  .board .stage { position: relative; min-height: 0; display: grid; place-items: center; }
+  .pcb { width: 100%; height: 100%; max-height: 100%; display: block; }
+  .pcb .env { fill: rgba(255,255,255,.025); stroke: rgba(255,255,255,.32); stroke-width: .25; stroke-dasharray: 1 1; }
+  .pcb .tb { fill: none; stroke: #34343a; stroke-linecap: round; }
+  .pcb .tf { fill: none; stroke: #6a6a72; stroke-linecap: round; }
+  .pcb .vias circle { fill: #0b0b0d; stroke: #8e8e93; stroke-width: .12; }
+  .pcb .bd { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.22); stroke-width: .12; transition: stroke .3s; }
+  .pcb .pf { fill: #b9b9c0; } .pcb .pb { fill: #4d4d54; } .pcb .pa { fill: #d6d6dc; }
+  .pcb .lbl { font: 600 1.7px var(--mono); fill: var(--fg-2); text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: .45px; }
+  .pcb #j14 { transition: transform 1s var(--ease); }
+  .pcb #j14 .bd { stroke: var(--fg); stroke-width: .25; fill: rgba(255,255,255,.08); }
+  .pcb #j14 .lbl-j14 { fill: var(--fg); }
+  .pcb #j14.prop .bd { stroke: var(--warn); }
+  .pcb .ghost { opacity: 0; transition: opacity .4s; } .pcb .ghost.on { opacity: 1; }
+  .pcb .gh { fill: none; stroke: var(--fg-3); stroke-width: .2; stroke-dasharray: .6 .6; }
+  .pcb .pv { fill: rgba(255,176,32,.08); stroke: var(--warn); stroke-width: .25; stroke-dasharray: .8 .5; opacity: 0; transition: opacity .3s, transform .01s; }
+  .pcb .pv.on { opacity: 1; }
+  .pcb [data-ref].hl .bd { stroke: var(--warn); stroke-width: .3; }
+  .board figcaption { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font: 12px var(--mono); color: var(--fg-3); }
+  .board figcaption i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .board .pos { margin-left: auto; color: var(--fg-2); }
+  .board .pos b { color: var(--fg); font-weight: 500; }
+  .zoom { position: absolute; top: 4px; right: 4px; }
+
+  .chat { display: grid; grid-template-rows: 1fr auto; min-height: 0; overflow: hidden; }
+  .log { overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+  .msg { max-width: 100%; font-size: 15px; line-height: 1.5; }
+  .msg p + p { margin-top: 8px; }
+  .msg--persona { align-self: flex-end; max-width: 85%; background: var(--fg); color: #000; padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-weight: 500; }
+  .msg--sistema { color: var(--fg-2); }
+  .msg--sistema strong { color: var(--fg); font-weight: 500; }
+  .meta { font: 11px var(--mono); color: var(--fg-3); margin-bottom: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pasos { list-style: none; padding: 0; margin-bottom: 10px; display: grid; gap: 4px; font: 12px var(--mono); color: var(--fg-3); }
+  .pasos li::before { content: "○ "; }
+  .pasos li.ok::before { content: "● "; color: var(--fg-2); }
+  .doc { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 16px; background: rgba(255,255,255,.03); display: grid; gap: 10px; }
+  .doc-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 13px var(--mono); color: var(--fg); }
+  .doc p { font-size: 14px; color: var(--fg-2); line-height: 1.45; }
+  .doc-a { display: flex; gap: 8px; flex-wrap: wrap; }
+  .doc-a .btn { padding: 8px 14px; font-size: 14px; cursor: pointer; font-family: var(--sans); background: none; color: var(--fg); }
+  .doc-a .btn--pri { background: var(--fg); color: #000; }
+  .doc .res { display: grid; gap: 6px; font: 12px var(--mono); color: var(--fg-2); }
+  .doc .res div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ask { border-top: 1px solid var(--line); padding: 14px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ask .lbl2 { font: 11px var(--mono); color: var(--fg-3); letter-spacing: .1em; text-transform: uppercase; width: 100%; }
+  .chip { font: 14px var(--sans); color: var(--fg); background: rgba(255,255,255,.05); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 14px; cursor: pointer; text-align: left; }
+  .chip:hover { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.08); }
+  .chip:disabled { opacity: .4; cursor: default; }
+  .demo-src { font: 11px/1.5 var(--mono); color: var(--fg-3); max-width: 110em; }
+  .btn-demo { cursor: pointer; font-family: var(--sans); }
+
+  @media (max-width: 900px) {
+    .demo { overflow: auto; grid-template-rows: auto auto auto; }
+    .demo-body { grid-template-columns: 1fr; }
+    .log { max-height: 60vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo, .pcb #j14, .pcb .ghost, .pcb .pv { transition: none; }
+  }
 
   @media (max-width: 900px) {
     body { overflow: auto; }
     .slide { position: relative; opacity: 1; transform: none; pointer-events: auto; min-height: 100dvh; padding: 64px 16px; }
-    .grid { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr; }
+    .grid, .two, .walls { grid-template-columns: 1fr; }
+    .chain { grid-template-columns: 1fr; }
+    .chain { gap: 32px; }
+    .chain > div:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -16px; transform: translate(50%, 50%); }
+    .pipe > div { opacity: 1; }
     .hud, .notes { display: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .slide, .btn { transition: none; }
-    .grad { animation: none; }
+    .slide, .btn, .pipe > div { transition: none; }
+    .grad, .brand i, .caret { animation: none; }
   }
 </style>
 </head>
 <body>
 <main class="deck" id="deck">
 
-  <!-- 1 · INTRO -->
-  <section class="slide is-on" data-notes="<b>~40 s.</b> «Somos DRC. Todo lo que tiene un enchufe tiene una placa adentro: un cargador, una lámpara, un sensor. Nosotros construimos un agente que revisa esa placa con los mismos motores que usa la industria, la corrige en una copia y te muestra qué cambió, antes de mandarla a fabricar.» Señalar la landing en vivo a la derecha.">
+  <!-- 1 · GANCHO -->
+  <section class="slide is-on" data-notes="<b>Gancho.</b> «¿Se acuerdan de cuando, para crear una aplicación, necesitabas contratar a un programador?» <i>(pausa)</i> «Hoy, gracias a la inteligencia artificial, basta con describir lo que quieres.»">
     <div class="grid">
       <div>
-        <p class="kicker"><b>DRC</b> · revisión de placas con IA</p>
-        <h1>Tu placa, revisada<br><span class="grad">antes de fabricar.</span></h1>
-        <ul class="b">
-          <li>Todo lo que tiene un enchufe tiene una <strong>placa de circuito</strong> adentro.</li>
-          <li>Un agente la <strong>revisa con motores reales</strong>, la corrige en una copia y compara.</li>
-          <li>La IA explica y propone. <strong>Una persona decide</strong> qué entra.</li>
-        </ul>
-        <div class="btns">
-          <a class="btn btn--pri" href="https://drc-landing-nine.vercel.app/" target="_blank" rel="noopener">Abrir sitio <small>drc-landing-nine.vercel.app</small>
-            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-        </div>
+        <p class="kicker"><b>EasyWare</b> · pitch</p>
+        <h1>¿Se acuerdan de cuando, para crear una app, necesitabas <span class="grad">contratar a un programador?</span></h1>
       </div>
-      <div class="glass live" data-live>
-        <div class="bar"><i></i><i></i><i></i><span>drc-landing-nine.vercel.app</span></div>
-        <div class="frame"><iframe title="Sitio de DRC en vivo" src="https://drc-landing-nine.vercel.app/" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="vs">
+        <div class="glass old">
+          <p class="t">Antes <span class="mark mark--mute">meses</span></p>
+          <p class="q">Contratar a un programador</p>
+        </div>
+        <div class="glass new">
+          <p class="t">Hoy, con IA <span class="mark mark--ok">minutos</span></p>
+          <p class="q">Describir lo que quieres</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 2 · PROBLEMA -->
-  <section class="slide" data-notes="<b>~70 s · el momento wow.</b> Pausa después del número. «Casi ochenta y tres mil dólares. Eso pierde un producto promedio solo en rehacer su placa. 2,9 vueltas por proyecto, casi treinta mil dólares cada una. Y el error no se ve en la pantalla: se ve cuando llega el prototipo, semanas después.» Cerrar: «Le pasa igual a una startup, a un laboratorio universitario o a una fábrica. Solo que la startup no tiene ni la plata ni el ingeniero para tres vueltas.»">
+  <section class="slide" data-notes="<b>El problema.</b> «Pero en el mundo físico esto todavía no ha cambiado. Para crear un producto físico necesitas saber electrónica, ingeniería, diseño y encontrar un fabricante.» Señalar las cuatro barreras una por una.">
     <div class="grid">
       <div>
         <p class="kicker"><b>02</b> · el problema</p>
-        <div class="hero-num"><span class="cur">USD</span><span class="grad">82.598</span></div>
-        <p class="eq">2,9 vueltas × USD 28.482 por vuelta</p>
-        <h2 style="font-size:clamp(24px,2.4vw,36px);margin-top:22px;letter-spacing:-.02em">pierde un producto promedio<br>rehaciendo su placa.</h2>
-        <div class="stats">
-          <div class="stat"><div class="n">2,9</div><div class="l">vueltas de placa por proyecto, en promedio</div></div>
-          <div class="stat"><div class="n">46 %</div><div class="l">estima que un cambio tardío cuesta más de USD 50.000</div></div>
-          <div class="stat"><div class="n">28.482</div><div class="l">USD cuesta cada vuelta, en promedio</div></div>
-        </div>
-        <p class="src">Fuentes: Lifecycle Insights (sept. 2018), citado por <a href="https://www.ema-eda.com/ema-resources/blog/cost-of-pcb-design-spins-emd/" target="_blank" rel="noopener">EMA</a> e <a href="https://iconnect007.com//article/125926/cutting-respins-journey-to-the-singlespin-pcb/125929/design" target="_blank" rel="noopener">I-Connect007</a> · Encuesta Accuris 2026, 439 profesionales (<a href="https://accuristech.com/blog/blog-pcb-redesign-component-shortage-cost/" target="_blank" rel="noopener">accuristech.com</a>).</p>
+        <h2>En el mundo físico, <span class="grad">esto todavía no ha cambiado.</span></h2>
+        <p class="lead">Para crear un producto físico necesitas <strong>cuatro cosas</strong> que casi nadie tiene juntas.</p>
       </div>
-      <div class="loop">
-        <div class="glass"><span class="k">01</span> Diseñas y revisas a mano <span class="tag">días</span></div>
-        <div class="glass"><span class="k">02</span> Mandas a fabricar <span class="tag">semanas</span></div>
-        <div class="glass"><span class="k">03</span> <span class="bad">Recién ahí ves el error</span> <span class="tag">USD 28.482</span></div>
-        <div class="glass"><span class="k">↺</span> Vuelves al paso 01 <span class="tag">× 2,9</span></div>
-        <ul class="b" style="margin-top:18px">
-          <li>Le pasa a <strong>startups, universidades, makers y fábricas</strong>.</li>
-          <li>El error se descubre <strong>con el prototipo en la mano</strong>, no antes.</li>
-        </ul>
+      <div class="walls">
+        <div class="glass"><span class="k">01</span><h3>Electrónica</h3><p>Circuitos, componentes y cómo se conectan.</p></div>
+        <div class="glass"><span class="k">02</span><h3>Ingeniería</h3><p>Cálculos, simulaciones y pruebas.</p></div>
+        <div class="glass"><span class="k">03</span><h3>Diseño</h3><p>La placa, la carcasa y los planos.</p></div>
+        <div class="glass"><span class="k">04</span><h3>Un fabricante</h3><p>Encontrarlo, cotizar y coordinar la producción.</p></div>
       </div>
     </div>
   </section>
 
   <!-- 3 · SOLUCIÓN -->
-  <section class="slide" data-notes="<b>~60 s.</b> «DRC corta el ciclo antes de fabricar. Subes la placa, KiCad la revisa de verdad, la IA te explica cada hallazgo con evidencia y prueba el arreglo en una copia. El original nunca se toca, y tú apruebas.» Dar las dos pruebas: «Cargamos la Raspberry Pi 4 completa —105 piezas, 514 redes— y la IA la edita en copia, en 2D y 3D. Y una lámpara USB-C que diseñó el sistema en un día: cero errores de reglas.» Abrir el panel en vivo (usuario y clave del equipo).">
+  <section class="slide" data-type data-notes="<b>La solución.</b> «Somos EasyWare, el Lovable del hardware, para que cualquier persona pueda crear lo que quiera. Simplemente describes tu idea y nuestra inteligencia artificial la diseña, la simula y la valida.» Dejar que se escriba el prompt de la derecha.">
     <div class="grid">
       <div>
         <p class="kicker"><b>03</b> · la solución</p>
-        <h2>Encuentra el error<br><span class="grad">en la pantalla, no en el prototipo.</span></h2>
+        <h1>EasyWare,<br><span class="grad">el Lovable del hardware.</span></h1>
+        <p class="lead">Para que <strong>cualquier persona</strong> pueda crear lo que quiera.</p>
+      </div>
+      <div>
+        <div class="glass prompt"><span class="p">›</span><span data-text="Una lámpara de escritorio que se cargue por USB-C"></span><span class="caret"></span></div>
+        <div class="pipe">
+          <div class="glass"><span class="k">01</span> Describes tu idea <span class="tag">en palabras</span></div>
+          <div class="glass"><span class="k">02</span> La IA la diseña <span class="tag">circuito y placa</span></div>
+          <div class="glass"><span class="k">03</span> La simula <span class="tag">ngspice</span></div>
+          <div class="glass"><span class="k">04</span> La valida <span class="tag">KiCad DRC · ERC</span></div>
+        </div>
+        <p class="proofline"><span class="mark mark--ok">hecho</span> Lámpara USB-C diseñada así: 0 errores de reglas</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · NO FABRICAMOS -->
+  <section class="slide" data-notes="<b>Qué hacemos y qué no.</b> «Nosotros no fabricamos. Diseñamos y te facilitamos encontrar al fabricante adecuado para producir tu idea y enviarla directamente a tu casa.» Recorrer la cadena de izquierda a derecha.">
+    <div style="position:relative">
+      <p class="kicker"><b>04</b> · cómo llega a tu casa</p>
+      <h2>Nosotros no fabricamos.<br><span class="grad">Diseñamos y te conectamos.</span></h2>
+      <div class="chain">
+        <div class="glass"><span class="who">Tú</span><h3>Tu idea</h3><p>La describes en palabras.</p></div>
+        <div class="glass ours"><span class="who">EasyWare</span><h3>Diseño listo</h3><p>Diseñado, simulado y validado.</p></div>
+        <div class="glass ours"><span class="who">EasyWare</span><h3>Fabricante adecuado</h3><p>Te ayudamos a encontrar quién lo produce.</p></div>
+        <div class="glass"><span class="who">Fabricante</span><h3>En tu casa</h3><p>Lo producen y te lo envían.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · POR QUÉ AHORA -->
+  <section class="slide" data-notes="<b>Por qué ahora.</b> «Porque los agentes de inteligencia artificial ya pueden utilizar herramientas de ingeniería, y la fabricación bajo demanda es cada vez más accesible.»">
+    <div style="position:relative">
+      <p class="kicker"><b>05</b> · por qué ahora</p>
+      <h2>Dos cosas cambiaron <span class="grad">al mismo tiempo.</span></h2>
+      <div class="two">
+        <div class="glass">
+          <span class="k">01</span>
+          <h3>Los agentes de IA ya usan herramientas de ingeniería.</h3>
+          <p>No solo escriben texto: abren el diseño, lo modifican y lo revisan con los mismos programas que usa la industria.</p>
+          <div class="chips"><span>KiCad</span><span>ngspice</span><span>Freerouting</span></div>
+        </div>
+        <div class="glass">
+          <span class="k">02</span>
+          <h3>Fabricar bajo demanda es cada vez más accesible.</h3>
+          <p>Hoy se pide una placa o un prototipo en línea, en pocas unidades, y llega a la puerta.</p>
+          <div class="chips"><span>por pedido</span><span>pocas unidades</span><span>envío a domicilio</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · MERCADO -->
+  <section class="slide" data-notes="<b>Mercado.</b> «Nuestro mercado inicial son los emprendedores, creadores y pequeñas empresas. Pero nuestra ambición es convertir a cualquier persona en un potencial inventor.» Ir del círculo de adentro hacia afuera.">
+    <div class="grid">
+      <div>
+        <p class="kicker"><b>06</b> · mercado</p>
+        <h2>Empezamos con quien ya quiere crear.<br><span class="grad">Vamos por cualquier persona.</span></h2>
+        <div class="legend">
+          <div><span class="k">Inicial</span><span><strong>Emprendedores, creadores y pequeñas empresas.</strong></span></div>
+          <div><span class="k">Ambición</span><span>Que <strong>cualquier persona</strong> sea un inventor en potencia.</span></div>
+        </div>
+      </div>
+      <svg class="rings" viewBox="0 0 400 400" role="img" aria-label="Mercado inicial dentro de la ambición: cualquier persona">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c4b0ff"/><stop offset=".5" stop-color="#3d7dff"/><stop offset="1" stop-color="#2fa8ff"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="190" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 6"/>
+        <circle cx="200" cy="232" r="104" fill="rgba(61,125,255,.10)" stroke="url(#g)" stroke-width="1.5"/>
+        <text class="s" x="200" y="64" text-anchor="middle">AMBICIÓN</text>
+        <text x="200" y="90" text-anchor="middle" font-size="20" font-weight="600">Cualquier persona</text>
+        <text class="s" x="200" y="200" text-anchor="middle">MERCADO INICIAL</text>
+        <text x="200" y="228" text-anchor="middle" font-size="17" font-weight="600">Emprendedores</text>
+        <text x="200" y="252" text-anchor="middle" font-size="17" font-weight="600">Creadores</text>
+        <text x="200" y="276" text-anchor="middle" font-size="17" font-weight="600">Pequeñas empresas</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 7 · MODELO -->
+  <section class="slide" data-notes="<b>Modelo de negocio.</b> «Nuestro modelo de negocio: suscripciones y comisiones por fabricación.»">
+    <div style="position:relative">
+      <p class="kicker"><b>07</b> · modelo de negocio</p>
+      <h2>Dos fuentes de ingreso.</h2>
+      <div class="two model">
+        <div class="glass">
+          <span class="k mono">01</span>
+          <p class="big">Suscripción</p>
+          <p>Para diseñar, simular y validar tus ideas.</p>
+        </div>
+        <div class="glass">
+          <span class="k mono">02</span>
+          <p class="big"><span class="grad">Comisión</span> por fabricación</p>
+          <p>Por cada producto que llega a un fabricante a través de nosotros.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · POR QUÉ NOSOTROS -->
+  <section class="slide" data-notes="<b>Por qué nosotros.</b> «Porque estamos construyendo la infraestructura que permite a la inteligencia artificial diseñar y validar soluciones para el mundo real.» Si hay tiempo, abrir el demo (tecla <b>D</b> o el botón): «Esta es una Raspberry Pi 4 real. Le pido a la IA que mueva una pieza: explica el riesgo, yo apruebo y queda una copia nueva. El original no cambia.» <b>Esc</b> vuelve al deck.">
+    <div class="grid">
+      <div>
+        <p class="kicker"><b>08</b> · por qué nosotros</p>
+        <h2 style="font-size:clamp(30px,3.4vw,50px)">Construimos la infraestructura para que la IA <span class="grad">diseñe y valide en el mundo real.</span></h2>
         <ul class="b">
-          <li><strong>Revisa</strong> con KiCad 10 (DRC y ERC) y simula con ngspice. El motor decide.</li>
-          <li><strong>Corrige en copia</strong>: cada variante con su hash. El original queda intacto.</li>
-          <li><strong>Compara</strong> revisión contra revisión y dice qué midió y qué no.</li>
+          <li>La IA trabaja con <strong>motores de ingeniería reales</strong>, no con suposiciones.</li>
+          <li>Cada cambio se prueba <strong>en una copia</strong>. El original no se toca.</li>
+          <li>El motor mide, la IA explica y <strong>una persona aprueba</strong>.</li>
         </ul>
-        <div class="flow"><span>Subes la placa</span><em>→</em><span>Motor revisa</span><em>→</em><span>IA propone</span><em>→</em><span>Tú apruebas</span></div>
         <div class="btns">
-          <a class="btn btn--pri" href="https://drc-panel.vercel.app/pcbqa" target="_blank" rel="noopener">Panel en vivo <small>pide clave</small>
-            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-          <a class="btn" href="https://drc-landing-nine.vercel.app/como-funciona" target="_blank" rel="noopener">Cómo funciona</a>
-          <a class="btn" href="https://drc-landing-nine.vercel.app/confianza" target="_blank" rel="noopener">Qué no prometemos</a>
+          <button type="button" class="btn btn--pri btn-demo" data-demo-open>Ver demo <small>tecla D</small>
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
         </div>
       </div>
       <div class="proof">
         <div class="glass card">
-          <h3>Raspberry Pi 4 · editada por la IA en copia <span class="mark mark--ok">2D + 3D</span></h3>
+          <h3>Raspberry Pi 4 · editada por la IA <span class="mark mark--ok">2D + 3D</span></h3>
           <div class="row">
             <div>105<small>piezas</small></div>
             <div>514<small>redes</small></div>
@@ -215,18 +427,23 @@
           <h3>Lámpara USB-C · diseñada desde cero <span class="mark mark--ok">DRC</span></h3>
           <div class="row">
             <div>0<small>errores de reglas</small></div>
-            <div>7<small>avisos de serigrafía</small></div>
             <div>56×30<small>mm, 2 capas</small></div>
           </div>
         </div>
         <div class="glass card">
-          <h3>Lo que no hacemos <span class="mark mark--warn">límite</span></h3>
-          <ul class="b" style="margin-top:10px;gap:8px">
-            <li style="font-size:15px">No certificamos ni decimos «aprobado» por la IA.</li>
-            <li style="font-size:15px">Nunca relajamos una regla para que pase.</li>
-          </ul>
+          <h3>Motores conectados <span class="mark mark--mute">hoy</span></h3>
+          <div class="chips" style="margin-top:12px"><span>KiCad 10 · DRC · ERC</span><span>ngspice</span><span>Freerouting</span></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 9 · CIERRE -->
+  <section class="slide close" data-notes="<b>Cierre.</b> «Estamos pasando de programar el software a programar el mundo. Y para programar el mundo no necesitas ser experto en ingeniería, materiales ni fabricación. Para solucionar tus problemas, solamente tienes que saber describirlos.» <i>(pausa)</i> «Somos EasyWare.»">
+    <div class="center">
+      <h1>De programar el software<br><span class="grad">a programar el mundo.</span></h1>
+      <p class="lead">No necesitas ser experto en ingeniería, materiales ni fabricación. Para solucionar tus problemas, <strong>solo tienes que saber describirlos.</strong></p>
+      <p class="brand"><i></i>EasyWare</p>
     </div>
   </section>
 
@@ -236,20 +453,54 @@
 
 <nav class="hud" aria-label="Navegación del deck">
   <div class="dots" id="dots"></div>
-  <span id="count">1 / 3</span>
+  <span id="count">1 / 9</span>
   <span class="sp"></span>
-  <span id="timer" title="Tiempo desde la primera slide">0:00 / 3:00</span>
-  <span><kbd>←</kbd> <kbd>→</kbd> · <kbd>N</kbd> notas · <kbd>F</kbd> pantalla completa</span>
+  <span id="timer" title="Tiempo desde la primera slide">0:00 / 2:30</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> · <kbd>D</kbd> demo · <kbd>N</kbd> notas · <kbd>F</kbd> pantalla completa</span>
 </nav>
+
+<div class="demo" id="demo" role="dialog" aria-modal="true" aria-labelledby="demo-t" aria-hidden="true">
+  <header class="demo-top">
+    <div>
+      <p class="kicker"><b>Demo</b> · la IA edita una placa real, en copia</p>
+      <h2 id="demo-t">Raspberry Pi 4 Model B · rev. 1.4</h2>
+    </div>
+    <span class="sp"></span>
+    <span class="rev">revisión <b id="demo-rev">original</b></span>
+    <button type="button" class="x" id="demo-close" aria-label="Cerrar demo y volver al deck">Esc · volver</button>
+  </header>
+  <div class="demo-body">
+    <figure class="glass board">
+      <div class="stage">
+        <svg class="pcb" viewBox="97 72 93 64" role="img" aria-label="Raspberry Pi 4 Model B rev. 1.4, cara superior"><rect class="env" x="101" y="76" width="85" height="56" rx="3"/><path class="tb" stroke-width="0.1" d="M119.84 92.28L119.73 92.28M117.02 97.5L115.46 99.06M117.78 93.13L117.78 95.03M117.02 95.79L117.02 97.5M115.46 99.06L113.75 99.06M113.39 99.42L112.55 99.42M113.75 99.06L113.39 99.42M119.73 92.28L119.44 91.99M118.92 91.99L117.78 93.13M117.78 95.03L117.02 95.79M119.44 91.99L118.92 91.99M134.56 120.6L121.68 107.72M134.56 124.11L134.56 123.19M134.56 123.19L134.57 123.18M122.3 103.7L123.28 103.7M121.68 104.32L122.3 103.7M134.56 123.19L134.56 120.6M121.68 107.72L121.68 104.32M123.28 103.7L123.29 103.71M108.53 116.53L108.2 116.2M109.01 116.53L108.53 116.53M108.2 116.2L108.2 115.71M168.16 86.03L164.75 89.44M169.74 86.03L168.16 86.03M164.75 89.46L164.71 89.46M170.7 87.3L170.7 86.99M163.78 90.39L163.78 91.18M170.7 86.99L169.74 86.03M164.71 89.46L163.78 90.39M164.75 89.44L164.75 89.46M104.89 115.59L105.88 116.58M104.89 115.59L106.14 115.59M106.14 115.59L106.16 115.61M107.45 116.58L107.46 116.57M105.88 116.58L107.45 116.58M106.44 115.33L106.44 114.26M106.44 114.26L106.42 114.24M106.16 115.61L106.44 115.33M162.79 89.75L162.79 91.61M166.81 85.73L162.79 89.75M162.25 92.25L161.65 92.25M176.62 76.29L168.77 76.29M162.79 91.61L162.8 91.62M181.79 88.44L181.11 89.12M162.8 91.62L162.8 91.7M181.79 86.96L181.79 88.44M168.77 76.29L166.81 78.25M179.48 84.88L179.48 79.15M166.81 78.25L166.81 85.73M181.56 86.96L179.48 84.88M181.11 89.12L181.11 89.48M179.48 79.15L176.62 76.29M181.79 86.96L181.56 86.96M162.8 91.7L162.25 92.25M181.75 83.48L182.54 82.69M182.46 82.61L182.46 80.32M166.5 85.5L166.51 85.51M182.46 80.32L182.46 80.24M166.51 85.51L166.51 85.64M166.5 78.11L166.5 85.5M182.46 80.32L182.46 80.11M180.91 78.77L178.2 76.05M181.11 78.77L180.91 78.77M168.56 76.05L166.5 78.11M166.51 85.64L162.12 90.03M182.46 80.11L181.11 78.77M182.54 82.69L182.46 82.61M178.2 76.05L168.56 76.05M182.46 80.24L182.39 80.24M162.12 90.03L161.62 90.03M181.75 83.53L181.75 83.48M113.96 124.24L113.97 124.25M121.93 121.99L121.93 111.33M121.93 111.33L119.34 108.74M114.84 123.58L115.71 123.58M117.01 124.88L118.53 124.88M114.17 124.25L114.84 123.58M108.46 122.21L108.46 122.35M118.53 124.88L119.52 123.89M121.57 122.35L121.93 121.99M119.34 108.74L112.52 108.74M119.52 122.54L119.71 122.35M119.71 122.35L121.57 122.35M115.71 123.58L117.01 124.88M119.52 123.89L119.52 122.54M113.97 124.25L114.17 124.25M108.46 122.35L110.35 124.24M112.52 108.74L112.51 108.73M110.35 124.24L113.96 124.24M119.12 122.05L121.38 122.05M121.38 122.05L121.65 121.78M118.93 108.99L112.17 108.99M115.6 123.14L117.04 124.58M121.65 111.71L118.93 108.99M119.12 123.94L119.12 122.05M118.48 124.58L119.12 123.94M109.11 122.24L109.11 122.32M121.65 121.78L121.65 111.71M109.93 123.14L115.6 123.14M117.04 124.58L118.48 124.58M109.11 122.32L109.93 123.14M118.25 124.32L118.27 124.34M117.98 118.54L117.78 118.34M110.73 122.24L110.73 122.32M119.57 121.58L119.75 121.76M117.78 118.34L117.78 116.86M119.75 121.76L120.63 121.76M117.08 124.21L117.08 124.23M115.45 114.88L115.21 115.12M117.08 124.23L117.17 124.32M121.02 119.49L120.07 118.54M118.73 121.7L118.85 121.58M118.27 124.34L118.73 123.88M116.41 115.87L116.4 115.86M116.79 115.87L116.41 115.87M115.27 115.18L115.27 115.86M120.63 121.76L121.02 121.37M117.17 124.32L118.25 124.32M117.78 116.86L116.79 115.87M111.25 122.84L115.71 122.84M110.73 122.32L111.25 122.84M120.07 118.54L117.98 118.54M115.21 115.12L115.27 115.18M121.02 121.37L121.02 119.49M116.4 115.86L115.27 115.86M118.85 121.58L119.57 121.58M115.71 122.84L117.08 124.21M116.31 114.66L115.45 114.66M115.45 114.66L115.45 114.88M118.73 123.88L118.73 121.7M117.15 116.52L117.51 116.88M109.96 114.77L110.02 114.77M112.67 114.04L113.18 114.55M119.95 118.84L120.71 119.6M110.02 114.77L110.75 114.04M117.82 118.84L119.95 118.84M113.18 116.13L113.57 116.52M113.18 114.55L113.18 116.13M110.75 114.04L112.67 114.04M117.51 118.53L117.82 118.84M113.57 116.52L117.15 116.52M120.71 121.15L120.5 121.36M117.51 116.88L117.51 118.53M120.71 119.6L120.71 121.15M109.58 115.69L109.77 115.69M109.77 115.69L110.03 115.95M110.03 115.95L110.03 116.53M124.27 120.69L124.26 120.7M130.79 124.09L130.78 124.09M130.78 124.09L127.38 120.69M127.38 120.69L124.27 120.69M124.26 120.7L123.94 120.38M174.25 101.08L173.57 101.76M170.75 101.06L166.81 105M172.75 101.76L172.75 101.71M172.1 101.06L170.75 101.06M174.74 101.17L174.65 101.08M173.57 101.76L172.75 101.76M174.65 101.08L174.25 101.08M174.8 102.06L174.8 101.48M174.74 101.42L174.74 101.17M166.81 105.01L166.79 105.03M166.16 105.03L165.94 105.25M174.8 101.48L174.74 101.42M172.75 101.71L172.1 101.06M166.79 105.03L166.16 105.03M166.81 105L166.81 105.01M166.74 104.75L166.74 104.77M173.48 101.56L172.88 101.56M166.13 104.77L165.95 104.59M166.74 104.77L166.13 104.77M170.63 100.86L166.74 104.75M174.8 100.76L174.68 100.88M173.51 101.51L173.51 101.53M174.14 100.88L173.51 101.51M174.68 100.88L174.14 100.88M172.88 101.56L172.18 100.86M174.8 99.94L174.8 100.76M173.51 101.53L173.48 101.56M172.18 100.86L170.63 100.86M166.14 102.08L165.98 102.24M171.5 95.07L166.14 100.43M166.14 100.43L166.14 102.08M165.98 102.24L165.93 102.24M176.31 104.07L179.66 104.07M180.48 95.55L180 95.07M180.48 103.25L180.48 95.55M179.66 104.07L180.48 103.25M176.35 105.06L176.35 104.11M176.35 104.11L176.31 104.07M180 95.07L171.5 95.07M176.35 103.84L176.36 103.85M179.59 103.85L180.28 103.16M176.36 103.85L179.59 103.85M166.41 102L166.63 102.22M171.65 95.28L166.41 100.52M180.28 95.7L179.86 95.28M166.41 100.52L166.41 102M180.28 103.16L180.28 95.7M176.35 103.06L176.35 103.84M179.86 95.28L171.65 95.28M121 116.92L121.31 117.23M120.82 116.93L120.83 116.92M120.83 116.92L121 116.92M121.31 117.23L121.31 121.69M120.27 116.93L120.82 116.93M136.22 120.14L126.36 110.28M126.36 104.67L126.56 104.47M143.01 120.14L136.22 120.14M143.36 120.49L143.01 120.14M126.36 110.28L126.36 104.67M126.56 104.47L126.56 103.67M143.79 121.89L144.61 121.07M144.61 121.06L146.07 121.06M144.61 121.07L144.61 121.06M146.07 121.06L146.08 121.07M143.44 122.55L143.79 122.2M143.79 122.2L143.79 121.89M143.1 119.82L143.09 119.82M126.56 104.75L126.67 104.64M127.05 104.95L127.07 104.93M126.67 104.64L126.83 104.64M143.37 119.55L143.1 119.82M126.83 104.64L126.95 104.76M136.3 119.94L126.56 110.2M143.09 119.82L142.97 119.94M126.95 104.85L127.05 104.95M127.24 104.93L127.24 104.35M143.1 119.82L143.03 119.89M127.07 104.93L127.24 104.93M126.95 104.76L126.95 104.85M142.97 119.94L136.3 119.94M126.56 110.2L126.56 104.75"/><path class="tb" stroke-width="0.2" d="M140.83 127.01L141.32 127.01M140.27 126.45L140.83 127.01M140.26 126.45L140.27 126.45M141.76 126.57L141.76 123.84M141.32 127.01L141.76 126.57M141.76 123.84L140.5 122.58M139.87 123.76L139.5 123.39M140.92 123.97L140.92 123.9M140.09 124.21L140.68 124.21M140.76 124.56L140.11 124.56M140.92 123.9L140.76 123.74M140.11 124.56L140.09 124.54M139.76 122.64L139.76 122.63M140.21 124.92L140.79 124.92M140.76 123.74L140.74 123.76M140.09 124.54L140.09 124.21M139.49 122.91L139.76 122.64M139.5 123.39L139.5 122.92M140.93 124.73L140.76 124.56M139.86 125.27L140.21 124.92M139.86 125.64L139.86 125.27M139.5 122.92L139.49 122.91M140.79 124.92L140.79 124.87M140.68 124.21L140.92 123.97M140.79 124.87L140.93 124.73M140.74 123.76L139.87 123.76M138.31 122.97L138.31 124.09M139.62 124.29L139.62 124.36M139.48 124.15L139.62 124.29M139.62 124.36L139.4 124.58M139.06 125.05L139.06 125.64M138.36 124.58L138.36 124.96M138.97 124.96L139.06 125.05M138.31 124.09L138.37 124.15M138.55 122.55L138.63 122.63M138.63 122.63L138.63 122.65M138.36 124.96L138.97 124.96M139.4 124.58L138.36 124.58M138.37 124.15L139.48 124.15M138.63 122.65L138.31 122.97M138.66 126.45L138.24 126.87M137.3 125.42L137.93 124.79M137.3 126.68L137.3 125.42M137.93 124.79L137.93 122.64M138.15 127.01L137.63 127.01M137.63 127.01L137.3 126.68M138.24 126.92L138.15 127.01M138.24 126.87L138.24 126.92M127.78 127.07L128.2 126.65M126.69 126.51L127.25 127.07M128.2 123.82L126.95 122.57M128.2 126.65L128.2 123.82M126.95 122.57L126.92 122.57M127.25 127.07L127.78 127.07M127.08 124.62L127.08 124.83M126.18 124.53L126.99 124.53M126.29 125.24L126.29 125.7M126.99 124.53L127.08 124.62M126.95 124.96L126.57 124.96M125.93 122.85L125.93 123.53M126.16 122.62L125.93 122.85M126.16 123.76L127.02 123.76M125.93 123.53L126.16 123.76M126.16 122.53L126.16 122.62M127.08 124.83L126.95 124.96M126.57 124.96L126.29 125.24M127.02 123.76L127.05 123.73M127.05 123.73L127.07 123.75M127.07 123.75L127.07 124.12M126.24 124.12L126.18 124.18M126.18 124.18L126.18 124.53M127.07 124.12L126.24 124.12M124.67 124.15L124.67 123.33M124.55 124.94L124.55 124.65M124.67 123.33L124.57 123.23M124.87 122.93L124.87 122.63M124.55 124.65L124.63 124.57M125.59 124.57L125.59 124.31M125.57 124.15L124.67 124.15M125.59 124.31L125.66 124.24M125.49 124.97L125.46 124.94M125.46 124.94L124.55 124.94M124.57 123.23L124.87 122.93M125.66 124.24L125.57 124.15M124.63 124.57L125.59 124.57M125.49 125.7L125.49 124.97M124.65 126.95L124.65 126.95M124.06 127.07L123.73 126.74M124.65 126.95L124.52 127.07M123.73 126.74L123.73 125.27M124.14 124.86L124.14 122.63M125.09 126.51L124.65 126.95M124.52 127.07L124.06 127.07M123.73 125.27L124.14 124.86M143.36 120.54L143.36 120.49"/><path class="tf" stroke-width="0.1" d="M111.57 121.18L111.57 121.36M111.57 121.36L112.23 122.02M111.57 115.69L111.6 115.66M111.44 115.66L111.6 115.66M125.29 123.89L125.32 123.86M111.07 116.03L111.44 115.66M126.49 123.84L126.54 123.79M109.07 115.81L108.96 115.7M140.08 123.6L140.08 123.26M111.6 115.66L111.89 115.66M126.49 124.23L126.49 123.84M125.32 123.86L125.32 123.25M138.75 123.79L138.85 123.69M126.54 123.79L126.54 123.26M139.95 123.73L140.08 123.6M138.75 124.09L138.75 123.79M143.46 121.59L143.42 121.55M144.54 118.59L143.41 118.59M143.46 115.59L143.4 115.53M143.41 118.59L143.36 118.54M139.95 124.09L139.95 123.73M109.07 116.38L109.07 115.81M144.54 121.59L143.46 121.59M111.87 115.69L112.49 115.69M125.29 124.23L125.29 123.89M111.07 116.38L111.07 116.03M144.54 115.59L143.46 115.59M138.85 123.69L138.85 123.31M111.57 116.38L111.57 115.69M109.16 123.44L108.72 123.88M106.83 118.78L106.26 118.78M110.22 123.1L109.88 123.44M110.22 122.9L110.22 123.1M108.72 123.88L108.72 125.02M112.22 119.03L112.56 119.03M112.84 118.72L113.39 118.72M112.62 118.53L112.84 118.75M112.56 119.03L112.84 118.75M107.42 119.03L107.13 119.03M107.13 119.03L106.83 118.73M107.03 118.53L106.83 118.73M107.42 118.53L107.03 118.53M112.22 118.53L112.62 118.53M109.88 123.44L109.16 123.44M113.39 118.72L113.4 118.73M134.02 118.72L122.77 107.47M140.77 123.17L141.03 122.91M138.71 117.81L138.71 117.03M122.77 107.21L123.01 106.97M140.86 124.17L140.86 123.67M141.04 122.91L141.04 122.82M140.77 123.58L140.77 123.17M140.86 123.67L140.77 123.58M123.01 106.68L122.8 106.47M137 117.79L136.91 117.88M137 117.04L137 117.79M138.71 117.03L138.51 116.83M141.03 119.43L139.47 117.87M138.51 116.83L138.18 116.83M136.22 117.88L135.38 118.72M137.7 117.87L137.7 116.99M137.99 117.85L137.96 117.88M141.03 122.91L141.04 122.91M138.18 116.83L137.99 117.02M137.7 116.99L137.57 116.86M139.47 117.87L138.77 117.87M137.71 117.88L137.7 117.87M141.04 122.82L141.03 122.81M137.96 117.88L137.71 117.88M135.38 118.72L134.02 118.72M122.8 106.47L122.8 106.21M141.03 122.81L141.03 119.43M137.57 116.86L137.18 116.86M138.77 117.87L138.71 117.81M136.91 117.88L136.22 117.88M122.77 107.47L122.77 107.21M137.18 116.86L137 117.04M137.99 117.02L137.99 117.85M123.01 106.97L123.01 106.68M138.73 118.11L138.51 117.89M139.43 118.11L138.73 118.11M138.51 117.89L138.51 117.12M137.25 117.07L137.25 117.82M138.19 117.98L138.09 118.08M135.46 118.92L133.88 118.92M137.5 117.13L137.44 117.07M136.33 118.09L136.29 118.09M137.44 117.07L137.25 117.07M136.34 118.1L136.33 118.09M140.46 123.6L140.53 123.53M122.56 107.6L122.56 106.17M138.09 118.08L137.58 118.08M140.53 123.11L140.83 122.81M137.5 118L137.5 117.13M138.19 117.13L138.19 117.98M138.26 117.03L138.26 117.06M140.83 119.51L139.43 118.11M137.58 118.08L137.5 118M133.88 118.92L122.56 107.6M136.29 118.09L135.46 118.92M140.83 122.81L140.83 119.51M138.42 117.03L138.26 117.03M138.26 117.06L138.19 117.13M140.46 124.17L140.46 123.6M138.51 117.12L138.42 117.03M140.53 123.53L140.53 123.11M137.25 117.82L136.97 118.1M136.97 118.1L136.34 118.1M139.01 118.59L136.58 118.59M129.6 115.23L129.6 115.22M140.13 119.71L139.01 118.59M140.36 122.61L140.36 122.47M140.36 122.47L140.13 122.24M121.5 106.27L121.51 106.26M140.13 122.24L140.13 119.71M121.5 106.43L121.5 106.27M129.6 115.22L129.55 115.22M135.77 119.4L133.77 119.4M133.77 119.4L129.6 115.23M121.4 107.07L121.4 106.53M129.55 115.22L121.4 107.07M121.49 106.26L121.4 106.17M121.51 106.26L121.49 106.26M136.58 118.59L135.77 119.4M121.4 106.53L121.5 106.43M121.4 105.95L121.53 105.82M121.4 106.17L121.4 105.95M139.76 122.63L139.76 122.42M133.65 119.6L121.2 107.15M121.2 107.15L121.2 105.51M139.76 122.42L139.76 122.36M139.91 122.23L139.91 119.77M121.19 105.5L121.21 105.48M139.91 119.77L138.93 118.79M121.21 105.48L121.31 105.48M139.76 122.42L139.76 122.38M138.93 118.79L136.66 118.79M121.2 105.51L121.19 105.5M135.85 119.6L133.65 119.6M139.76 122.38L139.91 122.23M136.66 118.79L135.85 119.6M139.14 120.37L138.82 120.05M137.76 119.41L137.76 119.97M139.14 122.23L139.14 120.37M139.2 122.7L139.2 122.28M137.58 120.15L137.49 120.15M138.24 119.23L137.94 119.23M133.55 120.12L120.61 107.18M137.76 119.97L137.58 120.15M136.69 120.12L133.55 120.12M136.89 119.27L136.84 119.27M138.46 119.89L138.46 119.45M138.62 120.05L138.46 119.89M139.55 123.06L139.2 122.7M138.82 120.05L138.62 120.05M137.42 119.41L137.22 119.21M136.69 119.42L136.69 120.12M136.84 119.27L136.69 119.42M139.66 124.17L139.66 123.63M137.94 119.23L137.76 119.41M137.22 119.21L136.95 119.21M121.2 104.77L121.43 104.77M136.95 119.21L136.89 119.27M137.42 120.08L137.42 119.41M120.61 107.18L120.61 105.36M139.66 123.63L139.55 123.52M120.61 105.36L121.2 104.77M138.46 119.45L138.24 119.23M139.2 122.28L139.14 122.23M137.49 120.15L137.42 120.08M139.55 123.52L139.55 123.06M137.11 119.49L137.03 119.41M138.25 120.12L138.25 119.57M137.29 120.36L137.19 120.26M139 122.37L138.9 122.27M136.89 119.5L136.89 120.27M138.9 122.27L138.9 120.41M137.69 120.32L137.69 120.33M138.25 119.57L138.11 119.43M137.19 120.26L137.19 119.49M136.91 119.48L136.89 119.5M137.03 119.41L136.96 119.48M139.22 123.62L139.32 123.52M137.96 120.05L137.69 120.32M139.22 123.73L139.22 123.62M136.96 119.48L136.91 119.48M136.83 120.33L133.4 120.33M121.05 104.49L121.42 104.49M138.9 120.41L138.77 120.28M139.32 123.52L139.32 123.12M139 122.74L139 122.37M139.26 123.77L139.22 123.73M120.81 104.88L120.81 104.73M138.97 122.77L139 122.74M138.77 120.28L138.41 120.28M138.11 119.43L138.02 119.43M120.4 107.33L120.4 105.29M139.26 124.17L139.26 123.77M120.4 105.29L120.81 104.88M133.4 120.33L120.4 107.33M120.81 104.73L121.05 104.49M138.02 119.43L137.96 119.49M137.66 120.36L137.29 120.36M139.32 123.12L138.97 122.77M136.89 120.27L136.83 120.33M137.19 119.49L137.11 119.49M137.69 120.33L137.66 120.36M137.96 119.49L137.96 120.05M138.41 120.28L138.25 120.12M138.37 122.37L138.35 122.37M119.95 107.56L119.95 105.21M137.02 120.78L133.17 120.78M133.17 120.78L119.95 107.56M138.27 122.29L138.27 122.03M138.62 122.62L138.37 122.37M138.37 122.37L138.33 122.33M119.95 105.21L121.33 103.83M138.27 122.03L137.02 120.78M138.35 122.37L138.27 122.29M121.33 103.83L121.42 103.83M138.03 122.09L136.92 120.98M136.92 120.98L133.09 120.98M120.14 104.74L120.14 104.39M121.07 103.53L121.38 103.53M120.55 104.28L120.55 104.06M120.64 103.97L120.82 103.97M120.55 104.06L120.64 103.97M119.71 107.6L119.71 105.17M120.44 104.39L120.55 104.28M120.14 104.39L120.44 104.39M137.93 122.64L137.93 122.46M119.71 105.17L120.14 104.74M138.03 122.36L138.03 122.09M137.93 122.46L138.03 122.36M133.09 120.98L119.71 107.6M120.82 103.97L120.98 103.81M120.98 103.81L120.98 103.62M120.98 103.62L121.07 103.53M134.6 123.13L133.73 124M138.35 124.09L138.35 123.51M138.35 123.51L137.97 123.13M137.97 123.13L134.6 123.13M137.95 124.09L137.95 123.56M137.83 123.44L135.23 123.44M135.23 123.44L134.56 124.11M137.95 123.56L137.83 123.44M111.43 122.71L111.24 122.9M111.07 121.18L111.07 121.57M111.43 122.26L111.43 122.71M111.43 122.3L111.46 122.33M111.43 122.26L111.43 122.3M111.43 121.93L111.43 122.26M111.07 121.57L111.43 121.93M108.07 121.42L107.69 121.8M107.69 121.8L107.69 122.03M108.07 121.18L108.07 121.42M108.57 121.18L108.57 121.56M108.57 121.56L108.46 121.67M108.46 121.67L108.46 122.21M109.07 121.64L109.11 121.68M109.07 121.18L109.07 121.64M109.11 121.68L109.11 122.24M110.73 122.24L110.73 122.27M110.57 121.18L110.57 121.75M110.73 121.91L110.73 122.24M110.57 121.75L110.73 121.91M109.96 115.11L109.96 114.77M110.03 115.18L109.96 115.11M110.03 115.73L110.03 115.18M110.07 116.38L110.07 115.77M110.07 115.77L110.03 115.73M109.57 115.7L109.58 115.69M109.57 116.38L109.57 115.7M116.44 104.14L116.43 104.13M127.69 123.57L127.86 123.4M120.78 100.49L120.96 100.31M120.96 100.31L121.49 100.31M130.78 124.09L130.79 124.09M123.94 120.38L123.94 116.28M116.44 108.78L116.44 104.14M130.09 123.4L130.78 124.09M118.85 100.49L120.78 100.49M116.43 104.13L116.43 102.91M127.69 124.23L127.69 123.57M116.43 102.91L118.85 100.49M127.86 123.4L130.09 123.4M123.94 116.28L116.44 108.78M127.58 122.36L127.6 122.36M127.58 122.95L127.58 122.36M128.41 118.56L128.29 118.44M128.42 122.08L128.42 121.59M127.6 122.36L127.67 122.29M128.21 122.29L128.42 122.08M127.61 119.16L128.25 119.16M127.53 118.44L127.53 115.98M128.36 121.53L127.59 121.53M127.6 120.24L128.22 120.24M127.28 123.72L127.28 123.7M127.53 115.98L119.16 107.61M127.59 121.53L127.59 120.25M128.29 118.44L127.53 118.44M128.23 119.45L127.6 119.45M127.59 120.25L127.6 120.24M128.39 119.61L128.23 119.45M127.28 123.7L127.33 123.65M120.56 103.02L121.41 103.02M127.25 123.57L127.25 123.28M128.39 120.07L128.39 119.61M128.25 119.16L128.41 119M127.29 123.73L127.28 123.72M119.16 104.42L120.56 103.02M127.67 122.29L128.21 122.29M127.6 119.45L127.6 119.19M127.25 123.28L127.58 122.95M127.29 124.23L127.29 123.73M127.59 119.18L127.61 119.16M127.6 119.19L127.59 119.18M119.16 107.61L119.16 104.42M128.22 120.24L128.39 120.07M128.42 121.59L128.36 121.53M128.41 119L128.41 118.56M127.33 123.65L127.25 123.57M127.31 116.13L118.95 107.77M127.36 118.64L127.36 118.6M126.89 123.71L126.89 123.6M118.95 104.35L120.49 102.81M120.95 102.71L121.02 102.78M128.21 121.98L128.21 121.81M127.38 122.16L127.45 122.09M127.29 119.45L127.29 119.12M127.35 120.04L128.14 120.04M128.17 119.69L128.16 119.68M126.89 123.71L126.91 123.69M126.99 123.48L126.99 123.18M127.3 116.28L127.31 116.27M127.47 118.94L128.12 118.94M128.17 119.97L128.17 119.69M120.49 102.81L120.67 102.81M126.89 124.23L126.89 123.71M127.29 119.12L127.47 118.94M127.36 118.6L127.3 118.54M128.21 118.85L128.21 118.64M127.38 122.79L127.38 122.16M127.45 122.09L128.1 122.09M127 123.49L126.99 123.48M128.16 119.68L127.52 119.68M127.3 118.54L127.3 116.28M121.02 102.78L121.42 102.78M127.52 119.68L127.29 119.45M128.14 121.74L127.34 121.74M120.67 102.81L120.77 102.71M128.14 120.04L128.19 119.99M128.1 122.09L128.21 121.98M118.95 107.77L118.95 104.35M128.12 118.94L128.21 118.85M128.19 119.99L128.17 119.97M127.34 120.05L127.35 120.04M126.99 123.18L127.38 122.79M127.31 116.27L127.31 116.13M128.21 121.81L128.14 121.74M120.77 102.71L120.95 102.71M128.21 118.64L127.36 118.64M126.89 123.6L127 123.49M127.34 121.74L127.33 121.75M127.34 121.74L127.34 120.05M126.63 116.03L118.52 107.92M120.23 102.4L121.37 102.4M121.37 102.4L121.38 102.41M118.52 107.92L118.52 104.11M126.63 122.22L126.63 116.03M126.92 122.51L126.63 122.22M118.52 104.11L120.23 102.4M120.14 102.18L120.64 102.18M121.08 102.16L121.27 102.16M120.64 102.18L120.74 102.08M126.29 122.4L126.31 122.4M118.31 108.12L118.31 104.01M121.27 102.16L121.38 102.05M126.4 122.29L126.4 118.66M120.74 102.08L120.98 102.08M126.16 122.53L126.29 122.4M126.16 122.53L126.4 122.29M121.07 102.17L121.08 102.16M126.32 118.58L126.32 116.13M120.98 102.08L121.07 102.17M126.32 116.13L118.31 108.12M126.4 118.66L126.32 118.58M118.31 104.01L120.14 102.18M125.87 117.02L125.87 116.2M125.28 120.53L125.28 120.5M125.94 118.81L125.73 118.6M125.27 119.56L125.27 119.38M125.73 118.6L125.41 118.6M125.97 119.81L125.82 119.66M126.01 118.11L126.01 117.69M119.95 101.72L121.43 101.72M125.28 120.5L125.41 120.37M125.34 117.59L125.28 117.53M125.52 122.51L125.52 122.31M125.8 120.69L125.44 120.69M125.94 119.16L125.94 118.81M125.48 122.15L125.95 121.68M125.41 118.6L125.25 118.44M117.83 103.84L119.95 101.72M125.97 120.2L125.97 119.81M125.28 117.53L125.28 117.3M126.09 123.07L126.06 123.07M125.44 120.69L125.28 120.53M125.4 118.29L125.83 118.29M125.59 117.3L125.87 117.02M125.32 119.38L125.36 119.34M125.8 120.37L125.97 120.2M125.64 122.65L125.64 122.63M125.25 118.44L125.4 118.29M125.91 117.59L125.34 117.59M125.87 116.2L117.83 108.16M125.95 121.68L125.95 120.84M117.83 108.16L117.83 103.84M125.41 120.37L125.8 120.37M126.06 123.07L125.64 122.65M125.52 122.31L125.48 122.27M125.64 122.63L125.52 122.51M126.09 124.23L126.09 123.07M125.82 119.66L125.37 119.66M125.37 119.66L125.27 119.56M125.28 117.3L125.59 117.3M125.48 122.27L125.48 122.15M125.76 119.34L125.94 119.16M125.36 119.34L125.76 119.34M126.01 117.69L125.91 117.59M125.95 120.84L125.8 120.69M125.83 118.29L126.01 118.11M125.27 119.38L125.32 119.38M125.73 117.8L125.21 117.8M117.61 108.25L117.61 103.75M125.21 119.14L125.68 119.14M125.19 122.11L125.75 121.55M125.04 118.58L125.04 118.29M125.26 118.8L125.04 118.58M125.02 120.31L125.16 120.17M125.81 117.88L125.73 117.8M125.69 124.23L125.69 123.64M120.36 101.46L120.43 101.46M125.35 116.94L125.63 116.94M125.29 119.86L125.06 119.63M125.33 120.89L125.05 120.61M125.75 120L125.62 119.87M125.05 117.64L125.05 117.24M125.67 116.31L117.61 108.25M125.32 122.61L125.32 122.44M125.73 118.06L125.81 117.98M125.74 119.08L125.74 118.93M119.89 101.47L120.35 101.47M120.49 101.52L120.6 101.52M125.06 119.63L125.06 119.29M125.05 117.24L125.35 116.94M117.61 103.75L119.89 101.47M121.1 101.52L121.37 101.52M121.37 101.52L121.38 101.51M120.35 101.47L120.36 101.46M125.67 116.9L125.67 116.31M125.16 120.17L125.67 120.17M120.43 101.46L120.49 101.52M125.75 121.03L125.61 120.89M125.67 120.17L125.67 120.08M125.61 120.89L125.33 120.89M125.68 119.14L125.74 119.08M125.05 120.61L125.05 120.34M125.78 123.07L125.32 122.61M125.62 119.87L125.62 119.86M125.67 120.08L125.75 120M125.21 117.8L125.05 117.64M125.75 121.55L125.75 121.03M125.74 118.93L125.62 118.93M125.62 119.86L125.29 119.86M125.06 119.29L125.21 119.14M125.63 116.94L125.67 116.9M120.6 101.52L120.72 101.4M120.72 101.4L120.98 101.4M125.32 122.44L125.19 122.31M125.81 117.98L125.81 117.88M125.49 118.8L125.26 118.8M125.78 123.55L125.78 123.07M125.62 118.93L125.49 118.8M125.05 120.34L125.02 120.31M125.04 118.29L125.27 118.06M125.27 118.06L125.73 118.06M125.19 122.31L125.19 122.11M120.98 101.4L121.1 101.52M125.69 123.64L125.78 123.55M119.72 101.14L121.41 101.14M117.13 108.34L117.13 103.73M124.59 115.8L117.13 108.34M121.41 101.14L121.42 101.15M117.13 103.73L119.72 101.14M124.59 122.33L124.59 115.8M124.87 122.61L124.59 122.33M116.93 103.58L119.65 100.86M124.39 115.93L116.93 108.47M116.93 108.47L116.93 103.58M120.67 100.72L120.77 100.72M120.38 100.85L120.54 100.85M119.65 100.86L119.96 100.86M120.89 100.84L121.43 100.84M120.54 100.85L120.67 100.72M124.14 122.63L124.39 122.38M124.39 122.38L124.39 115.93M120.77 100.72L120.89 100.84M120.1 100.72L120.25 100.72M119.96 100.86L120.1 100.72M120.25 100.72L120.38 100.85M123.4 123.13L123.07 122.8M124.89 123.53L124.49 123.13M124.89 124.23L124.89 123.53M123.07 122.8L122.98 122.8M124.49 123.13L123.4 123.13M124.29 123.37L122.93 123.37M124.49 124.23L124.49 123.57M122.7 123.6L122.54 123.6M122.93 123.37L122.7 123.6M124.49 123.57L124.29 123.37M126.7 106.43L126.7 106.25M142.05 116.86L142.05 114.91M143.54 116.59L143.52 116.61M141.5 114.7L141.33 114.87M140.79 115.98L133.32 115.98M126.71 106.43L126.7 106.43M143.52 116.78L143.37 116.93M143.37 116.93L142.12 116.93M126.99 106.71L126.71 106.43M141.33 116.88L141.26 116.95M141.01 116.88L141.01 116.2M142.05 114.91L141.84 114.7M141.33 114.87L141.33 116.88M133.32 115.98L126.71 109.37M126.7 108.09L126.97 107.82M126.99 106.82L126.99 106.71M126.71 108.1L126.7 108.09M126.97 107.57L126.69 107.29M141.26 116.95L141.08 116.95M126.97 107.82L126.97 107.57M126.69 107.12L126.99 106.82M142.12 116.93L142.05 116.86M141.84 114.7L141.5 114.7M141.08 116.95L141.01 116.88M143.52 116.61L143.52 116.78M141.01 116.2L140.79 115.98M126.69 107.29L126.69 107.12M144.54 116.59L143.54 116.59M126.71 109.37L126.71 108.1M140.48 113.99L140.32 114.15M141.45 113.06L141.45 114.05M140.76 113.94L140.76 112.98M141.37 114.13L140.95 114.13M139.72 113.11L139.61 113M127.33 106.25L127.32 106.24M127.49 107.06L127.51 107.06M139.61 113L139.61 112.99M139.72 113.96L139.71 113.96M141.53 112.98L141.45 113.06M127.51 106.59L127.35 106.43M140.66 112.88L140.54 112.88M127.33 106.43L127.33 106.25M127.54 109.64L127.54 107.69M127.31 107.3L127.28 107.27M141.45 114.05L141.37 114.13M141.82 114.01L141.82 113.11M139.91 114.15L139.72 113.96M127.35 106.43L127.33 106.43M139.42 113.05L139.42 114.01M143.46 114.37L143.46 114.23M139.6 112.98L139.49 112.98M143.68 114.59L143.46 114.37M140.32 114.15L139.91 114.15M139.71 113.96L139.71 113.12M143.46 114.23L143.36 114.13M127.51 107.06L127.51 106.59M143.36 114.13L141.94 114.13M140.54 112.88L140.48 112.94M139.71 113.12L139.72 113.11M127.31 107.46L127.31 107.3M132.04 114.14L127.54 109.64M141.69 112.98L141.53 112.98M139.29 114.14L132.04 114.14M141.82 113.11L141.69 112.98M141.94 114.13L141.82 114.01M127.54 107.69L127.31 107.46M139.42 114.01L139.29 114.14M140.95 114.13L140.76 113.94M140.48 112.94L140.48 113.99M139.49 112.98L139.42 113.05M140.76 112.98L140.66 112.88M127.28 107.27L127.49 107.06M139.61 112.99L139.6 112.98M142.02 113.93L142.02 113.02M140.74 112.68L140.46 112.68M139.92 112.95L139.75 112.78M139.22 112.97L139.22 113.85M141.78 112.78L141.45 112.78M143.49 113.63L143.49 113.85M140.27 113.9L140.22 113.95M127.74 109.56L127.74 106.17M143.6 113.59L143.59 113.6M139.22 113.85L139.13 113.94M139.41 112.78L139.22 112.97M141.25 112.98L141.25 113.93M132.12 113.94L127.74 109.56M143.53 113.59L143.49 113.63M143.69 113.59L143.53 113.59M139.92 113.02L139.92 112.95M139.93 113.84L139.93 113.04M139.13 113.94L132.12 113.94M139.75 112.78L139.41 112.78M142.02 113.93L142.02 113.93M143.41 113.93L142.02 113.93M140 113.91L139.93 113.84M141.03 113.93L140.96 113.86M143.49 113.85L143.41 113.93M142.02 113.02L141.78 112.78M141.45 112.78L141.25 112.98M140.96 112.9L140.74 112.68M140.46 112.68L140.27 112.87M140 113.95L140 113.91M140.96 113.86L140.96 112.9M141.25 113.93L141.03 113.93M140.22 113.95L140 113.95M144.54 113.59L143.69 113.59M143.69 113.59L143.6 113.59M140.27 112.87L140.27 113.9M139.93 113.04L139.92 113.02M140.81 116.3L140.69 116.18M140.81 116.96L140.81 116.3M141.72 114.9L141.61 114.9M143.54 117.5L143.51 117.47M141.34 117.15L141 117.15M141 117.15L140.81 116.96M126.45 109.39L126.45 106.26M143.51 117.24L143.4 117.13M143.64 117.59L143.55 117.5M141.85 115.03L141.72 114.9M141.61 114.9L141.53 114.98M141.53 114.98L141.53 116.96M141.98 117.13L141.85 117M143.51 117.47L143.51 117.24M141.85 117L141.85 115.03M144.54 117.59L143.64 117.59M141.53 116.96L141.34 117.15M140.69 116.18L133.24 116.18M143.55 117.5L143.54 117.5M143.4 117.13L141.98 117.13M133.24 116.18L126.45 109.39M144.54 122.59L143.48 122.59M143.48 122.59L143.44 122.55"/><path class="tf" stroke-width="0.2" d="M138.55 122.55L138.62 122.62M110.42 125.02L110.42 124.09M111.42 124.06L111.42 125.02M110.57 123.95L111.33 123.95M111.33 123.96L111.42 124.06M111.33 123.95L111.33 123.96M110.42 124.09L110.57 123.95M126.92 122.57L126.92 122.51M124.87 122.61L124.87 122.63M144.54 114.59L143.68 114.59M143.41 120.59L143.36 120.54M144.54 120.59L143.41 120.59M144.54 119.59L143.38 119.59M143.38 119.59L143.35 119.56"/><g class="vias"><circle cx="121.12" cy="88.07" r="0.2"/><circle cx="118.09" cy="90.54" r="0.2"/><circle cx="121.56" cy="90.71" r="0.2"/><circle cx="130.26" cy="84.02" r="0.2"/><circle cx="125.13" cy="85.98" r="0.2"/><circle cx="126.67" cy="82.27" r="0.2"/><circle cx="122.16" cy="87.71" r="0.2"/><circle cx="118.08" cy="91.18" r="0.2"/><circle cx="118.27" cy="88.37" r="0.2"/><circle cx="119.14" cy="90.48" r="0.2"/><circle cx="129.3" cy="83.3" r="0.2"/><circle cx="127.77" cy="87.07" r="0.2"/><circle cx="129.23" cy="86.9" r="0.2"/><circle cx="119.84" cy="92.28" r="0.2"/><circle cx="120.59" cy="88.57" r="0.2"/><circle cx="119.4" cy="87.56" r="0.2"/><circle cx="119.38" cy="88.41" r="0.2"/><circle cx="121.9" cy="88.87" r="0.2"/><circle cx="118.1" cy="83.89" r="0.2"/><circle cx="120.47" cy="90.24" r="0.2"/><circle cx="127.26" cy="82.86" r="0.2"/><circle cx="125.69" cy="89.73" r="0.2"/><circle cx="125.52" cy="81.94" r="0.2"/><circle cx="120.75" cy="86.59" r="0.2"/><circle cx="124.76" cy="85.28" r="0.2"/><circle cx="127.79" cy="86.33" r="0.2"/><circle cx="121.7" cy="84.58" r="0.2"/><circle cx="129.35" cy="84.96" r="0.2"/><circle cx="121.51" cy="86.62" r="0.2"/><circle cx="120.11" cy="89.21" r="0.2"/><circle cx="125.69" cy="87.04" r="0.2"/><circle cx="130.63" cy="82.24" r="0.2"/><circle cx="129.24" cy="85.85" r="0.2"/><circle cx="129.3" cy="83.3" r="0.2"/><circle cx="118.23" cy="89.06" r="0.2"/><circle cx="124.92" cy="88.05" r="0.2"/><circle cx="123.92" cy="90.2" r="0.2"/><circle cx="122.29" cy="84.96" r="0.2"/><circle cx="124.81" cy="83.65" r="0.2"/><circle cx="120.03" cy="82.96" r="0.2"/><circle cx="120.46" cy="84.75" r="0.2"/><circle cx="125.06" cy="82.47" r="0.2"/><circle cx="125.76" cy="88.28" r="0.2"/><circle cx="122.29" cy="86.58" r="0.2"/><circle cx="119.83" cy="91.58" r="0.2"/><circle cx="120.2" cy="93.18" r="0.2"/><circle cx="127.8" cy="85.76" r="0.2"/><circle cx="112.23" cy="122.02" r="0.2"/><circle cx="143.42" cy="121.55" r="0.2"/><circle cx="126.54" cy="123.26" r="0.2"/><circle cx="138.85" cy="123.31" r="0.2"/><circle cx="143.38" cy="115.48" r="0.2"/><circle cx="140.08" cy="123.26" r="0.2"/><circle cx="143.35" cy="118.55" r="0.2"/><circle cx="108.96" cy="115.7" r="0.2"/><circle cx="112.49" cy="115.69" r="0.2"/><circle cx="111.87" cy="115.69" r="0.2"/><circle cx="125.32" cy="123.25" r="0.2"/><circle cx="106.26" cy="118.78" r="0.2"/><circle cx="113.4" cy="118.73" r="0.2"/><circle cx="106.83" cy="118.78" r="0.2"/><circle cx="112.84" cy="118.72" r="0.2"/><circle cx="113.4" cy="118.73" r="0.2"/><circle cx="140.36" cy="122.61" r="0.2"/><circle cx="139.76" cy="122.63" r="0.2"/><circle cx="138.55" cy="122.55" r="0.2"/><circle cx="137.93" cy="122.64" r="0.2"/><circle cx="133.73" cy="124" r="0.2"/><circle cx="123.29" cy="103.71" r="0.2"/><circle cx="134.56" cy="124.11" r="0.2"/><circle cx="108.2" cy="115.71" r="0.2"/><circle cx="111.43" cy="122.26" r="0.2"/><circle cx="107.46" cy="116.57" r="0.2"/><circle cx="107.69" cy="122.03" r="0.2"/><circle cx="108.46" cy="122.21" r="0.2"/><circle cx="119.12" cy="122.05" r="0.2"/><circle cx="109.11" cy="122.24" r="0.2"/><circle cx="110.73" cy="122.24" r="0.2"/><circle cx="109.96" cy="114.77" r="0.2"/><circle cx="109.58" cy="115.69" r="0.2"/><circle cx="130.79" cy="124.09" r="0.2"/><circle cx="123.94" cy="120.38" r="0.2"/><circle cx="126.92" cy="122.57" r="0.2"/><circle cx="126.16" cy="122.53" r="0.2"/><circle cx="124.87" cy="122.63" r="0.2"/><circle cx="124.14" cy="122.63" r="0.2"/><circle cx="122.98" cy="122.8" r="0.2"/><circle cx="122.54" cy="123.6" r="0.2"/><circle cx="165.94" cy="105.25" r="0.2"/><circle cx="165.95" cy="104.59" r="0.2"/><circle cx="165.93" cy="102.24" r="0.2"/><circle cx="166.63" cy="102.22" r="0.2"/><circle cx="143.36" cy="120.54" r="0.2"/><circle cx="126.56" cy="103.67" r="0.2"/><circle cx="146.08" cy="121.07" r="0.2"/><circle cx="143.44" cy="122.55" r="0.2"/><circle cx="143.37" cy="119.55" r="0.2"/><circle cx="127.24" cy="104.35" r="0.2"/></g><g data-ref="J13"><rect class="bd" x="135.76" y="123.8" width="7.4" height="8.4" rx=".3"/><rect class="pf" x="141.13" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="141.06" cy="126.45" r="0.33"/><rect class="pf" x="140.74" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="140.66" cy="125.64" r="0.33"/><rect class="pf" x="140.34" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="140.26" cy="126.45" r="0.33"/><rect class="pf" x="139.94" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="139.86" cy="125.64" r="0.33"/><rect class="pf" x="139.53" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="139.46" cy="126.45" r="0.33"/><rect class="pf" x="139.13" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="139.06" cy="125.64" r="0.33"/><rect class="pf" x="138.74" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="138.66" cy="126.45" r="0.33"/><rect class="pf" x="138.34" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="138.26" cy="125.64" r="0.33"/><rect class="pf" x="137.94" y="123.82" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="137.86" cy="126.45" r="0.33"/><rect class="pf" x="137.53" y="123.82" width="0.25" height="0.7" rx="0.08"/><rect class="pa" x="135.74" y="124.17" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="141.98" y="124.17" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="135.74" y="129" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="141.98" y="129" width="1.2" height="1.8" rx="0.6"/></g><g data-ref="R2"><rect class="bd" x="109.8" y="122.43" width="1.86" height="0.94" rx=".3"/><rect class="pf" x="109.95" y="122.58" width="0.54" height="0.64" rx="0.08"/><rect class="pf" x="110.97" y="122.58" width="0.54" height="0.64" rx="0.08"/></g><g data-ref="J10"><rect class="bd" x="165.95" y="76.94" width="22.25" height="16.91" rx=".3"/><circle class="pa" cx="177.05" cy="91.11" r="1.6"/><circle class="pa" cx="177.05" cy="79.68" r="1.6"/><rect class="pa" x="167.46" y="90.41" width="1.4" height="1.4" rx="0.08" transform="rotate(-90 168.16 91.11)"/><circle class="pa" cx="170.7" cy="89.84" r="0.7"/><circle class="pa" cx="168.16" cy="88.57" r="0.7"/><circle class="pa" cx="170.7" cy="87.3" r="0.7"/><circle class="pa" cx="168.16" cy="86.03" r="0.7"/><circle class="pa" cx="170.7" cy="84.76" r="0.7"/><circle class="pa" cx="168.16" cy="83.49" r="0.7"/><circle class="pa" cx="170.7" cy="82.22" r="0.7"/><circle class="pa" cx="168.16" cy="80.95" r="0.7"/><circle class="pa" cx="170.7" cy="79.68" r="0.7"/><circle class="pa" cx="173.22" cy="91.11" r="0.7"/><circle class="pa" cx="174.49" cy="88.57" r="0.7"/><circle class="pa" cx="174.49" cy="82.22" r="0.7"/><circle class="pa" cx="173.22" cy="79.68" r="0.7"/><circle class="pa" cx="181.11" cy="92.02" r="0.8"/><circle class="pa" cx="181.11" cy="89.48" r="0.8"/><circle class="pa" cx="181.11" cy="81.3" r="0.8"/><circle class="pa" cx="181.11" cy="78.77" r="0.8"/><circle class="pa" cx="174" cy="93.27" r="1.25"/><circle class="pa" cx="174" cy="77.52" r="1.25"/></g><g data-ref="J1"><rect class="bd" x="105.85" y="123.8" width="10.65" height="9.42" rx=".3"/><circle class="pa" cx="108.28" cy="126.47" r="0.33"/><circle class="pa" cx="114.06" cy="126.47" r="0.33"/><rect class="pf" x="107.62" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="108.42" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="109.77" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="110.77" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="111.27" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="112.27" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="113.32" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="114.12" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="114.12" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="113.32" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="112.77" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="111.77" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="110.27" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="109.27" y="124.3" width="0.3" height="1.45" rx="0.08"/><rect class="pf" x="108.42" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pf" x="107.62" y="124.3" width="0.6" height="1.45" rx="0.08"/><rect class="pa" x="106.35" y="124.89" width="1" height="2.1" rx="0.5"/><rect class="pa" x="106.35" y="129.32" width="1" height="1.6" rx="0.5"/><rect class="pa" x="115" y="124.89" width="1" height="2.1" rx="0.5"/><rect class="pa" x="115" y="129.32" width="1" height="1.6" rx="0.5"/></g><g data-ref="J8"><rect class="bd" x="106.55" y="75.12" width="51.82" height="6.09" rx=".3"/><rect class="pa" x="107.48" y="78.59" width="1.7" height="1.7" rx="0.08" transform="rotate(-90 108.33 79.44)"/><circle class="pa" cx="108.33" cy="76.9" r="0.85"/><circle class="pa" cx="110.88" cy="79.44" r="0.85"/><circle class="pa" cx="110.88" cy="76.9" r="0.85"/><circle class="pa" cx="113.41" cy="79.44" r="0.85"/><circle class="pa" cx="113.41" cy="76.9" r="0.85"/><circle class="pa" cx="115.95" cy="79.44" r="0.85"/><circle class="pa" cx="115.95" cy="76.9" r="0.85"/><circle class="pa" cx="118.49" cy="79.44" r="0.85"/><circle class="pa" cx="118.49" cy="76.9" r="0.85"/><circle class="pa" cx="121.03" cy="79.44" r="0.85"/><circle class="pa" cx="121.03" cy="76.91" r="0.85"/><circle class="pa" cx="123.57" cy="79.44" r="0.85"/><circle class="pa" cx="123.57" cy="76.91" r="0.85"/><circle class="pa" cx="126.11" cy="79.44" r="0.85"/><circle class="pa" cx="126.11" cy="76.91" r="0.85"/><circle class="pa" cx="128.66" cy="79.44" r="0.85"/><circle class="pa" cx="128.66" cy="76.91" r="0.85"/><circle class="pa" cx="131.19" cy="79.44" r="0.85"/><circle class="pa" cx="131.19" cy="76.91" r="0.85"/><circle class="pa" cx="133.73" cy="79.44" r="0.85"/><circle class="pa" cx="133.73" cy="76.91" r="0.85"/><circle class="pa" cx="136.28" cy="79.44" r="0.85"/><circle class="pa" cx="136.28" cy="76.91" r="0.85"/><circle class="pa" cx="138.81" cy="79.44" r="0.85"/><circle class="pa" cx="138.81" cy="76.91" r="0.85"/><circle class="pa" cx="141.35" cy="79.44" r="0.85"/><circle class="pa" cx="141.35" cy="76.91" r="0.85"/><circle class="pa" cx="143.89" cy="79.44" r="0.85"/><circle class="pa" cx="143.89" cy="76.91" r="0.85"/><circle class="pa" cx="146.44" cy="79.44" r="0.85"/><circle class="pa" cx="146.44" cy="76.91" r="0.85"/><circle class="pa" cx="148.97" cy="79.44" r="0.85"/><circle class="pa" cx="148.97" cy="76.91" r="0.85"/><circle class="pa" cx="151.51" cy="79.44" r="0.85"/><circle class="pa" cx="151.51" cy="76.91" r="0.85"/><circle class="pa" cx="154.06" cy="79.44" r="0.85"/><circle class="pa" cx="154.06" cy="76.91" r="0.85"/><circle class="pa" cx="156.59" cy="79.44" r="0.85"/><circle class="pa" cx="156.59" cy="76.91" r="0.85"/></g><g data-ref="U9002"><rect class="bd" x="138.63" y="90.1" width="12" height="16.5" rx=".3"/><circle class="pf" cx="140.23" cy="91.52" r="0.14"/><circle class="pf" cx="141.03" cy="91.52" r="0.14"/><circle class="pf" cx="141.83" cy="91.52" r="0.14"/><circle class="pf" cx="142.63" cy="91.52" r="0.14"/><circle class="pf" cx="143.43" cy="91.52" r="0.14"/><circle class="pf" cx="145.83" cy="91.52" r="0.14"/><circle class="pf" cx="146.63" cy="91.52" r="0.14"/><circle class="pf" cx="147.43" cy="91.52" r="0.14"/><circle class="pf" cx="148.23" cy="91.52" r="0.14"/><circle class="pf" cx="149.03" cy="91.52" r="0.14"/><circle class="pf" cx="140.23" cy="104.52" r="0.14"/><circle class="pf" cx="141.03" cy="104.52" r="0.14"/><circle class="pf" cx="141.83" cy="104.52" r="0.14"/><circle class="pf" cx="142.63" cy="104.52" r="0.14"/><circle class="pf" cx="143.43" cy="104.52" r="0.14"/><circle class="pf" cx="145.83" cy="104.52" r="0.14"/><circle class="pf" cx="146.63" cy="104.52" r="0.14"/><circle class="pf" cx="147.43" cy="104.52" r="0.14"/><circle class="pf" cx="148.23" cy="104.52" r="0.14"/><circle class="pf" cx="149.03" cy="104.52" r="0.14"/><circle class="pf" cx="140.23" cy="105.17" r="0.14"/><circle class="pf" cx="141.03" cy="105.17" r="0.14"/><circle class="pf" cx="141.83" cy="105.17" r="0.14"/><circle class="pf" cx="142.63" cy="105.17" r="0.14"/><circle class="pf" cx="143.43" cy="105.17" r="0.14"/><circle class="pf" cx="145.83" cy="105.17" r="0.14"/><circle class="pf" cx="146.63" cy="105.17" r="0.14"/><circle class="pf" cx="147.43" cy="105.17" r="0.14"/><circle class="pf" cx="148.23" cy="105.17" r="0.14"/><circle class="pf" cx="149.03" cy="105.17" r="0.14"/><circle class="pf" cx="140.23" cy="92.17" r="0.14"/><circle class="pf" cx="141.03" cy="92.17" r="0.14"/><circle class="pf" cx="141.83" cy="92.17" r="0.14"/><circle class="pf" cx="142.63" cy="92.17" r="0.14"/><circle class="pf" cx="143.43" cy="92.17" r="0.14"/><circle class="pf" cx="145.83" cy="92.17" r="0.14"/><circle class="pf" cx="146.63" cy="92.17" r="0.14"/><circle class="pf" cx="147.43" cy="92.17" r="0.14"/><circle class="pf" cx="148.23" cy="92.17" r="0.14"/><circle class="pf" cx="149.03" cy="92.17" r="0.14"/><circle class="pf" cx="140.23" cy="92.82" r="0.14"/><circle class="pf" cx="141.03" cy="92.82" r="0.14"/><circle class="pf" cx="141.83" cy="92.82" r="0.14"/><circle class="pf" cx="142.63" cy="92.82" r="0.14"/><circle class="pf" cx="143.43" cy="92.82" r="0.14"/><circle class="pf" cx="145.83" cy="92.82" r="0.14"/><circle class="pf" cx="146.63" cy="92.82" r="0.14"/><circle class="pf" cx="147.43" cy="92.82" r="0.14"/><circle class="pf" cx="148.23" cy="92.82" r="0.14"/><circle class="pf" cx="149.03" cy="92.82" r="0.14"/><circle class="pf" cx="140.23" cy="93.47" r="0.14"/><circle class="pf" cx="141.03" cy="93.47" r="0.14"/><circle class="pf" cx="141.83" cy="93.47" r="0.14"/><circle class="pf" cx="142.63" cy="93.47" r="0.14"/><circle class="pf" cx="143.43" cy="93.47" r="0.14"/><circle class="pf" cx="145.83" cy="93.47" r="0.14"/><circle class="pf" cx="146.63" cy="93.47" r="0.14"/><circle class="pf" cx="147.43" cy="93.47" r="0.14"/><circle class="pf" cx="148.23" cy="93.47" r="0.14"/><circle class="pf" cx="149.03" cy="93.47" r="0.14"/><circle class="pf" cx="140.23" cy="94.12" r="0.14"/><circle class="pf" cx="141.03" cy="94.12" r="0.14"/><circle class="pf" cx="141.83" cy="94.12" r="0.14"/><circle class="pf" cx="142.63" cy="94.12" r="0.14"/><circle class="pf" cx="143.43" cy="94.12" r="0.14"/><circle class="pf" cx="145.83" cy="94.12" r="0.14"/><circle class="pf" cx="146.63" cy="94.12" r="0.14"/><circle class="pf" cx="147.43" cy="94.12" r="0.14"/><circle class="pf" cx="148.23" cy="94.12" r="0.14"/><circle class="pf" cx="149.03" cy="94.12" r="0.14"/><circle class="pf" cx="140.23" cy="94.77" r="0.14"/><circle class="pf" cx="141.03" cy="94.77" r="0.14"/><circle class="pf" cx="141.83" cy="94.77" r="0.14"/><circle class="pf" cx="142.63" cy="94.77" r="0.14"/><circle class="pf" cx="143.43" cy="94.77" r="0.14"/><circle class="pf" cx="145.83" cy="94.77" r="0.14"/><circle class="pf" cx="146.63" cy="94.77" r="0.14"/><circle class="pf" cx="147.43" cy="94.77" r="0.14"/><circle class="pf" cx="148.23" cy="94.77" r="0.14"/><circle class="pf" cx="149.03" cy="94.77" r="0.14"/><circle class="pf" cx="140.23" cy="95.42" r="0.14"/><circle class="pf" cx="141.03" cy="95.42" r="0.14"/><circle class="pf" cx="141.83" cy="95.42" r="0.14"/><circle class="pf" cx="142.63" cy="95.42" r="0.14"/><circle class="pf" cx="143.43" cy="95.42" r="0.14"/><circle class="pf" cx="145.83" cy="95.42" r="0.14"/><circle class="pf" cx="146.63" cy="95.42" r="0.14"/><circle class="pf" cx="147.43" cy="95.42" r="0.14"/><circle class="pf" cx="148.23" cy="95.42" r="0.14"/><circle class="pf" cx="149.03" cy="95.42" r="0.14"/><circle class="pf" cx="140.23" cy="96.07" r="0.14"/><circle class="pf" cx="141.03" cy="96.07" r="0.14"/><circle class="pf" cx="141.83" cy="96.07" r="0.14"/><circle class="pf" cx="142.63" cy="96.07" r="0.14"/><circle class="pf" cx="143.43" cy="96.07" r="0.14"/><circle class="pf" cx="145.83" cy="96.07" r="0.14"/><circle class="pf" cx="146.63" cy="96.07" r="0.14"/><circle class="pf" cx="147.43" cy="96.07" r="0.14"/><circle class="pf" cx="148.23" cy="96.07" r="0.14"/><circle class="pf" cx="149.03" cy="96.07" r="0.14"/><circle class="pf" cx="140.23" cy="96.72" r="0.14"/><circle class="pf" cx="141.03" cy="96.72" r="0.14"/><circle class="pf" cx="141.83" cy="96.72" r="0.14"/><circle class="pf" cx="142.63" cy="96.72" r="0.14"/><circle class="pf" cx="143.43" cy="96.72" r="0.14"/><circle class="pf" cx="145.83" cy="96.72" r="0.14"/><circle class="pf" cx="146.63" cy="96.72" r="0.14"/><circle class="pf" cx="147.43" cy="96.72" r="0.14"/><circle class="pf" cx="148.23" cy="96.72" r="0.14"/><circle class="pf" cx="149.03" cy="96.72" r="0.14"/><circle class="pf" cx="140.23" cy="97.38" r="0.14"/><circle class="pf" cx="141.03" cy="97.38" r="0.14"/><circle class="pf" cx="141.83" cy="97.38" r="0.14"/><circle class="pf" cx="142.63" cy="97.38" r="0.14"/><circle class="pf" cx="143.43" cy="97.38" r="0.14"/><circle class="pf" cx="145.83" cy="97.38" r="0.14"/><circle class="pf" cx="146.63" cy="97.38" r="0.14"/><circle class="pf" cx="147.43" cy="97.38" r="0.14"/><circle class="pf" cx="148.23" cy="97.38" r="0.14"/><circle class="pf" cx="149.03" cy="97.38" r="0.14"/><circle class="pf" cx="140.23" cy="99.32" r="0.14"/><circle class="pf" cx="141.03" cy="99.32" r="0.14"/><circle class="pf" cx="141.83" cy="99.32" r="0.14"/><circle class="pf" cx="142.63" cy="99.32" r="0.14"/><circle class="pf" cx="143.43" cy="99.32" r="0.14"/><circle class="pf" cx="145.83" cy="99.32" r="0.14"/><circle class="pf" cx="146.63" cy="99.32" r="0.14"/><circle class="pf" cx="147.43" cy="99.32" r="0.14"/><circle class="pf" cx="148.23" cy="99.32" r="0.14"/><circle class="pf" cx="149.03" cy="99.32" r="0.14"/><circle class="pf" cx="140.23" cy="99.97" r="0.14"/><circle class="pf" cx="141.03" cy="99.97" r="0.14"/><circle class="pf" cx="141.83" cy="99.97" r="0.14"/><circle class="pf" cx="142.63" cy="99.97" r="0.14"/><circle class="pf" cx="143.43" cy="99.97" r="0.14"/><circle class="pf" cx="145.83" cy="99.97" r="0.14"/><circle class="pf" cx="146.63" cy="99.97" r="0.14"/><circle class="pf" cx="147.43" cy="99.97" r="0.14"/><circle class="pf" cx="148.23" cy="99.97" r="0.14"/><circle class="pf" cx="149.03" cy="99.97" r="0.14"/><circle class="pf" cx="140.23" cy="100.62" r="0.14"/><circle class="pf" cx="141.03" cy="100.62" r="0.14"/><circle class="pf" cx="141.83" cy="100.62" r="0.14"/><circle class="pf" cx="142.63" cy="100.62" r="0.14"/><circle class="pf" cx="143.43" cy="100.62" r="0.14"/><circle class="pf" cx="145.83" cy="100.62" r="0.14"/><circle class="pf" cx="146.63" cy="100.62" r="0.14"/><circle class="pf" cx="147.43" cy="100.62" r="0.14"/><circle class="pf" cx="148.23" cy="100.62" r="0.14"/><circle class="pf" cx="149.03" cy="100.62" r="0.14"/><circle class="pf" cx="140.23" cy="101.27" r="0.14"/><circle class="pf" cx="141.03" cy="101.27" r="0.14"/><circle class="pf" cx="141.83" cy="101.27" r="0.14"/><circle class="pf" cx="142.63" cy="101.27" r="0.14"/><circle class="pf" cx="143.43" cy="101.27" r="0.14"/><circle class="pf" cx="145.83" cy="101.27" r="0.14"/><circle class="pf" cx="146.63" cy="101.27" r="0.14"/><circle class="pf" cx="147.43" cy="101.27" r="0.14"/><circle class="pf" cx="148.23" cy="101.27" r="0.14"/><circle class="pf" cx="149.03" cy="101.27" r="0.14"/><circle class="pf" cx="140.23" cy="101.92" r="0.14"/><circle class="pf" cx="141.03" cy="101.92" r="0.14"/><circle class="pf" cx="141.83" cy="101.92" r="0.14"/><circle class="pf" cx="142.63" cy="101.92" r="0.14"/><circle class="pf" cx="143.43" cy="101.92" r="0.14"/><circle class="pf" cx="145.83" cy="101.92" r="0.14"/><circle class="pf" cx="146.63" cy="101.92" r="0.14"/><circle class="pf" cx="147.43" cy="101.92" r="0.14"/><circle class="pf" cx="148.23" cy="101.92" r="0.14"/><circle class="pf" cx="149.03" cy="101.92" r="0.14"/><circle class="pf" cx="140.23" cy="102.57" r="0.14"/><circle class="pf" cx="141.03" cy="102.57" r="0.14"/><circle class="pf" cx="141.83" cy="102.57" r="0.14"/><circle class="pf" cx="142.63" cy="102.57" r="0.14"/><circle class="pf" cx="143.43" cy="102.57" r="0.14"/><circle class="pf" cx="145.83" cy="102.57" r="0.14"/><circle class="pf" cx="146.63" cy="102.57" r="0.14"/><circle class="pf" cx="147.43" cy="102.57" r="0.14"/><circle class="pf" cx="148.23" cy="102.57" r="0.14"/><circle class="pf" cx="149.03" cy="102.57" r="0.14"/><circle class="pf" cx="140.23" cy="103.22" r="0.14"/><circle class="pf" cx="141.03" cy="103.22" r="0.14"/><circle class="pf" cx="141.83" cy="103.22" r="0.14"/><circle class="pf" cx="142.63" cy="103.22" r="0.14"/><circle class="pf" cx="143.43" cy="103.22" r="0.14"/><circle class="pf" cx="145.83" cy="103.22" r="0.14"/><circle class="pf" cx="146.63" cy="103.22" r="0.14"/><circle class="pf" cx="147.43" cy="103.22" r="0.14"/><circle class="pf" cx="148.23" cy="103.22" r="0.14"/><circle class="pf" cx="149.03" cy="103.22" r="0.14"/><circle class="pf" cx="140.23" cy="103.88" r="0.14"/><circle class="pf" cx="141.03" cy="103.88" r="0.14"/><circle class="pf" cx="141.83" cy="103.88" r="0.14"/><circle class="pf" cx="142.63" cy="103.88" r="0.14"/><circle class="pf" cx="143.43" cy="103.88" r="0.14"/><circle class="pf" cx="145.83" cy="103.88" r="0.14"/><circle class="pf" cx="146.63" cy="103.88" r="0.14"/><circle class="pf" cx="147.43" cy="103.88" r="0.14"/><circle class="pf" cx="148.23" cy="103.88" r="0.14"/><circle class="pf" cx="149.03" cy="103.88" r="0.14"/></g><g data-ref="R9001"><rect class="bd" x="121.33" y="87.96" width="1.4" height="0.7" rx=".3"/><rect class="pb" x="121.53" y="88.13" width="0.32" height="0.36" rx="0.08"/><rect class="pb" x="122.22" y="88.13" width="0.32" height="0.36" rx="0.08"/><rect class="pf" x="121.48" y="88.11" width="0.46" height="0.4" rx="0.08"/><rect class="pf" x="122.12" y="88.11" width="0.46" height="0.4" rx="0.08"/></g><g data-ref="J7"><rect class="bd" x="150.08" y="117.45" width="8.1" height="13.9" rx=".3"/><circle class="pa" cx="154.04" cy="128.89" r="0.57"/><circle class="pa" cx="154.08" cy="121.95" r="0.57"/><circle class="pa" cx="157.01" cy="119.43" r="1"/><circle class="pa" cx="150.9" cy="127.43" r="1"/><circle class="pa" cx="151.15" cy="119.42" r="1"/><circle class="pa" cx="154.08" cy="118.78" r="1"/><circle class="pa" cx="157.18" cy="127.39" r="1"/></g><g data-ref="U9004"><rect class="bd" x="154.96" y="102.43" width="9" height="9" rx=".3"/><rect class="pf" x="162.46" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 162.66 103.13)"/><rect class="pf" x="162.06" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 162.26 103.13)"/><rect class="pf" x="161.66" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.86 103.13)"/><rect class="pf" x="161.26" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.46 103.13)"/><rect class="pf" x="160.86" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.06 103.13)"/><rect class="pf" x="160.46" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 160.66 103.13)"/><rect class="pf" x="160.06" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 160.26 103.13)"/><rect class="pf" x="159.66" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.86 103.13)"/><rect class="pf" x="159.26" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.46 103.13)"/><rect class="pf" x="158.86" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.06 103.13)"/><rect class="pf" x="158.46" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 158.66 103.13)"/><rect class="pf" x="158.06" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 158.26 103.13)"/><rect class="pf" x="157.66" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.86 103.13)"/><rect class="pf" x="157.26" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.46 103.13)"/><rect class="pf" x="156.86" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.06 103.13)"/><rect class="pf" x="156.46" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 156.66 103.13)"/><rect class="pf" x="156.06" y="103.03" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 156.26 103.13)"/><rect class="pf" x="155.56" y="103.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 103.73)"/><rect class="pf" x="155.56" y="103.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 104.13)"/><rect class="pf" x="155.56" y="104.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 104.53)"/><rect class="pf" x="155.56" y="104.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 104.93)"/><rect class="pf" x="155.56" y="105.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 105.33)"/><rect class="pf" x="155.56" y="105.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 105.73)"/><rect class="pf" x="155.56" y="105.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 106.13)"/><rect class="pf" x="155.56" y="106.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 106.53)"/><rect class="pf" x="155.56" y="106.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 106.93)"/><rect class="pf" x="155.56" y="107.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 107.33)"/><rect class="pf" x="155.56" y="107.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 107.73)"/><rect class="pf" x="155.56" y="107.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 108.13)"/><rect class="pf" x="155.56" y="108.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 108.53)"/><rect class="pf" x="155.56" y="108.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 108.93)"/><rect class="pf" x="155.56" y="109.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 109.33)"/><rect class="pf" x="155.56" y="109.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 109.73)"/><rect class="pf" x="155.56" y="109.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 155.66 110.13)"/><rect class="pf" x="156.06" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 156.26 110.73)"/><rect class="pf" x="156.46" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 156.66 110.73)"/><rect class="pf" x="156.86" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.06 110.73)"/><rect class="pf" x="157.26" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.46 110.73)"/><rect class="pf" x="157.66" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 157.86 110.73)"/><rect class="pf" x="158.06" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 158.26 110.73)"/><rect class="pf" x="158.46" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 158.66 110.73)"/><rect class="pf" x="158.86" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.06 110.73)"/><rect class="pf" x="159.26" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.46 110.73)"/><rect class="pf" x="159.66" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 159.86 110.73)"/><rect class="pf" x="160.06" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 160.26 110.73)"/><rect class="pf" x="160.46" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 160.66 110.73)"/><rect class="pf" x="160.86" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.06 110.73)"/><rect class="pf" x="161.26" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.46 110.73)"/><rect class="pf" x="161.66" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 161.86 110.73)"/><rect class="pf" x="162.06" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 162.26 110.73)"/><rect class="pf" x="162.46" y="110.63" width="0.4" height="0.2" rx="0.08" transform="rotate(-270 162.66 110.73)"/><rect class="pf" x="163.16" y="109.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 110.13)"/><rect class="pf" x="163.16" y="109.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 109.73)"/><rect class="pf" x="163.16" y="109.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 109.33)"/><rect class="pf" x="163.16" y="108.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 108.93)"/><rect class="pf" x="163.16" y="108.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 108.53)"/><rect class="pf" x="163.16" y="107.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 108.13)"/><rect class="pf" x="163.16" y="107.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 107.73)"/><rect class="pf" x="163.16" y="107.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 107.33)"/><rect class="pf" x="163.16" y="106.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 106.93)"/><rect class="pf" x="163.16" y="106.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 106.53)"/><rect class="pf" x="163.16" y="105.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 106.13)"/><rect class="pf" x="163.16" y="105.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 105.73)"/><rect class="pf" x="163.16" y="105.13" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 105.33)"/><rect class="pf" x="163.16" y="104.73" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 104.93)"/><rect class="pf" x="163.16" y="104.33" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 104.53)"/><rect class="pf" x="163.16" y="103.93" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 104.13)"/><rect class="pf" x="163.16" y="103.53" width="0.2" height="0.4" rx="0.08" transform="rotate(-270 163.26 103.73)"/><rect class="pf" x="156.36" y="103.83" width="6.2" height="6.2" rx="0.08" transform="rotate(-270 159.46 106.93)"/></g><g data-ref="J4"><rect class="bd" x="102.27" y="91.44" width="3.55" height="23" rx=".3"/><rect class="pf" x="104.79" y="109.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 109.94)"/><rect class="pf" x="104.79" y="108.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 108.94)"/><rect class="pf" x="104.79" y="107.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 107.94)"/><rect class="pf" x="104.79" y="106.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 106.94)"/><rect class="pf" x="104.79" y="105.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 105.94)"/><rect class="pf" x="104.79" y="104.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 104.94)"/><rect class="pf" x="104.79" y="103.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 103.94)"/><rect class="pf" x="104.79" y="102.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 102.94)"/><rect class="pf" x="104.79" y="101.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 101.94)"/><rect class="pf" x="104.79" y="100.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 100.94)"/><rect class="pf" x="104.79" y="99.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 99.94)"/><rect class="pf" x="104.79" y="98.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 98.94)"/><rect class="pf" x="104.79" y="97.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 97.94)"/><rect class="pf" x="104.79" y="96.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 96.94)"/><rect class="pf" x="104.79" y="95.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 105.64 95.94)"/><rect class="pf" x="101.04" y="95.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 95.94)"/><rect class="pf" x="101.04" y="96.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 96.94)"/><rect class="pf" x="101.04" y="97.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 97.94)"/><rect class="pf" x="101.04" y="98.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 98.94)"/><rect class="pf" x="101.04" y="99.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 99.94)"/><rect class="pf" x="101.04" y="100.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 100.94)"/><rect class="pf" x="101.04" y="101.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 101.94)"/><rect class="pf" x="101.04" y="102.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 102.94)"/><rect class="pf" x="101.04" y="103.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 103.94)"/><rect class="pf" x="101.04" y="104.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 104.94)"/><rect class="pf" x="101.04" y="105.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 105.94)"/><rect class="pf" x="101.04" y="106.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 106.94)"/><rect class="pf" x="101.04" y="107.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 107.94)"/><rect class="pf" x="101.04" y="108.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 108.94)"/><rect class="pf" x="101.04" y="109.64" width="1.7" height="0.6" rx="0.08" transform="rotate(-180 101.89 109.94)"/></g><g data-ref="U9003"><rect class="bd" x="154.98" y="89.47" width="7" height="7" rx=".3"/><rect class="pf" x="156.18" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 156.48 95.87)"/><rect class="pf" x="156.68" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 156.98 95.87)"/><rect class="pf" x="157.18" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 157.48 95.87)"/><rect class="pf" x="157.68" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 157.98 95.87)"/><rect class="pf" x="158.18" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 158.48 95.87)"/><rect class="pf" x="158.68" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 158.98 95.87)"/><rect class="pf" x="159.18" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 159.48 95.87)"/><rect class="pf" x="159.68" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 159.98 95.87)"/><rect class="pf" x="160.18" y="95.75" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 160.48 95.87)"/><rect class="pf" x="161.25" y="94.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 94.97)"/><rect class="pf" x="161.25" y="94.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 94.47)"/><rect class="pf" x="161.25" y="93.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 93.97)"/><rect class="pf" x="161.25" y="93.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 93.47)"/><rect class="pf" x="161.25" y="92.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 92.97)"/><rect class="pf" x="161.25" y="92.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 92.47)"/><rect class="pf" x="161.25" y="91.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 91.97)"/><rect class="pf" x="161.25" y="91.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 91.47)"/><rect class="pf" x="161.25" y="90.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 161.38 90.97)"/><rect class="pf" x="160.18" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 160.48 90.07)"/><rect class="pf" x="159.68" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 159.98 90.07)"/><rect class="pf" x="159.18" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 159.48 90.07)"/><rect class="pf" x="158.68" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 158.98 90.07)"/><rect class="pf" x="158.18" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 158.48 90.07)"/><rect class="pf" x="157.68" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 157.98 90.07)"/><rect class="pf" x="157.18" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 157.48 90.07)"/><rect class="pf" x="156.68" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 156.98 90.07)"/><rect class="pf" x="156.18" y="89.94" width="0.6" height="0.25" rx="0.08" transform="rotate(-90 156.48 90.07)"/><rect class="pf" x="155.46" y="90.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 90.97)"/><rect class="pf" x="155.46" y="91.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 91.47)"/><rect class="pf" x="155.46" y="91.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 91.97)"/><rect class="pf" x="155.46" y="92.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 92.47)"/><rect class="pf" x="155.46" y="92.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 92.97)"/><rect class="pf" x="155.46" y="93.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 93.47)"/><rect class="pf" x="155.46" y="93.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 93.97)"/><rect class="pf" x="155.46" y="94.17" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 94.47)"/><rect class="pf" x="155.46" y="94.67" width="0.25" height="0.6" rx="0.08" transform="rotate(-90 155.58 94.97)"/></g><g data-ref="J3"><rect class="bd" x="144.37" y="108.09" width="3.55" height="23" rx=".3"/><rect class="pf" x="143.69" y="112.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="113.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="114.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="115.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="116.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="117.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="118.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="119.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="120.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="121.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="122.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="123.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="124.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="125.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="143.69" y="126.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="126.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="125.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="124.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="123.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="122.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="121.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="120.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="119.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="118.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="117.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="116.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="115.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="114.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="113.29" width="1.7" height="0.6" rx="0.08"/><rect class="pf" x="147.44" y="112.29" width="1.7" height="0.6" rx="0.08"/></g><g data-ref="U2"><rect class="bd" x="106.82" y="115.78" width="6" height="6" rx=".3"/><rect class="pf" x="107.77" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 108.07 121.18)"/><rect class="pf" x="108.27" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 108.57 121.18)"/><rect class="pf" x="108.77" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 109.07 121.18)"/><rect class="pf" x="109.27" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 109.57 121.18)"/><rect class="pf" x="109.77" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 110.07 121.18)"/><rect class="pf" x="110.27" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 110.57 121.18)"/><rect class="pf" x="110.77" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 111.07 121.18)"/><rect class="pf" x="111.27" y="121.04" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 111.57 121.18)"/><rect class="pf" x="112.08" y="120.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 120.53)"/><rect class="pf" x="112.08" y="119.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 120.03)"/><rect class="pf" x="112.08" y="119.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 119.53)"/><rect class="pf" x="112.08" y="118.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 119.03)"/><rect class="pf" x="112.08" y="118.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 118.53)"/><rect class="pf" x="112.08" y="117.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 118.03)"/><rect class="pf" x="112.08" y="117.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 117.53)"/><rect class="pf" x="112.08" y="116.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 112.22 117.03)"/><rect class="pf" x="111.27" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 111.57 116.38)"/><rect class="pf" x="110.77" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 111.07 116.38)"/><rect class="pf" x="110.27" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 110.57 116.38)"/><rect class="pf" x="109.77" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 110.07 116.38)"/><rect class="pf" x="109.27" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 109.57 116.38)"/><rect class="pf" x="108.77" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 109.07 116.38)"/><rect class="pf" x="108.27" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 108.57 116.38)"/><rect class="pf" x="107.77" y="116.24" width="0.6" height="0.28" rx="0.08" transform="rotate(-90 108.07 116.38)"/><rect class="pf" x="107.28" y="116.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 117.03)"/><rect class="pf" x="107.28" y="117.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 117.53)"/><rect class="pf" x="107.28" y="117.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 118.03)"/><rect class="pf" x="107.28" y="118.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 118.53)"/><rect class="pf" x="107.28" y="118.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 119.03)"/><rect class="pf" x="107.28" y="119.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 119.53)"/><rect class="pf" x="107.28" y="119.73" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 120.03)"/><rect class="pf" x="107.28" y="120.23" width="0.28" height="0.6" rx="0.08" transform="rotate(-90 107.42 120.53)"/><rect class="pf" x="107.92" y="116.88" width="3.8" height="3.8" rx="0.08" transform="rotate(-90 109.82 118.78)"/></g><g data-ref="J2"><rect class="bd" x="107.64" y="108.72" width="8.62" height="3.54" rx=".3"/><rect class="pa" x="113.64" y="109.64" width="1.7" height="1.7" rx="0.08" transform="rotate(-270 114.49 110.49)"/><circle class="pa" cx="111.95" cy="110.49" r="0.85"/><circle class="pa" cx="109.41" cy="110.49" r="0.85"/></g><g data-ref="J6"><rect class="bd" x="122.19" y="123.86" width="7.4" height="8.4" rx=".3"/><rect class="pf" x="127.56" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="127.49" cy="126.51" r="0.33"/><rect class="pf" x="127.17" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="127.09" cy="125.7" r="0.33"/><rect class="pf" x="126.77" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="126.69" cy="126.51" r="0.33"/><rect class="pf" x="126.36" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="126.29" cy="125.7" r="0.33"/><rect class="pf" x="125.97" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="125.89" cy="126.51" r="0.33"/><rect class="pf" x="125.56" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="125.49" cy="125.7" r="0.33"/><rect class="pf" x="125.17" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="125.09" cy="126.51" r="0.33"/><rect class="pf" x="124.77" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="124.69" cy="125.7" r="0.33"/><rect class="pf" x="124.36" y="123.88" width="0.25" height="0.7" rx="0.08"/><circle class="pa" cx="124.29" cy="126.51" r="0.33"/><rect class="pf" x="123.97" y="123.88" width="0.25" height="0.7" rx="0.08"/><rect class="pa" x="122.17" y="124.23" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="128.41" y="124.23" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="122.17" y="129.06" width="1.2" height="1.8" rx="0.6"/><rect class="pa" x="128.41" y="129.06" width="1.2" height="1.8" rx="0.6"/></g><g data-ref="U9001"><rect class="bd" x="121.24" y="90.48" width="15.8" height="15.8" rx=".3"/></g><g data-ref="D1"><rect class="bd" x="165.01" y="116.09" width="4.5" height="7.3" rx=".3"/><rect class="pf" x="166.01" y="120.74" width="2.5" height="2.3" rx="0.08" transform="rotate(-90 167.26 121.89)"/><rect class="pf" x="166.01" y="116.44" width="2.5" height="2.3" rx="0.08" transform="rotate(-90 167.26 117.59)"/></g><g data-ref="TP6"><rect class="bd" x="168.44" y="123.3" width="1.5" height="0" rx=".3"/><circle class="pb" cx="169.94" cy="123.3" r="1"/></g><g data-ref="TP17"><rect class="bd" x="168.44" y="118.28" width="1.5" height="0" rx=".3"/><circle class="pb" cx="169.94" cy="118.28" r="1"/></g><g data-ref="TP15"><rect class="bd" x="116.41" y="111.2" width="1.5" height="0" rx=".3"/><circle class="pb" cx="117.91" cy="111.2" r="1"/></g><g data-ref="J12"><rect class="bd" x="171.02" y="96.35" width="18.55" height="16" rx=".3"/><rect class="pa" x="170.9" y="107.41" width="1.4" height="1.4" rx="0.08"/><circle class="pa" cx="171.6" cy="106.02" r="0.7"/><circle class="pa" cx="171.6" cy="104.06" r="0.7"/><circle class="pa" cx="171.6" cy="102.06" r="0.7"/><circle class="pa" cx="171.6" cy="100" r="0.7"/><circle class="pa" cx="173.15" cy="107.44" r="0.7"/><circle class="pa" cx="173.15" cy="105.06" r="0.7"/><circle class="pa" cx="173.15" cy="103.06" r="0.7"/><circle class="pa" cx="173.15" cy="100.61" r="0.7"/><circle class="pa" cx="174.8" cy="108.17" r="0.7"/><circle class="pa" cx="174.8" cy="106.06" r="0.7"/><circle class="pa" cx="174.8" cy="104.06" r="0.7"/><circle class="pa" cx="174.8" cy="102.06" r="0.7"/><circle class="pa" cx="174.8" cy="99.94" r="0.7"/><circle class="pa" cx="176.35" cy="107.5" r="0.7"/><circle class="pa" cx="176.35" cy="105.06" r="0.7"/><circle class="pa" cx="176.35" cy="103.06" r="0.7"/><circle class="pa" cx="176.35" cy="100.61" r="0.7"/><circle class="pa" cx="172.7" cy="97.5" r="1.6"/><circle class="pa" cx="172.72" cy="110.6" r="1.6"/><circle class="pa" cx="178.22" cy="97.5" r="1.6"/><circle class="pa" cx="178.22" cy="110.55" r="1.6"/></g><g data-ref="TP8"><rect class="bd" x="123.93" y="117.99" width="1.5" height="0" rx=".3"/><circle class="pb" cx="125.43" cy="117.99" r="1"/></g><g data-ref="TP5"><rect class="bd" x="149.19" y="109.58" width="1.5" height="0" rx=".3"/><circle class="pb" cx="150.69" cy="109.58" r="1"/></g><g data-ref="R1"><rect class="bd" x="108.59" y="116.06" width="1.86" height="0.94" rx=".3"/><rect class="pb" x="108.74" y="116.21" width="0.54" height="0.64" rx="0.08"/><rect class="pb" x="109.76" y="116.21" width="0.54" height="0.64" rx="0.08"/></g><g data-ref="TP18"><rect class="bd" x="175.74" y="123.28" width="1.5" height="0" rx=".3"/><circle class="pb" cx="177.24" cy="123.28" r="1"/></g><g data-ref="TP12"><rect class="bd" x="108.5" y="129.04" width="1.5" height="0" rx=".3"/><circle class="pb" cx="110" cy="129.04" r="1"/></g><g data-ref="C18"><rect class="bd" x="113.74" y="111.78" width="1.82" height="0.92" rx=".3"/><rect class="pb" x="114.85" y="111.93" width="0.56" height="0.62" rx="0.08" transform="rotate(-180 115.13 112.24)"/><rect class="pb" x="113.89" y="111.93" width="0.56" height="0.62" rx="0.08" transform="rotate(-180 114.17 112.24)"/></g><g data-ref="TP14"><rect class="bd" x="102.14" y="122.04" width="1.5" height="0" rx=".3"/><circle class="pb" cx="103.64" cy="122.04" r="1"/></g><g data-ref="R44"><rect class="bd" x="160.18" y="89.56" width="1.86" height="0.94" rx=".3"/><rect class="pb" x="161.35" y="89.71" width="0.54" height="0.64" rx="0.08" transform="rotate(-180 161.62 90.03)"/><rect class="pb" x="160.33" y="89.71" width="0.54" height="0.64" rx="0.08" transform="rotate(-180 160.6 90.03)"/></g><g data-ref="Y9001"><rect class="bd" x="117.63" y="93.41" width="3.5" height="4.2" rx=".3"/><rect class="pb" x="119.53" y="93.81" width="1.4" height="1.2" rx="0.08" transform="rotate(-270 120.23 94.41)"/><rect class="pb" x="119.53" y="96.01" width="1.4" height="1.2" rx="0.08" transform="rotate(-270 120.23 96.61)"/><rect class="pb" x="117.83" y="96.01" width="1.4" height="1.2" rx="0.08" transform="rotate(-270 118.53 96.61)"/><rect class="pb" x="117.83" y="93.81" width="1.4" height="1.2" rx="0.08" transform="rotate(-270 118.53 94.41)"/></g><g data-ref="Q5"><rect class="bd" x="118.47" y="116.38" width="2.3" height="2.1" rx=".3"/><rect class="pb" x="120.02" y="116.73" width="0.51" height="0.4" rx="0.08"/><rect class="pb" x="120.02" y="117.73" width="0.51" height="0.4" rx="0.08"/><rect class="pb" x="118.73" y="117.23" width="0.51" height="0.4" rx="0.08"/></g><g data-ref="TP1"><rect class="bd" x="106.47" y="127.24" width="1.5" height="0" rx=".3"/><circle class="pb" cx="107.97" cy="127.24" r="1"/></g><g data-ref="C101"><rect class="bd" x="162.76" y="90.83" width="1.4" height="0.7" rx=".3"/><rect class="pb" x="163.64" y="91" width="0.32" height="0.36" rx="0.08" transform="rotate(-180 163.8 91.18)"/><rect class="pb" x="162.95" y="91" width="0.32" height="0.36" rx="0.08" transform="rotate(-180 163.11 91.18)"/><rect class="pb" x="163.55" y="90.98" width="0.46" height="0.4" rx="0.08" transform="rotate(-180 163.78 91.18)"/><rect class="pb" x="162.91" y="90.98" width="0.46" height="0.4" rx="0.08" transform="rotate(-180 163.14 91.18)"/></g><g data-ref="TP23"><rect class="bd" x="162.06" y="116.3" width="1.5" height="0" rx=".3"/><circle class="pb" cx="163.56" cy="116.3" r="1"/></g><g data-ref="TP11"><rect class="bd" x="103.39" y="115.59" width="1.5" height="0" rx=".3"/><circle class="pb" cx="104.89" cy="115.59" r="1"/></g><g data-ref="R6"><rect class="bd" x="113.83" y="115.39" width="1.86" height="0.94" rx=".3"/><rect class="pb" x="113.98" y="115.54" width="0.54" height="0.64" rx="0.08"/><rect class="pb" x="115" y="115.54" width="0.54" height="0.64" rx="0.08"/></g><g data-ref="TP26"><rect class="bd" x="180.29" y="86.96" width="1.5" height="0" rx=".3"/><circle class="pb" cx="181.79" cy="86.96" r="1"/></g><g data-ref="TP24"><rect class="bd" x="160.12" y="114.97" width="1.5" height="0" rx=".3"/><circle class="pb" cx="161.62" cy="114.97" r="1"/></g><g data-ref="TP20"><rect class="bd" x="175.86" y="118.31" width="1.5" height="0" rx=".3"/><circle class="pb" cx="177.36" cy="118.31" r="1"/></g><g data-ref="TP22"><rect class="bd" x="162.56" y="118.97" width="1.5" height="0" rx=".3"/><circle class="pb" cx="164.06" cy="118.97" r="1"/></g><g data-ref="TP9"><rect class="bd" x="150.33" y="123.96" width="1.5" height="0" rx=".3"/><circle class="pb" cx="151.83" cy="123.96" r="1"/></g><g data-ref="TP10"><rect class="bd" x="168.37" y="120.87" width="1.5" height="0" rx=".3"/><circle class="pb" cx="169.87" cy="120.87" r="1"/></g><g data-ref="J11"><rect class="bd" x="170.86" y="114.03" width="18.7" height="16" rx=".3"/><rect class="pa" x="171.63" y="124.52" width="1.4" height="1.4" rx="0.08"/><circle class="pa" cx="172.33" cy="122.7" r="0.7"/><circle class="pa" cx="172.33" cy="120.7" r="0.7"/><circle class="pa" cx="172.33" cy="118.25" r="0.7"/><circle class="pa" cx="174.88" cy="125.22" r="0.7"/><circle class="pa" cx="174.88" cy="122.7" r="0.7"/><circle class="pa" cx="174.88" cy="120.73" r="0.7"/><circle class="pa" cx="174.88" cy="118.25" r="0.7"/><circle class="pa" cx="171.89" cy="115.2" r="1.6"/><circle class="pa" cx="171.95" cy="128.25" r="1.6"/><circle class="pa" cx="177.45" cy="115.2" r="1.6"/><circle class="pa" cx="177.5" cy="128.25" r="1.6"/></g><g data-ref="TP4"><rect class="bd" x="153.8" y="111.99" width="1.5" height="0" rx=".3"/><circle class="pb" cx="155.3" cy="111.99" r="1"/></g><g data-ref="J9001"><rect class="bd" x="97.71" y="96.03" width="16.25" height="13.69" rx=".3"/><rect class="pb" x="101.53" y="99.22" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 99.77)"/><rect class="pb" x="101.53" y="100.32" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 100.87)"/><rect class="pb" x="101.53" y="101.42" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 101.97)"/><rect class="pb" x="101.53" y="102.52" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 103.07)"/><rect class="pb" x="101.53" y="103.62" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 104.17)"/><rect class="pb" x="101.53" y="104.72" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 105.27)"/><rect class="pb" x="101.53" y="105.82" width="0.85" height="1.1" rx="0.08" transform="rotate(-270 101.96 106.37)"/><rect class="pb" x="101.58" y="106.87" width="0.75" height="1.1" rx="0.08" transform="rotate(-270 101.96 107.42)"/><rect class="pb" x="107.51" y="96.64" width="1.2" height="1" rx="0.08" transform="rotate(-270 108.11 97.14)"/><rect class="pb" x="111.21" y="96.64" width="1.2" height="1" rx="0.08" transform="rotate(-270 111.81 97.14)"/><rect class="pb" x="101.3" y="96.64" width="1.55" height="1.35" rx="0.08" transform="rotate(-270 102.08 97.31)"/><rect class="pb" x="111.83" y="99.97" width="1.9" height="1.35" rx="0.08" transform="rotate(-270 112.78 100.64)"/><rect class="pb" x="111.83" y="105.94" width="1.9" height="1.35" rx="0.08" transform="rotate(-270 112.78 106.61)"/><rect class="pb" x="101.73" y="107.73" width="1.17" height="1.8" rx="0.08" transform="rotate(-270 102.31 108.63)"/></g><g data-ref="TP7"><rect class="bd" x="110.94" y="129.09" width="1.5" height="0" rx=".3"/><circle class="pb" cx="112.44" cy="129.09" r="1"/></g><g data-ref="R43"><rect class="bd" x="160.21" y="91.78" width="1.86" height="0.94" rx=".3"/><rect class="pb" x="161.38" y="91.93" width="0.54" height="0.64" rx="0.08" transform="rotate(-180 161.65 92.25)"/><rect class="pb" x="160.36" y="91.93" width="0.54" height="0.64" rx="0.08" transform="rotate(-180 160.63 92.25)"/></g><g data-ref="TP3"><rect class="bd" x="162.61" y="121.83" width="1.5" height="0" rx=".3"/><circle class="pb" cx="164.11" cy="121.83" r="1"/></g><g data-ref="TP34"><rect class="bd" x="164.56" y="108.88" width="1.5" height="0" rx=".3"/><circle class="pb" cx="166.06" cy="108.88" r="1"/></g><g data-ref="TP2"><rect class="bd" x="153.68" y="84.34" width="1.5" height="0" rx=".3"/><circle class="pb" cx="155.18" cy="84.34" r="1"/></g><g data-ref="TP19"><rect class="bd" x="175.82" y="120.77" width="1.5" height="0" rx=".3"/><circle class="pb" cx="177.32" cy="120.77" r="1"/></g><g data-ref="TP27"><rect class="bd" x="180.25" y="83.53" width="1.5" height="0" rx=".3"/><circle class="pb" cx="181.75" cy="83.53" r="1"/></g><g data-ref="TP13"><rect class="bd" x="117.88" y="120" width="1.5" height="0" rx=".3"/><circle class="pb" cx="119.38" cy="120" r="1"/></g><g data-ref="R10"><rect class="bd" x="115.89" y="114.19" width="1.86" height="0.94" rx=".3"/><rect class="pb" x="116.04" y="114.34" width="0.54" height="0.64" rx="0.08"/><rect class="pb" x="117.06" y="114.34" width="0.54" height="0.64" rx="0.08"/></g><g class="ghost" id="j14-ghost"><rect class="gh" x="158.54" y="81.65" width="6.09" height="6.09" rx=".3"/></g><g id="j14" data-ref="J14"><rect class="bd" x="158.54" y="81.65" width="6.09" height="6.09" rx=".3"/><rect class="pa" x="159.46" y="82.57" width="1.7" height="1.7" rx="0.08"/><circle class="pa" cx="162.85" cy="83.42" r="0.85"/><circle class="pa" cx="160.31" cy="85.96" r="0.85"/><circle class="pa" cx="162.85" cy="85.96" r="0.85"/><text class="lbl lbl-j14" x="161.58" y="80.85">J14</text></g><g class="lbls"><text class="lbl" x="139.46" y="128.55">J13</text><text class="lbl" x="177.07" y="85.94">J10</text><text class="lbl" x="111.17" y="129.06">J1</text><text class="lbl" x="132.46" y="78.71">J8</text><text class="lbl" x="144.63" y="98.9">U9002</text><text class="lbl" x="154.13" y="124.95">J7</text><text class="lbl" x="159.46" y="107.48">U9004</text><text class="lbl" x="104.04" y="103.49">J4</text><text class="lbl" x="158.48" y="93.52">U9003</text><text class="lbl" x="146.14" y="120.14">J3</text><text class="lbl" x="109.82" y="119.33">U2</text><text class="lbl" x="111.95" y="111.04">J2</text><text class="lbl" x="125.89" y="128.61">J6</text><text class="lbl" x="129.14" y="98.93">U9001</text><text class="lbl" x="180.3" y="104.9">J12</text><text class="lbl" x="180.21" y="122.58">J11</text><text class="lbl" x="105.83" y="103.42">J9001</text></g></svg>
+        <button type="button" class="x zoom" id="demo-zoom">Ver placa completa</button>
+      </div>
+      <figcaption>
+        <span><i style="background:#6a6a72"></i>cobre superior</span>
+        <span><i style="background:#34343a"></i>cobre inferior</span>
+        <span><i style="background:none;border-top:1px dashed rgba(255,255,255,.5);height:0"></i>contorno aproximado</span>
+        <span class="pos" id="demo-pos">J14 · x <b>160.31</b> mm</span>
+      </figcaption>
+    </figure>
+    <section class="glass chat" aria-label="Chat con el agente">
+      <div class="log" id="demo-log" aria-live="polite"></div>
+      <div class="ask" id="demo-ask"></div>
+    </section>
+  </div>
+  <p class="demo-src">Respuestas grabadas del chat del panel el 6 dic 2026 (claude-sonnet-5-5 con la skill knowledge-drc), mostradas tal cual y a mayor velocidad. La placa se dibuja desde su archivo KiCad: 55 piezas colocadas. El archivo deja otras 50 fuera del contorno y no se dibujan. Las copias y sus hash son las que guardó el panel. Esta placa no trae contorno de corte, así que KiCad no ejecutó el DRC sobre estas copias.</p>
+</div>
 
 <script>
 (() => {
+  const TARGET = 150; // segundos: el guion dura unos 2 min a ritmo de pitch
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const slides = [...document.querySelectorAll('.slide')];
   const dots = document.getElementById('dots');
   const count = document.getElementById('count');
   const notes = document.getElementById('notes');
   const timer = document.getElementById('timer');
-  let i = 0, t0 = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, t0 = null, typing = null;
 
   slides.forEach((_, k) => {
     const b = document.createElement('button');
@@ -257,6 +508,26 @@
     b.onclick = () => go(k);
     dots.appendChild(b);
   });
+
+  // Escribe el prompt y enciende la tubería paso a paso.
+  function play(slide) {
+    clearInterval(typing);
+    const out = slide.querySelector('[data-text]');
+    const steps = [...slide.querySelectorAll('.pipe > div')];
+    if (!out) return;
+    const text = out.dataset.text;
+    if (reduce) { out.textContent = text; steps.forEach(s => s.classList.add('on')); return; }
+    out.textContent = ''; steps.forEach(s => s.classList.remove('on'));
+    let n = 0;
+    typing = setInterval(() => {
+      out.textContent = text.slice(0, ++n);
+      if (n === 1) steps[0]?.classList.add('on');
+      if (n >= text.length) {
+        clearInterval(typing);
+        steps.slice(1).forEach((s, k) => setTimeout(() => s.classList.add('on'), 450 * (k + 1)));
+      }
+    }, 38);
+  }
 
   function go(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
@@ -266,16 +537,185 @@
     notes.innerHTML = slides[i].dataset.notes || '';
     try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
     if (t0 === null && i > 0) t0 = Date.now();
+    if ('type' in slides[i].dataset) play(slides[i]);
   }
 
   setInterval(() => {
     if (t0 === null) return;
     const s = Math.floor((Date.now() - t0) / 1000);
-    timer.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' / 3:00';
-    timer.classList.toggle('over', s > 180);
+    timer.textContent = fmt(s) + ' / ' + fmt(TARGET);
+    timer.classList.toggle('over', s > TARGET);
   }, 500);
 
+  // ---------- Demo integrado: Raspberry Pi 4 del panel ----------
+  // Turnos grabados en .pcbqa-state/pcbqa/chat/raspberry-pi4.jsonl (6 dic 2026). Texto sin editar.
+  const TURNOS = [
+    {
+      pide: 'Mueve J14 5mm a la derecha',
+      sesion: '377a5a84', nota: 'sobre el original', ms: 7327,
+      pasos: ['Retomando la sesión 377a5a84', 'Invocando la skill knowledge-drc', 'Escribiendo la respuesta'],
+      texto: 'Propongo mover J14 (PoE HEADER, hoy en x=160.31, y=83.42) 5 mm a la derecha: dx=+5, dy=0. Quedaría en x≈165.31.\n\nQué podría empeorar: las pistas no siguen a la pieza. J14 lleva las redes TR0_TAP a TR3_TAP, y el contexto no lista pistas implicadas. Al moverla, esas conexiones pueden quedar cortadas o desalineadas con los pads. Tampoco hay DRC (not_executed: el boardview no trae Edge.Cuts), así que no se puede medir si el movimiento deja huecos o solapes con piezas cercanas. Revisa a mano antes de aprobar. Se aplica solo en una copia y el original no cambia.\n\nSi hace falta mantener la conectividad, habría que re-rutear esas redes. Eso queda fuera del catálogo.',
+      accion: { ref: 'J14', dx: 5, dy: 0, base: 'original', copia: 'c408e35d91e0443af0ab4f3e46892c6d01f8318fe2ac572b6b862d878a5b2cdf',
+        motivo: 'Atiende el pedido de mover J14 5 mm a la derecha. No resuelve ningún hallazgo del DRC. Riesgo: las pistas de TR0_TAP a TR3_TAP no siguen a la pieza y pueden quedar sin conexión. Además no hay DRC que juzgue el cambio.' }
+    },
+    {
+      pide: 'mueve j14 5mm a la derecha',
+      sesion: '377a5a84', nota: 'sobre la copia c408e35d91e0', ms: 9214, resaltar: 'J10',
+      pasos: ['Retomando la sesión 377a5a84', 'Invocando la skill knowledge-drc', 'Escribiendo la respuesta'],
+      texto: 'En esta revisión J14 ya está en x=165.31, y=83.42. Eso es 5 mm a la derecha de su posición original (160.31). Si el pedido es otros 5 mm, J14 quedaría en x=170.31, 10 mm a la derecha del original. Propongo eso con dx=+5, dy=0. Si querías solo los 5 mm de antes, ese cambio ya está aplicado y no hace falta nada más.\n\nRiesgos: J10 (GIGABIT ETHERNET) está en x=177.05, y=85.395, a unos 6,7 mm de la nueva posición de J14. Su huella es grande y no puedo medir si se solapan. Las pistas no siguen a la pieza, así que las conexiones de TR0_TAP a TR3_TAP pueden quedar cortadas, y mover J14 más lejos del punto original lo empeora. El DRC está en not_executed (el boardview no trae Edge.Cuts), así que nada de esto se puede medir aquí. Revísalo a mano antes de aprobar.',
+      accion: { ref: 'J14', dx: 5, dy: 0, base: 'c408e35d91e0', copia: 'c753234e04e8c5f5614e3174903c6befdc8f231596819050d917fc9ddde620c1',
+        motivo: 'Atiende el pedido de mover J14 otros 5 mm a la derecha. Pasa de x=165.31 a x=170.31, y no resuelve ningún hallazgo del DRC. Riesgos: puede acercarse o solaparse con J10 (x=177.05), y las pistas de TR0_TAP a TR3_TAP no siguen a la pieza. No hay DRC que juzgue el cambio.' }
+    },
+    {
+      pide: 'agregale una conexion bluetooth',
+      sesion: '29c9f218', nota: 'otra sesión, sobre el original', ms: 4973,
+      pasos: ['Abriendo una sesión nueva del agente', 'Invocando la skill knowledge-drc', 'Escribiendo la respuesta'],
+      texto: 'No puedo agregar Bluetooth con el catálogo actual. Eso exige añadir un módulo de radio (por ejemplo un módulo con antena), su alimentación, sus conexiones UART/PCM y la zona libre de cobre bajo la antena. Es cambiar componentes y rutear redes nuevas, y el catálogo solo permite mover_huella y quitar_huella. Tampoco propongo acciones a medias.\n\nUn dato del contexto: la placa ya trae las redes «WB_VBAT» (R13, R17) y «3V3_AUD», que son restos de la parte inalámbrica. En el boardview no aparece el módulo inalámbrico, así que no lo asumo presente.\n\nPara hacerlo haría falta:\n1. Decidir el módulo y dónde va en el borde de la placa.\n2. Esquema y ruteo en KiCad.\n3. Una revisión nueva con DRC real. Aquí el DRC es «not_executed» porque el boardview no trae Edge.Cuts.\n\nAunque el DRC pasara después, no demostraría que el Bluetooth funcione.',
+      accion: null
+    }
+  ];
+  const X0 = 160.31, ACELERA = 3;
+  const demo = document.getElementById('demo');
+  const log = document.getElementById('demo-log');
+  const ask = document.getElementById('demo-ask');
+  const revEl = document.getElementById('demo-rev');
+  const posEl = document.getElementById('demo-pos');
+  const zoomBtn = document.getElementById('demo-zoom');
+  const svg = demo.querySelector('.pcb');
+  const j14 = svg.querySelector('#j14');
+  const ghost = svg.querySelector('#j14-ghost');
+  const pv = j14.querySelector('.bd').cloneNode();
+  pv.setAttribute('class', 'pv'); svg.insertBefore(pv, j14);
+  const COMPLETA = svg.getAttribute('viewBox').split(' ').map(Number);
+  const CERCA = [144, 72, 50, 28];
+  let dx = 0, timers = [], iniciado = false, cerca = false, vista = COMPLETA.slice(), anim = 0;
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const espera = ms => new Promise(r => timers.push(setTimeout(r, reduce ? 0 : ms)));
+  const seg = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  const bajar = () => { log.scrollTop = log.scrollHeight; };
+
+  function verPlaca(vb, suave = true) {
+    cancelAnimationFrame(anim);
+    const desde = vista.slice(), t0 = performance.now(), dur = reduce || !suave ? 0 : 700;
+    const paso = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      vista = desde.map((v, n) => v + (vb[n] - v) * e);
+      svg.setAttribute('viewBox', vista.map(v => v.toFixed(2)).join(' '));
+      if (k < 1) anim = requestAnimationFrame(paso);
+    };
+    anim = requestAnimationFrame(paso);
+    cerca = vb === CERCA;
+    zoomBtn.textContent = cerca ? 'Ver placa completa' : 'Acercar a J14';
+  }
+  zoomBtn.onclick = () => verPlaca(cerca ? COMPLETA : CERCA);
+
+  function posicion(previa) {
+    const x = (X0 + dx).toFixed(2);
+    posEl.innerHTML = 'J14 · x <b>' + (previa != null ? x + ' → ' + (X0 + previa).toFixed(2) : x) + '</b> mm';
+  }
+
+  function chip(n) {
+    ask.replaceChildren(el('span', 'lbl2', n < TURNOS.length ? 'Pídele a la IA' : 'Fin del demo'));
+    const b = el('button', 'chip', n < TURNOS.length ? TURNOS[n].pide : 'Reiniciar demo');
+    b.type = 'button';
+    b.onclick = () => n < TURNOS.length ? turno(n) : reiniciar();
+    ask.appendChild(b);
+  }
+
+  function reiniciar() {
+    timers.forEach(clearTimeout); timers = [];
+    dx = 0; j14.style.transform = ''; j14.classList.remove('prop');
+    ghost.classList.remove('on'); pv.classList.remove('on');
+    svg.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+    revEl.textContent = 'original'; posicion();
+    const m = el('div', 'msg msg--sistema');
+    m.append(el('p', '', 'Esta es la Raspberry Pi 4 del panel, dibujada desde su archivo KiCad. Pídele un cambio: la IA lo propone y explica el riesgo, una persona lo aprueba y el cambio queda en una copia nueva. El original no se toca.'));
+    log.replaceChildren(m);
+    verPlaca(COMPLETA, false);
+    chip(0);
+  }
+
+  async function turno(n) {
+    const t = TURNOS[n];
+    ask.querySelectorAll('button').forEach(b => b.disabled = true);
+    log.append(el('div', 'msg msg--persona', t.pide)); bajar();
+    const m = el('div', 'msg msg--sistema');
+    const meta = el('div', 'meta');
+    meta.append(el('span', '', 'claude-sonnet-5-5'), el('span', '', '·'), el('span', '', 'sesión ' + t.sesion + ', ' + t.nota));
+    const pasos = el('ul', 'pasos');
+    t.pasos.forEach(p => pasos.append(el('li', '', p)));
+    m.append(meta, pasos); log.append(m); bajar();
+    const tramo = t.ms / ACELERA / t.pasos.length;
+    for (const li of pasos.children) { await espera(tramo); li.classList.add('ok'); }
+    meta.append(el('span', '', '·'), el('span', '', seg(t.ms) + ' reales, aquí ×' + ACELERA));
+    for (const parrafo of t.texto.split('\n\n')) {
+      const p = el('p');
+      parrafo.split('\n').forEach((linea, k) => { if (k) p.append(document.createElement('br')); p.append(linea); });
+      m.append(p);
+    }
+    bajar();
+    if (!t.accion) {
+      const doc = el('div', 'doc');
+      const h = el('div', 'doc-h'); h.append(el('span', 'mark mark--mute', 'sin acciones'), el('span', '', 'La placa no cambia.'));
+      doc.append(h); log.append(doc); bajar();
+      chip(n + 1); return;
+    }
+    propuesta(n);
+  }
+
+  function propuesta(n) {
+    const a = TURNOS[n].accion;
+    const doc = el('div', 'doc');
+    const h = el('div', 'doc-h');
+    h.append(el('span', 'mark mark--warn', 'propuesta'), el('span', '', 'mover_huella · ' + a.ref + ' · dx +' + a.dx + ' mm · dy ' + a.dy));
+    const acc = el('div', 'doc-a');
+    const si = el('button', 'btn btn--pri', 'Aprobar en copia'); si.type = 'button';
+    const no = el('button', 'btn', 'Descartar'); no.type = 'button';
+    acc.append(si, no);
+    doc.append(h, el('p', '', a.motivo), acc);
+    log.append(doc); bajar();
+    j14.classList.add('prop');
+    pv.setAttribute('transform', 'translate(' + (dx + a.dx) + ' ' + a.dy + ')'); pv.classList.add('on');
+    if (TURNOS[n].resaltar) svg.querySelector('[data-ref="' + TURNOS[n].resaltar + '"]')?.classList.add('hl');
+    posicion(dx + a.dx);
+    if (!cerca) verPlaca(CERCA);
+    const limpiar = () => { j14.classList.remove('prop'); pv.classList.remove('on'); svg.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); };
+    si.onclick = () => {
+      limpiar();
+      dx += a.dx; j14.style.transform = 'translate(' + dx + 'px, 0)'; ghost.classList.add('on');
+      revEl.textContent = a.copia.slice(0, 12); posicion();
+      const res = el('div', 'res');
+      const r1 = el('div'); r1.append(el('span', 'mark mark--ok', 'copia guardada'), el('span', '', a.copia.slice(0, 12) + ' · base ' + a.base));
+      const r2 = el('div'); r2.append(el('span', 'mark mark--warn', 'DRC no ejecutado'), el('span', '', 'la placa no trae contorno de corte'));
+      const r3 = el('div', '', 'El original no cambia. Las pistas se quedan donde estaban.');
+      res.append(r1, r2, r3);
+      acc.replaceWith(res); bajar();
+      chip(n + 1);
+    };
+    no.onclick = () => {
+      limpiar(); posicion();
+      acc.replaceWith(el('div', 'res', 'Descartada. La placa sigue igual.')); bajar();
+      chip(n);
+    };
+  }
+
+  const abierto = () => demo.classList.contains('is-on');
+  function abrirDemo() {
+    demo.classList.add('is-on'); demo.setAttribute('aria-hidden', 'false');
+    if (!iniciado) { iniciado = true; reiniciar(); }
+    document.getElementById('demo-close').focus();
+  }
+  function cerrarDemo() {
+    demo.classList.remove('is-on'); demo.setAttribute('aria-hidden', 'true');
+    document.querySelector('[data-demo-open]')?.focus({ preventScroll: true });
+  }
+  document.getElementById('demo-close').onclick = cerrarDemo;
+  document.querySelectorAll('[data-demo-open]').forEach(b => b.onclick = abrirDemo);
+
   document.addEventListener('keydown', e => {
+    if (abierto()) { if (e.key === 'Escape') { e.preventDefault(); cerrarDemo(); } return; }
+    if (e.key.toLowerCase() === 'd' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); abrirDemo(); return; }
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
     else if (e.key === 'Home') go(0);
@@ -285,14 +725,8 @@
     else if (e.key.toLowerCase() === 'r') { t0 = Date.now(); }
   });
 
-  // Escala el iframe de la landing para que quepa en su marco.
-  function fit() {
-    document.querySelectorAll('[data-live] .frame').forEach(f => {
-      const ifr = f.querySelector('iframe');
-      ifr.style.transform = 'scale(' + (f.clientWidth / 1440) + ')';
-    });
-  }
-  addEventListener('resize', fit); fit();
+  // En pantallas chicas las slides se apilan: mostrar el prompt completo.
+  if (matchMedia('(max-width: 900px)').matches) document.querySelectorAll('[data-text]').forEach(el => el.textContent = el.dataset.text);
 
   const start = parseInt(location.hash.slice(1), 10);
   go(Number.isFinite(start) ? start - 1 : 0);
