@@ -51,8 +51,8 @@ En paralelo.
 1. El servidor exporta SVG por capa y GLB por revisión (Hitschfeld).
 2. El GLB se optimiza (compresión, componentes repetidos reutilizados) y se sirve por HTTP, no por websocket (Hitschfeld).
 3. Vista 2D con hallazgos en su coordenada (Guayllán).
-4. Vista 3D con materiales propios: máscara verde, pads dorados, cobre bajo la máscara. Sin animación todavía (Guayllán).
-5. Confirmar si el GLB nombra cada componente por su referencia. Si no, armar la escena desde el `.kicad_pcb`.
+4. Vista 3D con materiales propios: máscara verde, pads dorados, cobre bajo la máscara (Guayllán). **Hecho** para cualquier `.kicad_pcb`, con animación de entrada y componentes como cajas ([BIBLIOTECA-3D §4](BIBLIOTECA-3D.md#4-estado)). Falta reemplazar las cajas por modelos y marcar los hallazgos en 3D.
+5. ~~Confirmar si el GLB nombra cada componente por su referencia.~~ Resuelto: la escena se arma desde el `.kicad_pcb`, que trae referencia, huella y modelo de cada componente.
 
 **Listo cuando:** `base-sensor` se ve en 2D y 3D, coincide con el archivo y la escena no se repinta sola.
 

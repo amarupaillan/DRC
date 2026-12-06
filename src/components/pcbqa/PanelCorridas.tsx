@@ -16,7 +16,10 @@ import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
 import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
+import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
+import { Visor3D } from './placa3d/Visor3D';
+import { Visor3DCorrida } from './Visor3DCorrida';
 import './panel.css';
 import './estudio.css';
 
@@ -48,6 +51,7 @@ const DOCK: Hoja[] = ['subir', 'propuesta', 'editar', 'comparar', 'decisiones', 
 const PANELES: Hoja[] = ['propuesta', 'editar', 'comparar', 'decisiones', 'subir', 'detalles'];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
+const ARCHIVO = '__archivo__';
 const PASOS = ['Subir la placa', 'Revisar con KiCad', 'Elegir un hallazgo', 'Proponer y decidir'];
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -87,7 +91,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
-  const [vistaRaspberry, setVistaRaspberry] = useState(false);
+  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(null);
+  const vistaRaspberry = vistaLibre !== null;
+  const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
   const [versionDecisiones, setVersionDecisiones] = useState(0);
   const [adjuntos, setAdjuntos] = useState<string[]>([]);
   const hojaRef = useRef<HTMLDivElement>(null);
@@ -143,7 +149,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
   const agregar = (run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
-    setVistaRaspberry(false);
+    setVistaLibre(null);
     elegirCorrida(run.runId);
     abrir(null);
   };
@@ -165,6 +171,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const real = run && !run.isSampleData ? run.runId : null;
   const board = run?.isSampleData ? boards[run.revisionId] ?? null : geometria && geometria.runId === real ? geometria.board : null;
   const info = useInfoCorrida(run);
+  const modo3d = modoPlaca === '3d' && !!board;
   const drc = run ? RESULTADO[run.result] : null;
 
   // Una frase que responde «¿qué pasó y qué hago ahora?» sin conocer el sistema.
@@ -187,10 +194,11 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
         <span className="dx-top__producto">Revisión de placas KiCad</span>
         <label className="dx-picker">
           <span className="sr-only">Placa o revisión activa</span>
-          <select className="mono" value={vistaRaspberry ? RASPBERRY : runId ?? ''} disabled={!fuente}
-            onChange={(e) => { if (e.target.value === RASPBERRY) setVistaRaspberry(true); else { setVistaRaspberry(false); elegirCorrida(e.target.value); } }}>
+          <select className="mono" value={vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
+            onChange={(e) => { const v = e.target.value; if (v === RASPBERRY) setVistaLibre('raspberry'); else if (v === ARCHIVO) setVistaLibre('archivo'); else { setVistaLibre(null); elegirCorrida(v); } }}>
             <option value="">Sin revisión</option>
             <option value={RASPBERRY}>Raspberry Pi CM4 IO · solo vista</option>
+            <option value={ARCHIVO}>Abrir archivo .kicad_pcb · 3D</option>
             {fuente?.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.isSampleData ? 'EJEMPLO' : new Date(r.startedAt).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</option>)}
           </select>
         </label>
@@ -203,10 +211,10 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           {estado.tipo === 'cargando' && <section className="dx-card dx-resumen" aria-busy="true"><span className="dx-carga" /><p className="dx-resumen__frase">Cargando revisiones…</p></section>}
           {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
 
-          {fuente && vistaRaspberry && <section className="dx-card dx-resumen">
-            <span className="eyebrow">Solo vista</span><h1>Raspberry Pi CM4 IO</h1>
-            <p className="dx-resumen__frase">Diseño de referencia descargado. Se dibuja en 2D; no tiene una prueba ejecutada.</p>
-            <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaRaspberry(false)}><span className="dx-btn__label">Volver a la revisión</span></button>
+          {fuente && vistaLibre && <section className="dx-card dx-resumen">
+            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
+            <p className="dx-resumen__frase">{vistaLibre === 'raspberry' ? 'Diseño de referencia del repositorio, en 2D y 3D. No tiene una prueba ejecutada.' : 'Cualquier placa KiCad 6 a 10, convertida en este navegador. No se sube ni se ejecuta ningún test.'}</p>
+            <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
 
           {fuente && !vistaRaspberry && !run && <section className="dx-card dx-resumen">
@@ -268,10 +276,13 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
         </div>
 
         <section className="dx-escenario" aria-label="Placa" data-spotlight>
-          {vistaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry /></div>
+          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry /></div>
+          : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
-            <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} />
-            {board && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span><span className="dx-escenario__3d" title="El render 3D aún no está conectado">3D no disponible</span></div>}
+            {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} /> : <Visor3DCorrida runId={run.runId} />)
+              : <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={seleccionar} />}
+            <div className="dx-segment dx-escenario__modo" role="group" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={(m === '3d') === modo3d ? 'is-active' : undefined} aria-pressed={(m === '3d') === modo3d} disabled={m === '3d' && !board} title={m === '3d' && !board ? 'Esta corrida no expone la geometría de su placa' : m === '3d' ? 'Los hallazgos se marcan en la vista 2D' : undefined} onClick={() => setModoPlaca(m)}>{m.toUpperCase()}</button>)}</div>
+            {board && !modo3d && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
           </> : <div className="dx-escenario__vacio"><span className="workbench__no-board-mark" aria-hidden="true">PCB</span><span>La placa aparece aquí</span></div>}
         </section>
       </main>

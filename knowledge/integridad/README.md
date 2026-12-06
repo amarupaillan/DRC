@@ -37,6 +37,8 @@ El programa verifica las cuatro tensiones frente a referencias redondeadas al mi
 
 Para decidir sobre una placa concreta faltan el perfil real de carga, el margen de tensión admisible en sus pines, la dinámica del regulador y la capacitancia efectiva bajo polarización. También importan la resistencia e inductancia serie y las conexiones de ida y retorno. El A/B por sí solo no permite escoger un componente ni predecir emisiones. [Analog Devices, MT-101](https://www.analog.com/media/en/training-seminars/tutorials/mt-101.pdf)
 
+**Interfaces rápidas.** Las fichas por interfaz (impedancia, desfase, vías, componentes obligatorios y prueba en hardware), la plantilla de reglas de DRC, los verificadores propios y los bloques de referencia están en [../interfaces/](../interfaces/README.md). Sus pruebas `IFZ-LINEA`, `IFZ-DRC`, `IFZ-GEOM` e `IFZ-BANCO` figuran en este catálogo.
+
 ## Normas candidatas y alcance de las fichas públicas
 
 Se consultaron las fichas del editor IEC el 5 de diciembre de 2026. En las cuatro, el resumen oficial es público y el texto íntegro es de pago. La siguiente síntesis identifica cuándo abrir cada norma. Antes de fijar un criterio de aceptación se necesita identificar producto, mercado, edición adoptada y apartado aplicable.

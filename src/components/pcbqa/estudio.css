@@ -442,6 +442,14 @@
 .dx-fichas__fuente { color: var(--t2); font-size: 0.7rem; }
 .dx-fichas__fuente a { text-decoration: underline; text-underline-offset: 2px; }
 
+.dx-escenario__modo { position: absolute; top: 0.85rem; left: 50%; z-index: 2; transform: translateX(-50%); background: var(--surface); }
+.dx .board-viewer--3d { min-height: 0; height: 100%; }
+.dx .board-3d { height: 100%; min-height: 0; }
+.dx .board-3d__ficha { border-color: var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.dx .board-3d__ficha strong { color: var(--t1); }
+.dx .board-controls button.is-active { background: var(--white); color: #000; }
+.dx-escenario .pq-empty { align-self: center; justify-self: center; color: var(--t2); }
+
 /* Selector de archivo propio (el nativo sale en el idioma del navegador) */
 .pq-archivo { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.3rem; border: 1px dashed var(--border-strong); border-radius: var(--r-sm); background: var(--surface-0); transition: border-color var(--d-2) var(--ease-out); }
 .pq-archivo:hover, .pq-archivo:focus-within { border-color: var(--t3); }

@@ -8,12 +8,16 @@ import { parseBoard } from '../../../../../prototipo-vite/src/lib/kicad';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/** Geometría 2D de la placa de una corrida real, leída de la copia que recibió el motor. */
+/** Geometría 2D (o el .kicad_pcb con `formato=kicad`) de la placa de una corrida real, leída de la copia que recibió el motor. */
 export async function GET(req: Request) {
   const runId = new URL(req.url).searchParams.get('runId') ?? '';
   if (!runIdValido(runId)) return error(400, 'runId inválido.');
   let texto: string;
   try { texto = await readFile(path.join(dirCorrida(runId), PCBQA_RUN_FILES.board), 'utf8'); } catch { return error(404, 'La corrida no tiene placa guardada.'); }
+  // `formato=kicad`: el archivo tal cual, para que el navegador lo convierta a 3D.
+  if (new URL(req.url).searchParams.get('formato') === 'kicad') {
+    return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
   try {
     return Response.json({ board: parseBoard(texto, `${runId}/${PCBQA_RUN_FILES.board}`) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
