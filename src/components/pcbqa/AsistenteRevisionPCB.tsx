@@ -7,7 +7,7 @@ import type { RespuestaAsistentePCB } from '@/huecos/agente/asistente-pcb';
 import { Etiqueta, EtiquetaEjemplo } from './etiquetas';
 import './asistente-revision.css';
 
-interface Props { run: PcbQaRun | null; modo: ModoAsistentePCB; onRunCreated?: (run: PcbQaRun) => void | Promise<void>; onBorrador?: (hayBorrador: boolean) => void }
+interface Props { run: PcbQaRun | null; modo: ModoAsistentePCB; intencion?: 'chat' | 'arreglar'; onRunCreated?: (run: PcbQaRun) => void | Promise<void>; onBorrador?: (hayBorrador: boolean) => void }
 interface Consulta { paquete: ContextoAsistentePCB; respuesta: RespuestaAsistentePCB }
 interface Preview { previewHash: string; propuestaHash: string; descripcion: string }
 interface Resultado { run: PcbQaRun; comparacion: PcbQaComparison; notChecked: string[] }
@@ -24,7 +24,7 @@ export function AsistenteRevisionPCB(props: Props) {
     : <section className="dx-card ar-pcb"><h2>Asistente para {props.modo}</h2><p>Selecciona una revisión de PCB para trabajar con sus medidas y evidencias.</p></section>;
 }
 
-function AsistenteActivo({ run, modo, onRunCreated, onBorrador }: Props & { run: PcbQaRun }) {
+function AsistenteActivo({ run, modo, intencion, onRunCreated, onBorrador }: Props & { run: PcbQaRun }) {
   const [objetivo, setObjetivo] = useState('');
   const [consulta, setConsulta] = useState<Consulta | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -48,28 +48,25 @@ function AsistenteActivo({ run, modo, onRunCreated, onBorrador }: Props & { run:
     finally { pendiente.current = false; if (!c.signal.aborted) setBusy(null); }
   }
 
-  return <section className="dx-card ar-pcb" aria-labelledby={`asistente-${modo}`} aria-busy={!!busy}>
-    <div className="ar-pcb__heading"><div><span className="ar-pcb__eyebrow">ASISTENTE DE REVISIÓN</span><h2 id={`asistente-${modo}`}>{modo === 'testear' ? 'Qué medir y qué falta' : 'Proponer un cambio concreto'}</h2></div>{run.isSampleData && <EtiquetaEjemplo />}</div>
-    <p>{modo === 'testear' ? 'Prioriza evidencia y repite el DRC en una copia. Este asistente no modifica la placa.' : 'Elige una operación disponible para tu objetivo. Revisa el cambio y apruébalo antes de crear una revisión hija.'}</p>
+  return <section className="dx-card ar-pcb" aria-labelledby={`asistente-${modo}-${intencion ?? 'modificar'}`} aria-busy={!!busy}>
+    <div className="ar-pcb__heading"><div><span className="ar-pcb__eyebrow">ASISTENTE DE REVISIÓN</span><h2 id={`asistente-${modo}-${intencion ?? 'modificar'}`}>{intencion === 'arreglar' ? 'Corregir un hallazgo medido' : modo === 'testear' ? 'Chat sobre esta revisión' : 'Modificar según tu objetivo'}</h2></div>{run.isSampleData && <EtiquetaEjemplo />}</div>
+    <p>{modo === 'testear' ? 'Consulta qué dicen las evidencias y qué falta comprobar. Para ejecutar motores usa Testear.' : intencion === 'arreglar' ? 'Pide una corrección de los hallazgos del motor. Cada operación se previsualiza y necesita aprobación antes de crear una copia.' : 'Describe el cambio que buscas. El agente comprueba si existe un operador compatible; una operación fuera del catálogo se informa como no disponible.'}</p>
     <p className="ar-pcb__source">Revisión <code>{run.revisionLabel}</code> · base <code>{run.boardHash.slice(0, 12)}</code></p>
     <form onSubmit={(e) => { e.preventDefault(); void ejecutar('Consultando el agente…', async (signal) => {
       setConsulta(null); setPreview(null); setAprobado(false); setResultado(null);
       setConsulta(await post<Consulta>('/api/agente/asistente-pcb', { ...base, accion: 'consultar', modo, objetivo }, signal));
     }); }}>
-      <label htmlFor={`objetivo-${modo}`}>{modo === 'testear' ? 'Qué necesitas comprobar' : 'Qué quieres modificar'}</label>
-      <textarea id={`objetivo-${modo}`} required minLength={3} maxLength={2000} value={objetivo} disabled={!!busy} onChange={(e) => { setObjetivo(e.target.value); setConsulta(null); setPreview(null); setAprobado(false); }} placeholder={modo === 'testear' ? 'Revisa las conexiones pendientes y dime qué ensayo puedo ejecutar.' : 'Corrige un hallazgo de separación sin cambiar las reglas.'} />
-      <div className="ar-pcb__actions"><button className="dx-btn dx-btn--primary" disabled={!!busy || objetivo.trim().length < 3} type="submit">Consultar agente de {modo === 'testear' ? 'testeo' : 'modificación'}</button>
-        {modo === 'testear' && <button type="button" className="dx-btn dx-btn--glass" disabled={!!busy || run.checkType !== 'pcb_drc'} onClick={() => void ejecutar('Ejecutando DRC real…', async (signal) => {
-          const r = await post<Resultado>('/api/agente/asistente-pcb', { ...base, accion: 'ensayar', modo: 'testear' }, signal); setResultado(r); await onRunCreated?.(r.run);
-        })}>Repetir DRC de esta revisión</button>}</div>
+      <label htmlFor={`objetivo-${modo}-${intencion ?? 'modificar'}`}>{modo === 'testear' ? 'Tu consulta' : intencion === 'arreglar' ? 'Qué hallazgo quieres corregir' : 'Qué quieres modificar'}</label>
+      <textarea id={`objetivo-${modo}-${intencion ?? 'modificar'}`} required minLength={3} maxLength={2000} value={objetivo} disabled={!!busy} onChange={(e) => { setObjetivo(e.target.value); setConsulta(null); setPreview(null); setAprobado(false); setResultado(null); }} placeholder={modo === 'testear' ? 'Explícame los resultados de esta revisión y sus pruebas pendientes.' : intencion === 'arreglar' ? 'Corrige un hallazgo de separación sin cambiar las reglas.' : 'Quiero cambiar la posición de un componente. ¿Hay una operación compatible?'} />
+      <div className="ar-pcb__actions"><button className="dx-btn dx-btn--primary" disabled={!!busy || objetivo.trim().length < 3} type="submit">{modo === 'testear' ? 'Enviar al agente' : intencion === 'arreglar' ? 'Consultar corrección' : 'Consultar modificación'}</button></div>
     </form>
     <p className="ar-pcb__note">La consulta llama al modelo real configurado en el servidor. Si no está disponible, muestra el error. Las operaciones del catálogo se calculan de forma determinista; el motor comprueba el resultado.</p>
-    {modo === 'testear' && <p className="ar-pcb__note">Repetir DRC conserva el proyecto completo cuando está vinculado a un producto generado. En corridas importadas transporta PCB, proyecto y reglas disponibles; esquema y bibliotecas locales siguen pendientes.</p>}
     {busy && <p role="status">{busy}</p>}
-    {error && <p role="alert" className="ar-pcb__error">{error}</p>}
+    {error && <p role="alert" className="ar-pcb__error">{error} Tu texto se conserva; puedes reintentar la consulta.</p>}
     {consulta && <div className="ar-pcb__answer" aria-live="polite">
       <Etiqueta tono="neutral" forma="hueco" texto="PROPUESTA DEL AGENTE" /><span className="ar-pcb__model">{consulta.respuesta.modelo}</span>
       <p>{consulta.respuesta.texto}</p>
+      {!propuesta && modo === 'modificar' && <div className="ar-pcb__pending"><b>No hay una operación aplicable para este objetivo</b><p>El modelo respondió. La disponibilidad de un operador y la conexión del agente son estados distintos.</p>{consulta.paquete.motivosSinOperacion?.map((m, i) => <p key={i}>{m.regla && <code>{m.regla} · </code>}{m.motivo}</p>)}</div>}
       {consulta.respuesta.citas.map((h) => <blockquote key={h.id}><code>{h.regla}</code>{h.excluido && <Etiqueta tono="neutral" forma="raya" texto="EXCLUIDO · NO CORREGIDO" />}<p>{h.mensaje}</p><cite><code>{h.reporte}{h.puntero}</code></cite></blockquote>)}
       {consulta.paquete.hallazgosOmitidos > 0 && <p>El paquete no contiene todos los hallazgos. Consulta la lista completa del motor.</p>}
       {propuesta && modo === 'modificar' && <article className="doc ar-pcb__proposal"><h3>{propuesta.titulo}</h3><p>{propuesta.detalle}</p><p>Riesgo: {propuesta.riesgo}</p><pre>{JSON.stringify(propuesta.cambio, null, 2)}</pre>

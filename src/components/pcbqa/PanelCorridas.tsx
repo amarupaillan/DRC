@@ -6,10 +6,8 @@ import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
 import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import type { GraficaProducto } from '@/huecos/contexto/inspeccion-producto';
-import { AccionesHallazgo, AgenteAutonomo, IconoAgente, ProblemasGenerales, usePlanes, type Pedido } from './AccionesRapidas';
+import { AccionesHallazgo, IconoAgente, ProblemasGenerales, usePlanes } from './AccionesRapidas';
 import type { Alcance } from '@/huecos/agente/acciones';
-import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
-import type { Cambio } from '@/huecos/edicion/cambios';
 import { Comparacion } from './Comparacion';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
@@ -19,11 +17,10 @@ import { EditorHuella } from './EditorHuella';
 import { Simplificar } from './Simplificar';
 import { Entrevista } from './Entrevista';
 import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
-import { FlujoAgente } from './FlujoAgente';
 import { mensajeDescartar } from './borradores';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
+import { IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
@@ -31,7 +28,7 @@ import { Visor3D } from './placa3d/Visor3D';
 import { Visor3DCorrida } from './Visor3DCorrida';
 import { PanelCapas } from './PanelCapas';
 import { GrafoInventario } from './GrafoInventario';
-import { AsistenteRevisionPCB } from './AsistenteRevisionPCB';
+import { ContenedorAgentesPCB, type PestanaAgentes } from './ContenedorAgentesPCB';
 import { NavegacionPCB } from './NavegacionPCB';
 import { fuenteCad } from './fuente-cad';
 import { useExploradorPlaca } from './useExploradorPlaca';
@@ -73,7 +70,7 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
     </svg>
   ) },
 };
-const DOCK: Hoja[] = ['subir', 'testear', 'modificar', 'contexto', 'agente', 'simplificar', 'propuesta', 'comparar', 'decisiones', 'detalles'];
+const DOCK: Hoja[] = ['subir', 'contexto', 'simplificar', 'comparar', 'decisiones', 'detalles'];
 const PANELES: Hoja[] = [...DOCK, 'editar', 'grafo'];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
@@ -122,14 +119,13 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const vistaRaspberry = vistaLibre !== null;
   const referenciaRaspberry = vistaLibre === 'pi4' ? 'pi4' : vistaLibre === 'raspberry' ? 'cm4io' : null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
-  const [versionDecisiones, setVersionDecisiones] = useState(0);
-  const [adjuntos, setAdjuntos] = useState<string[]>([]);
+  const [versionDecisiones] = useState(0);
+  const [pestanaAgentes, setPestanaAgentes] = useState<PestanaAgentes>('chat');
   const hojaRef = useRef<HTMLDivElement>(null);
   const [geometria, setGeometria] = useState<{ runId: string; board: Board | null; grafica?: GraficaProducto } | null>(null);
   const [comparacionesServidor, setComparacionesServidor] = useState<PcbQaComparison[]>([]);
   const [ficha, setFicha] = useState<FichaGuardada | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
-  const [pedidoAgente, setPedidoAgente] = useState<Pedido | null>(null);
   const [biblioteca, setBiblioteca] = useState<Array<{ projectId: string; archivado: boolean }> | null>(null);
 
   useEffect(() => {
@@ -189,6 +185,11 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const hojaAbierta = useRef<Hoja | null>(null);
   const disparador = useRef<HTMLElement | null>(null);
   const abrir = useCallback((h: Hoja | null) => {
+    if (h === 'chat' || h === 'testear' || h === 'modificar' || h === 'agente' || h === 'propuesta') {
+      setPestanaAgentes(h === 'agente' || h === 'propuesta' ? 'arreglar' : h); setHoja(null); hojaAbierta.current = null;
+      history.replaceState(history.state, '', location.pathname + location.search + HOJAS[h].hash);
+      document.getElementById('agentes-pcb')?.scrollIntoView({ block: 'start', behavior: 'auto' }); return;
+    }
     if (h && !hojaAbierta.current) disparador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!h && hojaAbierta.current) {
       const el = disparador.current;
@@ -203,7 +204,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
 
   // El panel abierto vive en el hash: un enlace a #comparacion lo abre.
   useEffect(() => {
-    const leerHash = () => { const h = hojaDeHash(location.hash); hojaAbierta.current = h; setHoja(h); };
+    const leerHash = () => { const h = hojaDeHash(location.hash); if (h === 'chat' || h === 'testear' || h === 'modificar' || h === 'agente' || h === 'propuesta') { setPestanaAgentes(h === 'agente' || h === 'propuesta' ? 'arreglar' : h); hojaAbierta.current = null; setHoja(null); } else { hojaAbierta.current = h; setHoja(h); } };
     const raf = requestAnimationFrame(leerHash);
     addEventListener('hashchange', leerHash);
     return () => { cancelAnimationFrame(raf); removeEventListener('hashchange', leerHash); };
@@ -234,11 +235,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const runActual = useRef<string | null>(null);
   // Borradores sin guardar (#31): antes de cambiar de revisión o de hallazgo, se pregunta.
   const borradores = useRef(new Map<string, string>());
-  const avisarPropuesta = useCallback((pendiente: string | null) => {
-    if (pendiente) borradores.current.set('propuesta', pendiente); else borradores.current.delete('propuesta');
-  }, []);
-  const avisarTest = useCallback((pendiente: boolean) => { if (pendiente) borradores.current.set('asistente-test', 'la consulta del asistente de pruebas'); else borradores.current.delete('asistente-test'); }, []);
-  const avisarModificacion = useCallback((pendiente: boolean) => { if (pendiente) borradores.current.set('asistente-modificar', 'el cambio del asistente de modificación'); else borradores.current.delete('asistente-modificar'); }, []);
+  const avisarAgentes = useCallback((clave: string, pendiente: boolean) => { if (pendiente) borradores.current.set(`agentes-${clave}`, `la tarea de ${clave}`); else borradores.current.delete(`agentes-${clave}`); }, []);
   const hayBorrador = () => borradores.current.size > 0;
   const puedeDescartar = useCallback(() => {
     const pregunta = mensajeDescartar(borradores.current.values());
@@ -252,7 +249,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   useEffect(() => { runActual.current = vistaRaspberry ? null : runId; }, [runId, vistaRaspberry]);
 
   const reintentar = () => { setEstado({ tipo: 'cargando' }); leer(); };
-  const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
+  const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); };
   const agregar = (run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
     if (!puedeDescartar()) return;
@@ -269,21 +266,6 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
     // Con un borrador abierto no se cambia de revisión sola: queda en la lista para abrirla después.
     if ((!baseRunId || runActual.current === baseRunId) && !hayBorrador()) { elegirCorrida(run.runId); pulsar(0.6, 0.5); }
   };
-  /** Aplica un cambio aprobado en el chat: copia, DRC y comparación con la revisión base. Elige la revisión nueva. */
-  const aplicarCambio = async (baseRunId: string, cambio: Cambio): Promise<ResultadoAplicar> => {
-    const res = await fetch('/api/pcbqa/edicion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ baseRunId, cambio }) });
-    const d = await res.json().catch(() => null);
-    if (!res.ok || !d?.run) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
-    const nuevo = PcbQaRun.parse(d.run);
-    agregarEditada(nuevo, baseRunId);
-    const items = (d.comparacion?.items ?? []) as { status: string }[];
-    return {
-      revision: `${nuevo.projectId}/${nuevo.revisionId}`, descripcion: String(d.descripcion ?? ''),
-      areaAntes: d.metricas?.antes?.areaMm2 ?? null, areaDespues: d.metricas?.despues?.areaMm2 ?? null,
-      nuevos: items.filter((i) => i.status === 'new').length, resueltos: items.filter((i) => i.status === 'resolved').length,
-      comparable: !!d.comparacion?.comparable,
-    };
-  };
   /** Una revisión creada por una acción rápida o el agente: entra a la lista sin cambiar la vista. */
   const agregarSinElegir = useCallback((run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
@@ -291,11 +273,9 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   }, []);
   const abrirRevision = useCallback((r: PcbQaRun) => {
     if (!puedeDescartar()) return;
-    setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null);
+    setVistaLibre(null); setRunId(r.runId); setFindingId(null); abrir(null);
   }, [abrir, puedeDescartar]);
-  const lanzarAgente = (alcance: Alcance) => { setPedidoAgente((p) => ({ alcance, n: (p?.n ?? 0) + 1 })); abrir('agente'); };
-  const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
-  const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
+  const lanzarAgente = (alcance: Alcance) => { void alcance; abrir('agente'); };
 
   const fuente = estado.tipo === 'listo' ? estado.fuente : null;
   const ultimasPorProyecto = [...new Map((fuente?.runs ?? []).filter(r => !biblioteca || biblioteca.some(p => p.projectId === r.projectId && !p.archivado)).slice().sort((a, b) => Number(a.checkType === 'pcb_drc') - Number(b.checkType === 'pcb_drc') || a.startedAt.localeCompare(b.startedAt)).map(r => [r.projectId, r])).values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
@@ -387,6 +367,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       {/* Pantalla principal: resumen y hallazgos a la izquierda, la placa ocupa el resto */}
       <main className="dx-main" id="contenido" tabIndex={-1}>
         <div className="dx-columna">
+          {run && <ContenedorAgentesPCB run={run} seleccion={real ? { runId: run.runId } : null} boardHash={run.boardHash} activa={pestanaAgentes} cambiar={v => { if (v === 'arreglar') abrir('agente'); else abrir(v); }} onRunCreated={agregarSinElegir} onBorrador={avisarAgentes} />}
           {estado.tipo === 'cargando' && <section className="dx-card dx-resumen" aria-busy="true"><span className="dx-carga" /><p className="dx-resumen__frase">Cargando revisiones…</p></section>}
           {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
 
@@ -438,15 +419,14 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
                 {run.findings.map((f, i) => {
                   const activo = findingId === f.findingId;
                   return <div key={f.findingId} className={`dx-hallazgo${activo ? ' is-selected' : ''}`} style={{ ['--i' as string]: i }}>
-                    <div role="option" aria-selected={activo} tabIndex={activo || (!selected && i === 0) ? 0 : -1} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
+                    <div role="option" aria-selected={activo} tabIndex={activo || (!selected && i === 0) ? 0 : -1} className="dx-hallazgo__fila"
                       onClick={() => seleccionar(f.findingId)} onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(f.findingId); return; }
                         const ops = [...(e.currentTarget.closest('[role="listbox"]')?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
                         const k = ops.indexOf(e.currentTarget);
                         const destino = e.key === 'ArrowDown' ? ops[k + 1] : e.key === 'ArrowUp' ? ops[k - 1] : e.key === 'Home' ? ops[0] : e.key === 'End' ? ops[ops.length - 1] : undefined;
                         if (destino) { e.preventDefault(); destino.focus(); }
-                      }}
-                      onDragStart={(e) => { e.dataTransfer.setData(MIME_HALLAZGO, f.findingId); e.dataTransfer.effectAllowed = 'copy'; abrir('chat'); }}>
+                      }}>
                       <span className="dx-hallazgo__top"><Severidad f={f} /><span className="mono dx-hallazgo__regla">{f.ruleCode}</span><span className="mono dx-hallazgo__pos">{f.location ? `${f.location.x.toFixed(1)}, ${f.location.y.toFixed(1)}` : 'sin posición'}</span></span>
                       <span className="dx-hallazgo__msg">{f.message}</span>
                     </div>
@@ -461,8 +441,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
                       <details className="dx-detalle__fichas"><summary>Fichas que aplican</summary><FichasHallazgo ruleCode={f.ruleCode} message={f.message} /></details>
                       <details><summary>Evidencia original</summary><pre>{JSON.stringify(f.evidence.raw, null, 2)}</pre></details>
                       <div className="dx-detalle__acciones">
-                        <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" onClick={() => abrir('propuesta')}><span className="dx-btn__label">Preparar propuesta</span><span className="dx-btn__icon"><IconoFlecha /></span></button>
-                        <button type="button" className="dx-icon-btn dx-icon-btn--sm" onClick={() => { adjuntar(f.findingId); abrir('chat'); }} aria-label={`Adjuntar ${f.ruleCode} al chat`} title="Adjuntar al chat"><IconoAdjuntar /></button>
+                        <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" onClick={() => abrir('agente')}><span className="dx-btn__label">Arreglar con el agente</span><span className="dx-btn__icon"><IconoFlecha /></span></button>
+                        <button type="button" className="dx-icon-btn dx-icon-btn--sm" onClick={() => abrir('chat')} aria-label={`Consultar ${f.ruleCode} en el chat`} title="Consultar con el agente"><IconoChat /></button>
                       </div>
                     </div>}
                   </div>;
@@ -515,35 +495,22 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
           </button>;
         })}
         <span className="dx-dock__sep" aria-hidden="true" />
-        <button type="button" className={`dx-dock__item${hoja === 'chat' ? ' is-on' : ''}`} onClick={() => abrir(hoja === 'chat' ? null : 'chat')} aria-pressed={hoja === 'chat'} title={HOJAS.chat.ayuda}>
-          <IconoChat /><span>Chat</span>{adjuntos.length > 0 && <b className="dx-badge mono">{adjuntos.length}</b>}
-        </button>
+        <button type="button" className="dx-dock__item" onClick={() => abrir('chat')} title="Chat, Testear, Modificar y Arreglar en la columna izquierda"><IconoAgente /><span>Chat y agentes</span></button>
       </nav>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
       <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
-        <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
-          <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
-            onVerEnPlaca={(id) => { seleccionarHallazgo(id); abrir(null); }} onIrPropuesta={(id) => { seleccionarHallazgo(id); abrir('propuesta'); }}
-            ficha={ficha} onIrContexto={() => abrir('contexto')} onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
-        </div>
         {PANELES.map((h) => <div key={h} className={`dx-hoja__panel${hoja === h ? ' is-on' : ''}`}>
           <header className="dx-hoja__head">
             <div><h2>{HOJAS[h].nombre}</h2><p>{HOJAS[h].ayuda}</p></div>
             <button type="button" className="dx-icon-btn" onClick={() => abrir(null)} aria-label={`Cerrar ${HOJAS[h].nombre}`}><IconoCerrar /></button>
           </header>
           <div className="dx-hoja__cuerpo">
-            {h === 'testear' && <AsistenteRevisionPCB run={run} modo="testear" onRunCreated={agregarSinElegir} onBorrador={avisarTest} />}
-            {h === 'modificar' && <AsistenteRevisionPCB run={run} modo="modificar" onRunCreated={agregarSinElegir} onBorrador={avisarModificacion} />}
             {h === 'grafo' && (placa
               ? <GrafoInventario key={explorador.clave} inventario={placa} seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
               : <p className="dx-hoja__vacio">Elige una revisión o una placa de referencia con inventario.</p>)}
             {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
             {h === 'simplificar' && <Simplificar activo={hoja === 'simplificar'} run={run} onCreada={agregarSinElegir} onAbrir={abrirRevision} onSeleccionar={placa ? (id) => { seleccionarComponente(id); abrir(null); } : undefined} />}
-            {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
-            {h === 'propuesta' && (run && selected
-              ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} onBorrador={avisarPropuesta} />
-              : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
             {h === 'editar' && <>{run && real && pieza && hoja === 'editar' &&
               <EditorHuella key={`${run.runId}/${pieza.id}`} run={run} componente={pieza}
                 onCreada={(nueva, comparacion) => {

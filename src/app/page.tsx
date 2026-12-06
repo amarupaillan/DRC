@@ -38,8 +38,7 @@ export default async function Marco() {
           <nav className="workspace-actions" aria-label="Trabajo con placas">
             <Link href="/pcbqa/biblioteca"><strong>Mis diseños</strong><span>Proyectos, revisiones y archivo recuperable.</span></Link>
             <Link href="/pcbqa/crear?nueva=1"><strong>Crear PCB</strong><span>Describe el producto y revisa un plan antes de generar.</span></Link>
-            <Link href="/pcbqa#testear"><strong>Testear PCB</strong><span>Comprueba una revisión y consulta su evidencia.</span></Link>
-            <Link href="/pcbqa#modificar"><strong>Modificar PCB</strong><span>Propón cambios y compruébalos en una copia.</span></Link>
+            <Link href="/pcbqa/agentes"><strong>Chat y agentes</strong><span>Testear, modificar y arreglar una revisión desde el mismo espacio.</span></Link>
           </nav>
         </section>
         <section className="area" aria-labelledby="t-huecos">
