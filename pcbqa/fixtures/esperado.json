@@ -1,0 +1,23 @@
+{
+  "descripcion": "Placas con infracciones conocidas para el hueco 8. Cada caso dice qué debe reportar kicad-cli con el vector del contrato y las reglas por defecto. Rutas relativas a la raíz del repo.",
+  "casos": [
+    {
+      "id": "sonda-A",
+      "board": "pcbqa/examples/kicad-10.0.8-sonda/A/placa.kicad_pcb",
+      "esperado": { "result": "findings", "ruleCodes": ["clearance", "track_dangling", "track_dangling"] },
+      "fuente": "pcbqa/examples/kicad-10.0.8-sonda/README.md (macOS) y corrida en Windows 2026-12-05, kicad-cli 10.0.8"
+    },
+    {
+      "id": "sonda-B",
+      "board": "pcbqa/examples/kicad-10.0.8-sonda/B/placa.kicad_pcb",
+      "esperado": { "result": "findings", "ruleCodes": ["track_dangling", "track_dangling"] },
+      "fuente": "pcbqa/examples/kicad-10.0.8-sonda/README.md"
+    },
+    {
+      "id": "sonda-invalido",
+      "board": "pcbqa/examples/kicad-10.0.8-sonda/invalido/placa.kicad_pcb",
+      "esperado": { "result": "tool_error", "toolError": "input_invalid", "ruleCodes": [] },
+      "fuente": "pcbqa/examples/kicad-10.0.8-sonda/README.md"
+    }
+  ]
+}
