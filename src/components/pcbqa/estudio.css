@@ -180,7 +180,8 @@
 .dx-hallazgo { border-radius: 12px; transition: background var(--d-2) var(--ease-out); animation: dx-entra var(--d-3) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms + 160ms); }
 .dx-hallazgo + .dx-hallazgo { margin-top: 2px; }
 .dx-hallazgo:hover { background: var(--surface-2); }
-.dx-hallazgo.is-selected { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* 1.4.11: el elegido se distingue por una barra en --t1 (más de 3:1), no solo por el fondo. */
+.dx-hallazgo.is-selected { background: var(--surface-3); box-shadow: inset 3px 0 0 var(--t1), inset 0 0 0 1px var(--border-strong); }
 .dx-hallazgo__fila { display: grid; gap: 0.4rem; padding: 0.75rem 0.8rem; border-radius: 12px; cursor: pointer; outline-offset: -2px; }
 .dx-hallazgo__fila:active { cursor: grabbing; }
 .dx-hallazgo__top { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
@@ -531,4 +532,34 @@
 @media (prefers-reduced-motion: reduce) {
   .dx { --d-1: 0ms; --d-2: 0ms; --d-3: 0ms; --d-4: 0ms; }
   .dx *, .dx *::before, .dx *::after { animation-duration: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
+}
+
+/* ---- Accesibilidad del dock y las hojas ----------------------------------- */
+/* 2.2.2: nada se anima sin fin. La marca de Ejemplo queda quieta (el texto ya informa) y el paso
+   actual y el marcador elegido laten pocas veces. */
+.dx-muestra i { animation: none; }
+.dx-progreso__barra i.is-ahora { animation-iteration-count: 2; }
+.dx .board-marker.is-selected circle:first-child { animation-iteration-count: 2; }
+/* «Proponer» sin hallazgo sigue enfocable (aria-disabled) para que se lea su motivo. */
+.dx-dock__item[aria-disabled='true'] { opacity: 0.35; cursor: not-allowed; }
+.dx-dock__item[aria-disabled='true']:hover { background: none; color: var(--t2); }
+.dx-dock__item[aria-disabled='true']:hover svg { transform: none; }
+/* 1.4.10: el dock nunca se sale de la pantalla; si no cabe, se desplaza en horizontal y la barra
+   delgada avisa que hay más herramientas. */
+.dx-dock { max-width: calc(100vw - 2 * var(--gap)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--t3) transparent; }
+/* Estado de una herramienta larga (Crear PCB) con texto, visible con la hoja cerrada. */
+.dx-dock__estado { color: var(--t1); font-size: 0.55rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.dx-dock__item.is-on .dx-dock__estado { color: #000; }
+/* 2.4.11: entre 900 y 1100 px la hoja tampoco tapa la pantalla principal. Ahí no caben la columna y
+   la placa al lado de la hoja: pasan a una columna que se desplaza, con la placa arriba. */
+@media (min-width: 901px) { .dx--hoja .dx-main { padding-right: calc(var(--hoja-w) + var(--gap) * 2); } }
+@media (min-width: 901px) and (max-width: 1099px) {
+  .dx--hoja .dx-main { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; }
+  .dx--hoja .dx-escenario { order: -1; height: 56vh; min-height: 20rem; }
+  .dx--hoja .dx-hallazgos { flex: none; }
+}
+@media (max-width: 640px) {
+  .dx-dock { justify-content: flex-start; }
+  .dx-dock__item { flex: none; min-width: 3.75rem; padding-inline: 0.35rem; }
+  .dx-dock__item span { white-space: nowrap; }
 }

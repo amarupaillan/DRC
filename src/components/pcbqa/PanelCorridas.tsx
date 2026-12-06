@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
 import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
@@ -34,6 +34,7 @@ import { GrafoInventario } from './GrafoInventario';
 import { useExploradorPlaca } from './useExploradorPlaca';
 import './panel.css';
 import './estudio.css';
+import { CrearPcb, HOJA_CREAR, type AvisoCrear } from './CrearPcb';
 
 /**
  * Una pantalla principal mínima (placa, resumen y hallazgos) y paneles que se abren a pedido.
@@ -41,7 +42,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'simplificar' | 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo';
+type Hoja = 'simplificar' | 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo' | 'crear';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -66,6 +67,7 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
       <path d="M5.5 14 9 6m2 0 3.5 8M7 15h6" /><circle cx="10" cy="4" r="2" /><circle cx="5" cy="15" r="2" /><circle cx="15" cy="15" r="2" />
     </svg>
   ) },
+  crear: HOJA_CREAR,
 };
 const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'simplificar', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
 const PANELES: Hoja[] = [...DOCK, 'grafo'];
@@ -75,6 +77,9 @@ const PI4 = '__raspberry_pi4__';
 const ARCHIVO = '__archivo__';
 const PASOS = ['Subir la placa', 'Revisar con KiCad', 'Elegir un hallazgo', 'Proponer y decidir'];
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+/** Con 900 px o menos la hoja tapa toda la pantalla: se comporta como modal (WCAG 2.4.11). */
+const ANGOSTO = '(max-width: 900px)';
+const suscribirAngosto = (aviso: () => void) => { const mq = matchMedia(ANGOSTO); mq.addEventListener('change', aviso); return () => mq.removeEventListener('change', aviso); };
 
 /** Cifra que cuenta hasta su valor al cambiar. Con reduced-motion aparece directa. */
 function Cifra({ valor }: { valor: number }) {
@@ -136,6 +141,10 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [pedidoAgente, setPedidoAgente] = useState<Pedido | null>(null);
   /** Copia editable de la CM4 IO: estado del POST a /api/pcbqa/referencias. */
   const [copiaCm4, setCopiaCm4] = useState<{ ocupado: boolean; error: string | null }>({ ocupado: false, error: null });
+  // Crear PCB puede tardar minutos: su aviso hablado y su marca en el dock viven aquí, fuera de la hoja,
+  // para que se oigan y se vean aunque la hoja esté cerrada. «Terminó» queda hasta que se abre la hoja.
+  const [avisoCrear, setAvisoCrear] = useState<AvisoCrear>({ anuncio: '', enCurso: false });
+  const [crearSinVer, setCrearSinVer] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -191,13 +200,15 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const hojaAbierta = useRef<Hoja | null>(null);
   const disparador = useRef<HTMLElement | null>(null);
   const abrir = useCallback((h: Hoja | null) => {
-    if (h && !hojaAbierta.current) disparador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Safari no enfoca un botón al hacer clic: sin un control enfocado, el foco vuelve a su botón del dock.
+    if (h && !hojaAbierta.current) disparador.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : document.querySelector<HTMLElement>(`.dx-dock [data-hoja="${h}"]`);
     if (!h && hojaAbierta.current) {
       const el = disparador.current;
       requestAnimationFrame(() => { if (el?.isConnected) el.focus({ preventScroll: true }); });
     }
     hojaAbierta.current = h;
     setHoja(h);
+    if (h === 'crear') setCrearSinVer(false);
     const hash = h ? HOJAS[h].hash : '';
     if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
     if (h) pulsar(0.9, 0.5);
@@ -205,7 +216,14 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
 
   // El panel abierto vive en el hash: un enlace a #comparacion lo abre.
   useEffect(() => {
-    const leerHash = () => { const h = hojaDeHash(location.hash); hojaAbierta.current = h; setHoja(h); };
+    const leerHash = () => {
+      const h = hojaDeHash(location.hash);
+      // Abierta por enlace: sin control que la abriera, el foco vuelve a su botón del dock o al contenido.
+      if (h && !hojaAbierta.current) disparador.current = document.querySelector<HTMLElement>(`.dx-dock [data-hoja="${h}"]`) ?? document.getElementById('contenido');
+      if (!h && hojaAbierta.current) { const el = disparador.current; requestAnimationFrame(() => { if (el?.isConnected) el.focus({ preventScroll: true }); }); }
+      hojaAbierta.current = h; setHoja(h);
+      if (h === 'crear') setCrearSinVer(false);
+    };
     const raf = requestAnimationFrame(leerHash);
     addEventListener('hashchange', leerHash);
     return () => { cancelAnimationFrame(raf); removeEventListener('hashchange', leerHash); };
@@ -217,6 +235,16 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, [hoja, abrir]);
+  const angosto = useSyncExternalStore(suscribirAngosto, () => matchMedia(ANGOSTO).matches, () => false);
+  const modal = !!hoja && angosto;
+  // Hoja modal: lo que queda debajo no recibe foco ni clics. Se quita antes de que el foco vuelva al dock.
+  useLayoutEffect(() => {
+    const fondo = modal ? [...(hojaRef.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > .dx-skip, :scope > .dx-top, :scope > .dx-main, :scope > .dx-dock') ?? [])] : [];
+    fondo.forEach((el) => { el.inert = true; });
+    // Si la ventana se angosta con el foco fuera de la hoja, ese foco quedaría en algo inerte.
+    if (modal && !hojaRef.current?.contains(document.activeElement)) hojaRef.current?.focus({ preventScroll: true });
+    return () => fondo.forEach((el) => { el.inert = false; });
+  }, [modal]);
 
   // Geometría de la placa real que recibió el motor, para dibujarla.
   const runReal = estado.tipo === 'listo' && !vistaRaspberry ? estado.fuente.runs.find((r) => r.runId === runId && !r.isSampleData)?.runId ?? null : null;
@@ -310,6 +338,13 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       setCopiaCm4({ ocupado: false, error: `No se pudo crear la copia editable. ${e instanceof Error ? e.message : String(e)}` });
     }
   };
+  const enCursoCrear = useRef(false);
+  const avisarCrear = useCallback((a: AvisoCrear) => {
+    if (enCursoCrear.current && !a.enCurso && hojaAbierta.current !== 'crear') setCrearSinVer(true);
+    enCursoCrear.current = a.enCurso;
+    setAvisoCrear(a);
+  }, []);
+  const marcaCrear = avisoCrear.enCurso ? 'en curso' : crearSinVer ? 'terminó' : null;
   const lanzarAgente = (alcance: Alcance) => { setPedidoAgente((p) => ({ alcance, n: (p?.n ?? 0) + 1 })); abrir('agente'); };
   const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
   const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
@@ -450,14 +485,14 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
               <div className="dx-card__head"><h2 id="hallazgos-titulo">Hallazgos</h2><span className="dx-contador mono">{run.findings.length}</span></div>
               <ProblemasGenerales planes={planes} run={run} onAgente={lanzarAgente} compacto={!!selected} />
               {run.findings.length === 0 ? <p className="dx-hallazgos__vacio">El reporte no trae entradas. No confirma el comportamiento funcional de la placa.</p>
-              : <div className="dx-lista" role="listbox" aria-label="Hallazgos del DRC">
+              : <div className="dx-lista" role="list" aria-label="Hallazgos del DRC">
                 {run.findings.map((f, i) => {
                   const activo = findingId === f.findingId;
-                  return <div key={f.findingId} className={`dx-hallazgo${activo ? ' is-selected' : ''}`} style={{ ['--i' as string]: i }}>
-                    <div role="option" aria-selected={activo} tabIndex={activo || (!selected && i === 0) ? 0 : -1} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
+                  return <div key={f.findingId} role="listitem" className={`dx-hallazgo${activo ? ' is-selected' : ''}`} style={{ ['--i' as string]: i }}>
+                    <div role="button" aria-expanded={activo} aria-controls={activo ? `dx-detalle-${i}` : undefined} tabIndex={0} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
                       onClick={() => seleccionar(f.findingId)} onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(f.findingId); return; }
-                        const ops = [...(e.currentTarget.closest('[role="listbox"]')?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
+                        const ops = [...(e.currentTarget.closest('[role="list"]')?.querySelectorAll<HTMLElement>('.dx-hallazgo__fila') ?? [])];
                         const k = ops.indexOf(e.currentTarget);
                         const destino = e.key === 'ArrowDown' ? ops[k + 1] : e.key === 'ArrowUp' ? ops[k - 1] : e.key === 'Home' ? ops[0] : e.key === 'End' ? ops[ops.length - 1] : undefined;
                         if (destino) { e.preventDefault(); destino.focus(); }
@@ -466,7 +501,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
                       <span className="dx-hallazgo__top"><Severidad f={f} /><span className="mono dx-hallazgo__regla">{f.ruleCode}</span><span className="mono dx-hallazgo__pos">{f.location ? `${f.location.x.toFixed(1)}, ${f.location.y.toFixed(1)}` : 'sin posición'}</span></span>
                       <span className="dx-hallazgo__msg">{f.message}</span>
                     </div>
-                    {activo && <div className="dx-detalle">
+                    {activo && <div className="dx-detalle" id={`dx-detalle-${i}`}>
                       <AccionesHallazgo run={run} plan={planes?.porHallazgo.get(f.findingId)} onCreada={agregarSinElegir} onAbrir={abrirRevision} onAgente={lanzarAgente} />
                       <dl>
                         <div><dt>Regla</dt><dd className="mono">{f.ruleCode}</dd></div>
@@ -525,19 +560,27 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       <nav className="dx-dock" aria-label="Más herramientas">
         {DOCK.map((h) => {
           const bloqueado = h === 'propuesta' && !selected;
-          return <button key={h} type="button" className={`dx-dock__item${hoja === h ? ' is-on' : ''}`} onClick={() => abrir(hoja === h ? null : h)} disabled={bloqueado} aria-pressed={hoja === h}
+          return <button key={h} type="button" data-hoja={h} className={`dx-dock__item${hoja === h ? ' is-on' : ''}`} onClick={() => { if (!bloqueado || hoja === h) abrir(hoja === h ? null : h); }}
+            aria-disabled={bloqueado && hoja !== h ? true : undefined} aria-describedby={bloqueado ? 'dx-dock-propuesta' : undefined} aria-expanded={hoja === h} aria-controls="dx-hoja"
             title={bloqueado ? 'Elige un hallazgo primero' : HOJAS[h].ayuda}>
             {HOJAS[h].icono}<span>{HOJAS[h].nombre}</span>
           </button>;
         })}
-        <span className="dx-dock__sep" aria-hidden="true" />
-        <button type="button" className={`dx-dock__item${hoja === 'chat' ? ' is-on' : ''}`} onClick={() => abrir(hoja === 'chat' ? null : 'chat')} aria-pressed={hoja === 'chat'} title={HOJAS.chat.ayuda}>
-          <IconoChat /><span>Chat</span>{adjuntos.length > 0 && <b className="dx-badge mono">{adjuntos.length}</b>}
+        <button type="button" data-hoja="crear" className={`dx-dock__item${hoja === 'crear' ? ' is-on' : ''}`} onClick={() => abrir(hoja === 'crear' ? null : 'crear')} aria-expanded={hoja === 'crear'} aria-controls="dx-hoja" title={HOJAS.crear.ayuda}>
+          {HOJAS.crear.icono}<span>{HOJAS.crear.nombre}</span>
+          {marcaCrear && <small className="dx-dock__estado mono">{marcaCrear}</small>}
         </button>
+        <span className="dx-dock__sep" aria-hidden="true" />
+        <button type="button" data-hoja="chat" className={`dx-dock__item${hoja === 'chat' ? ' is-on' : ''}`} onClick={() => abrir(hoja === 'chat' ? null : 'chat')} aria-expanded={hoja === 'chat'} aria-controls="dx-hoja" title={HOJAS.chat.ayuda}>
+          <IconoChat /><span>Chat</span>{adjuntos.length > 0 && <b className="dx-badge mono">{adjuntos.length}<span className="sr-only"> adjuntos</span></b>}
+        </button>
+        <span id="dx-dock-propuesta" className="sr-only">Elige un hallazgo primero.</span>
       </nav>
+      {/* Fuera del dock y de la hoja: con la hoja modal ambos pueden quedar inertes y no se anunciarían. */}
+      <p className="sr-only" role="status" aria-live="polite">{avisoCrear.anuncio}</p>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
-      <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
+      <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} id="dx-hoja" tabIndex={-1} role="dialog" aria-modal={modal} aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
           <ChatContexto key={run?.projectId ?? (vistaLibre === 'pi4' ? 'raspberry-pi4' : 'sin-proyecto')} run={run}
             pi4={vistaLibre === 'pi4' ? { revision: pi4Rev ?? null, onRevision: verRevisionPi4 } : null}
@@ -596,6 +639,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
             </div> : <p className="dx-hoja__vacio">Sin revisión activa. Contrato <span className="mono">{contrato}</span>.</p>)}
           </div>
         </div>)}
+        <CrearPcb activo={hoja === 'crear'} onCreada={agregarSinElegir} onAbrir={abrirRevision} onCerrar={() => abrir(null)} onAviso={avisarCrear} />
       </div>
     </div>
   );

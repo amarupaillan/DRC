@@ -50,3 +50,21 @@
 .product-activity{list-style:none;margin:0;padding:0;font-size:.75rem;}.product-activity li{display:grid;grid-template-columns:5rem 9rem 1fr;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line);}
 @media(max-width:950px){.product-grid{grid-template-columns:minmax(0,1fr);}.product-board{height:25rem;}.product-activity li{grid-template-columns:5rem 1fr;}.product-activity li span{grid-column:1/-1;}}
 @media(max-width:800px){ .design-workspace{grid-template-columns:minmax(0,1fr);} .design-history{width:100%;} .design-history label{flex:1;min-width:0;} .design-history select{max-width:100%;} .design-mode{padding-inline:1rem;} }
+
+/* Accesibilidad de /pcbqa/crear: contraste de controles (≥ 3:1) y de estado inactivo (≥ 4,5:1), foco y movimiento. */
+.design-page .pq-input { border-color: var(--t3); }
+.design-page .pq-input:hover { border-color: var(--t2); }
+.design-page .status-mark--idle { color: var(--t2); }
+.design-page .pq-btn[aria-disabled='true'] { background: transparent; border-color: var(--line); color: var(--t3); cursor: wait; }
+.design-operation__estado { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.design-th { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; white-space: normal; vertical-align: top; padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--line); }
+.design-th.mono { font-family: var(--f-mono); }
+tbody tr:last-child .design-th { border-bottom: 0; }
+.design-context .design-th { font-size:.8rem; padding:.55rem; }
+.product-context .design-th { font-size:.75rem; padding:.45rem; }
+.product-inspection .design-th { padding:.7rem; min-width:11rem; }
+.product-repair .design-th { padding:.6rem; }
+.product-review:focus { outline:2px solid var(--accent); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) {
+  .design-page, .design-page *, .design-mode * { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}

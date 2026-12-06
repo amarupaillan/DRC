@@ -1,0 +1,95 @@
+/* ==========================================================================
+   DRC · Estudio · Crear PCB
+   Hoja del dock: prompt, pasos de la corrida y resultado medido por los motores.
+   Usa las superficies de estudio.css; no agrega vidrio ni backdrop-filter.
+   El color solo marca estado. Todo movimiento usa --d-* y --ease-*.
+   ========================================================================== */
+
+/* Con pantalla ancha la hoja crece para que el 2D se lea; --hoja-w también mueve el padding de .dx-main. */
+@media (min-width: 1400px) {
+  .dx:has(.dx-crear.is-on) { --hoja-w: min(44rem, calc(100vw - 2 * var(--gap))); }
+}
+
+.dx-crear__cuerpo { display: grid; gap: 1.25rem; padding: 0.5rem 0.75rem 1rem; }
+.dx-crear__h { margin: 0; font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+.dx-crear__texto { margin: 0; color: var(--t2); font-size: 0.84rem; line-height: 1.5; }
+.dx-crear__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.dx-crear__error { margin: 0; padding: 0.6rem 0.75rem; border-left: 2px solid var(--bad); background: var(--surface-2); color: var(--t1); font-size: 0.82rem; line-height: 1.45; }
+.dx-crear .dx-nota { margin: 0; color: var(--t2); }
+
+/* Conexión */
+.dx-crear__conexion { display: grid; gap: 0.6rem; justify-items: start; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.dx-crear__conexion .dx-hoja__vacio { padding: 0; }
+.dx-crear__aviso { display: grid; gap: 0.4rem; justify-items: start; }
+
+/* Formulario */
+.dx-crear__form { display: grid; gap: 0.6rem; }
+.dx-crear__campo { color: var(--t2); font-size: 0.8rem; }
+.dx-crear__textarea {
+  width: 100%; min-height: 6.5rem; max-height: 16rem; padding: 0.8rem 1rem; resize: vertical; field-sizing: content;
+  /* Borde de al menos 3:1 contra el fondo (WCAG 1.4.11). */
+  border: 1px solid var(--t3); border-radius: var(--r-sm); background: var(--surface-0); color: var(--t1);
+  font: 0.9rem/1.45 var(--f-text); transition: border-color var(--d-2) var(--ease-out);
+}
+.dx-crear__textarea:hover, .dx-crear__textarea:focus { border-color: var(--t1); }
+.dx-crear__textarea::placeholder { color: var(--t3); }
+.dx-crear__textarea[readonly] { color: var(--t2); }
+.dx-crear__ejemplos { display: grid; gap: 0.35rem; }
+.dx .dx-crear__ejemplo { justify-content: flex-start; height: auto; min-height: 2rem; padding: 0.5rem 0.85rem; border-radius: var(--r-sm); line-height: 1.4; text-align: left; white-space: normal; }
+.dx .dx-crear__ejemplo:disabled { opacity: 0.5; cursor: not-allowed; }
+.dx-crear__aprobacion { margin: 0.25rem 0 0; padding: 0.6rem 0.75rem; border-left: 2px solid var(--t1); background: var(--surface-2); color: var(--t1); font-size: 0.8rem; line-height: 1.45; }
+.dx-crear__form .dx-btn { justify-self: start; }
+.dx-crear__form .dx-btn:disabled { background: var(--surface-3); color: var(--t2); cursor: not-allowed; box-shadow: none; }
+.dx-crear__form .dx-btn:disabled::before { content: none; }
+
+/* Progreso */
+.dx-crear__progreso { display: grid; gap: 0.5rem; scroll-margin-top: 0.5rem; }
+.dx-crear__progreso:focus { outline: none; }
+.dx-crear__progreso:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.dx-crear__reloj { margin-left: auto; color: var(--t2); font-size: 0.78rem; }
+.dx-crear .dx-timeline b { margin-right: 0.35rem; }
+.dx-crear .dx-timeline .tag { vertical-align: 1px; }
+.dx-crear .dx-timeline li[aria-current='step'] b { color: var(--t1); }
+/* Error del motor y «sin agente» son avisos: el mismo ámbar que su etiqueta, no rojo. */
+.dx-crear .dx-timeline li.is-aviso .dx-timeline__n, .dx-crear .dx-timeline li.is-aviso b { color: var(--warn); }
+
+/* Resultado */
+.dx-crear__resultado { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border); animation: dx-entra var(--d-3) var(--ease-out) both; }
+.dx-crear__resultado h4 { margin: 0 0 0.45rem; font-size: 0.9rem; font-weight: 600; }
+.dx-crear__titulo { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; scroll-margin-top: 0.5rem; }
+.dx-crear__titulo:focus { outline: none; }
+.dx-crear__titulo:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.dx-crear__marcas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.dx-crear__cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--border); }
+.dx-crear__cifras > div { padding: 0.7rem 0.75rem 0.7rem 0; border-bottom: 1px solid var(--border); }
+.dx-crear__cifras dt { color: var(--t2); font-size: 0.7rem; }
+.dx-crear__cifras dd { margin: 0.2rem 0 0; font-size: 1.45rem; font-weight: 300; line-height: 1; letter-spacing: -0.02em; }
+.dx-crear__cifras dd.is-texto { padding-top: 0.35rem; font-size: 0.78rem; font-weight: 400; letter-spacing: 0; color: var(--t2); }
+.dx-crear__cifras .is-bad dd { color: var(--bad); }
+.dx-crear__cifras .is-warn dd { color: var(--warn); }
+.dx-crear__placa { position: relative; display: grid; height: 22rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-0); }
+.dx-crear__placa > * { min-height: 0; }
+.dx-crear__hallazgos { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dx-crear__hallazgos button { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; width: 100%; padding: 0.55rem 0.65rem; border: 0; border-radius: var(--r-sm); background: none; color: var(--t1); font: 0.8rem/1.4 var(--f-text); text-align: left; cursor: pointer; transition: background var(--d-2) var(--ease-out); }
+.dx-crear__hallazgos button:hover { background: var(--surface-2); }
+.dx-crear__hallazgos button[aria-pressed='true'] { background: var(--surface-3); box-shadow: inset 3px 0 0 var(--t1), inset 0 0 0 1px var(--border-strong); }
+.dx-crear__hallazgos .mono { color: var(--t2); font-size: 0.72rem; }
+.dx-crear__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.dx-crear__descargas { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+/* `.dx a { color: inherit }` le gana a los botones: los enlaces con forma de botón recuperan su color. */
+.dx-crear a.dx-chip-btn { text-decoration: none; }
+.dx-crear a.dx-chip-btn--fuerte { color: #000; }
+.dx-crear a.dx-btn--ghost { text-decoration: none; }
+.dx-crear__panel { display: grid; gap: 0.55rem; justify-items: start; padding: 0.9rem 1rem; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-2); }
+.dx-crear__panel h4 { margin: 0; }
+
+/* Conversación */
+.dx-crear__conversacion { color: var(--t2); font-size: 0.8rem; }
+.dx-crear__conversacion summary { color: var(--t1); cursor: pointer; }
+.dx-crear__hilo { display: grid; gap: 0.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.dx-crear__hilo .msg__autor { overflow-wrap: anywhere; color: var(--t2); }
+
+@media (max-width: 640px) {
+  .dx-crear__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dx-crear__placa { height: 18rem; }
+}
