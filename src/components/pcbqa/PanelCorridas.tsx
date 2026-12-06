@@ -410,7 +410,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
               <h1 id="resumen-titulo">{run.revisionLabel || run.projectId}</h1>
               <span className={`status-mark status-mark--${drc.clase} dx-resumen__estado`}><i />{drc.estado}</span>
               <p className="dx-resumen__frase">{frase}</p>
-              <div className="library-task-links"><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('testear')}><span className="dx-btn__label">Testear esta PCB</span></button><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('modificar')}><span className="dx-btn__label">Pedir un cambio</span></button></div>
+              <div className="library-task-links"><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('testear')}><span className="dx-btn__label">Testear esta PCB</span></button><button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('modificar')}><span className="dx-btn__label">Pedir un cambio</span></button>{real&&<Link className="dx-btn dx-btn--glass dx-btn--sm" href={`/pcbqa/encaje?runId=${encodeURIComponent(run.runId)}`} onClick={e=>{if(!puedeDescartar())e.preventDefault();}}><span className="dx-btn__label">Medir encaje</span></Link>}</div>
               {info?.origen && <p className="dx-resumen__origen">Creada en una copia: {info.origen.descripcion}</p>}
               <dl className="dx-cifras">
                 <div className={errors.length ? 'is-bad' : ''}><dt>Errores</dt><dd className="mono"><Cifra valor={errors.length} /></dd></div>

@@ -52,3 +52,5 @@
 @media(max-width:950px){.product-grid{grid-template-columns:minmax(0,1fr);}.product-board{height:25rem;}.product-activity li{grid-template-columns:5rem 1fr;}.product-activity li span{grid-column:1/-1;}}
 @media(max-width:800px){ .design-workspace{grid-template-columns:minmax(0,1fr);} .design-history{width:100%;} .design-history label{flex:1;min-width:0;} .design-history select{max-width:100%;} .design-mode{padding-inline:1rem;} }
 @media(max-width:650px){.design-onboarding ol{grid-template-columns:1fr;gap:1rem}.lab-bar>.pcb-navigation{width:100%;margin:0}.lab-bar{flex-wrap:wrap}}
+
+.camera-request{border-block:1px solid var(--line);padding:1rem 0}.camera-request>summary{cursor:pointer;font-weight:500}.camera-request__body{display:grid;gap:.75rem;padding-top:1rem}.camera-request__body>p{margin:0;line-height:1.6}.camera-request__body>.pq-btn{justify-self:start}
