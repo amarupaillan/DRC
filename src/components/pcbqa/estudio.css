@@ -205,6 +205,7 @@
 .dx-escenario__vacio { display: grid; place-items: center; align-content: center; gap: 1rem; color: var(--t3); }
 .dx-escenario__raspberry { min-height: 0; overflow: auto; padding: 0.5rem; }
 .dx-escenario__raspberry .raspberry-preview { border: 0; background: none; }
+.dx-escenario--pi4 .board-stage { height: auto; min-height: 0; }
 .dx .board-controls, .dx .board-layers label, .dx .board-legend {
   border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); box-shadow: none;
 }

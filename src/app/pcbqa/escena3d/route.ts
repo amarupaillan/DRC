@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { construirEscena, type Escena3D } from '../../../../plataforma/src/kicad/escena3d';
-import { referenciaKiCad, referenciasKiCad } from '@/server/kicad/referencias';
+import { vistaReferencia, referenciaKiCad, referenciasKiCad } from '@/server/kicad/referencias';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,7 +17,8 @@ export async function GET(request: Request) {
     const mtime = statSync(file).mtimeMs;
     let hit = cache.get(ref);
     if (hit?.mtime !== mtime) {
-      hit = { mtime, escena: construirEscena(readFileSync(file, 'utf8'), entrada.nombre, entrada.contornoVisual) };
+      const escena = construirEscena(readFileSync(file, 'utf8'), entrada.nombre, entrada.contornoVisual);
+      hit = { mtime, escena: vistaReferencia(ref, escena) };
       cache.set(ref, hit);
     }
     return Response.json({ escena: hit.escena }, { headers: { 'Cache-Control': 'no-store' } });

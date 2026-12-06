@@ -82,7 +82,7 @@ function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: {
       setElegidoLocal(componente);
       if (!componente) setAislar(false);
       emitir.current?.(componente?.id ?? null);
-    }, !pi4);
+    }, pi4);
     const solicitud = new AbortController();
     if (pi4) {
       fetch('/pcbqa-modelos/pi4-rev-1.4.glb', { signal: solicitud.signal })
@@ -196,7 +196,8 @@ function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: {
           <span className="mono">{elegido.huella.split(':').pop()}</span>
           <span>Cara {elegido.lado === 'F' ? 'superior' : 'inferior'}</span>
           {pi4 && elegidaFuera && <span>Huella fuera del contorno de referencia.</span>}
-          {tieneModelo ? <span>Modelo GLB · {biblioteca?.fuente}</span>
+          {biblioteca?.estimados.has(elegido.id) ? <span>Modelo de referencia · Innerscene</span>
+            : tieneModelo ? <span>Modelo GLB · {biblioteca?.fuente}</span>
             : <span>Geometría estimada · {elegido.w.toFixed(1)} × {elegido.h.toFixed(1)} × {elegido.alto} mm</span>}
           {elegido.modelo && <span>Modelo declarado <span className="mono">{elegido.modelo}</span></span>}
         </div>
