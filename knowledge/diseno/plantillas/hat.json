@@ -1,0 +1,39 @@
+{
+  "id": "hat",
+  "creado": "2026-12-06",
+  "fuentes": {
+    "plantilla_kicad": "https://gitlab.com/kicad/libraries/kicad-templates/-/tree/master/Projects/RaspberryPi-HAT (KiCad 9, versión 20241229)",
+    "guia_hat": "https://github.com/raspberrypi/hats/blob/master/designguide.md",
+    "especificacion_hat_plus": "Raspberry Pi HAT+ Specification (2024)",
+    "plano_rpi5": "Raspberry Pi 5 mechanical drawing"
+  },
+  "contorno_para_ficha": {
+    "ancho": 65,
+    "alto": 56.5,
+    "radio": 3,
+    "agujeros": [{ "x": 3.5, "y": 3.5 }, { "x": 61.5, "y": 3.5 }, { "x": 3.5, "y": 52.5 }, { "x": 61.5, "y": 52.5 }],
+    "nota": "La plantilla de KiCad dibuja 65 × 56 mm; la guía HAT dice 65 × 56,5 mm. Se usa la guía."
+  },
+  "agujeros": { "diametro_mm": 2.7, "tornillo": "M2.5", "separacion_mm": [58, 49], "distancia_al_borde_mm": 3.5, "huella": "MountingHole:MountingHole_2.7mm_M2.5" },
+  "cabezal": {
+    "huella": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+    "pin1_relativo_mm": { "x": 8.37, "y": 4.77 },
+    "giro": -90,
+    "nota": "Hembra en la cara inferior de la HAT. Con cabezal SMD, extender el borde 0,5 mm (texto de la plantilla)."
+  },
+  "ranuras_opcionales": {
+    "pantalla": { "x": [0, 5], "y": [19.5, 36.5], "radio": 0.5 },
+    "camara": { "x": [44, 46], "y": [37, 53], "radio": 1 }
+  },
+  "zonas_de_conectores_de_la_pi": ["USB y RJ45 en el borde derecho (x > 65 mm desde el origen de la HAT)", "PoE en la esquina superior derecha"],
+  "reglas": [
+    { "regla": "Pines 27 y 28 (ID_SD, ID_SC) solo para la EEPROM de identificación, con pull-up de 3,9 kΩ a 3V3", "fuente": "guia_hat", "marca": "V" },
+    { "regla": "EEPROM 24Cxx de 3,3 V, direccionamiento de 16 bits, sin clock stretching, dirección 0x50; recomendada CAT24C32. WP a un punto de prueba con pull-up de 1 kΩ", "fuente": "guia_hat", "marca": "V" },
+    { "regla": "Alimentación inversa por los pines 2 y 4: 5 V ±5 %, 2,5 A, con diodo ideal de protección", "fuente": "guia_hat", "marca": "V" },
+    { "regla": "Separadores de 8 mm o más (HAT); 15 mm o más, ideal 16 mm, para dejar espacio al Active Cooler (HAT+)", "fuente": "especificacion_hat_plus", "marca": "V" },
+    { "regla": "Clase en la dirección de la EEPROM 101_00XY: 00 estándar, 01 apilable, 10 potencia MODE0 (~3 A), 11 MODE1 (~5 A)", "fuente": "especificacion_hat_plus", "marca": "V" },
+    { "regla": "Compatible con STANDBY: con la Pi en reposo hay 5 V y no hay 3,3 V", "fuente": "especificacion_hat_plus", "marca": "V" },
+    { "regla": "Una Power HAT+ entrega 3 A o más a 5,1 V (se recomiendan 5 A)", "fuente": "especificacion_hat_plus", "marca": "V" },
+    { "regla": "Al menos un agujero alineado con la Pi; no tapar los cabezales PoE ni los cables planos de cámara, pantalla y PCIe", "fuente": "especificacion_hat_plus", "marca": "V" }
+  ]
+}

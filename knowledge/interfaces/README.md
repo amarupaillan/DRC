@@ -9,10 +9,10 @@ Creado el 2026-12-06. Cubre USB 2.0, USB 3, USB-C, HDMI, Ethernet, PCIe, MIPI CS
 | # | Pieza | Archivo | Estado |
 | - | ----- | ------- | ------ |
 | 1 | **Ficha de interfaz:** impedancia, desfase, vías, componentes obligatorios, reglas de ruteo, prueba en hardware | [`interfaces.json`](interfaces.json) | Valores con fuente para 9 interfaces; los que no tienen fuente están marcados `Supuesta` |
-| 2 | **Bloque de referencia** con ruteo validado, extraído de diseños probados | [`bloques.md`](bloques.md) | Fuente elegida (CM4 IO de Raspberry Pi, en KiCad); falta extraer |
-| 3 | **Apilado del fabricante** con anchos y separaciones por impedancia | [`apilado.md`](apilado.md) | Procedimiento; valores por llenar |
+| 2 | **Bloque de referencia** con ruteo validado, extraído de diseños probados | [`bloques.md`](bloques.md) | Extraídos de la CM4 IO y la CM5 IO con `pcb extraer-referencia`; falta el DRC de KiCad 10 de las placas compuestas |
+| 3 | **Apilado del fabricante** con anchos y separaciones por impedancia | [`apilado.md`](apilado.md) | Medidas de la CM4 IO y apilados de JLCPCB; anchos de JLCPCB por calcular |
 | 4 | **Reglas de DRC por interfaz** | [`plantillas/interfaces.kicad_dru`](plantillas/interfaces.kicad_dru) | Borrador sin probar en KiCad 10 |
-| 5 | **Verificadores propios** para lo que el DRC no revisa | [`verificadores.md`](verificadores.md) | Especificados; sin implementar |
+| 5 | **Verificadores propios** para lo que el DRC no revisa | [`verificadores.md`](verificadores.md) | Implementados en `pcb verificar-diseno` y calibrados: 0 hallazgos en la CM4 IO y la CM5 IO ([casos](../diseno/casos.md)) |
 | 6 | **Prueba en hardware** por interfaz | Campo `prueba_hardware` de cada ficha | Definida; sin ejecutar |
 
 Pruebas del catálogo: `IFZ-LINEA`, `IFZ-DRC`, `IFZ-GEOM` e `IFZ-BANCO` en [`../integridad/catalog.json`](../integridad/catalog.json).

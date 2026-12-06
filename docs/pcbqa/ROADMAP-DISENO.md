@@ -14,7 +14,7 @@ Sin esto, el equipo construye sobre supuestos.
 | Primer producto | Sensor con batería y Wi-Fi | Equipo |
 | Cómo edita el agente la placa | API de Python de KiCad para editar; circuito como código para diseñar desde cero | Caldera y Hitschfeld |
 | Lenguaje de circuito como código | SKiDL o atopile | Caldera y Hitschfeld |
-| Autorruteador | Freerouting, tras revisar licencia y calidad | Hitschfeld |
+| Autorruteador | Freerouting 2.6.0, ya integrado por script; falta revisar licencia y calidad | Hitschfeld |
 | Distribuidor de componentes | LCSC o DigiKey | Fiora |
 | Versión fija de KiCad en el PC de ejecución | 10.0.x | Hitschfeld |
 | Quién es quién en los carriles | Confirmar nombres de [`OWNERSHIP.md`](OWNERSHIP.md) | Equipo |
@@ -96,9 +96,9 @@ Arranca apenas haya fallas registradas.
 
 ## Paso 8 · Forma y dimensiones (fase 3)
 
-- Generar el contorno desde medidas y formas: rectangular, redonda, esquinas redondeadas (Hitschfeld).
-- Restricciones de ubicación: conectores en el borde, posiciones fijas, agujeros, zona libre bajo la antena.
-- Autorruteador integrado como proceso aparte.
+- Generar el contorno desde medidas y formas (Hitschfeld). **Rectangular con esquinas redondeadas y agujeros: hecho** en `pcb disenar` ([OBJETIVO-DISENO §5](OBJETIVO-DISENO.md#5-piezas-y-su-estado)). Faltan la forma redonda y las ranuras de la HAT.
+- Restricciones de ubicación: conectores en el borde, posiciones fijas, agujeros, zona libre bajo la antena. **Hecho para bloques probados:** conector a su borde, posición fija y ancla a mano. Falta la zona libre bajo la antena.
+- Autorruteador integrado como proceso aparte. **Escrito** (`plataforma/scripts/rutear_freerouting.py`), sin correr todavía: va en el PC de ejecución con el DRC de KiCad 10.
 - Tareas T3-1 a T3-4 con sus trampas.
 - Aprendizaje nivel 3: las lecciones repetidas pasan a ser reglas, con aprobación humana.
 
@@ -140,4 +140,4 @@ Este paso demuestra que el sistema diseña placas que funcionan, no solo placas 
 
 **0 → 1 → 2 → 5 → 7 → 8 → 10 → 11.** Los pasos 3, 4, 6 y 9 corren en paralelo y no deben frenarlo.
 
-**Mayor riesgo: el paso 8.** La ubicación y el ruteo automáticos son donde los agentes fallan hoy. Hay que probar el autorruteador sobre `base-sensor` temprano, en paralelo con el paso 5, para no descubrir el problema tarde.
+**Mayor riesgo: el paso 8.** La ubicación y el ruteo automáticos son donde los agentes fallan hoy. Componer bloques probados reduce el ruteo a las uniones entre bloques (en la placa chica del [caso 2](../../knowledge/diseno/casos.md), 14 redes), pero Freerouting todavía no se ha corrido. Hay que correrlo sobre esa placa y sobre `base-sensor` temprano, en paralelo con el paso 5, para no descubrir el problema tarde.

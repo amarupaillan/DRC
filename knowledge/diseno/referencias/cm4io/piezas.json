@@ -1,0 +1,1530 @@
+[
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|100n|RM EMK105 B7104KV-F",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "100n",
+    "mpn": "RM EMK105 B7104KV-F",
+    "fabricante": "TAIYO YUDEN EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2611911",
+    "descripcion": "\t0.1uF 10% 16V Ceramic Capacitor X7R 0402 (1005 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C1",
+      "C12",
+      "C13",
+      "C23",
+      "C7",
+      "C11",
+      "C14",
+      "C24",
+      "C22",
+      "C15",
+      "C57",
+      "C58",
+      "C40",
+      "C3",
+      "C4",
+      "C29",
+      "C62",
+      "C46"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0805_2012Metric|10u|GRM21BR71A106KA73L",
+    "huella": "Capacitor_SMD:C_0805_2012Metric",
+    "valor": "10u",
+    "mpn": "GRM21BR71A106KA73L",
+    "fabricante": "Murata",
+    "proveedor": "Digikey",
+    "codigoProveedor": "490-14381-1-ND",
+    "descripcion": "\t10uF 10% 10V Ceramic Capacitor X7R 0805 (2012 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0805_2012Metric.wrl"
+    ],
+    "refs": [
+      "C5",
+      "C47",
+      "C49",
+      "C51",
+      "C52",
+      "C10",
+      "C6",
+      "C20",
+      "C21",
+      "C19",
+      "C17",
+      "C33",
+      "C30",
+      "C32",
+      "C31",
+      "C2"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      3.36,
+      1.9
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0805_2012Metric|10u 35v|GRM21BC8YA106KE11L ",
+    "huella": "Capacitor_SMD:C_0805_2012Metric",
+    "valor": "10u 35v",
+    "mpn": "GRM21BC8YA106KE11L ",
+    "fabricante": "Murata",
+    "proveedor": "Digikey",
+    "codigoProveedor": "490-10505-1-ND",
+    "descripcion": "\t10uF 10% or 20% 35V Ceramic Capacitor X6S 0805 (2012 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0805_2012Metric.wrl"
+    ],
+    "refs": [
+      "C34",
+      "C35",
+      "C37",
+      "C38",
+      "C39",
+      "C41",
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C43",
+      "C44",
+      "C42"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      3.36,
+      1.9
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "TestPoint:TestPoint_Pad_2.0x2.0mm|TestPoint|nf",
+    "huella": "TestPoint:TestPoint_Pad_2.0x2.0mm",
+    "valor": "TestPoint",
+    "mpn": "nf",
+    "fabricante": "nf",
+    "proveedor": "nf",
+    "codigoProveedor": "nf",
+    "descripcion": "",
+    "datasheet": "",
+    "modelos3d": [],
+    "refs": [
+      "TP1",
+      "TP2",
+      "TP6",
+      "TP4",
+      "TP3",
+      "TP5"
+    ],
+    "pads": 1,
+    "cuerpo_mm": [
+      3,
+      3
+    ],
+    "categoria": "otro",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|2.2K 1%|RK73G1ETQTP2201D         ",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "2.2K 1%",
+    "mpn": "RK73G1ETQTP2201D         ",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239278",
+    "descripcion": "Resistor 2.2K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R11",
+      "R28",
+      "R6",
+      "R7",
+      "R8"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|36K 1%|MCR01MZPF3602",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "36K 1%",
+    "mpn": "MCR01MZPF3602",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "1458788",
+    "descripcion": "Resistor 36K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R21",
+      "R16",
+      "R14",
+      "R13",
+      "R12"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|12K 1%|MCR01MZPF1202",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "12K 1%",
+    "mpn": "MCR01MZPF1202",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239367",
+    "descripcion": "Resistor 12K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R15",
+      "R26",
+      "R27",
+      "R23",
+      "R29"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal|Conn_01x22_Female|FH12-22S-0.5SH55",
+    "huella": "CM4IO:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal",
+    "valor": "Conn_01x22_Female",
+    "mpn": "FH12-22S-0.5SH55",
+    "fabricante": "Hirose",
+    "proveedor": "Mouser",
+    "codigoProveedor": "798-FH12-22S-0.5SH55",
+    "descripcion": "22 Position FFC, FPC Connector Contacts, Bottom 0.020\" (0.50mm) Surface Mount, Right Angle",
+    "datasheet": "",
+    "modelos3d": [
+      "FH12-22S-0.5SH.stp"
+    ],
+    "refs": [
+      "J5",
+      "J16",
+      "J15",
+      "J4"
+    ],
+    "pads": 24,
+    "cuerpo_mm": [
+      17.1,
+      7.9
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SON:USON-10_2.5x1.0mm_P0.5mm|TPD4EUSB30|CDDFN10-3324P-13",
+    "huella": "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
+    "valor": "TPD4EUSB30",
+    "mpn": "CDDFN10-3324P-13",
+    "fabricante": "Bourns",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2335455",
+    "descripcion": "Quad TVS diode for high speed signals (USB3, GigE etc.)",
+    "datasheet": "",
+    "modelos3d": [
+      "USON-10_2.5x1.0mm_P0.5mm.wrl"
+    ],
+    "refs": [
+      "U1",
+      "U2",
+      "U4"
+    ],
+    "pads": 10,
+    "cuerpo_mm": [
+      1.82,
+      3
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_TO_SOT_SMD:SOT-353_SC-70-5|74LVC1G07SE-7|74LVC1G07SE-7",
+    "huella": "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+    "valor": "74LVC1G07SE-7",
+    "mpn": "74LVC1G07SE-7",
+    "fabricante": "Diodes",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2425492",
+    "descripcion": "Buffer, Non-Inverting 1 Element 1 Bit per Element Open Drain Output SOT-353",
+    "datasheet": "",
+    "modelos3d": [
+      "SOT-353_SC-70-5.wrl"
+    ],
+    "refs": [
+      "U14",
+      "U5",
+      "U9"
+    ],
+    "pads": 5,
+    "cuerpo_mm": [
+      3.2,
+      2.8
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D|100uF|",
+    "huella": "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D",
+    "valor": "100uF",
+    "mpn": "",
+    "fabricante": "",
+    "proveedor": "Mouser",
+    "codigoProveedor": "667-EEF-CX0J101R",
+    "descripcion": "Capacitor, SP-Cap, 100u, 6.3V, 15mR ESR",
+    "datasheet": "",
+    "modelos3d": [
+      "CP_EIA-7343-31_Kemet-D.wrl"
+    ],
+    "refs": [
+      "C16",
+      "C18",
+      "C45"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      8.8,
+      4.8
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical|Conn_01x03|nf",
+    "huella": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+    "valor": "Conn_01x03",
+    "mpn": "nf",
+    "fabricante": "nf",
+    "proveedor": "nf",
+    "codigoProveedor": "nf",
+    "descripcion": "3pin 0.1\" connector",
+    "datasheet": "",
+    "modelos3d": [
+      "PinHeader_1x03_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J1",
+      "J3"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      3.6,
+      8.65
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|1k|RK73H1ETTP1001F",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "1k",
+    "mpn": "RK73H1ETTP1001F",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239235",
+    "descripcion": "Resistor 1K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R10",
+      "R1"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|27pF|GJM1555C1H270JB01D",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "27pF",
+    "mpn": "GJM1555C1H270JB01D",
+    "fabricante": "Murata",
+    "proveedor": "Digikey",
+    "codigoProveedor": "490-17672-1-ND",
+    "descripcion": "\t27pF 5% 50V Ceramic Capacitor C0G, NP0 0402 (1005 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C9",
+      "C8"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|510K 1%|MCR01MZPF5103",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "510K 1%",
+    "mpn": "MCR01MZPF5103",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "1458807",
+    "descripcion": "Resistor 510K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R20",
+      "R19"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|470R|RK73G1ETQTP4700D         ",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "470R",
+    "mpn": "RK73G1ETQTP4700D         ",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239197",
+    "descripcion": "Resistor 470R M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R3",
+      "R2"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical|THD-02-R|151-604-425-761",
+    "huella": "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical",
+    "valor": "THD-02-R",
+    "mpn": "151-604-425-761",
+    "fabricante": "EDAC",
+    "proveedor": "Toby",
+    "codigoProveedor": "THD-02-R",
+    "descripcion": "PinHeader_2x02_P2.54mm_Vertical",
+    "datasheet": "",
+    "modelos3d": [
+      "PinHeader_2x02_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J9",
+      "J6"
+    ],
+    "pads": 4,
+    "cuerpo_mm": [
+      6.15,
+      6.15
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:EDAC 690-019-298-412|690-019-298-412|690-019-298-412",
+    "huella": "CM4IO:EDAC 690-019-298-412",
+    "valor": "690-019-298-412",
+    "mpn": "690-019-298-412",
+    "fabricante": "EDAC",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2614936",
+    "descripcion": "HDMI Connector, Right Angle, 19 Contacts, Receptacle, Surface Mount, Surface Mount Right Angle",
+    "datasheet": "",
+    "modelos3d": [
+      "JTHDA-19F08.STEP"
+    ],
+    "refs": [
+      "J10",
+      "J22"
+    ],
+    "pads": 23,
+    "cuerpo_mm": [
+      17.8,
+      13.05
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|15K 1%|MCR01MZPF1502",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "15K 1%",
+    "mpn": "MCR01MZPF1502",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239375",
+    "descripcion": "Resistor 15K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R36",
+      "R30"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|nf|",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "nf",
+    "mpn": "",
+    "fabricante": "",
+    "proveedor": "",
+    "codigoProveedor": "",
+    "descripcion": "",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C59",
+      "C63"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|1.2nF|GCM155R71H122KA37D",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "1.2nF",
+    "mpn": "GCM155R71H122KA37D",
+    "fabricante": "Murata",
+    "proveedor": "Digikey",
+    "codigoProveedor": "490-16429-1-ND",
+    "descripcion": "1200pF 10% 10V Ceramic Capacitor X5R 0402 (1005 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C60",
+      "C64"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Inductor_SMD:L_Bourns_SRN6045TA|SRN6045TA-3R3Y|SRN6045TA-3R3Y",
+    "huella": "Inductor_SMD:L_Bourns_SRN6045TA",
+    "valor": "SRN6045TA-3R3Y",
+    "mpn": "SRN6045TA-3R3Y",
+    "fabricante": "Bourns",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2616889",
+    "descripcion": "3.3µH Semi-Shielded Wirewound Inductor 7.8A 21mOhm Nonstandard",
+    "datasheet": "",
+    "modelos3d": [
+      "L_Bourns_SRN6045TA.wrl"
+    ],
+    "refs": [
+      "L5",
+      "L3"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      7,
+      6.5
+    ],
+    "categoria": "bobina",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|10R|RC0402FR-0710RL",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "10R",
+    "mpn": "RC0402FR-0710RL",
+    "fabricante": "Yageo",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9238999",
+    "descripcion": "Resistor 10R M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R9",
+      "R22"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|nf|RK73H1ETTP1001F",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "nf",
+    "mpn": "RK73H1ETTP1001F",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239235",
+    "descripcion": "Resistor 1K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R17",
+      "R18"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Battery:BatteryHolder_Keystone_3034_1x20mm|Battery_Cell|3034",
+    "huella": "Battery:BatteryHolder_Keystone_3034_1x20mm",
+    "valor": "Battery_Cell",
+    "mpn": "3034",
+    "fabricante": "Keystone",
+    "proveedor": "Digikey",
+    "codigoProveedor": "36-3034-ND",
+    "descripcion": "\tBattery Retainer Coin, 20.0mm 1 Cell SMD (SMT) Tab",
+    "datasheet": "",
+    "modelos3d": [
+      "BatteryHolder_Keystone_3034_1x20mm.wrl"
+    ],
+    "refs": [
+      "BT1"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      23.74,
+      20.994
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|100n 100v|GRM155R62A104KE14D",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "100n 100v",
+    "mpn": "GRM155R62A104KE14D",
+    "fabricante": "Murata",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2611907",
+    "descripcion": "\t0.1uF 10% 100V Ceramic Capacitor X5R 0402 (1005 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C36"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_TO_SOT_SMD:SOT-23|RT9742SNGV|RT9742SNGV",
+    "huella": "Package_TO_SOT_SMD:SOT-23",
+    "valor": "RT9742SNGV",
+    "mpn": "RT9742SNGV",
+    "fabricante": "RichTek",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2575555",
+    "descripcion": "Power Switch/Driver 1:1 N-Channel 500mA SOT-23-3",
+    "datasheet": "",
+    "modelos3d": [
+      "SOT-23.wrl"
+    ],
+    "refs": [
+      "U12"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      3.4,
+      3.5
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical|THD-20-R|THD-20-R",
+    "huella": "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical",
+    "valor": "THD-20-R",
+    "mpn": "THD-20-R",
+    "fabricante": "Toby",
+    "proveedor": "Toby",
+    "codigoProveedor": "THD-20-R",
+    "descripcion": "PinHeader_2x20_P2.54mm_Vertical",
+    "datasheet": "",
+    "modelos3d": [
+      "PinHeader_2x20_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J8"
+    ],
+    "pads": 40,
+    "cuerpo_mm": [
+      6.15,
+      51.85
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical|Conn_02x05_Odd_Even|THD-05-R",
+    "huella": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
+    "valor": "Conn_02x05_Odd_Even",
+    "mpn": "THD-05-R",
+    "fabricante": "Toby",
+    "proveedor": "Toby",
+    "codigoProveedor": "THD-05-R",
+    "descripcion": "PinHeader_2x05_P2.54mm_Vertical",
+    "datasheet": "",
+    "modelos3d": [
+      "PinHeader_2x05_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J14"
+    ],
+    "pads": 10,
+    "cuerpo_mm": [
+      6.15,
+      13.75
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "LED_SMD:LED_0603_1608Metric|LED Green|SML-A12M8TT86N",
+    "huella": "LED_SMD:LED_0603_1608Metric",
+    "valor": "LED Green",
+    "mpn": "SML-A12M8TT86N",
+    "fabricante": "Rohm",
+    "proveedor": "Digikey ",
+    "codigoProveedor": "LTST-S270KGKT",
+    "descripcion": "\tGreen 572nm LED Indication - Discrete 2.2V 2-SMD, No Lead",
+    "datasheet": "",
+    "modelos3d": [
+      "LED_0603_1608Metric.wrl"
+    ],
+    "refs": [
+      "D2"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      2.96,
+      1.46
+    ],
+    "categoria": "diodo",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SO:MSOP-8_3x3mm_P0.65mm|EMC2301-1-ACZL-TR|EMC2301-1-ACZL-TR",
+    "huella": "Package_SO:MSOP-8_3x3mm_P0.65mm",
+    "valor": "EMC2301-1-ACZL-TR",
+    "mpn": "EMC2301-1-ACZL-TR",
+    "fabricante": "Microchip",
+    "proveedor": "Digikey",
+    "codigoProveedor": "EMC2301-1-ACZL-CT-ND",
+    "descripcion": "Motor Driver PWM 8-MSOP",
+    "datasheet": "",
+    "modelos3d": [
+      "SOIC-8_5.23x5.23mm_P1.27mm.wrl",
+      "MSOP-8_3x3mm_P0.65mm.step"
+    ],
+    "refs": [
+      "U11"
+    ],
+    "pads": 8,
+    "cuerpo_mm": [
+      6.36,
+      3.5
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Crystal:Crystal_SMD_HC49-SD|24MHz|X24M000000S128",
+    "huella": "Crystal:Crystal_SMD_HC49-SD",
+    "valor": "24MHz",
+    "mpn": "X24M000000S128",
+    "fabricante": "AEL",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2508493",
+    "descripcion": "24MHz Crystal 18pf 30ppm 30ppm",
+    "datasheet": "",
+    "modelos3d": [
+      "Crystal_SMD_HC49-SD.wrl"
+    ],
+    "refs": [
+      "Y1"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      13.6,
+      5.2
+    ],
+    "categoria": "cristal",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm|USB2514B-I/M2|USB2514B-I/M2",
+    "huella": "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm",
+    "valor": "USB2514B-I/M2",
+    "mpn": "USB2514B-I/M2",
+    "fabricante": "Microchip",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2775060",
+    "descripcion": "\tUSB Hub Controller USB Interface 36-SQFN (6x6)",
+    "datasheet": "",
+    "modelos3d": [
+      "QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm.wrl"
+    ],
+    "refs": [
+      "U6"
+    ],
+    "pads": 46,
+    "cuerpo_mm": [
+      7.2,
+      7.2
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:USB_Micro-B_EDAC_UCON00686|USB_OTG|690-005-298-486",
+    "huella": "CM4IO:USB_Micro-B_EDAC_UCON00686",
+    "valor": "USB_OTG",
+    "mpn": "690-005-298-486",
+    "fabricante": "EDAC",
+    "proveedor": "Digikey",
+    "codigoProveedor": "609-4050-2-ND",
+    "descripcion": "USB - micro B USB 2.0 Receptacle Connector 5 Position Surface Mount, Right Angle; Through Hole",
+    "datasheet": "",
+    "modelos3d": [
+      "UBAF-0110.STEP"
+    ],
+    "refs": [
+      "J11"
+    ],
+    "pads": 17,
+    "cuerpo_mm": [
+      8.27,
+      6.46
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "LED_SMD:LED_0603_1608Metric|LED Red|SML-A12U8TT86Q",
+    "huella": "LED_SMD:LED_0603_1608Metric",
+    "valor": "LED Red",
+    "mpn": "SML-A12U8TT86Q",
+    "fabricante": "Rohm",
+    "proveedor": "Digikey ",
+    "codigoProveedor": "\tLTST-S270KRKT",
+    "descripcion": "\tRed 620nm LED Indication - Discrete 2.2V 2-SMD, No Lead",
+    "datasheet": "",
+    "modelos3d": [
+      "LED_0603_1608Metric.wrl"
+    ],
+    "refs": [
+      "D1"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      2.96,
+      1.46
+    ],
+    "categoria": "diodo",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_TO_SOT_SMD:SOT-23-5|RT9742GGJ5|RT9742GGJ5",
+    "huella": "Package_TO_SOT_SMD:SOT-23-5",
+    "valor": "RT9742GGJ5",
+    "mpn": "RT9742GGJ5",
+    "fabricante": "RichTek",
+    "proveedor": "Farnell",
+    "codigoProveedor": "\t2545875",
+    "descripcion": "\tPower Switch/Driver 1:1 N-Channel 1A TSOT-23-5",
+    "datasheet": "",
+    "modelos3d": [
+      "SOT-23-5.wrl"
+    ],
+    "refs": [
+      "U18"
+    ],
+    "pads": 5,
+    "cuerpo_mm": [
+      3.8,
+      3.6
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:BarrelJack_Horizontal|Barrel_Jack|DC-001-A-2.1mm-R",
+    "huella": "CM4IO:BarrelJack_Horizontal",
+    "valor": "Barrel_Jack",
+    "mpn": "DC-001-A-2.1mm-R",
+    "fabricante": "Valcon",
+    "proveedor": "Toby",
+    "codigoProveedor": "DC-001-A-2.1mm-R",
+    "descripcion": "DC Power Connectors PCB 2.1MM",
+    "datasheet": "",
+    "modelos3d": [
+      "DC-001-A-2.1mm-R.STEP"
+    ],
+    "refs": [
+      "J19"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      16,
+      11.5
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:TRJG0926HENL|MagJack-A70-112-331N126|TRJG0926HENL",
+    "huella": "CM4IO:TRJG0926HENL",
+    "valor": "MagJack-A70-112-331N126",
+    "mpn": "TRJG0926HENL",
+    "fabricante": "Trxcon",
+    "proveedor": "",
+    "codigoProveedor": "",
+    "descripcion": "Gigabit Ethernet Magjack",
+    "datasheet": "",
+    "modelos3d": [
+      "TRJG0926HENL .stp"
+    ],
+    "refs": [
+      "U3"
+    ],
+    "pads": 22,
+    "cuerpo_mm": [
+      18.5,
+      21.91
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_TO_SOT_SMD:SOT-23-6|AP22653W6|AP22653W6",
+    "huella": "Package_TO_SOT_SMD:SOT-23-6",
+    "valor": "AP22653W6",
+    "mpn": "AP22653W6",
+    "fabricante": "Diodes",
+    "proveedor": "Digikey",
+    "codigoProveedor": "\t31-AP22653W6-7CT-ND",
+    "descripcion": "\tPower Switch/Driver 1:1 P-Channel 2.1A SOT-23-6",
+    "datasheet": "",
+    "modelos3d": [
+      "SOT-23-6.wrl"
+    ],
+    "refs": [
+      "U7"
+    ],
+    "pads": 6,
+    "cuerpo_mm": [
+      3.8,
+      3.6
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SO:MSOP-10_3x3mm_P0.5mm|FSUSB42MUX|FSUSB42MUX",
+    "huella": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+    "valor": "FSUSB42MUX",
+    "mpn": "FSUSB42MUX",
+    "fabricante": "Onsemi",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2564479",
+    "descripcion": "USB Switch IC 1 Channel 10-MSOP",
+    "datasheet": "",
+    "modelos3d": [
+      "MSOP-10_3x3mm_P0.5mm.wrl"
+    ],
+    "refs": [
+      "U13"
+    ],
+    "pads": 10,
+    "cuerpo_mm": [
+      6.3,
+      3.7
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:MOLEX_USB_67298-4090|690-008-221-904|690-008-221-904",
+    "huella": "CM4IO:MOLEX_USB_67298-4090",
+    "valor": "690-008-221-904",
+    "mpn": "690-008-221-904",
+    "fabricante": "EDAC",
+    "proveedor": "Farnell",
+    "codigoProveedor": "\t2751688",
+    "descripcion": "USB-A (USB TYPE-A), Stacked Receptacle Connector 8 Position Through Hole, Right Angle",
+    "datasheet": "",
+    "modelos3d": [
+      "UBF-2305-xx .STEP"
+    ],
+    "refs": [
+      "J13"
+    ],
+    "pads": 12,
+    "cuerpo_mm": [
+      16.59,
+      17.855
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector:FanPinHeader_1x04_P2.54mm_Vertical|Molex 470531000|470531000",
+    "huella": "Connector:FanPinHeader_1x04_P2.54mm_Vertical",
+    "valor": "Molex 470531000",
+    "mpn": "470531000",
+    "fabricante": "Molex",
+    "proveedor": "Farnell",
+    "codigoProveedor": "\t2313705",
+    "descripcion": "\tConnector Header Through Hole 4 position 0.100\" (2.54mm)",
+    "datasheet": "",
+    "modelos3d": [
+      "FanPinHeader_1x04_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J17"
+    ],
+    "pads": 5,
+    "cuerpo_mm": [
+      11.1,
+      7
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Diode_SMD:D_SOT-23_ANK|MMBZ5242BLT3G|MMBZ5242BLT3G",
+    "huella": "Diode_SMD:D_SOT-23_ANK",
+    "valor": "MMBZ5242BLT3G",
+    "mpn": "MMBZ5242BLT3G",
+    "fabricante": "Onsemi",
+    "proveedor": "Digikey",
+    "codigoProveedor": "\tMMBZ5242BLT3GOSCT-ND",
+    "descripcion": "\tZener Diode 12V 225mW 5% Surface Mount SOT-23-3 (TO-236)",
+    "datasheet": "",
+    "modelos3d": [
+      "D_SOT-23.wrl"
+    ],
+    "refs": [
+      "D4"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      3.4,
+      3.5
+    ],
+    "categoria": "diodo",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias|AP64501SP-13|AP64501SP-13",
+    "huella": "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias",
+    "valor": "AP64501SP-13",
+    "mpn": "AP64501SP-13",
+    "fabricante": "Diodes",
+    "proveedor": "Digikey",
+    "codigoProveedor": "31-AP64501SP-13CT-ND",
+    "descripcion": "Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 5A 8-SOIC (0.154\", 3.90mm Width) Exposed Pad",
+    "datasheet": "",
+    "modelos3d": [
+      "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm.wrl",
+      "HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step"
+    ],
+    "refs": [
+      "U16"
+    ],
+    "pads": 23,
+    "cuerpo_mm": [
+      7.4,
+      5.4
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|20K 1%|RK73H1ETTP2002F",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "20K 1%",
+    "mpn": "RK73H1ETTP2002F",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2331485",
+    "descripcion": "Resistor 20K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R25"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|nf|GRM1555C1H221JA01D",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "nf",
+    "mpn": "GRM1555C1H221JA01D",
+    "fabricante": "Murata",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2666374",
+    "descripcion": "220 pF, 50 V, 0402 [1005 Metric], ± 5%, C0G / NP0/CH, GCM Series",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C61"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "171826-4:TE_171826-4|AMP171826-4|AMP171826-4",
+    "huella": "171826-4:TE_171826-4",
+    "valor": "AMP171826-4",
+    "mpn": "AMP171826-4",
+    "fabricante": "AMP-TE",
+    "proveedor": "Farnell",
+    "codigoProveedor": "\t1056115",
+    "descripcion": "Wire-To-Board Connector, Right Angle, 2.54 mm, 4 Contacts, Header, AMP EI Series, Through Hole",
+    "datasheet": "",
+    "modelos3d": [
+      "c-171826-4-y3-3d.stp"
+    ],
+    "refs": [
+      "J20"
+    ],
+    "pads": 4,
+    "cuerpo_mm": [
+      10.5,
+      14
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical|Conn_02x07_Odd_Even|THD-07-R",
+    "huella": "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical",
+    "valor": "Conn_02x07_Odd_Even",
+    "mpn": "THD-07-R",
+    "fabricante": "Toby",
+    "proveedor": "Toby",
+    "codigoProveedor": "THD-07-R",
+    "descripcion": "PinHeader_2x07_P2.54mm_Vertical",
+    "datasheet": "",
+    "modelos3d": [
+      "PinHeader_2x07_P2.54mm_Vertical.wrl"
+    ],
+    "refs": [
+      "J2"
+    ],
+    "pads": 14,
+    "cuerpo_mm": [
+      6.15,
+      18.85
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0805_2012Metric_Pad1.15x1.40mm_HandSolder|nf|nf",
+    "huella": "Resistor_SMD:R_0805_2012Metric_Pad1.15x1.40mm_HandSolder",
+    "valor": "nf",
+    "mpn": "nf",
+    "fabricante": "",
+    "proveedor": "nf",
+    "codigoProveedor": "nf",
+    "descripcion": "",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0805_2012Metric.wrl"
+    ],
+    "refs": [
+      "R4"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      3.7,
+      1.9
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0805_2012Metric_Pad1.15x1.40mm_HandSolder|0R|MCR10EZPJ000",
+    "huella": "Resistor_SMD:R_0805_2012Metric_Pad1.15x1.40mm_HandSolder",
+    "valor": "0R",
+    "mpn": "MCR10EZPJ000",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9233750",
+    "descripcion": "Resistor 0R M2012 5% ",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0805_2012Metric.wrl"
+    ],
+    "refs": [
+      "R5"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      3.7,
+      1.9
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_TO_SOT_SMD:SOT-23|BAT54C-7-F|BAT54C-7-F",
+    "huella": "Package_TO_SOT_SMD:SOT-23",
+    "valor": "BAT54C-7-F",
+    "mpn": "BAT54C-7-F",
+    "fabricante": "Rohm",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2306010",
+    "descripcion": "Diode Array 1 Pair Common Cathode Schottky 30V 200mA (DC) Surface Mount TO-236-3, SC-59, SOT-23-3",
+    "datasheet": "",
+    "modelos3d": [
+      "SOT-23.wrl"
+    ],
+    "refs": [
+      "D3"
+    ],
+    "pads": 3,
+    "cuerpo_mm": [
+      3.4,
+      3.5
+    ],
+    "categoria": "diodo",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm|PCF85063AT/AAZ|PCF85063AT/AAZ",
+    "huella": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "valor": "PCF85063AT/AAZ",
+    "mpn": "PCF85063AT/AAZ",
+    "fabricante": "NXP",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2890042",
+    "descripcion": "Real Time Clock (RTC) IC Clock/Calendar I²C, 2-Wire Serial 8-SOIC (0.154\", 3.90mm Width)",
+    "datasheet": "",
+    "modelos3d": [
+      "SOIC-8_3.9x4.9mm_P1.27mm.wrl"
+    ],
+    "refs": [
+      "U8"
+    ],
+    "pads": 8,
+    "cuerpo_mm": [
+      7.4,
+      5.4
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm|X32K768S301|X32K768S301",
+    "huella": "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+    "valor": "X32K768S301",
+    "mpn": "X32K768S301",
+    "fabricante": "AEL",
+    "proveedor": "",
+    "codigoProveedor": "",
+    "descripcion": "Crystal 32.768KHz 7pF 20pmm",
+    "datasheet": "",
+    "modelos3d": [
+      "Crystal_SMD_3215-2Pin_3.2x1.5mm.wrl",
+      "ECS-.327-12.5-12QS-TR.stp"
+    ],
+    "refs": [
+      "Y2"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      4,
+      2.3
+    ],
+    "categoria": "cristal",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:SDCARD_MOLEX_503398-1892|Micro_SD_Card_Det|503398-1892",
+    "huella": "CM4IO:SDCARD_MOLEX_503398-1892",
+    "valor": "Micro_SD_Card_Det",
+    "mpn": "503398-1892",
+    "fabricante": "Molex",
+    "proveedor": "Farnell",
+    "codigoProveedor": "2358234",
+    "descripcion": "9 (8 + 1) Position Card Connector microSD™ Surface Mount, Right Angle Gold",
+    "datasheet": "",
+    "modelos3d": [
+      "5033981892.stp"
+    ],
+    "refs": [
+      "J7"
+    ],
+    "pads": 14,
+    "cuerpo_mm": [
+      14,
+      14.75
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Package_SON:Diodes_PowerDI3333-8|DMP3013SFV-7|DMP3013SFV-7",
+    "huella": "Package_SON:Diodes_PowerDI3333-8",
+    "valor": "DMP3013SFV-7",
+    "mpn": "DMP3013SFV-7",
+    "fabricante": "Diodes",
+    "proveedor": "Farnell",
+    "codigoProveedor": "3405192",
+    "descripcion": "DMP3013SFV-7 -  Power MOSFET, P Channel, 30 V, 12 A, 0.008 ohm, PowerDI3333, Surface Mount",
+    "datasheet": "",
+    "modelos3d": [
+      "Diodes_PowerDI3333-8.wrl",
+      "PowerDI3333-8_Type-UX.STP"
+    ],
+    "refs": [
+      "Q1"
+    ],
+    "pads": 13,
+    "cuerpo_mm": [
+      4.2,
+      3.8
+    ],
+    "categoria": "transistor",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Capacitor_SMD:C_0402_1005Metric|nf|GJM1555C1H270JB01D",
+    "huella": "Capacitor_SMD:C_0402_1005Metric",
+    "valor": "nf",
+    "mpn": "GJM1555C1H270JB01D",
+    "fabricante": "Murata",
+    "proveedor": "Digikey",
+    "codigoProveedor": "\t490-17672-2-ND",
+    "descripcion": "\t27pF 5% 50V Ceramic Capacitor C0G, NP0 0402 (1005 Metric)",
+    "datasheet": "",
+    "modelos3d": [
+      "C_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "C65"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "condensador",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "Resistor_SMD:R_0402_1005Metric|47K 1%|RK73G1ETQTP4702D  ",
+    "huella": "Resistor_SMD:R_0402_1005Metric",
+    "valor": "47K 1%",
+    "mpn": "RK73G1ETQTP4702D  ",
+    "fabricante": "KOA EUROPE GMBH",
+    "proveedor": "Farnell",
+    "codigoProveedor": "9239430",
+    "descripcion": "Resistor 47K M1005 1% 63mW",
+    "datasheet": "",
+    "modelos3d": [
+      "R_0402_1005Metric.wrl"
+    ],
+    "refs": [
+      "R24"
+    ],
+    "pads": 2,
+    "cuerpo_mm": [
+      1.86,
+      0.94
+    ],
+    "categoria": "resistencia",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias|AP64501SP-13|AP64501SP-13",
+    "huella": "CM4IO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm_ThermalVias",
+    "valor": "AP64501SP-13",
+    "mpn": "AP64501SP-13",
+    "fabricante": "Diodes",
+    "proveedor": "Digikey",
+    "codigoProveedor": "31-AP64501SP-13CT-ND",
+    "descripcion": "Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 5A 8-SOIC (0.154\", 3.90mm Width) Exposed Pad",
+    "datasheet": "",
+    "modelos3d": [
+      "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm.wrl",
+      "HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step"
+    ],
+    "refs": [
+      "U15"
+    ],
+    "pads": 23,
+    "cuerpo_mm": [
+      7.4,
+      5.4
+    ],
+    "categoria": "ic",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:PCIex1-36|10018783-11200TLF|10018783-11200TLF",
+    "huella": "CM4IO:PCIex1-36",
+    "valor": "10018783-11200TLF",
+    "mpn": "10018783-11200TLF",
+    "fabricante": "Amphenol FCI",
+    "proveedor": "Mouser",
+    "codigoProveedor": "649-10018783-1200TLF",
+    "descripcion": "PCI Express/PCI Connectors PCIE THROUGH HOLE 36P",
+    "datasheet": "",
+    "modelos3d": [
+      "36p-c.stp"
+    ],
+    "refs": [
+      "J12"
+    ],
+    "pads": 38,
+    "cuerpo_mm": [
+      25,
+      9
+    ],
+    "categoria": "conector",
+    "marca": "Extraída"
+  },
+  {
+    "clave": "CM4IO:Raspberry-Pi-4-Compute-Module|ComputeModule4|2off DF40C-100DS-0.4V",
+    "huella": "CM4IO:Raspberry-Pi-4-Compute-Module",
+    "valor": "ComputeModule4",
+    "mpn": "2off DF40C-100DS-0.4V",
+    "fabricante": "Hirose",
+    "proveedor": "Hirose",
+    "codigoProveedor": "2off DF40C-100DS-0.4V",
+    "descripcion": "\t100 Position Connector Receptacle, Center Strip Contacts Surface Mount Gold",
+    "datasheet": "",
+    "modelos3d": [
+      "DF40C-100DS.stp",
+      "DF40C-100DS.stp",
+      "CM4.step"
+    ],
+    "refs": [
+      "Module1"
+    ],
+    "pads": 204,
+    "cuerpo_mm": [
+      37.7,
+      22.8
+    ],
+    "categoria": "otro",
+    "marca": "Extraída"
+  }
+]

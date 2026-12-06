@@ -1,0 +1,21 @@
+{
+  "id": "cm5io",
+  "fuente": {
+    "archivo": "pcbqa/references/raspberry-pi/CM5IO/CM5IO.kicad_pcb",
+    "version": "20241229",
+    "generador": "pcbnew",
+    "sha256": "728ec772d1bdf6ff2c9f7a81fd8ff00164c894d002221f522f627ae3f8945026"
+  },
+  "cuenta": {
+    "piezas": 37,
+    "componentes": 70,
+    "bloques": 23,
+    "redes": 211
+  },
+  "modulo": {
+    "ref": "Module1",
+    "huella": "CM5IO:Raspberry-Pi-5-Compute-Module",
+    "pines": 200
+  },
+  "avisos": []
+}

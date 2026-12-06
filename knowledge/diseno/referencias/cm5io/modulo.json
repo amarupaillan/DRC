@@ -1,0 +1,1006 @@
+{
+  "ref": "Module1",
+  "huella": "CM5IO:Raspberry-Pi-5-Compute-Module",
+  "pines": [
+    {
+      "pad": "1",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "2",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "3",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_P",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "4",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_P",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "5",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_N",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "6",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_N",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "7",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "8",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "9",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_N",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "10",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_N",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "11",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_P",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "12",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_P",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "13",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "14",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "15",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDY",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "16",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TACHO",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "17",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDG",
+      "grupo": "ETH"
+    },
+    {
+      "pad": "18",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SYNC_OUT",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "19",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/PWM",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "20",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/EEPROM_nWP",
+      "grupo": "EEPROM"
+    },
+    {
+      "pad": "21",
+      "red": "Net-(Module1A-LED_nACT)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "22",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "23",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "24",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO26",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "25",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO21",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "26",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO19",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "27",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO20",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "28",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO13",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "29",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO16",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "30",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO6",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "31",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO12",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "32",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "33",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "34",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO5",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "35",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/ID_SC",
+      "grupo": "ID_"
+    },
+    {
+      "pad": "36",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/ID_SD",
+      "grupo": "ID_"
+    },
+    {
+      "pad": "37",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO7",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "38",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO11",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "39",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO8",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "40",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO9",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "41",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO25",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "42",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "43",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "44",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO10",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "45",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO24",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "46",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO22",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "47",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO23",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "48",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO27",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "49",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO18",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "50",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO17",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "51",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO15",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "52",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "53",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "54",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO4",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "55",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO14",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "56",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO3",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "57",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_CLK",
+      "grupo": "SD"
+    },
+    {
+      "pad": "58",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO2",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "59",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "60",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "61",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT3",
+      "grupo": "SD"
+    },
+    {
+      "pad": "62",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_CMD",
+      "grupo": "SD"
+    },
+    {
+      "pad": "63",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT0",
+      "grupo": "SD"
+    },
+    {
+      "pad": "64",
+      "red": "unconnected-(Module1A-SD_DAT5-Pad64)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "65",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "66",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "67",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT1",
+      "grupo": "SD"
+    },
+    {
+      "pad": "68",
+      "red": "unconnected-(Module1A-SD_DAT4-Pad68)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "69",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT2",
+      "grupo": "SD"
+    },
+    {
+      "pad": "70",
+      "red": "unconnected-(Module1A-SD_DAT7-Pad70)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "71",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "72",
+      "red": "unconnected-(Module1A-SD_DAT6-Pad72)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "73",
+      "red": "unconnected-(Module1A-SD_VDD_Override-Pad73)",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "74",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "75",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/SD_PWR_ON",
+      "grupo": "SD"
+    },
+    {
+      "pad": "76",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/VBAT",
+      "grupo": "VBAT"
+    },
+    {
+      "pad": "77",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "78",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/GPIO_VREF",
+      "grupo": "GPIO"
+    },
+    {
+      "pad": "79",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "80",
+      "red": "/CM5_HighSpeed/SCL0",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "81",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "82",
+      "red": "/CM5_HighSpeed/SDA0",
+      "grupo": "SD"
+    },
+    {
+      "pad": "83",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "84",
+      "red": "/+3.3v",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "85",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "86",
+      "red": "/+3.3v",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "87",
+      "red": "/+5v",
+      "grupo": "+5V"
+    },
+    {
+      "pad": "88",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/+1.8v",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "89",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/WL_nDis",
+      "grupo": "WL_"
+    },
+    {
+      "pad": "90",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/+1.8v",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "91",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/BT_nDis",
+      "grupo": "BT_"
+    },
+    {
+      "pad": "92",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/PWR_BUT",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "93",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/nRPIBOOT",
+      "grupo": "NRPI"
+    },
+    {
+      "pad": "94",
+      "red": "/CC1",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "95",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/nPWR_LED",
+      "grupo": "NPWR"
+    },
+    {
+      "pad": "96",
+      "red": "/CC2",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "97",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/CAM_GPIO0",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "98",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "99",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/PMIC_ENABLE",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "100",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/CAM_GPIO1",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "101",
+      "red": "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/USBOTG",
+      "grupo": "USB"
+    },
+    {
+      "pad": "102",
+      "red": "/CM5_HighSpeed/PCIE_nCLKREQ",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "103",
+      "red": "/USB2_N",
+      "grupo": "USB2"
+    },
+    {
+      "pad": "104",
+      "red": "/CM5_HighSpeed/PCIE_nWAKE",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "105",
+      "red": "/USB2_P",
+      "grupo": "USB2"
+    },
+    {
+      "pad": "106",
+      "red": "/CM5_HighSpeed/PCIE_PWR_EN",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "107",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "108",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "109",
+      "red": "/CM5_HighSpeed/PCIE_nRST",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "110",
+      "red": "/CM5_HighSpeed/PCIE_CLK_P",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "111",
+      "red": "/CM5_HighSpeed/VBUS_EN",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "112",
+      "red": "/CM5_HighSpeed/PCIE_CLK_N",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "113",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "114",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "115",
+      "red": "/CM5_HighSpeed/DPHY0_D0_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "116",
+      "red": "/CM5_HighSpeed/PCIE_RX_P",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "117",
+      "red": "/CM5_HighSpeed/DPHY0_D0_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "118",
+      "red": "/CM5_HighSpeed/PCIE_RX_N",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "119",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "120",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "121",
+      "red": "/CM5_HighSpeed/DPHY0_D1_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "122",
+      "red": "/CM5_HighSpeed/PCIE_TX_P",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "123",
+      "red": "/CM5_HighSpeed/DPHY0_D1_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "124",
+      "red": "/CM5_HighSpeed/PCIE_TX_N",
+      "grupo": "PCIE"
+    },
+    {
+      "pad": "125",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "126",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "127",
+      "red": "/CM5_HighSpeed/DPHY0_C_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "128",
+      "red": "/CM5_HighSpeed/USB3-0-RX_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "129",
+      "red": "/CM5_HighSpeed/DPHY0_C_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "130",
+      "red": "/CM5_HighSpeed/USB3-0-RX_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "131",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "132",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "133",
+      "red": "/CM5_HighSpeed/DPHY0_D2_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "134",
+      "red": "/CM5_HighSpeed/USB3-0-D_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "135",
+      "red": "/CM5_HighSpeed/DPHY0_D2_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "136",
+      "red": "/CM5_HighSpeed/USB3-0-D_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "137",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "138",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "139",
+      "red": "/CM5_HighSpeed/DPHY0_D3_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "140",
+      "red": "/CM5_HighSpeed/USB3-0-TX_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "141",
+      "red": "/CM5_HighSpeed/DPHY0_D3_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "142",
+      "red": "/CM5_HighSpeed/USB3-0-TX_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "143",
+      "red": "/CM5_HighSpeed/HDMI1_HOTPLUG",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "144",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "145",
+      "red": "/CM5_HighSpeed/HDMI1_SDA",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "146",
+      "red": "/CM5_HighSpeed/HDMI1_D2_P",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "147",
+      "red": "/CM5_HighSpeed/HDMI1_SCL",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "148",
+      "red": "/CM5_HighSpeed/HDMI1_D2_N",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "149",
+      "red": "/CM5_HighSpeed/HDMI1_CEC",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "150",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "151",
+      "red": "/CM5_HighSpeed/HDMI0_CEC",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "152",
+      "red": "/CM5_HighSpeed/HDMI1_D1_P",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "153",
+      "red": "/CM5_HighSpeed/HDMI0_HOTPLUG",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "154",
+      "red": "/CM5_HighSpeed/HDMI1_D1_N",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "155",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "156",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "157",
+      "red": "/CM5_HighSpeed/USB3-1-RX_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "158",
+      "red": "/CM5_HighSpeed/HDMI1_D0_P",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "159",
+      "red": "/CM5_HighSpeed/USB3-1-RX_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "160",
+      "red": "/CM5_HighSpeed/HDMI1_D0_N",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "161",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "162",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "163",
+      "red": "/CM5_HighSpeed/USB3-1-D_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "164",
+      "red": "/CM5_HighSpeed/HDMI1_CK_P",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "165",
+      "red": "/CM5_HighSpeed/USB3-1-D_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "166",
+      "red": "/CM5_HighSpeed/HDMI1_CK_N",
+      "grupo": "HDMI1"
+    },
+    {
+      "pad": "167",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "168",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "169",
+      "red": "/CM5_HighSpeed/USB3-1-TX_N",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "170",
+      "red": "/CM5_HighSpeed/HDMI0_D2_P",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "171",
+      "red": "/CM5_HighSpeed/USB3-1-TX_P",
+      "grupo": "USB3"
+    },
+    {
+      "pad": "172",
+      "red": "/CM5_HighSpeed/HDMI0_D2_N",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "173",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "174",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "175",
+      "red": "/CM5_HighSpeed/DPHY1_D0_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "176",
+      "red": "/CM5_HighSpeed/HDMI0_D1_P",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "177",
+      "red": "/CM5_HighSpeed/DPHY1_D0_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "178",
+      "red": "/CM5_HighSpeed/HDMI0_D1_N",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "179",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "180",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "181",
+      "red": "/CM5_HighSpeed/DPHY1_D1_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "182",
+      "red": "/CM5_HighSpeed/HDMI0_D0_P",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "183",
+      "red": "/CM5_HighSpeed/DPHY1_D1_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "184",
+      "red": "/CM5_HighSpeed/HDMI0_D0_N",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "185",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "186",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "187",
+      "red": "/CM5_HighSpeed/DPHY1_C_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "188",
+      "red": "/CM5_HighSpeed/HDMI0_CK_P",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "189",
+      "red": "/CM5_HighSpeed/DPHY1_C_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "190",
+      "red": "/CM5_HighSpeed/HDMI0_CK_N",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "191",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "192",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "193",
+      "red": "/CM5_HighSpeed/DPHY1_D2_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "194",
+      "red": "/CM5_HighSpeed/DPHY1_D3_N",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "195",
+      "red": "/CM5_HighSpeed/DPHY1_D2_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "196",
+      "red": "/CM5_HighSpeed/DPHY1_D3_P",
+      "grupo": "OTRO"
+    },
+    {
+      "pad": "197",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "198",
+      "red": "GND",
+      "grupo": "GND"
+    },
+    {
+      "pad": "199",
+      "red": "/CM5_HighSpeed/HDMI0_SDA",
+      "grupo": "HDMI0"
+    },
+    {
+      "pad": "200",
+      "red": "/CM5_HighSpeed/HDMI0_SCL",
+      "grupo": "HDMI0"
+    }
+  ]
+}

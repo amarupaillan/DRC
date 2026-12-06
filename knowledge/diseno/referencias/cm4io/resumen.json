@@ -1,0 +1,21 @@
+{
+  "id": "cm4io",
+  "fuente": {
+    "archivo": "pcbqa/references/raspberry-pi/CM4IO/CM4IOv5.kicad_pcb",
+    "version": "20211014",
+    "generador": "pcbnew",
+    "sha256": "ccbe95fe3c0c395f8c5c06342d6724b9e49980a1d74c3f4008a6c4d81f00e0a1"
+  },
+  "cuenta": {
+    "piezas": 60,
+    "componentes": 143,
+    "bloques": 25,
+    "redes": 248
+  },
+  "modulo": {
+    "ref": "Module1",
+    "huella": "CM4IO:Raspberry-Pi-4-Compute-Module",
+    "pines": 200
+  },
+  "avisos": []
+}
