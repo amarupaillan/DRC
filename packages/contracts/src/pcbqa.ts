@@ -28,6 +28,40 @@ export const PCBQA_ROUTES = {
   comparisons: `${PCBQA_API_BASE}/comparisons`,
 } as const;
 
+/**
+ * `projectId` and `revisionId` as the client sends them: they become folder and file names on
+ * the server, so only letters, digits, `.`, `_` and `-`, starting with a letter or digit.
+ */
+export const PCBQA_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+export const PcbQaId = Schema.String.check(Schema.isPattern(PCBQA_ID_PATTERN));
+
+/**
+ * `POST /api/pcbqa/runs` is multipart/form-data with these field names. The server copies each
+ * file to a fixed name in the run folder (`board.kicad_pcb`, `board.kicad_pro`,
+ * `board.kicad_dru`), so the names the user chose never reach the command line.
+ */
+export const PCBQA_RUN_UPLOAD_FIELDS = {
+  /** File, required: the `.kicad_pcb`. */
+  board: "board",
+  /** File, optional: the `.kicad_pro` that holds the board's rules and net classes. */
+  project: "project",
+  /** File, optional: the `.kicad_dru` custom rules. */
+  rules: "rules",
+  /** Text, required, `PCBQA_ID_PATTERN`. Runs compare only within one project. */
+  projectId: "projectId",
+  /** Text, required, `PCBQA_ID_PATTERN`, e.g. `A`, `B`. */
+  revisionId: "revisionId",
+  /** Text, optional, up to 120 characters. Defaults to `revisionId`. */
+  revisionLabel: "revisionLabel",
+} as const;
+
+/** Larger uploads are refused with HTTP 413 before anything runs. */
+export const PCBQA_RUN_UPLOAD_MAX_BYTES = {
+  board: 25 * 1024 * 1024,
+  project: 2 * 1024 * 1024,
+  rules: 1024 * 1024,
+} as const;
+
 /** One engine, several checks. `pcb_drc` is P0; `sch_erc` is P1 (PCBQA-E3). */
 export const PcbQaCheckType = Schema.Literals(["pcb_drc", "sch_erc"]);
 export type PcbQaCheckType = typeof PcbQaCheckType.Type;
@@ -241,8 +275,9 @@ export const PcbQaRun = Schema.Struct({
   /** sha256 of the board file. Null when no board was received. */
   boardHash: Schema.NullOr(Schema.String),
   /**
-   * sha256 over the rule sources (`.kicad_dru` and the rule settings of `.kicad_pro`).
-   * Null when neither was supplied. Two runs are comparable only when these are equal.
+   * sha256 over the rule sources: `.kicad_dru`, the rule settings of `.kicad_pro` and the
+   * board's own `(setup …)`. Recipe in `docs/pcbqa/CONTRACT.md`. Null when neither `.kicad_pro`
+   * nor `.kicad_dru` was supplied. Two runs are comparable only when these are equal.
    */
   rulesHash: Schema.NullOr(Schema.String),
   reports: Schema.Array(PcbQaReport),
