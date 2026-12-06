@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/amarupaillan/DRC/.agents/skills/pcb-file-interpreter/schema/pcb-interpretation.v1.schema.json",
+  "title": "pcbfi.interpretation.v1",
+  "description": "Salida de `pcbfi.py interpret`. Lo que no está en el archivo va en `missing`; nunca se infiere.",
+  "type": "object",
+  "required": [
+    "schema",
+    "tool",
+    "inputProblems",
+    "files",
+    "projects",
+    "fabrication",
+    "summary",
+    "notChecked",
+    "disclaimer"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "pcbfi.interpretation.v1"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "pcb-file-interpreter"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "inputProblems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "code"
+        ]
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/project"
+      }
+    },
+    "fabrication": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fabrication"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "files",
+        "byClass",
+        "byStatus",
+        "byFormat"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byClass": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "byStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "byFormat": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "notChecked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 20
+    }
+  },
+  "$defs": {
+    "missingItem": {
+      "type": "object",
+      "required": [
+        "field",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "value",
+        "basis"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "declared_in_file",
+            "format_spec",
+            "per_value",
+            null
+          ]
+        },
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "name",
+        "sha256",
+        "bytes",
+        "detected",
+        "artifactClass",
+        "supportStatus",
+        "status",
+        "error",
+        "data",
+        "missing",
+        "capabilities"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detected": {
+          "type": "object",
+          "required": [
+            "format",
+            "evidence",
+            "extension",
+            "extensionMatches"
+          ],
+          "properties": {
+            "format": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "extension": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "extensionMatches": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "artifactClass": {
+          "enum": [
+            "editable_design",
+            "fabrication_output",
+            "assembly_data",
+            "check_report",
+            "archive",
+            "other"
+          ]
+        },
+        "supportStatus": {
+          "enum": [
+            "supported",
+            "supported_partial",
+            "detect_only",
+            "pending",
+            "unsupported"
+          ]
+        },
+        "status": {
+          "enum": [
+            "parsed",
+            "invalid",
+            "unsupported",
+            "recognized_not_parsed"
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "parseMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "units": {
+                  "$ref": "#/$defs/units"
+                }
+              }
+            }
+          ]
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/missingItem"
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "required": [
+            "interpret",
+            "edit",
+            "notRecoverable",
+            "limits"
+          ],
+          "properties": {
+            "interpret": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "edit": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notRecoverable": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "container",
+        "stem",
+        "files",
+        "rulesHash",
+        "rulesHashDetail",
+        "hierarchy",
+        "missing"
+      ],
+      "properties": {
+        "container": {
+          "type": "string"
+        },
+        "stem": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "required": [
+            "board",
+            "project",
+            "rules",
+            "rootSchematic"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "rulesHash": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "rulesHashDetail": {
+          "type": "object"
+        },
+        "hierarchy": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "sheetsResolved",
+                "sheetsMissing"
+              ],
+              "properties": {
+                "sheetsResolved": {
+                  "type": "array"
+                },
+                "sheetsMissing": {
+                  "type": "array"
+                }
+              }
+            }
+          ]
+        },
+        "staticReferenceCrossCheck": {
+          "type": "object",
+          "required": [
+            "onlyInSchematic",
+            "onlyInBoard",
+            "note"
+          ]
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/missingItem"
+          }
+        }
+      }
+    },
+    "fabrication": {
+      "type": "object",
+      "required": [
+        "container",
+        "gerberLayers",
+        "drillFiles",
+        "crossChecks",
+        "missing",
+        "note"
+      ],
+      "properties": {
+        "container": {
+          "type": "string"
+        },
+        "gerberLayers": {
+          "type": "array"
+        },
+        "drillFiles": {
+          "type": "array"
+        },
+        "crossChecks": {
+          "type": "object"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/missingItem"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

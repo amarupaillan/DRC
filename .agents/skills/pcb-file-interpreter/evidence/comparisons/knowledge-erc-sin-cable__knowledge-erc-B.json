@@ -1,0 +1,38 @@
+{
+  "comparable": true,
+  "reason": null,
+  "engineVersionChanged": false,
+  "items": [
+    {
+      "fingerprint": "bd34eb9d9bb2b61b40732e10dc40005f33f8d65c7c3c9649de8dca49152dc2ec",
+      "ruleCode": "pin_not_connected",
+      "severity": "error",
+      "section": "violations",
+      "pointerA": "/sheets/0/violations/0",
+      "pointerB": null,
+      "status": "resolved"
+    },
+    {
+      "fingerprint": "268f086f3bb3a2e495b50ea0fdc92e3b30ac44a9f28fd2d2e926255b8764ed46",
+      "ruleCode": "pin_not_connected",
+      "severity": "error",
+      "section": "violations",
+      "pointerA": "/sheets/0/violations/1",
+      "pointerB": null,
+      "status": "resolved"
+    },
+    {
+      "fingerprint": "312358c1481c67d4660f07784b311884aefb3afa88202ddbb6bd72eedc138d73",
+      "ruleCode": "pin_not_driven",
+      "severity": "error",
+      "section": "violations",
+      "pointerA": "/sheets/0/violations/2",
+      "pointerB": null,
+      "status": "resolved"
+    }
+  ],
+  "counts": {
+    "resolved": 3
+  },
+  "note": "Solo `resolved` cuenta como corregido y se lee junto a `new`. `moved` y `excluded` no son corrección."
+}

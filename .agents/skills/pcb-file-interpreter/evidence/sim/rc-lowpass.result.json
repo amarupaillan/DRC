@@ -1,0 +1,133 @@
+{
+  "schema": "pcbfi.simresult.v1",
+  "model": "RC paso bajo 10k / 100 nF",
+  "level": "simulation_model",
+  "notAGuarantee": true,
+  "formula": "τ = R·C; fc = 1/(2π·R·C); primer orden ideal, sin carga ni ESR",
+  "assumptions": [
+    "τ = R·C; fc = 1/(2π·R·C); primer orden ideal, sin carga ni ESR",
+    "Variaciones de parámetros independientes entre sí (sin correlación declarada).",
+    "Coeficientes de temperatura lineales si se declaran; si no, el parámetro no varía con T.",
+    "Temperatura ambiente entre -40.0 y 85.0 °C (referencia 25.0 °C)."
+  ],
+  "parameters": {
+    "R": {
+      "nominal": 10000.0,
+      "min": 9900.0,
+      "max": 10100.0,
+      "source": "valor de fixture",
+      "sourceLevel": "fixture"
+    },
+    "C": {
+      "nominal": 1e-07,
+      "min": 8.5e-08,
+      "max": 1.15e-07,
+      "source": "valor de fixture con variación total declarada de ±15 %",
+      "sourceLevel": "fixture"
+    }
+  },
+  "sourceLevels": [
+    "fixture"
+  ],
+  "sourceWarning": "Hay parámetros de nivel fixture: el resultado ejercita el modelo y no respalda una decisión de diseño hasta tener dato de fabricante o medición.",
+  "nominal": {
+    "tau": 0.001,
+    "fc": 159.15494309189532
+  },
+  "corners": {
+    "count": 8,
+    "variedParameters": [
+      "R",
+      "C"
+    ],
+    "extremes": {
+      "tau": {
+        "min": 0.00083603025,
+        "minAt": {
+          "R": "min",
+          "C": "min",
+          "T": -40.0
+        },
+        "max": 0.001168469,
+        "maxAt": {
+          "R": "max",
+          "C": "max",
+          "T": 85.0
+        }
+      },
+      "fc": {
+        "min": 136.20810059307976,
+        "minAt": {
+          "R": "max",
+          "C": "max",
+          "T": 85.0
+        },
+        "max": 190.36983780418873,
+        "maxAt": {
+          "R": "min",
+          "C": "min",
+          "T": -40.0
+        }
+      }
+    },
+    "method": "evaluación de todas las combinaciones de extremos × {Tmin, Tmax}"
+  },
+  "specChecks": [
+    {
+      "output": "fc",
+      "limitMin": 130,
+      "limitMax": 190,
+      "source": "límite de fixture",
+      "worstMin": 136.20810059307976,
+      "worstMax": 190.36983780418873,
+      "status": "outside_limits_in_model",
+      "marginMin": 6.208100593079763,
+      "marginMax": -0.3698378041887338
+    }
+  ],
+  "monteCarlo": {
+    "samples": 5000,
+    "seed": 11,
+    "distribution": "uniform",
+    "stats": {
+      "tau": {
+        "mean": 0.0009986073729555166,
+        "stdev": 8.740860973307465e-05,
+        "min": 0.0008379926869546334,
+        "max": 0.0011647844093493293,
+        "p0_135": 0.0008425772043992446,
+        "p50": 0.0009985595332116107,
+        "p99_865": 0.001159006406374388
+      },
+      "fc": {
+        "mean": 160.6110874975782,
+        "stdev": 14.144249884324203,
+        "min": 136.6389709669984,
+        "max": 189.9240238841267,
+        "p0_135": 137.28793025973775,
+        "p50": 159.38220982075472,
+        "p99_865": 188.7659127693155
+      }
+    },
+    "fractionWithinSpecsInModel": 1.0,
+    "temperature": "uniforme entre Tmin y Tmax",
+    "cornerDisagreement": true,
+    "note": "Fracción dentro de límites según el modelo, no rendimiento de producción.",
+    "cornerDisagreementNote": "Ninguna muestra salió de límites, pero una esquina de peor caso sí: el muestreo no cubrió esa región. Manda el análisis de esquinas; un 100 % muestral no es una garantía."
+  },
+  "result": "executed",
+  "requiresBench": [
+    "Medir las salidas en banco con instrumentos calibrados en las esquinas de temperatura declaradas.",
+    "Verificar las distribuciones reales de los componentes del lote (las tolerancias de catálogo no son la distribución).",
+    "Ensayo térmico (termopar o cámara) en el montaje real; θJA de hoja de datos no representa la placa.",
+    "Envejecimiento, humedad, vibración y EMC: no modelados; requieren laboratorio."
+  ],
+  "ngspiceCrossCheck": {
+    "result": "not_executed",
+    "notExecutedReason": "ngspice no está instalado"
+  },
+  "environmentInfo": {
+    "python": "3.9.6",
+    "platform": "macOS-27.2-arm64-arm-64bit"
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "schema": "pcbfi.editreport.v1",
+  "plan": {
+    "planHash": "1eb3607b1a7c51912c501fcd638bff001ee9d0bc612d3bad4da70becbd5d902f",
+    "approvedBy": "fixtures/tools/run_extras.py (aprobación de prueba, no de una persona)",
+    "approvedAt": "2026-12-06T00:00:00-03:00",
+    "operations": [
+      {
+        "op": "set_track_width",
+        "uuid": "63748888-a766-50dd-a764-d8ab5eccccb2",
+        "width": 0.25
+      }
+    ]
+  },
+  "original": {
+    "name": "demo.kicad_pcb",
+    "sha256Before": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+    "sha256After": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+    "unchanged": true
+  },
+  "copy": {
+    "name": "demo.kicad_pcb",
+    "sha256": "cd4277b2084e5679737676574f01694b580f26181dc900915abaf17a111055a6",
+    "dir": "copy"
+  },
+  "textEdits": [
+    {
+      "start": 5750,
+      "end": 5754,
+      "before": "0.15",
+      "after": "0.25",
+      "op": "op0"
+    }
+  ],
+  "charsReplaced": 4,
+  "charsWritten": 4,
+  "diff": {
+    "semantic": {
+      "footprintsAdded": [],
+      "footprintsRemoved": [],
+      "footprintsChanged": [],
+      "netsAdded": [],
+      "netsRemoved": [],
+      "layersChanged": false,
+      "stackupChanged": false,
+      "boardSetupChanged": {},
+      "drillsChanged": false,
+      "countsDelta": {}
+    },
+    "geometric": {
+      "footprintsMoved": [],
+      "tracksChanged": [
+        {
+          "uuid": "63748888-a766-50dd-a764-d8ab5eccccb2",
+          "net": "/LED/LED_A",
+          "width": {
+            "from": 0.15,
+            "to": 0.25
+          }
+        }
+      ],
+      "tracksAdded": [],
+      "tracksRemoved": [],
+      "viasChanged": [],
+      "viasAdded": [],
+      "viasRemoved": [],
+      "outlineChanged": false,
+      "trackLengthDeltaByNet": {}
+    },
+    "identical": false
+  },
+  "rulesHash": {
+    "original": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+    "copy": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+    "unchanged": true
+  },
+  "drc": {
+    "original": {
+      "result": "findings",
+      "toolError": null,
+      "notExecutedReason": null,
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "engine": {
+        "name": "kicad-cli",
+        "version": "10.0.8",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--severity-error",
+          "--severity-warning",
+          "--severity-exclusions",
+          "--exit-code-violations",
+          "--output",
+          "drc.json",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 5,
+        "timedOut": false,
+        "durationMs": 566.6
+      },
+      "report": {
+        "name": "drc-original.json",
+        "sha256": "a84a4903008e2ca77aebce553e83d01a835d8079f9e2f5777d728e1c77625994",
+        "bytes": 1918
+      },
+      "summary": {
+        "total": 1,
+        "excluded": 0,
+        "bySeverity": {
+          "error": 1
+        },
+        "activeBySeverity": {
+          "error": 1
+        },
+        "byRuleCode": {
+          "track_width": 1
+        },
+        "bySection": {
+          "violations": 1
+        }
+      }
+    },
+    "copy": {
+      "result": "no_findings",
+      "toolError": null,
+      "notExecutedReason": null,
+      "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+      "engine": {
+        "name": "kicad-cli",
+        "version": "10.0.8",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--severity-error",
+          "--severity-warning",
+          "--severity-exclusions",
+          "--exit-code-violations",
+          "--output",
+          "drc.json",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 569.3
+      },
+      "report": {
+        "name": "drc-copy.json",
+        "sha256": "4f2d5dbf2a887fa4f9ed0461f91df6de3f1468c505d5a93c9b73e15f429f91aa",
+        "bytes": 1344
+      },
+      "summary": {
+        "total": 0,
+        "excluded": 0,
+        "bySeverity": {},
+        "activeBySeverity": {},
+        "byRuleCode": {},
+        "bySection": {}
+      }
+    }
+  },
+  "comparison": {
+    "comparable": true,
+    "reason": null,
+    "engineVersionChanged": false,
+    "items": [
+      {
+        "fingerprint": "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de",
+        "ruleCode": "track_width",
+        "severity": "error",
+        "section": "violations",
+        "pointerA": "/violations/0",
+        "pointerB": null,
+        "status": "resolved"
+      }
+    ],
+    "counts": {
+      "resolved": 1
+    },
+    "note": "Solo `resolved` cuenta como corregido y se lee junto a `new`. `moved` y `excluded` no son corrección."
+  },
+  "reexport": {
+    "result": "exported",
+    "files": [
+      {
+        "name": "board-B_Cu.gbl",
+        "sha256": "268b5f2a4c89856758f57bf0eb0dc4652f5065285c67f0e85fe16bc8701db828",
+        "bytes": 989
+      },
+      {
+        "name": "board-B_Mask.gbs",
+        "sha256": "d9244f58fca277ae1e173c0d0219fe695b6a3da1353263626b6604fdf35aae72",
+        "bytes": 645
+      },
+      {
+        "name": "board-B_Paste.gbp",
+        "sha256": "7a9386911965debb4ff8e819beeb09dba4ea6839e3fda95eaedac772bef3d2b4",
+        "bytes": 450
+      },
+      {
+        "name": "board-B_Silkscreen.gbo",
+        "sha256": "093fd632f88c2067093fec6bb984b9ea7cbcd5bb289841d4a7ff80f61128368d",
+        "bytes": 451
+      },
+      {
+        "name": "board-Edge_Cuts.gm1",
+        "sha256": "1d84af91b740c5c62ad23098afcd3572fc3aaf2412e35027abfc47f8bdf45e75",
+        "bytes": 605
+      },
+      {
+        "name": "board-F_Cu.gtl",
+        "sha256": "639af64cc58a2e606de08ef6f58853f3c26d41ad52027b725398230883a5f8f1",
+        "bytes": 1432
+      },
+      {
+        "name": "board-F_Mask.gts",
+        "sha256": "04cc13ff86b51bc610d605edf48238804b2a355618a350550e0bd0093bee20ec",
+        "bytes": 812
+      },
+      {
+        "name": "board-F_Paste.gtp",
+        "sha256": "9f5d535e557c3e9f63560f9b77ac4600e0153c15d6e585ef7c38737212d8972d",
+        "bytes": 617
+      },
+      {
+        "name": "board-F_Silkscreen.gto",
+        "sha256": "116911f7f6fe20f6a79e2e0702f17a7a07821906c74ff9a26e37860430f36658",
+        "bytes": 3025
+      },
+      {
+        "name": "board-NPTH-drl_map.gbr",
+        "sha256": "12b7c5c0af6b3e58cede512ecbaa84edd4afa354e2f081ce48976ae8a262712f",
+        "bytes": 20141
+      },
+      {
+        "name": "board-NPTH.drl",
+        "sha256": "afbf0b536d33f096179482e18ce9318d53bd189624874ffd167d20073b787872",
+        "bytes": 341
+      },
+      {
+        "name": "board-PTH-drl_map.gbr",
+        "sha256": "6bbf3a9e0b36ed206a57b032256bbfa87830dac690c34818f28241ef1e4213cc",
+        "bytes": 28513
+      },
+      {
+        "name": "board-PTH.drl",
+        "sha256": "591528263748f3215ff90241927c681f6968351053815463482eb46ecb8c18bd",
+        "bytes": 415
+      },
+      {
+        "name": "board-job.gbrjob",
+        "sha256": "fd5852f8e75d943661f6a19a43c3aafa5919bcb444feee7adb6a1fd7a2fa4ec2",
+        "bytes": 2600
+      },
+      {
+        "name": "board.pos",
+        "sha256": "e48bd371944af67d94693ba38cb1693a2e0a905d8fb82217ea57f0f313c3db29",
+        "bytes": 442
+      }
+    ],
+    "engine": {
+      "name": "kicad-cli",
+      "version": "10.0.8"
+    },
+    "revalidation": {
+      "byStatus": {
+        "parsed": 15
+      },
+      "invalid": [],
+      "gerberLayers": 11,
+      "missing": []
+    },
+    "fabricationDiff": {
+      "result": "executed",
+      "changed": [
+        {
+          "file": "board-F_Cu.gtl",
+          "fileFunction": [
+            "Copper",
+            "L1",
+            "Top"
+          ],
+          "aperturesRemoved": [
+            "C,0.150000"
+          ],
+          "aperturesAdded": [],
+          "operationsBefore": {
+            "D01_interpolate": 4,
+            "D02_move": 4,
+            "D03_flash": 7
+          },
+          "operationsAfter": {
+            "D01_interpolate": 4,
+            "D02_move": 4,
+            "D03_flash": 7
+          }
+        },
+        {
+          "file": "board-job.gbrjob",
+          "designRulesBefore": [
+            {
+              "Layers": "Outer",
+              "PadToPad": 0.2,
+              "PadToTrack": 0.2,
+              "TrackToTrack": 0.2,
+              "MinLineWidth": 0.15
+            }
+          ],
+          "designRulesAfter": [
+            {
+              "Layers": "Outer",
+              "PadToPad": 0.2,
+              "PadToTrack": 0.2,
+              "TrackToTrack": 0.2,
+              "MinLineWidth": 0.25
+            }
+          ]
+        }
+      ],
+      "unchanged": [
+        "board-B_Cu.gbl",
+        "board-B_Mask.gbs",
+        "board-B_Paste.gbp",
+        "board-B_Silkscreen.gbo",
+        "board-Edge_Cuts.gm1",
+        "board-F_Mask.gts",
+        "board-F_Paste.gtp",
+        "board-F_Silkscreen.gto",
+        "board-NPTH-drl_map.gbr",
+        "board-NPTH.drl",
+        "board-PTH-drl_map.gbr",
+        "board-PTH.drl",
+        "board.pos"
+      ],
+      "onlyInOriginal": [],
+      "onlyInCopy": [],
+      "note": "Comparación de texto sin fechas; no reconstruye la geometría de cobre."
+    }
+  },
+  "validationComplete": true,
+  "requiresHumanDecision": "La copia es una revisión nueva. Aplicarla al diseño original requiere otra aprobación humana; este comando nunca lo hace.",
+  "copyEqualsFixtureB": true
+}

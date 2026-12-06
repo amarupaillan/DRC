@@ -1,0 +1,157 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 247.5
+  },
+  "inputs": [
+    {
+      "name": "board.kicad_pcb",
+      "sha256": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+      "bytes": 825
+    },
+    {
+      "name": "board.kicad_dru",
+      "sha256": "bbcd6d03b847634633de1bacf5ba92f544495bccbbe944a1d3d6493651df390b",
+      "bytes": 248
+    }
+  ],
+  "report": {
+    "name": "drc.json",
+    "sha256": "77fa9f8dce003a8a423416933850988ccc8f27e1e121891dbdba8d17663fb88c",
+    "bytes": 1896
+  },
+  "stderr": "",
+  "result": "findings",
+  "toolError": null,
+  "checkType": "pcb_drc",
+  "parityRequested": false,
+  "rulesHash": "42bb6c9d795351cd81012b0eaf228660ca53855374deb8671f76699036636ecc",
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "board.kicad_pcb",
+      "date": "2026-12-06T00:25:28",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/drc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sections": {
+      "violations": {
+        "present": true,
+        "count": 1
+      },
+      "unconnected_items": {
+        "present": true,
+        "count": 0
+      },
+      "schematic_parity": {
+        "present": true,
+        "count": 0
+      }
+    },
+    "findings": [
+      {
+        "section": "violations",
+        "sheet": null,
+        "pointer": "/violations/0",
+        "ruleCode": "clearance",
+        "severity": "error",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Infracción de margen (regla 'Separacion' margen 0.8000 mm; real 0.5000 mm)",
+        "items": [
+          {
+            "uuid": "22222222-2222-4222-8222-222222222222",
+            "pos": {
+              "x": 110.0,
+              "y": 60.0
+            },
+            "description": "Pad 1 [SIG_A] de  en F.Cu"
+          },
+          {
+            "uuid": "33333333-3333-4333-8333-333333333333",
+            "pos": {
+              "x": 110.0,
+              "y": 61.5
+            },
+            "description": "Pad 2 [SIG_B] de  en F.Cu"
+          }
+        ],
+        "fingerprint": "67c74f398322ba101de4e9c1e2971cc945680584cdacdeb52409c8a612ee7869"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "excluded": 0,
+      "bySeverity": {
+        "error": 1
+      },
+      "activeBySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "clearance": 1
+      },
+      "bySection": {
+        "violations": 1
+      }
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Ningún conteo alcanza un tope observado."
+    },
+    "parity": {
+      "status": "not_requested",
+      "entries": 0,
+      "note": "La corrida no pidió paridad; la sección vacía no dice nada sobre el esquema."
+    },
+    "unconnected": {
+      "entries": 0,
+      "note": "Conexiones pendientes calculadas por el motor; no son reglas de separación."
+    },
+    "kind": "drc"
+  },
+  "interpretationMissing": [],
+  "case": "same-name-last-0.8-drc"
+}

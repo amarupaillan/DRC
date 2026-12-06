@@ -1,0 +1,25 @@
+{
+  "schema": "pcbfi.editplan.v1",
+  "board": {
+    "name": "demo.kicad_pcb",
+    "sha256": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2"
+  },
+  "reason": "Corregir el hallazgo track_width de /violations/0 subiendo el ancho de la pista LED_A de 0,15 a 0,25 mm. No se toca ninguna regla.",
+  "cites": [
+    {
+      "report": "evidence/demo-led-A-drc/report.json",
+      "pointer": "/violations/0",
+      "ruleCode": "track_width"
+    }
+  ],
+  "operations": [
+    {
+      "op": "set_track_width",
+      "uuid": "63748888-a766-50dd-a764-d8ab5eccccb2",
+      "width": 0.25
+    }
+  ],
+  "requiresHumanApproval": true,
+  "approval": null,
+  "planHashToApprove": "1eb3607b1a7c51912c501fcd638bff001ee9d0bc612d3bad4da70becbd5d902f"
+}

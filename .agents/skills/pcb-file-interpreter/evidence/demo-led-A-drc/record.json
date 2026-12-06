@@ -1,0 +1,162 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--schematic-parity",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 577.7
+  },
+  "inputs": [
+    {
+      "name": "board.kicad_pcb",
+      "sha256": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+      "bytes": 6325
+    },
+    {
+      "name": "board.kicad_pro",
+      "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+      "bytes": 1089
+    },
+    {
+      "name": "board.kicad_sch",
+      "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+      "bytes": 2524
+    },
+    {
+      "name": "led.kicad_sch",
+      "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+      "bytes": 3881
+    }
+  ],
+  "report": {
+    "name": "drc.json",
+    "sha256": "9b374079e796599a5f4df2cdea2a6dfc6f8e8dd64cc6014173344256ad1aab04",
+    "bytes": 1918
+  },
+  "stderr": "",
+  "result": "findings",
+  "toolError": null,
+  "checkType": "pcb_drc",
+  "parityRequested": true,
+  "rulesHash": "23327d451a19a489865708b83a406049cbf0058342a74cbbb5136f5c499b93b5",
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "board.kicad_pcb",
+      "date": "2026-12-06T00:25:21",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/drc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch",
+        "lib_footprint_issues",
+        "lib_footprint_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sections": {
+      "violations": {
+        "present": true,
+        "count": 1
+      },
+      "unconnected_items": {
+        "present": true,
+        "count": 0
+      },
+      "schematic_parity": {
+        "present": true,
+        "count": 0
+      }
+    },
+    "findings": [
+      {
+        "section": "violations",
+        "sheet": null,
+        "pointer": "/violations/0",
+        "ruleCode": "track_width",
+        "severity": "error",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Anchura de pista (restricciones de configuración de placa anchura mínima 0.2000 mm; real 0.1500 mm)",
+        "items": [
+          {
+            "uuid": "63748888-a766-50dd-a764-d8ab5eccccb2",
+            "pos": {
+              "x": 120.8,
+              "y": 60.0
+            },
+            "description": "Pista [/LED/LED_A] en (F.Cu), longitud 8.4000 mm"
+          }
+        ],
+        "fingerprint": "83286a9c22dd83b031a07163ec02bd9d23e407b5d3f3318be87f73ddfcf092de"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "excluded": 0,
+      "bySeverity": {
+        "error": 1
+      },
+      "activeBySeverity": {
+        "error": 1
+      },
+      "byRuleCode": {
+        "track_width": 1
+      },
+      "bySection": {
+        "violations": 1
+      }
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Ningún conteo alcanza un tope observado."
+    },
+    "parity": {
+      "status": "checked",
+      "entries": 0,
+      "note": "Paridad pedida al motor en esta corrida."
+    },
+    "unconnected": {
+      "entries": 0,
+      "note": "Conexiones pendientes calculadas por el motor; no son reglas de separación."
+    },
+    "kind": "drc"
+  },
+  "interpretationMissing": [],
+  "case": "demo-led-A-drc"
+}

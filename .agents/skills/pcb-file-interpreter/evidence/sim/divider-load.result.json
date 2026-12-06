@@ -1,0 +1,258 @@
+{
+  "schema": "pcbfi.simresult.v1",
+  "model": "divisor 10k/10k con barrido de carga",
+  "level": "simulation_model",
+  "notAGuarantee": true,
+  "formula": "Vout = Vin·(R2‖RL)/(R1 + R2‖RL); fuente ideal; RL opcional (abierto si falta)",
+  "assumptions": [
+    "Vout = Vin·(R2‖RL)/(R1 + R2‖RL); fuente ideal; RL opcional (abierto si falta)",
+    "Variaciones de parámetros independientes entre sí (sin correlación declarada).",
+    "Coeficientes de temperatura lineales si se declaran; si no, el parámetro no varía con T.",
+    "Temperatura ambiente entre 25.0 y 25.0 °C (referencia 25.0 °C)."
+  ],
+  "parameters": {
+    "Vin": {
+      "nominal": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "source": "fuente ideal de fixture (tolerancia 0 declarada)",
+      "sourceLevel": "fixture"
+    },
+    "R1": {
+      "nominal": 10000.0,
+      "min": 9900.0,
+      "max": 10100.0,
+      "source": "valor de fixture",
+      "sourceLevel": "fixture"
+    },
+    "R2": {
+      "nominal": 10000.0,
+      "min": 9900.0,
+      "max": 10100.0,
+      "source": "valor de fixture",
+      "sourceLevel": "fixture"
+    }
+  },
+  "sourceLevels": [
+    "fixture"
+  ],
+  "sourceWarning": "Hay parámetros de nivel fixture: el resultado ejercita el modelo y no respalda una decisión de diseño hasta tener dato de fabricante o medición.",
+  "nominal": {
+    "Vout": 2.5,
+    "I_in": 0.00025,
+    "P_R1": 0.000625,
+    "P_R2": 0.000625,
+    "I_load": 0.0
+  },
+  "corners": {
+    "count": 4,
+    "variedParameters": [
+      "R1",
+      "R2"
+    ],
+    "extremes": {
+      "Vout": {
+        "min": 2.475,
+        "minAt": {
+          "R1": "max",
+          "R2": "min",
+          "T": 25.0
+        },
+        "max": 2.525,
+        "maxAt": {
+          "R1": "min",
+          "R2": "max",
+          "T": 25.0
+        }
+      },
+      "I_in": {
+        "min": 0.00024752475247524753,
+        "minAt": {
+          "R1": "max",
+          "R2": "max",
+          "T": 25.0
+        },
+        "max": 0.0002525252525252525,
+        "maxAt": {
+          "R1": "min",
+          "R2": "min",
+          "T": 25.0
+        }
+      },
+      "P_R1": {
+        "min": 0.0006187499999999999,
+        "minAt": {
+          "R1": "min",
+          "R2": "max",
+          "T": 25.0
+        },
+        "max": 0.0006313131313131313,
+        "maxAt": {
+          "R1": "min",
+          "R2": "min",
+          "T": 25.0
+        }
+      },
+      "P_R2": {
+        "min": 0.00061875,
+        "minAt": {
+          "R1": "max",
+          "R2": "min",
+          "T": 25.0
+        },
+        "max": 0.0006313131313131314,
+        "maxAt": {
+          "R1": "min",
+          "R2": "min",
+          "T": 25.0
+        }
+      },
+      "I_load": {
+        "min": 0.0,
+        "minAt": {
+          "R1": "min",
+          "R2": "min",
+          "T": 25.0
+        },
+        "max": 0.0,
+        "maxAt": {
+          "R1": "min",
+          "R2": "min",
+          "T": 25.0
+        }
+      }
+    },
+    "method": "evaluación de todas las combinaciones de extremos × {Tmin, Tmax}"
+  },
+  "specChecks": [
+    {
+      "output": "Vout",
+      "limitMin": 2.47,
+      "limitMax": 2.53,
+      "source": "límite de fixture para el caso sin carga",
+      "worstMin": 2.475,
+      "worstMax": 2.525,
+      "status": "within_limits_in_model",
+      "marginMin": 0.004999999999999893,
+      "marginMax": 0.004999999999999893
+    }
+  ],
+  "sweep": {
+    "param": "RL",
+    "rows": [
+      {
+        "value": "open",
+        "Vout": 2.5,
+        "I_in": 0.00025,
+        "P_R1": 0.000625,
+        "P_R2": 0.000625,
+        "I_load": 0.0
+      },
+      {
+        "value": 1000000.0,
+        "Vout": 2.487562189054726,
+        "I_in": 0.00025124378109452733,
+        "P_R1": 0.0006312343753867477,
+        "P_R2": 0.0006187965644414742,
+        "I_load": 2.487562189054726e-06
+      },
+      {
+        "value": 100000.0,
+        "Vout": 2.380952380952381,
+        "I_in": 0.0002619047619047619,
+        "P_R1": 0.0006859410430839002,
+        "P_R2": 0.0005668934240362812,
+        "I_load": 2.380952380952381e-05
+      },
+      {
+        "value": 10000.0,
+        "Vout": 1.6666666666666665,
+        "I_in": 0.0003333333333333333,
+        "P_R1": 0.0011111111111111111,
+        "P_R2": 0.0002777777777777777,
+        "I_load": 0.00016666666666666666
+      },
+      {
+        "value": 1000.0,
+        "Vout": 0.4166666666666667,
+        "I_in": 0.0004583333333333333,
+        "P_R1": 0.002100694444444444,
+        "P_R2": 1.7361111111111114e-05,
+        "I_load": 0.0004166666666666667
+      }
+    ],
+    "atTemperatureC": 25.0,
+    "otherParams": "nominal"
+  },
+  "monteCarlo": {
+    "samples": 5000,
+    "seed": 7,
+    "distribution": "normal_3sigma_truncated",
+    "stats": {
+      "Vout": {
+        "mean": 2.500033697429366,
+        "stdev": 0.005824293685678325,
+        "min": 2.480563752339713,
+        "max": 2.5187972689458333,
+        "p0_135": 2.4835236864671457,
+        "p50": 2.5000503379366465,
+        "p99_865": 2.5169127260071926
+      },
+      "I_in": {
+        "mean": 0.00024997762392331413,
+        "stdev": 5.831234435962776e-07,
+        "min": 0.000248107857999884,
+        "max": 0.0002521211160649773,
+        "p0_135": 0.00024835506901327656,
+        "p50": 0.00024998253358362286,
+        "p99_865": 0.0002516478924625351
+      },
+      "P_R1": {
+        "mean": 0.000624935652642131,
+        "stdev": 2.0654532379470917e-06,
+        "min": 0.0006188848202087765,
+        "max": 0.0006312836578875948,
+        "p0_135": 0.0006194309031444528,
+        "p50": 0.0006249359315487175,
+        "p99_865": 0.0006310197675621616
+      },
+      "P_R2": {
+        "mean": 0.0006249524669744398,
+        "stdev": 2.055463555801034e-06,
+        "min": 0.0006188775143983062,
+        "max": 0.000631293723188443,
+        "p0_135": 0.0006193065133571696,
+        "p50": 0.0006249517704692239,
+        "p99_865": 0.0006308428935090887
+      },
+      "I_load": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p0_135": 0.0,
+        "p50": 0.0,
+        "p99_865": 0.0
+      }
+    },
+    "fractionWithinSpecsInModel": 1.0,
+    "temperature": "uniforme entre Tmin y Tmax",
+    "cornerDisagreement": false,
+    "note": "Fracción dentro de límites según el modelo, no rendimiento de producción."
+  },
+  "result": "executed",
+  "requiresBench": [
+    "Medir las salidas en banco con instrumentos calibrados en las esquinas de temperatura declaradas.",
+    "Verificar las distribuciones reales de los componentes del lote (las tolerancias de catálogo no son la distribución).",
+    "Ensayo térmico (termopar o cámara) en el montaje real; θJA de hoja de datos no representa la placa.",
+    "Envejecimiento, humedad, vibración y EMC: no modelados; requieren laboratorio."
+  ],
+  "ngspiceCrossCheck": {
+    "result": "not_executed",
+    "notExecutedReason": "ngspice no está instalado"
+  },
+  "environmentInfo": {
+    "python": "3.9.6",
+    "platform": "macOS-27.2-arm64-arm-64bit"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "sch",
+      "erc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "erc.json",
+      "circuito.kicad_sch"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 197.8
+  },
+  "inputs": [
+    {
+      "name": "circuito.kicad_sch",
+      "sha256": "e49298d8f5f56e996b8067a196d5c4c1ecd1589defc1b281b48e08d387b8279b",
+      "bytes": 2172
+    },
+    {
+      "name": "circuito.kicad_pro",
+      "sha256": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+      "bytes": 25
+    },
+    {
+      "name": "Sonda.kicad_sym",
+      "sha256": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+      "bytes": 1082
+    },
+    {
+      "name": "sym-lib-table",
+      "sha256": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c",
+      "bytes": 122
+    }
+  ],
+  "report": {
+    "name": "erc.json",
+    "sha256": "a2ecae6f2b3901855b5fa3e702c02a52af8dd21f89ce15e107ff346aa689b19a",
+    "bytes": 2835
+  },
+  "stderr": "",
+  "result": "findings",
+  "toolError": null,
+  "checkType": "sch_erc",
+  "argvNote": "El ERC conserva el nombre del proyecto porque las instancias de símbolos dependen de él.",
+  "rulesHash": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+  "rulesHashNote": "ERC: sha256 del .kicad_pro (el contrato pcbqa.v1 aún no define rulesHash para sch_erc)",
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "circuito.kicad_sch",
+      "date": "2026-12-06T00:25:27",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/erc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "single_global_label",
+        "four_way_junction",
+        "simulation_model_issue",
+        "footprint_filter"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sheets": [
+      {
+        "path": "/",
+        "uuidPath": "/b6f2c593-4082-550f-8add-6209d08f8c59",
+        "count": 3
+      }
+    ],
+    "findings": [
+      {
+        "section": "violations",
+        "sheet": "/",
+        "pointer": "/sheets/0/violations/0",
+        "ruleCode": "pin_not_connected",
+        "severity": "error",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Pin not connected",
+        "items": [
+          {
+            "uuid": "d518df7f-0e22-5bbd-a449-ea9d465c6f99",
+            "pos": {
+              "x": 53.34,
+              "y": 50.8
+            },
+            "description": "Symbol U1 Pin 1 [IO, Salida, Línea]"
+          }
+        ],
+        "fingerprint": "bd34eb9d9bb2b61b40732e10dc40005f33f8d65c7c3c9649de8dca49152dc2ec"
+      },
+      {
+        "section": "violations",
+        "sheet": "/",
+        "pointer": "/sheets/0/violations/1",
+        "ruleCode": "pin_not_connected",
+        "severity": "error",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Pin not connected",
+        "items": [
+          {
+            "uuid": "c6d5ad1c-9927-51ae-96e0-ec2927a07ea0",
+            "pos": {
+              "x": 73.66,
+              "y": 50.8
+            },
+            "description": "Symbol U2 Pin 1 [IO, Entrada, Línea]"
+          }
+        ],
+        "fingerprint": "268f086f3bb3a2e495b50ea0fdc92e3b30ac44a9f28fd2d2e926255b8764ed46"
+      },
+      {
+        "section": "violations",
+        "sheet": "/",
+        "pointer": "/sheets/0/violations/2",
+        "ruleCode": "pin_not_driven",
+        "severity": "error",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Input pin not driven by any Output pins",
+        "items": [
+          {
+            "uuid": "c6d5ad1c-9927-51ae-96e0-ec2927a07ea0",
+            "pos": {
+              "x": 73.66,
+              "y": 50.8
+            },
+            "description": "Symbol U2 Pin 1 [IO, Entrada, Línea]"
+          }
+        ],
+        "fingerprint": "312358c1481c67d4660f07784b311884aefb3afa88202ddbb6bd72eedc138d73"
+      }
+    ],
+    "summary": {
+      "total": 3,
+      "excluded": 0,
+      "bySeverity": {
+        "error": 3
+      },
+      "activeBySeverity": {
+        "error": 3
+      },
+      "byRuleCode": {
+        "pin_not_connected": 2,
+        "pin_not_driven": 1
+      },
+      "bySection": {
+        "violations": 3
+      }
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Topes de reporte del ERC no medidos: un conteo alto puede estar truncado."
+    },
+    "kind": "erc"
+  },
+  "interpretationMissing": [],
+  "case": "knowledge-erc-sin-cable"
+}

@@ -1,0 +1,541 @@
+{
+  "schema": "pcbfi.stress.v1",
+  "machine": {
+    "python": "3.9.6",
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "processor": "arm"
+  },
+  "volume": [
+    {
+      "footprints": 10,
+      "segments": 10,
+      "bytes": 8368,
+      "sexprParseS": 0.0007,
+      "interpretS": 0.0011,
+      "MBperS": 7.38,
+      "status": "parsed",
+      "errorCode": null,
+      "countsOk": true,
+      "peakRssMBSoFar": 28.7
+    },
+    {
+      "footprints": 100,
+      "segments": 100,
+      "bytes": 80980,
+      "sexprParseS": 0.007,
+      "interpretS": 0.0099,
+      "MBperS": 8.21,
+      "status": "parsed",
+      "errorCode": null,
+      "countsOk": true,
+      "peakRssMBSoFar": 31.8
+    },
+    {
+      "footprints": 1000,
+      "segments": 1000,
+      "bytes": 816402,
+      "sexprParseS": 0.0755,
+      "interpretS": 0.1187,
+      "MBperS": 6.88,
+      "status": "parsed",
+      "errorCode": null,
+      "countsOk": true,
+      "peakRssMBSoFar": 88.0
+    },
+    {
+      "footprints": 10000,
+      "segments": 10000,
+      "bytes": 8272009,
+      "sexprParseS": 0.9606,
+      "interpretS": 1.2801,
+      "MBperS": 6.46,
+      "status": "parsed",
+      "errorCode": null,
+      "countsOk": true,
+      "peakRssMBSoFar": 640.8
+    },
+    {
+      "footprints": 50000,
+      "segments": 50000,
+      "bytes": 41807804,
+      "sexprParseS": null,
+      "limitHit": "too_many_nodes",
+      "interpretS": 2.7561,
+      "MBperS": 15.17,
+      "status": "invalid",
+      "errorCode": "sexpr_too_many_nodes",
+      "countsOk": false,
+      "peakRssMBSoFar": 1234.5
+    }
+  ],
+  "combinations": [
+    {
+      "files": [
+        "pcb"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 1
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.project",
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 1
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.project",
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pro"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 1
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.board",
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pro"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 1
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.board",
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "sch"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 2
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.board",
+        "files.project",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "sch"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 2
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.board",
+        "files.project",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "pro"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 2
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "pro"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 2
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.rootSchematic",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "sch"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 3
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.project",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "sch"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 3
+      },
+      "project": true,
+      "rulesHash": false,
+      "missing": [
+        "files.project",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pro",
+        "sch"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 3
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.board",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pro",
+        "sch"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 3
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.board",
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "pro",
+        "sch"
+      ],
+      "mode": "dir",
+      "statuses": {
+        "parsed": 4
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.rules"
+      ]
+    },
+    {
+      "files": [
+        "pcb",
+        "pro",
+        "sch"
+      ],
+      "mode": "zip",
+      "statuses": {
+        "parsed": 4
+      },
+      "project": true,
+      "rulesHash": true,
+      "missing": [
+        "files.rules"
+      ]
+    }
+  ],
+  "hostile": [
+    {
+      "case": "anidamiento 100000",
+      "ok": true,
+      "got": "too_deep",
+      "expected": "too_deep"
+    },
+    {
+      "case": "cadena sin cerrar",
+      "ok": true,
+      "got": "unterminated_string",
+      "expected": "unterminated_string"
+    },
+    {
+      "case": "paréntesis de cierre de más",
+      "ok": true,
+      "got": "unbalanced",
+      "expected": "unbalanced"
+    },
+    {
+      "case": "segunda lista en la raíz",
+      "ok": true,
+      "got": "trailing_data",
+      "expected": "trailing_data"
+    },
+    {
+      "case": "truncado",
+      "ok": true,
+      "got": "unbalanced",
+      "expected": "unbalanced"
+    },
+    {
+      "case": "texto",
+      "ok": true,
+      "got": "not_a_list",
+      "expected": "not_a_list"
+    },
+    {
+      "case": "límite de nodos",
+      "ok": true,
+      "got": "too_many_nodes"
+    },
+    {
+      "case": "zip traversal",
+      "ok": true,
+      "got": [
+        "path_traversal"
+      ],
+      "extractedToDisk": false
+    },
+    {
+      "case": "zip absoluto",
+      "ok": true,
+      "got": [
+        "absolute_path"
+      ],
+      "extractedToDisk": false
+    },
+    {
+      "case": "zip symlink",
+      "ok": true,
+      "got": [
+        "symlink"
+      ],
+      "extractedToDisk": false
+    },
+    {
+      "case": "zip bomba (ceros 12 MB)",
+      "ok": true,
+      "got": [
+        "member_too_large_declared"
+      ],
+      "extractedToDisk": false
+    },
+    {
+      "case": "zip relación de compresión",
+      "ok": true,
+      "got": [
+        "compression_ratio"
+      ]
+    }
+  ],
+  "engineScaling": {
+    "result": "executed",
+    "rows": [
+      {
+        "footprints": 10,
+        "segments": 10,
+        "result": "findings",
+        "toolError": null,
+        "durationMs": 508.4,
+        "violations": 20,
+        "unconnected": 20,
+        "expectedByConstruction": {
+          "track_dangling": 10,
+          "unconnected_items": 20
+        },
+        "byRuleCode": {
+          "lib_footprint_issues": 10,
+          "track_dangling": 10,
+          "unconnected_items": 20
+        },
+        "truncationSuspected": []
+      },
+      {
+        "footprints": 100,
+        "segments": 100,
+        "result": "findings",
+        "toolError": null,
+        "durationMs": 505.2,
+        "violations": 200,
+        "unconnected": 200,
+        "expectedByConstruction": {
+          "track_dangling": 100,
+          "unconnected_items": 200
+        },
+        "byRuleCode": {
+          "lib_footprint_issues": 100,
+          "track_dangling": 100,
+          "unconnected_items": 200
+        },
+        "truncationSuspected": []
+      },
+      {
+        "footprints": 300,
+        "segments": 300,
+        "result": "findings",
+        "toolError": null,
+        "durationMs": 547.3,
+        "violations": 398,
+        "unconnected": 499,
+        "expectedByConstruction": {
+          "track_dangling": 300,
+          "unconnected_items": 600
+        },
+        "byRuleCode": {
+          "lib_footprint_issues": 199,
+          "track_dangling": 199,
+          "unconnected_items": 499
+        },
+        "truncationSuspected": [
+          {
+            "section": "violations",
+            "ruleCode": "lib_footprint_issues",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "violations",
+            "ruleCode": "track_dangling",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "unconnected_items",
+            "ruleCode": null,
+            "count": 499,
+            "observedCap": 499
+          }
+        ]
+      },
+      {
+        "footprints": 1000,
+        "segments": 1000,
+        "result": "findings",
+        "toolError": null,
+        "durationMs": 363.5,
+        "violations": 398,
+        "unconnected": 499,
+        "expectedByConstruction": {
+          "track_dangling": 1000,
+          "unconnected_items": 2000
+        },
+        "byRuleCode": {
+          "lib_footprint_issues": 199,
+          "track_dangling": 199,
+          "unconnected_items": 499
+        },
+        "truncationSuspected": [
+          {
+            "section": "violations",
+            "ruleCode": "lib_footprint_issues",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "violations",
+            "ruleCode": "track_dangling",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "unconnected_items",
+            "ruleCode": null,
+            "count": 499,
+            "observedCap": 499
+          }
+        ]
+      },
+      {
+        "footprints": 3000,
+        "segments": 3000,
+        "result": "findings",
+        "toolError": null,
+        "durationMs": 948.2,
+        "violations": 398,
+        "unconnected": 499,
+        "expectedByConstruction": {
+          "track_dangling": 3000,
+          "unconnected_items": 6000
+        },
+        "byRuleCode": {
+          "lib_footprint_issues": 199,
+          "track_dangling": 199,
+          "unconnected_items": 499
+        },
+        "truncationSuspected": [
+          {
+            "section": "violations",
+            "ruleCode": "lib_footprint_issues",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "violations",
+            "ruleCode": "track_dangling",
+            "count": 199,
+            "observedCap": 199
+          },
+          {
+            "section": "unconnected_items",
+            "ruleCode": null,
+            "count": 499,
+            "observedCap": 499
+          }
+        ]
+      }
+    ],
+    "engineVersion": "10.0.8",
+    "note": "Placas sintéticas con pistas sueltas: los hallazgos son esperados y no se interpretan como calidad. Por construcción hay n pistas sin conectar y 2·n conexiones pendientes; si el reporte trae menos, el motor truncó la lista."
+  },
+  "nonDestructive": "todo en una carpeta temporal propia, borrada al terminar",
+  "totalS": 11.82,
+  "hostileAllOk": true
+}

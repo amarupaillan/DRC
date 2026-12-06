@@ -1,0 +1,282 @@
+{
+  "source": "fixtures/kicad/demo-led/A",
+  "board": {
+    "result": "exported",
+    "engine": {
+      "name": "kicad-cli",
+      "version": "10.0.8"
+    },
+    "inputs": [
+      {
+        "name": "board.kicad_pcb",
+        "sha256": "c3f5e431fd050e91c85930205279ff6f3a43adee81ec3989a4caa03f0b0e87a2",
+        "bytes": 6325
+      },
+      {
+        "name": "board.kicad_pro",
+        "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+        "bytes": 1089
+      }
+    ],
+    "runs": [
+      {
+        "kind": "gerbers",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "export",
+          "gerbers",
+          "--output",
+          "out/",
+          "--layers",
+          "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 270.7
+      },
+      {
+        "kind": "drill",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "export",
+          "drill",
+          "--output",
+          "out/",
+          "--format",
+          "excellon",
+          "--excellon-units",
+          "mm",
+          "--excellon-separate-th",
+          "--generate-map",
+          "--map-format",
+          "gerberx2",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 228.0
+      },
+      {
+        "kind": "pos",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "export",
+          "pos",
+          "--output",
+          "out/board.pos",
+          "--format",
+          "ascii",
+          "--units",
+          "mm",
+          "--side",
+          "both",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 216.6
+      },
+      {
+        "kind": "pos_csv",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "export",
+          "pos",
+          "--output",
+          "out/board-pos.csv",
+          "--format",
+          "csv",
+          "--units",
+          "mm",
+          "--side",
+          "both",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 211.5
+      },
+      {
+        "kind": "ipcd356",
+        "argv": [
+          "kicad-cli",
+          "pcb",
+          "export",
+          "ipcd356",
+          "--output",
+          "out/board.d356",
+          "board.kicad_pcb"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 209.4
+      }
+    ],
+    "files": [
+      {
+        "name": "board-B_Cu.gbl",
+        "sha256": "24b617ef3cddccd8e69c1b7c8c6dfa6f0f70773104e416162286daeac4dce712",
+        "bytes": 989
+      },
+      {
+        "name": "board-B_Mask.gbs",
+        "sha256": "1007b5267abd0e4a08565622fd8320596ad60081b60c25ad4e613eb2fcf5f5ac",
+        "bytes": 645
+      },
+      {
+        "name": "board-B_Paste.gbp",
+        "sha256": "89b58e62e733863bb0cac6481e2dd6097c1f4a6f449f070f5034092c2f51ba9f",
+        "bytes": 450
+      },
+      {
+        "name": "board-B_Silkscreen.gbo",
+        "sha256": "0de7a592a944a6bb959a8f06a93b205ef0ad65cd5cf1e07bc0bf9096118a41ad",
+        "bytes": 451
+      },
+      {
+        "name": "board-Edge_Cuts.gm1",
+        "sha256": "f9f449e77f2fd04b2d4d67187e7f7df5301776f6a9e93b02237eccd162e24182",
+        "bytes": 605
+      },
+      {
+        "name": "board-F_Cu.gtl",
+        "sha256": "57432d6c13c462394cd2a6ecb50b72bacd3e1667e8d7cf036638fbad3b546da5",
+        "bytes": 1496
+      },
+      {
+        "name": "board-F_Mask.gts",
+        "sha256": "cc7d4bfb605688d25f2bf72df5beb01469a0f5a26da2cb329ab727a3429fb600",
+        "bytes": 812
+      },
+      {
+        "name": "board-F_Paste.gtp",
+        "sha256": "2e41cb4cac61478fb19e6c067e22e2cea25095b831aed2f4f7ee6071af90a767",
+        "bytes": 617
+      },
+      {
+        "name": "board-F_Silkscreen.gto",
+        "sha256": "b688af5861c4bed7044926e06a8cb2587f2a9e0700ceb1537c75879cf758caa5",
+        "bytes": 3025
+      },
+      {
+        "name": "board-NPTH-drl_map.gbr",
+        "sha256": "3492c136fd4c411c0e9f31414b657371fcecbe3738f0a1c1ab86d3ab9369d10a",
+        "bytes": 20141
+      },
+      {
+        "name": "board-NPTH.drl",
+        "sha256": "00b127ddf7523c29103db1a908a698269fbbeee5ec59fa051978ee044f4fa4b9",
+        "bytes": 341
+      },
+      {
+        "name": "board-PTH-drl_map.gbr",
+        "sha256": "1b8cb44c5d76dd10b13dcf030fc10495bda1cb3898bcc467734693d4d29a4a45",
+        "bytes": 28513
+      },
+      {
+        "name": "board-PTH.drl",
+        "sha256": "2c802e07093b8d1b2f02203b8e959cd672b2f670baa75ecf473d54e25a7970f5",
+        "bytes": 415
+      },
+      {
+        "name": "board-job.gbrjob",
+        "sha256": "ee6682fda3ec5ab3463917e3d9d997dda3f044da752287342a17ef45f50aca6e",
+        "bytes": 2600
+      },
+      {
+        "name": "board-pos.csv",
+        "sha256": "9b7af17dceb90a07c75d04a6b3900838b7dc0918907a4d7f63a37f0b40103e6c",
+        "bytes": 220
+      },
+      {
+        "name": "board.d356",
+        "sha256": "ef53b41337010962e2a7150e4ecb802ae290340c347c0e347d3cdccb230a8585",
+        "bytes": 1215
+      },
+      {
+        "name": "board.pos",
+        "sha256": "07cfd307486d63450de9b11c79d301077d0027dc2551cb7e8f0e18c8c439955b",
+        "bytes": 442
+      }
+    ]
+  },
+  "schematic": {
+    "result": "exported",
+    "engine": {
+      "name": "kicad-cli",
+      "version": "10.0.8"
+    },
+    "inputs": [
+      {
+        "name": "demo.kicad_sch",
+        "sha256": "836262efb51f42ffa0e9f071b568ca30c8f1af9a8c7d64b8f38f35737feccaad",
+        "bytes": 2524
+      },
+      {
+        "name": "demo.kicad_pro",
+        "sha256": "b865d21532571b4491082da13c7755ec6a3b647686527f9a0b5464a7cd471f48",
+        "bytes": 1089
+      },
+      {
+        "name": "led.kicad_sch",
+        "sha256": "207106a05d82285c7b5441ef1131c569c875226674b4685d895b91d342af6e9f",
+        "bytes": 3881
+      }
+    ],
+    "runs": [
+      {
+        "kind": "bom",
+        "argv": [
+          "kicad-cli",
+          "sch",
+          "export",
+          "bom",
+          "--output",
+          "bom.csv",
+          "demo.kicad_sch"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 210.6
+      },
+      {
+        "kind": "netlist",
+        "argv": [
+          "kicad-cli",
+          "sch",
+          "export",
+          "netlist",
+          "--format",
+          "kicadsexpr",
+          "--output",
+          "netlist.net",
+          "demo.kicad_sch"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 202.0
+      }
+    ],
+    "files": [
+      {
+        "name": "bom.csv",
+        "sha256": "3f8ed19d6ac9cae11873a309ca7801e280b487b2729db8a7cc614043be0ac62e",
+        "bytes": 164,
+        "redactions": []
+      },
+      {
+        "name": "netlist.net",
+        "sha256": "86c4a1480821613e35cd91e5013bdff2c9fbcf6a6f84a3b7013790a078bd1474",
+        "bytes": 5616,
+        "redactions": [
+          "ruta absoluta de la carpeta temporal -> <runDir>"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 3,
+    "timedOut": false,
+    "durationMs": 218.5
+  },
+  "inputs": [
+    {
+      "name": "board.kicad_pcb",
+      "sha256": "baf0cf9d5866f13e22e1dca3294e53f2a670eeeb8b6b43931ab5fd06629383e7",
+      "bytes": 3095
+    }
+  ],
+  "report": null,
+  "stderr": "Failed to load board: Se esperaba at, descr, locked, placed, tedit, tstamp, uuid, variant, autoplace_cost90, autoplace_cost180, attr, clearance, embedded_files, fp_arc, fp_circle, fp_curve, fp_line, fp_poly, fp_rect, fp_text, pad, group, generator, model, path, solder_mask_margin, solder_paste_margin, solder_paste_margin_ratio, tags, thermal_gap, version, zone, zone_connect, or component_classes. Se obtuvo ''end of input'' en 'board.kicad_pcb', línea 55, desplazamiento 1.",
+  "result": "tool_error",
+  "toolError": "input_invalid",
+  "checkType": "pcb_drc",
+  "parityRequested": false,
+  "rulesHash": null,
+  "case": "invalid-truncated-drc"
+}

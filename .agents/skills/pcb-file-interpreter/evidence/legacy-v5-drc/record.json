@@ -1,0 +1,167 @@
+{
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "kicad-cli",
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 519.0
+  },
+  "inputs": [
+    {
+      "name": "board.kicad_pcb",
+      "sha256": "f2728dabdf73432ec9d986c04d392616fe27e8e1651f437cca632b3bd422462b",
+      "bytes": 1646
+    }
+  ],
+  "report": {
+    "name": "drc.json",
+    "sha256": "326e1ab3cedbbb59acf75aa390578653f721b1b020e0564482758166d65e213f",
+    "bytes": 2091
+  },
+  "stderr": "",
+  "result": "findings",
+  "toolError": null,
+  "checkType": "pcb_drc",
+  "parityRequested": false,
+  "rulesHash": null,
+  "interpretation": {
+    "engine": {
+      "kicad_version": "10.0.8",
+      "source": "board.kicad_pcb",
+      "date": "2026-12-06T00:25:25",
+      "coordinate_units": "mm",
+      "$schema": "https://schemas.kicad.org/drc.v1.json",
+      "dateNote": "la fecha del reporte no trae zona horaria; no se asume una"
+    },
+    "coverage": {
+      "ignoredChecks": [
+        "missing_courtyard",
+        "track_not_centered_on_via",
+        "tuning_profile_track_geometries",
+        "footprint_filters_mismatch",
+        "footprint_type_mismatch"
+      ],
+      "includedSeverities": [
+        "error",
+        "warning",
+        "exclusion"
+      ],
+      "statement": "Que un código no aparezca no prueba que se haya comprobado (RU-14)."
+    },
+    "units": {
+      "value": "mm",
+      "basis": "declared_in_file",
+      "reference": "campo coordinate_units del reporte"
+    },
+    "sections": {
+      "violations": {
+        "present": true,
+        "count": 2
+      },
+      "unconnected_items": {
+        "present": true,
+        "count": 0
+      },
+      "schematic_parity": {
+        "present": true,
+        "count": 0
+      }
+    },
+    "findings": [
+      {
+        "section": "violations",
+        "sheet": null,
+        "pointer": "/violations/0",
+        "ruleCode": "track_dangling",
+        "severity": "warning",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "Track has unconnected end",
+        "items": [
+          {
+            "uuid": "00000000-0000-0000-0000-00005f000002",
+            "pos": {
+              "x": 110.8,
+              "y": 60.0
+            },
+            "description": "Pista [SIG_B] en (F.Cu), longitud 9.2000 mm"
+          }
+        ],
+        "fingerprint": "484ac1b9900889b1b3d45030253991b5b4a1753f2b781d2e2efda0b874969998"
+      },
+      {
+        "section": "violations",
+        "sheet": null,
+        "pointer": "/violations/1",
+        "ruleCode": "lib_footprint_issues",
+        "severity": "warning",
+        "excluded": false,
+        "excludedFieldPresent": false,
+        "exclusionComment": null,
+        "message": "La configuración actual no incluye la biblioteca de huellas 'Legacy'",
+        "items": [
+          {
+            "uuid": "00000000-0000-0000-0000-00005f000001",
+            "pos": {
+              "x": 110.0,
+              "y": 60.0
+            },
+            "description": "Huella R1"
+          }
+        ],
+        "fingerprint": "d6967ac26838e9c0cadb35fb33b85fa2770490d4f4d246a06b72fcc82ead0d8f"
+      }
+    ],
+    "summary": {
+      "total": 2,
+      "excluded": 0,
+      "bySeverity": {
+        "warning": 2
+      },
+      "activeBySeverity": {
+        "warning": 2
+      },
+      "byRuleCode": {
+        "lib_footprint_issues": 1,
+        "track_dangling": 1
+      },
+      "bySection": {
+        "violations": 2
+      }
+    },
+    "truncation": {
+      "suspected": [],
+      "basis": "topes observados con kicad-cli 10.0.8: 199 por código en `violations` y 499 en `unconnected_items`; no medido para `schematic_parity`, para ERC ni para otras versiones",
+      "note": "Ningún conteo alcanza un tope observado."
+    },
+    "parity": {
+      "status": "not_requested",
+      "entries": 0,
+      "note": "La corrida no pidió paridad; la sección vacía no dice nada sobre el esquema."
+    },
+    "unconnected": {
+      "entries": 0,
+      "note": "Conexiones pendientes calculadas por el motor; no son reglas de separación."
+    },
+    "kind": "drc"
+  },
+  "interpretationMissing": [],
+  "case": "legacy-v5-drc"
+}

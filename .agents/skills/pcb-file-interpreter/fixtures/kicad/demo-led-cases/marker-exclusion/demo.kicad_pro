@@ -1,0 +1,60 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "drc_exclusions": [
+        [
+          "track_width|125000000|60000000|63748888-a766-50dd-a764-d8ab5eccccb2|00000000-0000-0000-0000-000000000000",
+          "aceptado en la fixture: caso de prueba de exclusion por marcador"
+        ]
+      ],
+      "rule_severities": {
+        "lib_footprint_issues": "ignore",
+        "lib_footprint_mismatch": "ignore"
+      },
+      "rules": {
+        "min_clearance": 0.2,
+        "min_copper_edge_clearance": 0.5,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.25,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.2,
+        "min_via_diameter": 0.5
+      }
+    }
+  },
+  "erc": {
+    "rule_severities": {
+      "footprint_link_issues": "ignore",
+      "lib_symbol_issues": "ignore"
+    }
+  },
+  "meta": {
+    "filename": "demo.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "clearance": 0.2,
+        "name": "Default",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  },
+  "sheets": [
+    [
+      "f7a4dcbf-436a-5127-8a0d-107f310a91e9",
+      "Root"
+    ],
+    [
+      "119c4927-114a-5834-b66e-997d33b56fbe",
+      "LED"
+    ]
+  ]
+}
