@@ -8,6 +8,8 @@ import { atomo, escribir, esLista, hijo, hijos, leer, mover, texto as leerAtomo 
 import { construirInventario, type ComponenteInventario } from '../../../plataforma/src/kicad/inventario';
 import { bloquesPlaca, type Bloque } from '@/server/runs/sexpr-texto';
 import { EdicionImposible, MARGEN_MAX_MM, MARGEN_MIN_MM, recortarContorno } from './recortar';
+import { podarRedes } from './podar';
+import { quitarBloques } from './placa';
 
 const desplazamiento = z.number().min(-50).max(50);
 const UUID = z.string().regex(/^[0-9a-fA-F-]{8,40}$/, 'uuid inválido');
@@ -17,6 +19,7 @@ export const Cambio = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('mover_pista'), uuid: UUID, dxMm: desplazamiento, dyMm: desplazamiento }),
   z.object({ tipo: z.literal('ancho_pista'), uuid: UUID, anchoMm: z.number().min(0.05).max(5) }),
   z.object({ tipo: z.literal('mover_huella'), referencia: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,31}$/, 'referencia inválida'), dxMm: desplazamiento, dyMm: desplazamiento }),
+  z.object({ tipo: z.literal('quitar_huella'), referencia: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,31}$/, 'referencia inválida') }),
 ]);
 export type Cambio = z.infer<typeof Cambio>;
 
@@ -27,6 +30,7 @@ export const CambioHuella = z.object({
     z.object({ tipo: z.literal('mover'), dxMm: desplazamiento, dyMm: desplazamiento }),
     z.object({ tipo: z.literal('girar'), grados: z.number().min(-359).max(359) }),
     z.object({ tipo: z.literal('valor'), valor: z.string().trim().min(1).max(120).regex(/^[^\p{Cc}]+$/u) }),
+    z.object({ tipo: z.literal('quitar') }),
   ]),
 });
 export type CambioHuella = z.infer<typeof CambioHuella>;
@@ -39,9 +43,32 @@ type EstadoHuella = Pick<ComponenteInventario, 'x' | 'y' | 'giro' | 'valor'>;
 export interface VistaPreviaHuella {
   referencia: string | null;
   antes: EstadoHuella;
-  despues: EstadoHuella;
+  /** null cuando la operación quita la pieza. */
+  despues: EstadoHuella | null;
+  /** Cobre que se quitó con la pieza porque quedaba suelto. */
+  poda?: Poda;
   redes: string[];
   paridadPendiente: boolean;
+}
+
+export interface Poda { tramos: number; vias: number; zonas: number; redesSinCobre: string[] }
+
+/**
+ * Quita la huella del bloque dado y poda, solo en sus redes, el cobre que queda suelto.
+ * Lo demás del archivo queda igual. Si quedan pads sin unir, lo dice el DRC.
+ */
+export function quitarHuellaBloque(placa: string, bloque: Bloque, redes: string[], referencia: string): ResultadoCambio & { poda: Poda } {
+  if (/^\((?:footprint|module)\b[^]*?\(locked(?:\s+yes)?\)/.test(bloque.texto.slice(0, 400)) || /^\((?:footprint|module)\s+"[^"]*"\s+locked\b/.test(bloque.texto)) {
+    throw new EdicionImposible(`La huella ${referencia} está bloqueada en KiCad.`);
+  }
+  const sinPieza = quitarBloques(placa, [bloque]);
+  const r = podarRedes(sinPieza, new Set(redes));
+  const poda = { tramos: r.tramos, vias: r.vias, zonas: r.zonas, redesSinCobre: r.redesSinCobre };
+  const cobre = [r.tramos && `${r.tramos} ${r.tramos === 1 ? 'tramo' : 'tramos'}`, r.vias && `${r.vias} ${r.vias === 1 ? 'vía' : 'vías'}`, r.zonas && `${r.zonas} ${r.zonas === 1 ? 'zona' : 'zonas'}`].filter(Boolean).join(', ');
+  return {
+    texto: r.texto, poda,
+    descripcion: `Pieza ${referencia} quitada${cobre ? `, con ${cobre} que quedaban sueltos` : ''}.${redes.length ? ` Redes que tocaba: ${redes.slice(0, 6).join(', ')}${redes.length > 6 ? '…' : ''}.` : ''} El DRC dice si quedó algo sin unir. La función eléctrica no se mide aquí.`,
+  };
 }
 
 const fmt = (n: number) => String(Math.round(n * 1e6) / 1e6);
@@ -91,6 +118,11 @@ export function aplicarCambioHuella(placa: string, cambio: CambioHuella): Result
 
   const operacion = cambio.operacion;
   const referencia = base.referencia ?? base.huella;
+  const redesBase = [...new Set(base.pads.flatMap(({ red }) => red === null ? [] : [red]))].sort();
+  if (operacion.tipo === 'quitar') {
+    const q = quitarHuellaBloque(placa, bloque, redesBase, referencia);
+    return { ...q, vistaPrevia: { referencia: base.referencia, antes: estadoHuella(base), despues: null, redes: redesBase, paridadPendiente: true, poda: q.poda } };
+  }
   let accion: string;
   if (operacion.tipo === 'valor') {
     const campo = hijos(huella, 'property').find((p) => leerAtomo(p, 1).toLowerCase() === 'value')
@@ -160,6 +192,15 @@ export function aplicarCambio(texto: string, c: Cambio): ResultadoCambio {
       const nuevo = b.texto.slice(0, at.inicio) + nuevoAt + b.texto.slice(at.fin);
       return { texto: reemplazar(texto, b, nuevo), descripcion: `Huella ${c.referencia} movida ${fmt(c.dxMm)}, ${fmt(c.dyMm)} mm. Las pistas conectadas no la siguen: lo dice el DRC.` };
     }
+    case 'quitar_huella': {
+      const { componentes } = construirInventario(texto);
+      const i = componentes.findIndex((p) => p.referencia === c.referencia);
+      const bloques = bloquesPlaca(texto).hijos.filter((h) => h.cabeza === 'footprint' || h.cabeza === 'module');
+      if (i < 0 || bloques.length !== componentes.length) throw new EdicionImposible(`No hay una pieza ${c.referencia} en esta revisión.`);
+      const redes = [...new Set(componentes[i].pads.flatMap((p) => (p.red ? [p.red] : [])))];
+      const r = quitarHuellaBloque(texto, bloques[i], redes, c.referencia);
+      return { texto: r.texto, descripcion: r.descripcion };
+    }
   }
 }
 
@@ -169,6 +210,7 @@ export function describirCambio(c: Cambio): string {
     case 'mover_pista': return `Mover la pista ${c.uuid.slice(0, 8)}… ${c.dxMm}, ${c.dyMm} mm`;
     case 'ancho_pista': return `Cambiar el ancho de la pista ${c.uuid.slice(0, 8)}… a ${c.anchoMm} mm`;
     case 'mover_huella': return `Mover la huella ${c.referencia} ${c.dxMm}, ${c.dyMm} mm`;
+    case 'quitar_huella': return `Quitar la pieza ${c.referencia} y el cobre que quede suelto`;
   }
 }
 

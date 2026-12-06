@@ -1,0 +1,50 @@
+/* Hoja «Simplificar». Se monta sobre las superficies del panel (sin vidrio propio). */
+.sp { display: grid; gap: 1rem; padding: 0.75rem; }
+.sp-nota { margin: 0; color: var(--t3); font-size: 0.78rem; }
+
+.sp-pasos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.sp-pasos li { display: grid; gap: 0.2rem; padding: 0.5rem 0.55rem; border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--t3); font-size: 0.72rem; line-height: 1.25; transition: border-color var(--d-2) var(--ease-out), color var(--d-2) var(--ease-out); }
+.sp-pasos li .mono { font-size: 0.68rem; }
+.sp-pasos li.is-on { border-color: var(--t2); color: var(--t1, var(--white)); }
+.sp-pasos li.is-hecho { color: var(--t2); }
+.sp-pasos li.is-hecho .mono { color: var(--ok); }
+
+.sp-req { display: grid; gap: 0.6rem; }
+.sp-req__head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
+.sp-req__head .mono { color: var(--t2); font-size: 0.75rem; }
+
+.sp-grupo { border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); }
+.sp-grupo__head { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.75rem; width: 100%; padding: 0.65rem 0.8rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sp-grupo__head b { font-size: 0.86rem; font-weight: 500; }
+.sp-grupo__head .mono { color: var(--t2); font-size: 0.74rem; }
+.sp-grupo__head small { grid-column: 1 / -1; color: var(--t3); font-size: 0.74rem; }
+.sp-grupo__head:focus-visible { outline: 2px solid var(--t2); outline-offset: -2px; }
+.sp-grupo__acciones { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0 0.8rem 0.5rem; }
+
+.sp-piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.15rem 0.6rem; margin: 0; padding: 0 0.8rem 0.75rem; list-style: none; }
+.sp-piezas li { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.sp-piezas label { display: flex; align-items: center; gap: 0.4rem; min-width: 0; flex: 1; padding: 0.2rem 0; cursor: pointer; font-size: 0.8rem; }
+.sp-piezas label .mono { flex: none; }
+.sp-piezas__rol { overflow: hidden; color: var(--t3); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
+.sp-ver { flex: none; padding: 0.1rem 0.35rem; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--t3); font: inherit; font-size: 0.68rem; cursor: pointer; }
+.sp-ver:hover { color: var(--t2); border-color: var(--t3); }
+
+.sp-opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; align-items: end; }
+.sp-opciones .sp-check, .sp-opciones .sp-nota, .sp-opciones .dx-btn { grid-column: 1 / -1; }
+.sp-opciones .dx-btn { justify-self: start; }
+.sp-check { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.82rem; }
+.sp-check .pq-input.sp-margen { width: 4.5rem; flex: none; padding-block: 0.25rem; }
+
+.sp-requisitos { margin: 0 0 0.5rem; padding-left: 1.1rem; color: var(--t2); font-size: 0.76rem; }
+
+.sp-fin { display: grid; gap: 0.7rem; padding-top: 1rem; border-top: 1px solid var(--border); animation: dx-entra var(--d-3) var(--ease-out) both; }
+.sp-fin .dx-btn { justify-self: start; }
+.sp-fin__t { margin: 0.4rem 0 0; font-size: 0.84rem; font-weight: 500; }
+.sp-fin__lista { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; }
+.sp-fin__lista small { display: block; color: var(--t3); font-size: 0.74rem; }
+
+@media (max-width: 640px) {
+  .sp-pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-opciones { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-fin { animation: none; } .sp-pasos li { transition: none; } }
