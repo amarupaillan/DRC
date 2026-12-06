@@ -70,7 +70,7 @@ Reglas de la skill:
 | Búsqueda de componentes | Disponibilidad, precio y hoja de datos con fecha | No existe |
 | Generador de placa | Contorno, ubicación de conectores fijos y llamada al autorruteador | No existe. Candidato: Freerouting (verificar licencia y formato de intercambio) |
 | Perfil de fabricante | Reglas del fabricante como `.kicad_dru` | Datos copiados en A7, no aprobados |
-| Exportador visual | 2D por capa y modelo 3D por revisión | No existe (§6) |
+| Exportador visual | 2D por capa y modelo 3D por revisión | 3D de nivel 1 para cualquier `.kicad_pcb`, con cajas en vez de modelos (`pcb escena3d`, [BIBLIOTECA-3D §4](BIBLIOTECA-3D.md#4-estado)) |
 | Evaluaciones de la skill | Casos de ficha → placa, con HWE-Bench y nuestras fichas (termostato, sensor con batería) | No existe |
 
 ## 6. Frontend: la placa en 2D y 3D
@@ -79,7 +79,7 @@ Detalle de la biblioteca de modelos, el método de capas como texturas y los tre
 
 La vista principal muestra la placa mientras se diseña y se prueba. Mismo archivo, dos vistas.
 
-**De dónde salen los datos.** KiCad exporta desde la línea de comandos: SVG por capa para la vista 2D y GLB (con modelos 3D de los componentes) para la 3D. Confirmar los subcomandos exactos con `kicad-cli pcb export -h` en la versión que usemos. El servidor genera ambos por revisión y los guarda junto a la evidencia; el cliente nunca corre KiCad.
+**De dónde salen los datos.** La escena 3D se arma directo del `.kicad_pcb` con el conversor propio, sin KiCad instalado. Los modelos de componentes salen de la biblioteca ([BIBLIOTECA-3D §3](BIBLIOTECA-3D.md#3-biblioteca-de-modelos)); el GLB que exporta `kicad-cli pcb export glb` queda como comparación y como fuente de modelos. El cliente nunca corre KiCad.
 
 **Cómo se ve.**
 
@@ -99,7 +99,7 @@ La vista principal muestra la placa mientras se diseña y se prueba. Mismo archi
 
 Fuera de esas transiciones la escena no se vuelve a dibujar (render bajo demanda). Nada de rotación automática infinita ni brillos en bucle.
 
-**Tecnología propuesta:** three.js con `@react-three/fiber` en `apps/web`, con render bajo demanda. Agrega una dependencia pesada: la carga de la vista 3D debe ser diferida para no afectar el resto de la app.
+**Tecnología:** three.js directo, sin `@react-three/fiber`, en `src/components/pcbqa/placa3d/`, con render bajo demanda. three.js y el conversor se descargan solo al abrir una vista 3D.
 
 **Superficies:** web y escritorio muestran 2D y 3D. En móvil, la primera versión muestra el 2D (SVG) y el estado de cada etapa; el 3D en móvil se decide después de medir rendimiento.
 

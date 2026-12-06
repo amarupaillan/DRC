@@ -8,7 +8,7 @@ Blender se usa en el servidor, nunca en el cliente. El navegador siempre muestra
 
 | Nivel | Cuándo aparece | Cómo se produce | Calidad |
 | ----- | -------------- | --------------- | ------- |
-| **1 · Vista inmediata** | En segundos, cada vez que se configura o modifica una placa | El servidor arma la escena con la placa exportada por KiCad y los modelos ya guardados en la biblioteca. Materiales físicos (PBR) y un mapa de entorno en three.js | Buena, interactiva |
+| **1 · Vista inmediata** | En segundos, cada vez que se configura o modifica una placa | La escena sale directo del `.kicad_pcb`, sin KiCad instalado, y los modelos ya guardados en la biblioteca. Materiales físicos (PBR) y un mapa de entorno en three.js | Buena, interactiva |
 | **2 · Vista horneada** | Minutos después; reemplaza a la 1 sin que el usuario haga nada | Blender en modo consola (`blender -b -P script.py`) hornea oclusión ambiental, relieve del cobre y la serigrafía en texturas, y exporta otro GLB | Cercana a Blender, igual de interactiva |
 | **3 · Render fotográfico** | Solo cuando se pide (presentación, ficha de producto) | Blender Cycles en el servidor genera imágenes o un video de giro | Fotográfica, no interactiva |
 
@@ -23,7 +23,7 @@ Blender corre como proceso aparte en el servidor, por eso su licencia GPL no se 
 Para la web usamos el mismo método:
 
 - Contorno de la placa con su grosor real.
-- Cobre, máscara y serigrafía como texturas (color, metalizado y relieve) generadas desde el SVG de cada capa.
+- Cobre, máscara y serigrafía como texturas (color, metalizado y rugosidad). Las pinta el navegador desde la geometría del `.kicad_pcb`, sin pasar por SVG.
 - Cada capa en un plano propio, lo que permite la animación de armado por capas.
 
 pcb2blender soporta KiCad 9 y Blender 4.5 LTS / 5.1. **Hoy no soporta KiCad 10**, que es nuestra versión (issue abierto «Support KiCad 10 and Blender 5.2 LTS»). Lo usamos como referencia del método y, cuando soporte KiCad 10, para el nivel 3.
@@ -82,10 +82,22 @@ Revisado en el repositorio oficial `kicad-packages3D` (última actividad: 2026-1
 | Exacto o aproximado | La interfaz lo indica |
 | Validación | Caja del modelo contra la huella, altura contra la hoja de datos, pines sobre los pads, miniatura para revisión humana |
 
-## 4. Primera prueba
+## 4. Estado
 
-El panel ya muestra la CM4 IO en 2D (`src/components/pcbqa/VistaRaspberry.tsx`) con el botón 3D desactivado; este documento es el plan para activarlo. En el PC de ejecución, con la CM4 IO (ver [`prompts/PC-EJECUCION-CM4.md`](prompts/PC-EJECUCION-CM4.md)):
+**Nivel 1 funcionando con cajas** (commit `ebbd9e1`). Cualquier `.kicad_pcb` de KiCad 6 a 10 se ve en 3D:
 
-1. Medir qué porcentaje de sus componentes tiene modelo 3D en la biblioteca de KiCad.
-2. Exportar la placa con `kicad-cli pcb export glb`, con y sin componentes (`--no-components`). Registrar peso del archivo y tiempo.
-3. Exportar las capas en SVG y probar en three.js el método de capas como texturas. Medir cuadros por segundo.
+| Pieza | Dónde |
+| ----- | ----- |
+| Conversor `.kicad_pcb` → escena (contorno, caras, taladros, componentes) | `plataforma/src/kicad/escena3d.ts`, sin dependencias: corre en la CLI, el servidor y el navegador |
+| Comando para agentes | `./pcbqa/pcb escena3d PLACA.kicad_pcb SALIDA.json` |
+| Placas del repositorio por nombre | `/pcbqa/escena3d?ref=cm4io`, `cm5io`, `fixture-A`, `fixture-B` |
+| Visor three.js | `src/components/pcbqa/placa3d/`. En el panel: botón 3D de la Raspberry y de las corridas con geometría, y «Abrir archivo .kicad_pcb · 3D», que convierte en el navegador sin subir el archivo |
+
+Medido en la CM4 IO (160 × 90 mm, 137 componentes, 5.300 pistas): escena de 1,1 MB en 0,55 s; caras pintadas en 0,1 s; primer cuadro en cerca de 1 s en una GPU integrada Intel UHD 620. La vista se dibuja solo cuando algo cambia.
+
+**Lo que falta:**
+
+1. Reemplazar las cajas por GLB de la biblioteca (§3). Hoy cada componente es una caja con alto estimado por tipo; la ficha del componente lo dice.
+2. Marcar en 3D los hallazgos del DRC (hoy solo en la vista 2D).
+3. Capas internas en la animación de armado.
+4. En el PC de ejecución, con la CM4 IO (ver [`prompts/PC-EJECUCION-CM4.md`](prompts/PC-EJECUCION-CM4.md)): medir qué porcentaje de sus componentes tiene modelo en la biblioteca de KiCad, y exportar con `kicad-cli pcb export glb` (con y sin `--no-components`) para comparar peso y tiempo con el nivel 1 propio.
