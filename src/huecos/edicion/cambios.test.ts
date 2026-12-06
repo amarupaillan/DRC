@@ -88,6 +88,20 @@ describe('editar huella desde el inventario', () => {
     expect(Cambio.safeParse(sinCambio).success).toBe(false);
   });
 
+  it('quita el bloqueo solo por pedido explícito, sin mover la pieza, y luego permite moverla', () => {
+    const bloqueada = ejemplo.replace('(at 10 12 90)', '(at 10 12 90) (locked yes)');
+    const desbloquear = { tipo: 'editar_huella', componenteId: moderna.id, operacion: { tipo: 'desbloquear' } } as const;
+    const r = aplicarCambioHuella(bloqueada, desbloquear);
+    expect(r.texto).not.toContain('(locked yes)');
+    expect(r.vistaPrevia.despues).toEqual(r.vistaPrevia.antes);
+    expect(r.descripcion).toMatch(/decisión de la persona/);
+    expect(() => aplicarCambioHuella(ejemplo, desbloquear)).toThrow(/no está bloqueada/);
+    const movida = aplicarCambioHuella(r.texto, { tipo: 'editar_huella', componenteId: moderna.id, operacion: { tipo: 'mover', dxMm: 1, dyMm: 0 } });
+    expect(movida.vistaPrevia.despues?.x).toBe(11);
+    // Los cambios del catálogo del agente (Cambio) no incluyen desbloquear.
+    expect(Cambio.safeParse({ tipo: 'desbloquear' }).success).toBe(false);
+  });
+
   it('previsualiza sin persistir y bloquea solicitudes que no coinciden con la base o la vista previa', async () => {
     const state = await mkdtemp(path.join(os.tmpdir(), 'pcbqa-editor-test-'));
     vi.stubEnv('PCBQA_STATE_DIR', state);

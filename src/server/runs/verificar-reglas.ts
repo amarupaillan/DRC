@@ -87,6 +87,10 @@ export function pistasDru(texto: string): string[] {
   const bloques = bloquesDru(texto);
   if (!bloques) return ['Los paréntesis o las comillas no cierran.'];
   if (!bloques.some((b) => /^\(\s*version\s+\d+\s*\)$/.test(b))) pistas.push('Falta la línea «(version 1)» al inicio.');
+  // KiCad 10.0.8 descarta el archivo entero si un comentario «#» va en la misma línea tras un «)».
+  // Medido con el canario el 2026-12-06 sobre knowledge/interfaces/plantillas/interfaces.kicad_dru.
+  const conComentario = texto.split('\n').filter((l) => /\)\s*#/.test(l.replace(/"(?:[^"\\]|\\.)*"/g, '""'))).length;
+  if (conComentario) pistas.push(`${conComentario} ${conComentario === 1 ? 'línea tiene' : 'líneas tienen'} un comentario «#» después de «)». KiCad 10 no lo acepta: pon el comentario en su propia línea.`);
   for (const b of bloques) {
     const regla = nombreRegla(b);
     if (!regla) continue;

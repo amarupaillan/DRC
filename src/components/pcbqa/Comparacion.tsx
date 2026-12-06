@@ -11,6 +11,32 @@ const MOTIVO: Record<string, string> = {
   rules_unknown: 'Ninguna corrida adjuntó reglas y la versión del motor cambió: las reglas por defecto no se pueden dar por iguales.',
 };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type DatosEtiqueta = Pick<PcbQaRun, 'projectId' | 'revisionId' | 'revisionLabel' | 'startedAt' | 'isSampleData'>;
+
+export function fechaCorrida(iso: string): string {
+  return new Date(iso).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * Etiqueta legible para corridas cuyo proyecto o revisión es un UUID (corridas de producto).
+ * Devuelve su nombre, los primeros 8 caracteres de cada id y la fecha. Para el resto devuelve null
+ * y cada selector conserva su formato. Los ids completos van en `title`.
+ */
+export function etiquetaCorridaUuid(r: DatosEtiqueta): string | null {
+  if (!UUID.test(r.projectId) && !UUID.test(r.revisionId)) return null;
+  const corto = (id: string) => (UUID.test(id) ? id.slice(0, 8) : id);
+  const nombre = r.revisionLabel.trim() || 'Corrida sin nombre';
+  return `${nombre} · ${corto(r.projectId)}/${corto(r.revisionId)} · ${r.isSampleData ? 'EJEMPLO' : fechaCorrida(r.startedAt)}`;
+}
+
+function OpcionCorrida({ r }: { r: PcbQaRun }) {
+  const legible = etiquetaCorridaUuid(r);
+  return <option value={r.runId} title={`${r.projectId} / ${r.revisionId}`}>
+    {legible ?? `${r.projectId}/${r.revisionId} · ${r.revisionLabel}${r.isSampleData ? ' · ejemplo' : ''}`}
+  </option>;
+}
+
 export function Comparacion({ runs, comparisons, origen, onAbrirRevision }: {
   runs: PcbQaRun[];
   comparisons: PcbQaComparison[];
@@ -80,7 +106,7 @@ export function Comparacion({ runs, comparisons, origen, onAbrirRevision }: {
               setBase(e.target.value); setHead(''); setSegunda(''); setEvidencia('B'); setError(null);
             }}>
               <option value="">Elegir corrida</option>
-              {runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
+              {runs.map((r) => <OpcionCorrida key={r.runId} r={r} />)}
             </select>
           </label>
           <label className="pq-field">
@@ -90,7 +116,7 @@ export function Comparacion({ runs, comparisons, origen, onAbrirRevision }: {
               if (!e.target.value || e.target.value === segunda) setSegunda('');
             }} disabled={!base || cargando}>
               <option value="">{base && !candidatos.length ? 'No hay otra corrida de este proyecto' : 'Elegir corrida'}</option>
-              {candidatos.filter((r) => r.runId !== segunda).map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
+              {candidatos.filter((r) => r.runId !== segunda).map((r) => <OpcionCorrida key={r.runId} r={r} />)}
             </select>
           </label>
         </div>
@@ -100,8 +126,7 @@ export function Comparacion({ runs, comparisons, origen, onAbrirRevision }: {
             setSegunda(e.target.value); setEvidencia('B'); setError(null);
           }}>
             <option value="">Sin segunda variante</option>
-            {candidatos.filter((r) => r.runId !== head).map((r) =>
-              <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
+            {candidatos.filter((r) => r.runId !== head).map((r) => <OpcionCorrida key={r.runId} r={r} />)}
           </select>
         </label>}
         <div className="pq-actions">

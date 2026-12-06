@@ -10,7 +10,7 @@ import { AccionesHallazgo, AgenteAutonomo, IconoAgente, ProblemasGenerales, useP
 import type { Alcance } from '@/huecos/agente/acciones';
 import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
 import type { Cambio } from '@/huecos/edicion/cambios';
-import { Comparacion } from './Comparacion';
+import { Comparacion, etiquetaCorridaUuid, fechaCorrida } from './Comparacion';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
@@ -424,7 +424,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
             <option value={RASPBERRY}>Raspberry Pi CM4 IO · solo vista</option>
             <option value={PI4}>Raspberry Pi 4 Model B · rev. 1.4</option>
             <option value={ARCHIVO}>Abrir archivo .kicad_pcb · 3D</option>
-            {fuente?.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.isSampleData ? 'EJEMPLO' : new Date(r.startedAt).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</option>)}
+            {fuente?.runs.map((r) => <option key={r.runId} value={r.runId} title={`${r.projectId} / ${r.revisionId}`}>{etiquetaCorridaUuid(r) ?? `${r.projectId} / ${r.revisionId} · ${r.isSampleData ? 'EJEMPLO' : fechaCorrida(r.startedAt)}`}</option>)}
           </select>
         </label>
         {fuente?.origen === 'ejemplo' && !vistaRaspberry && <span className="dx-muestra" role="status" title="La corrida proviene de datos de muestra; el motor no la produjo en esta sesión."><i />Ejemplo</span>}

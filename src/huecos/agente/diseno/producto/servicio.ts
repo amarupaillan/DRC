@@ -64,10 +64,13 @@ export async function crearProducto(sesionId:string,planHash:string,requisitosHa
     const out=await ejecutar(r,'construir',process.env.PCBQA_NODE||process.execPath,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/herramienta.mjs')],JSON.stringify(ficha));
     if(out.exitCode!==0)throw Error('El constructor no pudo generar el proyecto. Consulta construir.stderr.');
     const python=process.env.PCBQA_KICAD_PYTHON||'/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';
-    const canon=await ejecutar(r,'normalizar-kicad',python,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/kicad_puente.py'),'normalizar']);
+    // Las placas compuestas desde una referencia traen zonas sin rellenar: KiCad las rellena aquí, antes de congelar hashes.
+    const referencia=r.construccion.tipo==='referencia';
+    const canon=await ejecutar(r,'normalizar-kicad',python,[path.join(process.cwd(),'src/huecos/agente/diseno/producto/kicad_puente.py'),referencia?'normalizar-relleno':'normalizar']);
     if(canon.exitCode!==0)throw Error('KiCad no pudo abrir el CAD generado. Consulta normalizar-kicad.stderr.');
     await inventario(r);parseBoard(await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'),'PCB generada');
-    fase(r,'construccion','completed',isSampleData?'Prototipo de desarrollo generado con datos de ejemplo. No registra aprobación de producto.':'Proyecto KiCad generado desde el plan aprobado. Ruteo y pruebas pendientes.','construccion.json',LIMITES_PRODUCTO);
+    const relleno=referencia?' Zonas de cobre rellenadas con el rellenador de KiCad (pcbnew.ZONE_FILLER) antes de calcular hashes; reglas y piezas sin cambios.':'';
+    fase(r,'construccion','completed',(isSampleData?'Prototipo de desarrollo generado con datos de ejemplo. No registra aprobación de producto.':'Proyecto KiCad generado desde el plan aprobado. Ruteo y pruebas pendientes.')+relleno,'construccion.json',LIMITES_PRODUCTO);
   }catch(e){r.error=(e as Error).message;fase(r,'construccion','tool_error',r.error,'proceso-construir.json',LIMITES_PRODUCTO);}
   await guardar(r);return r;
 }

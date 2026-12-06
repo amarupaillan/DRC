@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { buscarCredencial } from './paquete';
-import { camposPendientes, PREGUNTAS_DISENO, type FuenteDiseno, type SesionDiseno } from './diseno';
+import { camposPendientes, preguntaDiseno, type FuenteDiseno, type SesionDiseno } from './diseno';
 import catalogo from './catalogo-productos.json';
 import type { evidenciaProducto } from './evidencia-producto';
 
@@ -120,10 +120,11 @@ export function prepararPaqueteDiseno(s: SesionDiseno, fuentes: FuenteDiseno[], 
   const paquete = { version: 'pcbqa.contexto-diseno-local.v1', sesionId:s.id, revision:s.revision, requisitosHash:requisitosHash(s),
     idea:s.idea, familia:s.familia, conversacion:s.mensajes.slice(-12).filter(m=>m.rol==='usuario').map(({id,texto})=>({id,texto})),
     requisitos:s.requisitos, fichaTecnica:s.fichaTecnica, fuentes:fuentes.map(f=>({...f})),evidencia,recuperacionOmitida:[] as string[],
-    preguntasPermitidas:pendientes.map(c=>c==='funcion'&&s.familia==='gps'?{...PREGUNTAS_DISENO[c],texto:'¿Quieres guardar recorridos o consultar la ubicación a distancia?',opciones:['Guardar recorridos y descargarlos después','Consultar la ubicación a distancia','Las dos cosas','No sé, recomiéndame']}:c==='funcion'&&s.familia==='temperatura'?{...PREGUNTAS_DISENO[c],texto:'¿Quieres medir la temperatura o también controlar un equipo?',opciones:['Solo medir y mostrar','Medir y controlar un equipo','No sé, recomiéndame']}:PREGUNTAS_DISENO[c]), bloquesPermitidos:bloquesParaFamilia(s,fuentes),
+    preguntasPermitidas:pendientes.map(c=>preguntaDiseno(s.familia,c)), bloquesPermitidos:bloquesParaFamilia(s,fuentes),
     instrucciones:[
       ...(s.unSoloPrompt?['MODO UN SOLO PROMPT (manda sobre las instrucciones de preguntas): la persona no responderá. No hagas preguntas y no termines el mensaje con una pregunta. Devuelve campo=null, opciones vacías y los bloques necesarios de bloquesPermitidos. Extrae del prompt, citando fragmentos literales exactos, todos los requisitos que contenga. En el mensaje resume en pocas frases qué se va a construir, con qué componentes, y qué decisiones quedan como hipótesis del plan.']:[]),
       'Elige una sola pregunta relevante por turno de preguntasPermitidas. Usa el texto de la idea y las respuestas para no repetir datos ya proporcionados.',
+      'Si la pregunta elegida trae opciones, ofrece esas opciones tal como vienen. No ofrezcas opciones de otra familia ni alternativas que el catálogo no puede construir.',
       'Puedes extraer requisitos de un mensaje SOLO citando un fragmento literal de ese mensaje. No inventes valores técnicos.',
       'No sé, recomiéndame sigue siendo una decisión pendiente: propón aclaraciones sin atribuir una confirmación al usuario.',
       'Si la persona no sabe, devuelve una propuesta con campo, valor, motivo y fuentes; solo se acepta al pulsar aceptar. No propongas valores numéricos que no estén en las fuentes.',

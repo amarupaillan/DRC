@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+/**
+ * Cuatro agujeros de montaje en las esquinas, a `margenMm` de cada borde (centro del agujero).
+ * Ejemplo Raspberry Pi con tornillos M2.5: {diametroMm:2.7, margenMm:3.5}. Sin el campo, la placa va sin agujeros.
+ */
+export const AgujerosMontaje = z.object({ diametroMm:z.number().min(1).max(8), margenMm:z.number().min(1).max(20) }).strict()
+  .refine(a=>a.margenMm>=a.diametroMm/2+0.5,{message:'El agujero debe quedar dentro de la placa: margenMm ≥ diametroMm/2 + 0,5.'});
+export type AgujerosMontaje = z.infer<typeof AgujerosMontaje>;
+
 /** Contrato interno del constructor. Ningún campo contiene código o rutas elegidas por el modelo. */
 export const ConstruccionDiseno = z.discriminatedUnion('tipo', [
   z.object({ tipo:z.literal('producto'), receta:z.enum(['gps-usb','temperatura-usb']),
@@ -7,7 +15,8 @@ export const ConstruccionDiseno = z.discriminatedUnion('tipo', [
     controlExterno:z.boolean(), descripcion:z.string().max(1200) }).strict(),
   z.object({ tipo:z.literal('referencia'), fuente:z.enum(['cm4io','cm5io']),
     bloques:z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1).max(30),
-    anchoMm:z.number().min(140).max(400), altoMm:z.number().min(90).max(300) }).strict(),
+    anchoMm:z.number().min(140).max(400), altoMm:z.number().min(90).max(300),
+    agujerosMontaje:AgujerosMontaje.optional() }).strict(),
 ]);
 export type ConstruccionDiseno = z.infer<typeof ConstruccionDiseno>;
 
