@@ -56,7 +56,7 @@ Identifica el mismo hallazgo entre revisiones sin usar coordenadas:
 sha256( ruleCode + "\n" + identidades de los items, ordenadas y unidas con "\n" )
 ```
 
-La identidad de un item es su `uuid`. Si el reporte no trae `uuid`, se usa su descripción sin los valores numéricos.
+La implementa `pcbQaFindingFingerprint` en `apps/server/src/pcbqa/compareFingerprint.ts`; el normalizador la llama y no la reescribe. La identidad de un item es su `uuid`. Si el reporte no trae `uuid`, se usa su descripción sin los valores numéricos.
 
 La descripción no entra en la huella cuando hay `uuid`: el motor la escribe en el idioma del sistema. La salida real que respalda estas reglas está en [`pcbqa/examples/kicad-10.0.8-sonda/`](../../pcbqa/examples/kicad-10.0.8-sonda/).
 
@@ -64,11 +64,12 @@ La descripción no entra en la huella cuando hay `uuid`: el motor la escribe en 
 
 Primero se decide si las corridas son comparables. No lo son, y todos los items quedan `not_comparable`, cuando:
 
-- `rulesHash` difiere (`rules_changed`) o falta en alguna (`rules_unknown`);
+- `rulesHash` difiere, o una corrida trae reglas y la otra no (`rules_changed`);
+- ninguna adjuntó reglas y la versión del motor cambió, porque las reglas por defecto solo se dan por iguales dentro de una misma versión (`rules_unknown`);
 - `checkType` o `projectId` difieren;
 - alguna corrida terminó en `tool_error` o `not_executed`.
 
-Un cambio en la versión del motor se informa en `engineVersionChanged` y no bloquea la comparación.
+Con reglas adjuntas e iguales, un cambio en la versión del motor se informa en `engineVersionChanged` y no bloquea la comparación.
 
 Si son comparables, cada hallazgo queda en uno de estos estados:
 
@@ -81,6 +82,8 @@ Si son comparables, cada hallazgo queda en uno de estos estados:
 | `new`           | Solo aparece en B.                                                                                                                                                                    |
 
 Solo `resolved` se muestra como corregido, y siempre junto a los `new` de la misma comparación.
+
+La comparación está en `comparePcbQaRuns` (`apps/server/src/pcbqa/compare.ts`) y sus pruebas corren sobre los reportes reales de la sonda. `withVerification` escribe el estado verificado en los hallazgos de la revisión A.
 
 ## API
 
