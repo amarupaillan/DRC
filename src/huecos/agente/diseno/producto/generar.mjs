@@ -44,15 +44,16 @@ export function generarProducto(f,dir){
     piezas.push({ref:'U2',nombre:'TMP36GT9Z',valor:'TMP36GT9Z',mpn:'TMP36GT9Z',fuente:'tmp36',fp:'Package_TO_SOT_THT:TO-92_Inline',x:x0+w-10,y:y0+h/2,pins:[pin(1,'VS','3V3','power_in'),pin(2,'VOUT','TEMP_ADC','output'),pin(3,'GND','GND','power_in')],sx:116.84,sy:55.88});
   }
   // Desacoplo fuera de la zona de antena. Valores propuestos, no resultados de simulación.
-  piezas.push({ref:'C1',nombre:'C_100n',valor:'100n',mpn:null,fuente:'constructor-producto',fp:'Capacitor_SMD:C_0805_2012Metric',x:gps?x0+w-26:x0+w-14,y:gps?y0+h/2-13:y0+h/2-6,pins:[pin(1,'1','3V3'),pin(2,'2','GND')],sx:53.34,sy:116.84});
+  piezas.push({ref:'C1',nombre:'C_100n',valor:'100n',mpn:null,fuente:'constructor-producto',fp:'Capacitor_SMD:C_0805_2012Metric',x:gps?x0+w-26:x0+w-14,y:gps?y0+h/2-19:y0+h/2-6,pins:[pin(1,'1','3V3'),pin(2,'2','GND')],sx:53.34,sy:116.84});
   piezas.push({ref:'C2',nombre:'C_10u',valor:'10u',mpn:null,fuente:'constructor-producto',fp:'Capacitor_SMD:C_0805_2012Metric',x:x0+29,y:y0+h/2-11,pins:[pin(1,'1','3V3'),pin(2,'2','GND')],sx:116.84,sy:116.84});
-  if(f.controlExterno)piezas.push({ref:'J1',nombre:'Control_logico',valor:'CONTROL LOGICO 3V3 / NO CARGA',mpn:null,fuente:'constructor-producto',fp:'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',x:x0+8,y:y0+h-12,pins:[pin(1,'GND','GND'),pin(2,'CONTROL','CTRL_3V3'),pin(3,'3V3','3V3')],sx:180.34,sy:116.84});
+  if(f.controlExterno)piezas.push({ref:'J1',nombre:'Control_logico',valor:'CONTROL LOGICO 3V3 / NO CARGA',mpn:null,fuente:'constructor-producto',fp:'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',x:x0+8,y:y0+h-9,pins:[pin(1,'GND','GND'),pin(2,'CONTROL','CTRL_3V3'),pin(3,'3V3','3V3')],sx:180.34,sy:116.84});
   const nombrePad=(p,pin)=>pin.red?'/'+pin.red:`unconnected-(${p.ref}-${pin.nombre}-Pad${pin.pin})`;
   const redes=[...new Set(piezas.flatMap(p=>p.pins.map(pin=>nombrePad(p,pin))))];
   const footprints=[],schematic=[],bibliotecas=[],bom=[];
   for(const p of piezas){
     const [lib,name]=p.fp.split(':');let fp=readFileSync(join(biblioteca(),`${lib}.pretty`,`${name}.kicad_mod`),'utf8');
     const sourceHash=createHash('sha256').update(fp).digest('hex');
+    const version=fp.match(/^\s*\(version (\d+)\)/m)?.[1];if(!version)throw Error(`La huella ${p.ref} no declara versión de formato.`);
     fp=fp.replace(/^\s*\((version|generator|generator_version) [^\n]*\)\s*$/gm,'').replace(/\(uuid "([^"]+)"\)/g,(_,u)=>`(uuid "${uid(p.ref+u)}")`);
     fp=fp.replace(`(footprint "${name}"`,`(footprint "DRC:${p.nombre}"`).replace('(layer "F.Cu")',`(layer "F.Cu") (at ${p.x} ${p.y}) (uuid "${uid(p.ref)}") (path "/${root}/${uid('sch'+p.ref)}") (sheetname "/") (sheetfile "board.kicad_sch")`);
     fp=fp.replace('(property "Reference" "REF**"',`(property "Reference" "${p.ref}"`).replace(`(property "Value" "${name}"`,`(property "Value" ${q(p.valor)}`);
@@ -64,7 +65,7 @@ export function generarProducto(f,dir){
     });
     if(p.pins.some(i=>!vistos.has(i.pin)))throw Error(`La huella no incluye todos los pines de ${p.ref}.`);
     // La copia de biblioteca no contiene posiciones, redes o rutas del proyecto.
-    const libFp=fp.replace('(footprint "DRC:','(footprint "').replace(`(at ${p.x} ${p.y})`,'').replace(/\(uuid "[^"]+"\)\s*\(path "[^"]+"\)\s*\(sheetname "\/"\)\s*\(sheetfile "board.kicad_sch"\)/,'').replace(/\(net \d+ "[^"]+"\)/g,'');
+    const libFp=fp.replace('(footprint "DRC:','(footprint "').replace(/^(\(footprint "[^"]+")/,`$1\n (version ${version})\n (generator "pcbqa")`).replace(`(at ${p.x} ${p.y})`,'').replace(/\(uuid "[^"]+"\)\s*\(path "[^"]+"\)\s*\(sheetname "\/"\)\s*\(sheetfile "board.kicad_sch"\)/,'').replace(/\(net \d+ "[^"]+"\)/g,'');
     writeFileSync(join(dir,'DRC.pretty',`${p.nombre}.kicad_mod`),libFp);
     footprints.push(fp);bibliotecas.push(simbolo(p.nombre,p.pins));
     const half=Math.ceil(p.pins.length/2),height=(half+1)*2.54;

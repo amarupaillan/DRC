@@ -49,6 +49,7 @@ export const PeticionDiseno = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('continuar'), id, revision }).strict(),
   z.object({ accion:z.literal('preparar'),id,revision }).strict(),
   z.object({ accion:z.literal('inspeccionar'),id,revision }).strict(),
+  z.object({ accion:z.literal('recomprobar'),id,revision }).strict(),
   z.object({ accion:z.literal('proponer_reparacion'),id,revision }).strict(),
   z.object({ accion:z.literal('aplicar_reparacion'),id,revision,propuestaId:id,propuestaHash:z.string().regex(/^[a-f0-9]{64}$/),aprobada:z.literal(true) }).strict(),
   z.object({ accion:z.literal('ejecutar'),id,revision,fase:z.enum(['ruteo','drc','erc','paridad','electrica']) }).strict(),
