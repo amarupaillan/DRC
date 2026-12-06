@@ -8,7 +8,7 @@ import { bloquesParaFamilia, hashDiseno, prepararPaqueteDiseno, recuperarConocim
 import { buscarCredencial } from '@/huecos/contexto/paquete';
 import { construirRevisionDiseno } from '../laboratorio/servicio';
 import { responderDiseno, estadoModeloDiseno, type SalidaDiseno } from './modelo';
-import { crearProducto, ejecutarProducto,inspeccionarProducto } from './producto/servicio';
+import { crearProducto, ejecutarProducto,inspeccionarProducto,proponerReparacionProducto,aplicarReparacionProducto } from './producto/servicio';
 import { LIMITES_PRODUCTO, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
 
@@ -189,7 +189,17 @@ export async function actuarDiseno(raw:unknown) {
     if (s.mensajes.length>=94) throw Error('La sesión alcanzó el límite de mensajes. Crea una nueva idea.');
     await writeFile(path.join(dir(s.id),'historial',`${s.revision}.json`),JSON.stringify(s,null,2),{flag:'wx'}).catch((e:NodeJS.ErrnoException)=>{if(e.code!=='EEXIST')throw e;});
     s.revision++;
-    if(p.accion==='inspeccionar'){
+    if(p.accion==='proponer_reparacion'){
+      if(!s.productoId)throw Error('Primero genera y comprueba una PCB.');s.error=null;
+      const propuesta=await proponerReparacionProducto(s.productoId);
+      mensaje(s,'sistema',propuesta?`Propuesta disponible: ${propuesta.titulo}. Consulta sus riesgos y su estado en Reparar y volver a comprobar. Cada intento requiere aprobación de su propuesta concreta.`:'Los pendientes actuales no tienen un operador automático compatible. No se modificó la PCB.','paquete de reparación · hueco 5');
+    }else if(p.accion==='aplicar_reparacion'){
+      if(!s.productoId)throw Error('No hay una revisión activa.');s.error=null;await guardar(s);
+      const reparacion=await aplicarReparacionProducto(s.productoId,p.propuestaId,p.propuestaHash,p.aprobada,async etapa=>{mensaje(s,'sistema',`Reparación en curso: ${etapa}. La base permanece activa hasta terminar la comparación.`,'operador local · propuesta aprobada');await guardar(s);});
+      s.productoId=reparacion.revision.id;s.evidenciaProductoId=reparacion.revision.id;s.estado='artefactos';
+      if(reparacion.resultado.estado==='error')s.error=reparacion.resultado.detalle;
+      mensaje(s,'sistema',reparacion.resultado.detalle,'comparación de la reparación');
+    }else if(p.accion==='inspeccionar'){
       if(!s.productoId)throw Error('Primero genera una PCB.');
       await inspeccionarProducto(s.productoId);
     }else if(p.accion==='ejecutar'){

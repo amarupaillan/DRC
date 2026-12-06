@@ -3,14 +3,16 @@ import { useEffect, useState } from 'react';
 import { FASES_PRODUCTO, type RevisionProducto } from '@/huecos/contexto/construccion';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import type { PcbQaRun } from '@/contracts/pcbqa';
+import { ReparacionProducto } from './ReparacionProducto';
+import type { PropuestaReparacion,EstadoReparacion } from '@/huecos/contexto/reparaciones-producto';
 import { VisorPlaca } from './VisorPlaca';
 import type { GraficaProducto,InspeccionProducto,ObservacionProducto } from '@/huecos/contexto/inspeccion-producto';
 
 const API='/api/agente/diseno';
-type Detalle={revision:RevisionProducto;board:Board|null;grafica:GraficaProducto|null;inspeccion:InspeccionProducto|null;run:PcbQaRun|null;bom:{referencia:string;valor:string;mpn:string|null;fuente:string}[];erc?:unknown};
+type Detalle={propuestaReparacion:PropuestaReparacion|null;resultadoReparacion:EstadoReparacion|null;revision:RevisionProducto;board:Board|null;grafica:GraficaProducto|null;inspeccion:InspeccionProducto|null;run:PcbQaRun|null;bom:{referencia:string;valor:string;mpn:string|null;fuente:string}[];erc?:unknown};
 const ESTADOS={not_executed:'No ejecutada',completed:'Completada',findings:'Con hallazgos',tool_error:'Error de herramienta'};
 const FASES={construccion:'CAD',ruteo:'Ruteo',drc:'DRC',erc:'ERC',paridad:'Paridad',electrica:'Eléctrica',esfuerzo:'Esfuerzo'};
-export function ProductoDiseno({id,ocupado,ejecutar,revisar,vigente,inspeccionar,actualizacion}:{id:string;ocupado:boolean;vigente:boolean;actualizacion:string;revisar:()=>void;inspeccionar:()=>void;ejecutar:(fase:'ruteo'|'drc'|'erc'|'paridad'|'electrica')=>void}){
+export function ProductoDiseno({id,ocupado,ejecutar,revisar,vigente,inspeccionar,actualizacion,prepararReparacion,aplicarReparacion}:{id:string;ocupado:boolean;vigente:boolean;actualizacion:string;prepararReparacion:()=>void;aplicarReparacion:(p:PropuestaReparacion)=>void;revisar:()=>void;inspeccionar:()=>void;ejecutar:(fase:'ruteo'|'drc'|'erc'|'paridad'|'electrica')=>void}){
   const [detalle,setDetalle]=useState<Detalle|null>(null),[error,setError]=useState('');
   const [fase,setFase]=useState<typeof FASES_PRODUCTO[number]>('construccion');
   const [selectedId,setSelectedId]=useState<string|null>(null);
@@ -46,6 +48,7 @@ export function ProductoDiseno({id,ocupado,ejecutar,revisar,vigente,inspeccionar
         <button type="button" className="pq-btn" disabled={ocupado} onClick={revisar}>Revisar estos resultados con el agente</button><a href="/pcbqa#comparacion">Comparar corridas en el panel</a><details><summary>Identidad de revisión</summary><p className="mono">PCB {r.boardHash??'No generada'}</p><p className="mono">Reglas {r.rulesHash??'No medidas'}</p><a href={enlace('manifiesto')}>Manifiesto de archivos y hashes</a></details>
       </div></aside>
     </div>
+    <ReparacionProducto propuesta={detalle.propuestaReparacion} resultado={detalle.resultadoReparacion} ocupado={ocupado} vigente={vigente} preparar={prepararReparacion} aplicar={aplicarReparacion}/>
     <section className="area product-inspection" aria-label="Revisión de conexiones y disposición"><header className="area__head"><h2 className="area__title">¿Qué respalda este diseño?</h2>{detalle.inspeccion&&<a href={enlace('inspeccion')}>Informe y hashes</a>}</header><div className="pq-form"><p>La inspección contrasta los pads del PCB y la netlist exportada por KiCad con el pinout documentado. Complementa DRC/ERC; no demuestra funcionamiento.</p>{!detalle.inspeccion?<button className="pq-btn" disabled={ocupado||!vigente||r.construccion.tipo!=='producto'} type="button" onClick={inspeccionar}>{ocupado?'Inspeccionando…':'Inspeccionar conexiones y disposición'}</button>:<><div className="lab-table-wrap"><table><thead><tr><th>Aspecto</th><th>Resultado</th><th>Evidencia y acción</th></tr></thead><tbody>{detalle.inspeccion.observaciones.map(o=><tr key={o.id}><td>{o.titulo}</td><td><span className={`status-mark status-mark--${o.estado==='coincide'?'action':'warn'}`}><i/>{o.estado==='coincide'?'Coincide en los archivos':o.estado==='revisar'?'Revisar':'Pendiente'}</span></td><td><details><summary>Detalle y fuente</summary><p>{o.detalle}</p><p>{o.fuente}</p><p className="mono">inspeccion-v2.json · {o.puntero}</p></details>{o.ubicacion&&<button type="button" className="design-edit" onClick={()=>{setSelectedId(null);setObservacion(o);document.querySelector('.product-board')?.scrollIntoView({behavior:'smooth',block:'center'});}}>Localizar en la PCB</button>}</td></tr>)}</tbody></table></div><a href={enlace('netlist')}>Netlist original exportada por KiCad</a><div className="product-coverage"><b>Límites de esta inspección</b><ul>{detalle.inspeccion.notChecked.map(v=><li key={v}>{v}</li>)}</ul></div></>}</div></section>
   </section>;
 }

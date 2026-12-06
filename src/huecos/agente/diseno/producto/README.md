@@ -2,7 +2,7 @@
 
 ## Flujo disponible
 
-`/pcbqa/crear` → idea → entrevista con VibeProxy (`gpt-6.1-sol`, `high`) → plan con fuentes, componentes e hipótesis → aprobación humana → proyecto KiCad → geometría 2D → ruteo en hija → DRC / ERC / paridad / comprobación estática → revisión de resultados con el agente.
+`/pcbqa/crear` → idea → entrevista con VibeProxy (`gpt-6.1-sol`, `high`) → plan con fuentes, componentes e hipótesis → aprobación humana → proyecto KiCad → geometría 2D → ruteo en hija → DRC / ERC / paridad / comprobación estática → revisión de resultados → propuesta de reparación → aprobación de la operación → hija reparada y comparación.
 
 **Preparar primer diseño** permite revisar un candidato sin completar todas las decisiones opcionales. No equivale a haber confirmado esos datos. La aceptación del plan es el paso explícito antes de construir. Las medidas, carga y tensiones no se exigen al usuario para las recetas de producto: sus decisiones eléctricas están documentadas en el catálogo y sus límites permanecen visibles.
 
@@ -76,3 +76,26 @@ La revisión inicial del GPS tenía 18 entradas de conexiones pendientes. El rec
 **Pendiente de diseño:** C1 está a 4,63 mm del cuerpo del SAM-M8Q; el manual UBX-16018358 R07 §2.6 recomienda una separación de 10 mm. La posición debe revisarse junto con el desacoplo. No se aplicó silenciosamente un cambio de layout. Alimentación en arranque, RF, acceso al USB, montaje, firmware, aplicación y banco siguen pendientes. La PCB no se presenta como lista para fabricar.
 
 Evidencia reproducible local: `.pcbqa-state/auditoria-gps/resumen.json`; reportes originales en las revisiones allí identificadas. Los tests de inspección utilizan datos sintéticos explícitos.
+
+## Reparaciones verificables (2026-12-06)
+
+La sección **Reparar y volver a comprobar** prepara una operación concreta con hash de propuesta, PCB, reglas, requisitos y versión del operador. La casilla de aprobación autoriza esa operación sobre una copia. No reutiliza la aprobación del plan como permiso para un cambio de layout.
+
+| Operación disponible | Evidencia y alcance |
+| --- | --- |
+| Completar ruteo | Entradas reales `unconnected_items` de KiCad. Se intenta llegar a cero; no se promete que el autoruteo pueda conseguirlo. |
+| Separar C1 del SAM-M8Q | Geometría real de cuerpos y pads, inspección del manual §2.6. Solo disposición superior compatible, movimiento vertical de hasta 20 mm y dentro del contorno. Margen propuesto de 0,5 mm en cuadrícula de 0,25 mm; no es un resultado del motor. |
+
+La hija se enruta con el adaptador fijado y repite DRC, ERC, paridad, estática e inspección. La incorporación exige objetivo medido, corridas comparables, reglas y cobertura conservadas, ausencia de hallazgos DRC nuevos, paridad/estática sin diferencias y conservación de las coincidencias de inspección. Un cambio del conjunto ERC exige revisión. Los archivos del proyecto distintos de la PCB permanecen idénticos. El original se comprueba por hashes.
+
+Un error de herramienta o una regresión conserva la base activa y guarda la candidata y el motivo. Un reintento después de un error genera una propuesta nueva que requiere aprobación. Repetir una solicitud ya terminada devuelve el mismo resultado, sin crear otra hija. La interfaz consulta el progreso y presenta objetivo antes/después, comparabilidad y conteos DRC separados: únicamente `resolved` cuenta como hallazgo DRC corregido. `moved` y `rules_changed` nunca se presentan como mejora.
+
+El hueco 5 prepara la operación y el resumen de retroalimentación. El agente recibe ese paquete validado, sin CAD, netlist ni reportes crudos; no entrega código ejecutable. El trabajador CAD utiliza el puente fijo de KiCad. Propuesta, resultado, comparación y movimiento quedan en `reparaciones-producto/<id>/` y en las revisiones involucradas. Pueden descargarse el resultado, la comparación, el movimiento y el proyecto de la candidata mediante claves fijas.
+
+Ensayo local del operador C1: revisión de desarrollo `57d7dc7d-4a35-4cd3-8458-facc0b25e77d`, `isSampleData: true`, aprobación rotulada `ensayo_de_desarrollo`. Separación 4,625 → 10,625 mm; misma configuración, cero hallazgos DRC nuevos, cero `resolved`, un aviso `moved`. No se corrigieron los avisos de bibliotecas. Se comprobaron idempotencia, rechazo sin aprobación/hash incorrecto y conservación del original. Registro: `.pcbqa-state/reparacion-producto/validacion.json`.
+
+El ensayo de conexiones pendientes produjo `bd1ae3e8-9e87-4c3b-a729-6883a5ca5e76`: 18 → 0 entradas, 18 `resolved`, cero hallazgos nuevos y original intacto. La API local se ejercitó con una sesión de ejemplo: propuesta, rechazo HTTP 400 sin aprobación, progreso observable con base activa, hija incorporada y resumen del hueco 5 de 32 509 bytes. Evidencia en `api.json`. La sesión real conserva su PCB; su propuesta C1 está preparada para revisión humana (`propuesta-real.json`). No se atribuyó aprobación humana a los ensayos.
+
+Controles del cambio: `npm test` (93 pasaron, uno omitido), `npm run typecheck`, `npm run lint`, `npm run build` y `git diff --check`, todos con código 0. Logs locales en `.pcbqa-state/reparacion-producto/`. Se comprobó la API con la app corriendo en 3002; este cambio no se recorrió en un navegador.
+
+Esta capacidad no repara cualquier circuito. Los problemas sin operador permanecen pendientes. En particular, la separación geométrica no demuestra desacoplo, presupuesto de alimentación, RF, firmware ni funcionamiento físico. Mover C1 alarga su conexión; su eficacia eléctrica requiere validación adicional y se muestra como riesgo antes de aprobar.

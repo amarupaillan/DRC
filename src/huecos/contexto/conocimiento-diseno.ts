@@ -134,6 +134,7 @@ export function prepararPaqueteDiseno(s: SesionDiseno, fuentes: FuenteDiseno[], 
       'Propón un primer CAD temprano: los detalles opcionales pueden quedar como limitaciones explícitas del plan. El usuario puede pedir Preparar primer diseño en cualquier momento. No exige voltajes ni cargas: usa las decisiones documentadas del constructor, sujetas a aprobación.',
       'GPS USB/Bluetooth no es rastreo celular remoto. Si el pedido requiere batería, antena externa, pantalla o celular, explica qué falta; no prometas esas funciones. En Raspberry selecciona solo bloques necesarios y siempre modulo.',
       'Si hay evidencia de una revisión anterior, cita mensajes exactos, códigos y punteros de los hallazgos. Puedes explicar y proponer una revisión; nunca ocultar, relajar o excluir reglas. No declares corregido ningún hallazgo hasta comparar corridas comparables. Si el constructor no permite el cambio, identifica la capacidad que falta.',
+      'El panel dispone de operaciones acotadas para completar ruteo y separar C1 del GNSS. La propuesta requiere aprobación explícita y crea una hija; no ejecutes código ni atribuyas aprobación. Usa evidencia.reparacion para explicar el objetivo medido, las regresiones y los pendientes. Solo resolved cuenta como hallazgo DRC corregido; moved y rules_changed no son mejoras.',
     ] };
   const peso=()=>Buffer.byteLength(JSON.stringify(paquete));
   // Priorizar requisitos, fuentes de construcción y evidencia. Los artículos de apoyo no deben
@@ -144,6 +145,7 @@ export function prepararPaqueteDiseno(s: SesionDiseno, fuentes: FuenteDiseno[], 
   }
   if(peso()>32*1024)paquete.fuentes=paquete.fuentes.map(f=>f.nivel==='documentacion'&&f.id!=='constructor-producto'?{...f,extracto:f.extracto.slice(0,1400)}:f);
   if(peso()>32*1024)paquete.conversacion=paquete.conversacion.slice(-6);
+  if(peso()>32*1024)paquete.fuentes=paquete.fuentes.map(f=>f.nivel==='documentacion'&&f.id!=='constructor-producto'?{...f,extracto:f.extracto.slice(0,900)}:f);
   const raw = JSON.stringify(paquete);
   if (buscarCredencial(raw) || /\(\s*kicad_(?:pcb|sch)\b/i.test(raw)) throw Error('El contexto contiene credenciales o CAD completo; retíralos antes de enviarlo.');
   if (Buffer.byteLength(raw) > 32 * 1024) throw Error('El contexto supera 32 KiB. Reduce la descripción o las respuestas.');

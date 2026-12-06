@@ -14,10 +14,14 @@ import { ConstruccionDiseno, RevisionProducto, FASES_PRODUCTO, LIMITES_PRODUCTO,
 import { graficaProducto } from '@/huecos/panel/geometria-producto';
 import { inspeccionarCad } from './inspeccion';
 import { InspeccionProductoSchema } from '@/huecos/contexto/inspeccion-producto';
+import { PropuestaReparacion,EstadoReparacion,prepararPaqueteReparacion,medirSeparacionC1,objetivoReparacionMedido,puedeIncorporarReparacion,type OperacionReparacion } from '@/huecos/contexto/reparaciones-producto';
+import { comparar } from '@/server/runs/comparar';
 
 const root=()=>path.join(stateDir(),'productos');
 const dir=(id:string)=>path.join(root(),z.string().uuid().parse(id));
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
+const reparacionesRoot=()=>path.join(stateDir(),'reparaciones-producto');
+const reparacionDir=(id:string)=>path.join(reparacionesRoot(),z.string().uuid().parse(id));
 const readJson=async(p:string)=>JSON.parse(await readFile(p,'utf8'));
 const read=(id:string)=>readJson(path.join(dir(id),'revision.json')).then(RevisionProducto.parse);
 async function guardar(r:RevisionProducto){await writeFile(path.join(dir(r.id),'revision.tmp'),JSON.stringify(r,null,2));await rename(path.join(dir(r.id),'revision.tmp'),path.join(dir(r.id),'revision.json'));}
@@ -70,7 +74,8 @@ export async function detalleProducto(id:string){
   const pcb=r.boardHash?await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'):null;
   const board=pcb?parseBoard(pcb,r.construccion.tipo==='producto'?r.construccion.receta:r.construccion.fuente):null;
   const grafica=pcb&&board?graficaProducto(pcb,board):null;
-  return {revision:r,board,grafica,inspeccion:await readJson(path.join(dir(id),'inspeccion-v2.json')).catch(()=>null),run:run.success?run.data:null,
+  const reparacion=await detalleReparacion(id);
+  return {revision:r,board,grafica,...reparacion,inspeccion:await readJson(path.join(dir(id),'inspeccion-v2.json')).catch(()=>null),run:run.success?run.data:null,
     bom:await readJson(path.join(dir(id),'cad/bom.json')).catch(()=>[]),erc:await readJson(path.join(dir(id),'erc.json')).catch(()=>null)};
 }
 
@@ -94,7 +99,8 @@ export async function inspeccionarProducto(id:string){
     await intacta(r);await guardar(r);return r;
   }finally{await lock.close();await unlink(lockPath);}
 }
-export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'paridad'|'electrica'){
+export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'paridad'|'electrica'){return ejecutarProductoInterno(id,accion);}
+async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'paridad'|'electrica',reparacion?:{id:string;operacion:OperacionReparacion}){
   const original=await read(id);await intacta(original);const lock=await open(path.join(dir(id),'.lock'),'wx').catch(()=>{throw Error('Esta revisión tiene una operación en curso.');});
   try{
     let r=original;
@@ -103,7 +109,7 @@ export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'par
       const nuevo=randomUUID();await mkdir(dir(nuevo));await cp(path.join(dir(id),'cad'),path.join(dir(nuevo),'cad'),{recursive:true});
       r={...structuredClone(original),id:nuevo,creada:new Date().toISOString(),actividad:[...original.actividad],error:null};
       for(const f of ['ruteo','drc','erc','paridad','electrica'] as const)r.fases[f]={estado:'not_executed',detalle:'Pendiente en esta revisión.',evidencia:null,notChecked:LIMITES_PRODUCTO,fecha:null};
-      await writeFile(path.join(dir(nuevo),'origen.json'),JSON.stringify({padre:id,boardHash:original.boardHash,rulesHash:original.rulesHash,accion}));await guardar(r);
+      await writeFile(path.join(dir(nuevo),'origen.json'),JSON.stringify({padre:id,boardHash:original.boardHash,rulesHash:original.rulesHash,accion:reparacion?'reparacion':accion,...(reparacion?{propuestaId:reparacion.id,operacion:reparacion.operacion}:{} )}));await guardar(r);
     }else if(r.fases[accion].fecha)throw Error('La fase ya tiene un resultado. Conserva su evidencia o crea otra revisión.');
     r.error=null;
     if(r.construccion.tipo==='referencia'&&['erc','paridad','electrica'].includes(accion)){
@@ -117,6 +123,10 @@ export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'par
         if(sha(await readFile(jar))!=='a2929fe37767a71d119f52ac99a1615a9aa2b0538742fa514ddafd72a7785729')throw Error('Falta Freerouting 2.6.0 con hash fijado.');
         const python=process.env.PCBQA_KICAD_PYTHON||'/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';
         const bridge=path.join(process.cwd(),'src/huecos/agente/diseno/producto/kicad_puente.py');
+        if(reparacion?.operacion.tipo==='mover_c1_gnss'){
+          await writeFile(path.join(dir(r.id),'operacion-reparacion.json'),JSON.stringify({boardHash:original.boardHash,operacion:reparacion.operacion}),{flag:'wx'});
+          const cambio=await ejecutar(r,'reparar-c1',python,[bridge,'reparar-c1']);if(cambio.exitCode!==0)throw Error('El operador no pudo aplicar el movimiento aprobado de C1.');
+        }
         const ex=await ejecutar(r,'exportar-dsn',python,[bridge,'exportar']);if(ex.exitCode!==0)throw Error('No se pudo exportar DSN.');
         const java=process.env.PCBQA_JAVA||'/usr/bin/java';const version=await ejecutar(r,'java-version',java,['-version']);if(!/version "25\./.test(version.stderr+version.stdout))throw Error('El ruteo requiere Java 25.');
         const fr=await ejecutar(r,'freerouting',java,['-Djava.awt.headless=true','-jar',jar,'-de','board.dsn','-do','board.ses','--gui.enabled=false','--usage_and_diagnostic_data.disable_analytics=true','--api_server.enabled=false','--router.max_threads=1','--router.autorouter.max_passes=10']);
@@ -175,7 +185,94 @@ export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'par
   }finally{await lock.close();await unlink(path.join(dir(id),'.lock'));}
 }
 
-const permitidos={placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',ruteo:'freerouting.stdout',error:'construir.stderr'};
+async function operadorHash(){return sha(Buffer.concat(await Promise.all(['src/huecos/agente/diseno/producto/kicad_puente.py','src/huecos/agente/diseno/producto/servicio.ts','src/huecos/contexto/reparaciones-producto.ts'].map(file=>readFile(path.join(process.cwd(),file))))));}
+function huellaPropuesta(raw:unknown){const normal=PropuestaReparacion.parse({...raw as object,hash:'0'.repeat(64)});return sha(JSON.stringify({...normal,hash:undefined}));}
+async function detalleReparacion(id:string){
+  const index=await readJson(path.join(dir(id),'reparacion-propuesta.json')).catch(()=>null);
+  const proposalId=z.string().uuid().safeParse(index?.id);
+  const propuesta=proposalId.success?PropuestaReparacion.parse(await readJson(path.join(reparacionDir(proposalId.data),'propuesta.json'))):null;
+  const resultado=EstadoReparacion.safeParse(propuesta?await readJson(path.join(reparacionDir(propuesta.id),'resultado.json')).catch(()=>null):await readJson(path.join(dir(id),'reparacion-resultado.json')).catch(()=>null));
+  return {propuestaReparacion:propuesta,resultadoReparacion:resultado.success?resultado.data:null};
+}
+
+export async function proponerReparacionProducto(id:string){
+  const r=await read(id);await intacta(r);
+  if(r.construccion.tipo!=='producto')throw Error('El compositor todavía no tiene operadores de reparación de interfaces rápidas.');
+  for(const f of ['drc','erc','paridad','electrica'] as const)if(!['completed','findings'].includes(r.fases[f].estado))throw Error(`Falta un resultado real de ${f} en la base antes de preparar una reparación.`);
+  await inspeccionarProducto(id);
+  const inspeccion=InspeccionProductoSchema.parse(await readJson(path.join(dir(id),'inspeccion-v2.json')));
+  const run=PcbQaRun.parse(await readJson(path.join(dir(id),'drc-run.json')));
+  if(run.boardHash!==r.boardHash||!['findings','no_findings'].includes(run.result))throw Error('El DRC no respalda el hash de esta revisión.');
+  const pcb=await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'),board=parseBoard(pcb,'board.kicad_pcb'),grafica=graficaProducto(pcb,board);
+  const paquete=prepararPaqueteReparacion(board,grafica,inspeccion,run.findings.filter(f=>f.section==='unconnected_items'&&!f.excluded).length);
+  if(!paquete)return null;
+  const motorHash=await operadorHash(),previa=await detalleReparacion(id),anterior=previa.propuestaReparacion;
+  if(anterior&&anterior.operadorHash===motorHash&&anterior.boardHash===r.boardHash&&previa.resultadoReparacion?.estado!=='error')return anterior;
+  const datos={version:'pcbqa.reparacion-producto.v1' as const,id:randomUUID(),creada:new Date().toISOString(),revisionOrigen:id,boardHash:r.boardHash!,rulesHash:r.rulesHash,planHash:r.planHash,requisitosHash:r.requisitosHash,operadorHash:motorHash,isSampleData:r.isSampleData,...paquete};
+  const propuesta=PropuestaReparacion.parse({...datos,hash:huellaPropuesta(datos)});
+  await mkdir(reparacionDir(propuesta.id),{recursive:true});
+  await writeFile(path.join(reparacionDir(propuesta.id),'propuesta.json'),JSON.stringify(propuesta,null,2),{flag:'wx'});
+  await writeFile(path.join(dir(id),'reparacion-propuesta.tmp'),JSON.stringify({id:propuesta.id,hash:propuesta.hash}));await rename(path.join(dir(id),'reparacion-propuesta.tmp'),path.join(dir(id),'reparacion-propuesta.json'));
+  return propuesta;
+}
+
+export async function aplicarReparacionProducto(id:string,propuestaId:string,proposalHash:string,aprobada:boolean,progreso:(etapa:string)=>Promise<void>=async()=>{}){
+  if(aprobada!==true)throw Error('La reparación requiere aprobación humana de la propuesta concreta.');
+  const p=PropuestaReparacion.parse(await readJson(path.join(reparacionDir(propuestaId),'propuesta.json')));
+  const base=await read(id);await intacta(base);
+  if(p.revisionOrigen!==id||p.boardHash!==base.boardHash||p.rulesHash!==base.rulesHash||p.planHash!==base.planHash||p.requisitosHash!==base.requisitosHash||p.hash!==proposalHash||p.hash!==huellaPropuesta(p))throw Error('La propuesta no corresponde al diseño vigente. Prepara y revisa otra propuesta.');
+  if(p.operadorHash!==await operadorHash())throw Error('El operador cambió. Prepara y revisa una propuesta actualizada.');
+  const lockFile=path.join(reparacionDir(p.id),'.lock'),lock=await open(lockFile,'wx').catch(()=>{throw Error('Esta reparación ya está en curso.');});
+  try{
+    const anterior:EstadoReparacion|null=await readJson(path.join(reparacionDir(p.id),'resultado-final.json')).catch(()=>null);
+    if(anterior)return {revision:anterior.estado==='objetivo_medido'?await read(anterior.revisionCandidata!):base,resultado:anterior};
+    const resultado:EstadoReparacion={propuestaId:p.id,revisionOrigen:id,revisionCandidata:null,estado:'en_curso',etapa:'copia',detalle:'Aprobación registrada. Se modifica exclusivamente una revisión hija.',actualizada:new Date().toISOString(),isSampleData:base.isSampleData,aprobacion:{fecha:new Date().toISOString(),tipo:base.isSampleData?'ensayo_de_desarrollo':'humana'}};
+    const registrar=async(etapa:string,detalle:string)=>{resultado.etapa=etapa;resultado.detalle=detalle;resultado.actualizada=new Date().toISOString();await writeFile(path.join(reparacionDir(p.id),'resultado.tmp'),JSON.stringify(resultado,null,2));await rename(path.join(reparacionDir(p.id),'resultado.tmp'),path.join(reparacionDir(p.id),'resultado.json'));await progreso(etapa);};
+    let candidata:RevisionProducto|null=null;
+    try{
+      await registrar('ruteo','Aplicando la operación aprobada y ruteando una copia.');
+      candidata=await ejecutarProductoInterno(id,'ruteo',{id:p.id,operacion:p.operacion});resultado.revisionCandidata=candidata.id;
+      if(candidata.fases.ruteo.estado==='tool_error')throw Error(candidata.error??'El ruteo no terminó.');
+      for(const ensayo of ['drc','erc','paridad','electrica'] as const){await registrar(ensayo,`Repitiendo ${ensayo} en la revisión candidata.`);candidata=await ejecutarProducto(candidata.id,ensayo);if(candidata.fases[ensayo].estado==='tool_error')throw Error(candidata.error??`${ensayo} no terminó.`);}
+      await registrar('inspeccion','Contrastando la candidata y comparando con la base.');await inspeccionarProducto(candidata.id);candidata=await read(candidata.id);
+      const [a,b]=await Promise.all([id,candidata.id].map(id=>readJson(path.join(dir(id),'drc-run.json')).then(PcbQaRun.parse)));
+      const cmp=comparar(a,b);cmp.isSampleData=base.isSampleData;
+      // La comparación compartida se complementa con límites del operador, sin cambiar contratos ni reglas.
+      for(const item of cmp.items)if(item.status==='resolved'&&a.findings.find(f=>f.findingId===item.baseFindingId)?.excluded)item.status='excluded';
+      const motivos=[...cmp.notComparableReasons];if(cmp.engineVersionChanged)motivos.push('La versión exacta de KiCad cambió.');
+      if(a.boardHash!==base.boardHash||b.boardHash!==candidata.boardHash)motivos.push('Las corridas no corresponden a los hashes comparados.');
+      if(JSON.stringify(a.coverage.ignoredChecks)!==JSON.stringify(b.coverage.ignoredChecks)||JSON.stringify(a.coverage.includedSeverities)!==JSON.stringify(b.coverage.includedSeverities))motivos.push('Cambió la cobertura DRC.');
+      const inspeccionA=InspeccionProductoSchema.parse(await readJson(path.join(dir(id),'inspeccion-v2.json'))),inspeccionB=InspeccionProductoSchema.parse(await readJson(path.join(dir(candidata.id),'inspeccion-v2.json')));
+      const pcbB=await readFile(path.join(dir(candidata.id),'cad/board.kicad_pcb'),'utf8'),boardB=parseBoard(pcbB,'board.kicad_pcb'),graficaB=graficaProducto(pcbB,boardB);
+      const despues=p.objetivo.tipo==='separacion_gnss'?medirSeparacionC1(graficaB):b.findings.filter(f=>f.section==='unconnected_items'&&!f.excluded).length;
+      const regresiones=cmp.items.filter(i=>i.status==='new').map(i=>`Nuevo hallazgo DRC: ${i.ruleCode}.`);
+      const invariantes:string[]=[];
+      for(const file of base.archivos.filter(f=>f.nombre!=='board.kicad_pcb')){if(candidata.archivos.find(f=>f.nombre===file.nombre)?.sha256!==file.sha256)regresiones.push(`Cambió el archivo conservado ${file.nombre}.`);}
+      if(!regresiones.some(x=>x.startsWith('Cambió el archivo')))invariantes.push('Esquema, bibliotecas, BOM, proyecto y demás archivos conservados.');
+      if(base.rulesHash!==candidata.rulesHash)motivos.push('rules_changed: las reglas no coinciden.');else invariantes.push('Mismas reglas y exclusiones.');
+      if(candidata.fases.paridad.estado!=='completed')regresiones.push('La paridad no terminó sin diferencias.');
+      if(candidata.fases.electrica.estado!=='completed')regresiones.push('La estática detectó diferencias o no terminó.');
+      for(const o of inspeccionA.observaciones.filter(o=>o.estado==='coincide'))if(inspeccionB.observaciones.find(x=>x.id===o.id)?.estado!=='coincide')regresiones.push(`La candidata dejó de coincidir: ${o.titulo}.`);
+      if(p.objetivo.tipo==='separacion_gnss'&&inspeccionB.observaciones.find(o=>o.id==='gnss-clearance')?.estado!=='coincide')regresiones.push('La inspección de separación GNSS sigue requiriendo revisión.');
+      const erc=(raw:unknown)=>z.object({sheets:z.array(z.object({violations:z.array(z.object({type:z.string(),description:z.string(),severity:z.string()})).default([])}))}).parse(raw).sheets.flatMap(s=>s.violations).map(v=>JSON.stringify([v.type,v.description,v.severity])).sort();
+      const ercA=erc(await readJson(path.join(dir(id),'erc.json'))),ercB=erc(await readJson(path.join(dir(candidata.id),'erc.json')));
+      if(JSON.stringify(ercA)!==JSON.stringify(ercB))regresiones.push('Cambió el conjunto de hallazgos ERC; requiere revisión.');
+      const objetivo=objetivoReparacionMedido(p.objetivo,despues);
+      if(!objetivo)regresiones.push('El objetivo de la operación no se alcanzó con una medición válida.');
+      resultado.comparacion={comparable:cmp.comparable&&motivos.length===0,motivos,resolved:cmp.items.filter(i=>i.status==='resolved').length,new:cmp.items.filter(i=>i.status==='new').length,moved:cmp.items.filter(i=>i.status==='moved').length,excluded:cmp.items.filter(i=>i.status==='excluded').length,objetivoAntes:p.objetivo.antes,objetivoDespues:despues,unidad:p.objetivo.unidad,regresiones,invariantes};
+      await writeFile(path.join(dir(candidata.id),'comparacion-drc.json'),JSON.stringify(cmp,null,2),{flag:'wx'});
+      resultado.estado=puedeIncorporarReparacion(objetivo,resultado.comparacion.comparable,regresiones)?'objetivo_medido':'rechazada';
+      await intacta(base);invariantes.push('El original conserva sus hashes.');
+      await registrar('comparacion',resultado.estado==='objetivo_medido'?'El objetivo acotado fue medido en la candidata, sin las regresiones comprobadas. No implica validación física.':'La candidata no cumple los criterios de incorporación. Se mantiene la revisión anterior.');
+    }catch(e){resultado.estado='error';await registrar('error',(e as Error).message);}
+    await writeFile(path.join(reparacionDir(p.id),'resultado-final.json'),JSON.stringify(resultado,null,2),{flag:'wx'});
+    await writeFile(path.join(dir(id),'reparacion-resultado.json'),JSON.stringify(resultado,null,2));
+    if(candidata)await writeFile(path.join(dir(candidata.id),'reparacion-resultado.json'),JSON.stringify(resultado,null,2));
+    return {revision:resultado.estado==='objetivo_medido'?candidata!:base,resultado};
+  }finally{await lock.close();await unlink(lockFile);}
+}
+
+const permitidos={placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',reparacion:'reparacion-resultado.json',comparacion:'comparacion-drc.json',movimiento:'movimiento-c1.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
 export async function archivoProducto(id:string,key:string){
   const r=await read(id);if(r.boardHash)await intacta(r);
   if(key==='proyecto-zip'){
