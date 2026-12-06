@@ -7,6 +7,7 @@ import type { ModelosKiCad } from './modelos';
 import { COLOR, pintarCara } from './texturas';
 import { muestraSuperficie } from './acabados';
 import { fueraDelContorno, prepararDespiece, tipoPieza, type TipoPieza } from './despiece';
+import { formaPlaca as forma } from './geometria';
 
 export type Vista = 'iso' | 'arriba' | 'abajo';
 export type Biblioteca = { ids: ReadonlySet<string>; estimados: ReadonlySet<string>; fuente: string };
@@ -28,23 +29,6 @@ const COLOR_CLASE: Record<Clase, string> = {
 };
 const METALICAS = new Set<Clase>(['metal']);
 const suave = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
-
-function forma(e: Escena3D, signoY: 1 | -1): THREE.Shape {
-  const pts = (p: number[]) => {
-    const out: THREE.Vector2[] = [];
-    for (let k = 0; k + 1 < p.length; k += 2) out.push(new THREE.Vector2(p[k], signoY * p[k + 1]));
-    return out;
-  };
-  const [exterior, ...recortes] = e.contornos;
-  const s = new THREE.Shape(pts(exterior));
-  for (const r of recortes) s.holes.push(new THREE.Path(pts(r)));
-  for (let k = 0; k + 2 < e.agujeros.length; k += 3) {
-    const h = new THREE.Path();
-    h.absarc(e.agujeros[k], signoY * e.agujeros[k + 1], e.agujeros[k + 2] / 2, 0, Math.PI * 2, true);
-    s.holes.push(h);
-  }
-  return s;
-}
 
 /** Plano de una cara con UV en coordenadas de placa: la textura se pinta en el mismo marco que KiCad. */
 function plano(e: Escena3D, lado: 'F' | 'B', altura: number): THREE.ShapeGeometry {
