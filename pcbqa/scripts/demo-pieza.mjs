@@ -29,7 +29,8 @@ const JAVA_DIR = path.join(HOME, '.cache/drc-java25');
 const JAVA_URL = `https://api.adoptium.net/v3/binary/latest/25/ga/mac/${process.arch === 'arm64' ? 'aarch64' : 'x64'}/jre/hotspot/normal/eclipse`;
 const KICAD_CLI = process.env.PCBQA_KICAD_CLI || '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
 const KICAD_PY = process.env.PCBQA_KICAD_PYTHON || '/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';
-const CLAUDE = process.env.PCBQA_CLAUDE_BIN || '/opt/homebrew/bin/claude';
+const PROVEEDOR = process.env.PCBQA_DISENO_PROVEEDOR || 'claude';
+const CLAUDE = process.env.PCBQA_CLAUDE_BIN || [path.join(HOME, '.local/bin/claude'), '/opt/homebrew/bin/claude', '/usr/local/bin/claude'].find(existsSync) || '/opt/homebrew/bin/claude';
 
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const correr = (bin, a) => spawnSync(bin, a, { encoding: 'utf8', timeout: 30000 });
@@ -75,7 +76,7 @@ function verificar() {
     ['Python de KiCad con pcbnew', () => { const r = correr(KICAD_PY, ['-c', 'import pcbnew;print(pcbnew.Version())']); return r.status === 0 ? r.stdout.trim().split('\n').pop() : null; }],
     ['Java 25', () => { const r = correr(java, ['-version']); const v = `${r.stderr}${r.stdout}`.match(/version "(25\.[^"]*)"/); return v ? `${v[1]} · ${java}` : null; }],
     ['Freerouting 2.6.0 (SHA256)', () => (existsSync(JAR) && sha(JAR) === JAR_SHA ? 'hash verificado' : null)],
-    ['Claude Code (planificador)', () => { const r = correr(CLAUDE, ['--version']); return r.status === 0 ? r.stdout.trim() : null; }],
+    ...(PROVEEDOR === 'claude' ? [['Claude Code (planificador)', () => { const r = correr(CLAUDE, ['--version']); return r.status === 0 ? r.stdout.trim() : null; }]] : []),
   ];
   let ok = true;
   for (const [nombre, fn] of checks) {
@@ -84,6 +85,7 @@ function verificar() {
     console.log(`${r ? '✓' : '✗'} ${nombre}${r ? ` — ${r}` : ' — falta'}`);
     if (!r) ok = false;
   }
+  if (PROVEEDOR !== 'claude') console.log('Proveedor VibeProxy: verifica la respuesta del agente en la interfaz; este control comprueba solo las herramientas CAD.');
   return { ok, java };
 }
 
@@ -95,7 +97,7 @@ if (!ok) {
 }
 if (flag('--verificar')) process.exit(0);
 
-const env = { ...process.env, PCBQA_JAVA: java, PCBQA_DISENO_PROVEEDOR: process.env.PCBQA_DISENO_PROVEEDOR || 'claude' };
+const env = { ...process.env, PCBQA_JAVA: java, PCBQA_CLAUDE_BIN: CLAUDE, PCBQA_DISENO_PROVEEDOR: PROVEEDOR };
 console.log(`\nPanel: http://127.0.0.1:${puerto}/pcbqa/crear  ·  planificador: ${env.PCBQA_DISENO_PROVEEDOR}\n`);
 const next = path.join(process.cwd(), 'node_modules/next/dist/bin/next');
 const hijo = spawn(process.execPath, [next, 'dev', '-p', String(puerto), '-H', '127.0.0.1'], { env, stdio: 'inherit' });

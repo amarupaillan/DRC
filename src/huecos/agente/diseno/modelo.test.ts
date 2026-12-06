@@ -50,6 +50,8 @@ describe('respuesta estructurada con Claude Code', () => {
     expect(r.registro).toMatchObject({ modelo: 'claude-sonnet-5-5', proveedor: 'claude-code' });
     const [, args, opciones] = lanzar.mock.calls[0];
     expect(args).toEqual(expect.arrayContaining(['-p', '--tools', '', '--no-session-persistence', '--model', 'sonnet']));
+    expect(args).not.toContain('--permission-prompts');
+    expect(args[args.indexOf('--permission-mode') + 1]).toBe('dontAsk');
     expect(args.join(' ')).not.toContain('nombre-de-archivo');
     expect(opciones.input).toContain('nombre-de-archivo');
     expect(Object.keys(opciones.env).sort()).toEqual(['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'DISABLE_AUTOUPDATER', 'HOME', 'LOGNAME', 'PATH', 'USER']);

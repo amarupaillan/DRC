@@ -25,6 +25,19 @@ code, .mono { font-family: var(--f-mono); font-size: var(--fs-sm); font-variant-
 .bar__meta b { font-weight: 500; color: var(--t1); }
 
 .page { padding: var(--sp-8); display: grid; gap: var(--sp-12); max-width: 96rem; }
+.workspace-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.workspace-actions a { display: grid; align-content: start; gap: var(--sp-3); padding: var(--sp-8); color: var(--t1); border-right: 1px solid var(--line); }
+.workspace-actions a:last-child { border-right: 0; }
+.workspace-actions a:hover { background: var(--s2); text-decoration: none; }
+.workspace-actions strong { font-weight: 500; }
+.workspace-actions span { color: var(--t2); font-size: var(--fs-sm); }
+@media (max-width: 700px) {
+  .workspace-actions { grid-template-columns: 1fr; }
+  .workspace-actions a { padding: var(--sp-6); border-right: 0; border-bottom: 1px solid var(--line); }
+  .workspace-actions a:last-child { border-bottom: 0; }
+  .bar { height: auto; min-height: 2.25rem; flex-wrap: wrap; }
+  .bar__meta { flex-wrap: wrap; }
+}
 
 /* Área: encabezado condensado + tabla */
 .area { border: 1px solid var(--line); border-radius: var(--r-container); background: var(--s1); overflow: hidden; }

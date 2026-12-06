@@ -74,13 +74,13 @@ Un motor compone placas del nivel de la CM4 IO con bloques sacados de la CM4 IO 
 | 1 | Esqueleto mecánico | Hecho: contorno rectangular con radio y agujeros, desde la ficha o la referencia. Datos de la HAT y la HAT+ en [`plantillas/hat.json`](../../knowledge/diseno/plantillas/hat.json). Falta dibujar sus ranuras de cámara y pantalla |
 | 2 | Biblioteca de piezas verificadas | Extraída: 60 líneas de piezas de la CM4 IO y 37 de la CM5 IO, con MPN y fabricante. Falta cruzar los pines con las hojas de datos |
 | 3 | Bloques de la CM4 IO y la CM5 IO | Hecho: 25 y 23 bloques, con piezas y puertos ([bloques.md](../../knowledge/interfaces/bloques.md)) |
-| 4 | Esquema por composición | Pendiente. La placa sale con su lista de redes completa pero sin `.kicad_sch`; se hará con SKiDL en el PC de ejecución |
+| 4 | Esquema por composición | Caso acotado de cámaras CM4/CM5: subconjunto de instancias y bibliotecas nativas, con ERC/paridad reales. CM5 sin diferencias de paridad; CM4 y ERC conservan hallazgos. Otras composiciones siguen sin esquema |
 | 5 | Ubicación | Hecho: bloques con conector a su borde, interiores cerca de su lugar en la referencia |
-| 6 | Ruteo | Se copia el ruteo de cada bloque. Las uniones entre bloques las rutea Freerouting con `plataforma/scripts/rutear_freerouting.py`, escrito pero sin correr todavía |
-| 7 | Apilado, reglas y verificadores | Valores de la CM4 IO y tablas de JLCPCB en [apilado.md](../../knowledge/interfaces/apilado.md). Verificadores implementados y calibrados: 0 hallazgos en la CM4 IO y la CM5 IO. Falta el DRC de KiCad 10 de las placas compuestas |
+| 6 | Ruteo | Se copia el ruteo de bloques. El adaptador de producto ensaya Freerouting en hijas y protege las seis señales CSI del caso cámara. Importación SES y reglas comprobadas; quedan desconexiones y otras interfaces sin verificar. No es un autorruteador de pares rápidos |
+| 7 | Apilado, reglas y verificadores | Valores de referencia y fabricante en [apilado.md](../../knowledge/interfaces/apilado.md). Carga de 14 reglas comprobada con canario en KiCad 10.0.8; DRC/ERC reales de las portadoras compuestas conservan hallazgos. Verificadores propios y DRC tienen alcances distintos |
 | 8 | Evaluación | Hecho: la ida y vuelta de la CM4 IO conserva 247 de 247 redes y 151 de 151 posiciones |
 
-**Pendiente en el PC de ejecución** ([prompt](prompts/PC-EJECUCION-DISENO.md)): esquema con SKiDL, correr Freerouting y el DRC de KiCad 10, y migrar las dos referencias con `kicad-cli pcb upgrade` para poder mezclar bloques de la CM4 IO y la CM5 IO en una placa. Aquí falta cruzar los pines con las hojas de datos y dibujar las ranuras de la HAT.
+**Avance y pendientes:** el [caso de cámaras y encaje](CAMARAS-ENCAJE-APRENDIZAJE.md) ya genera un subconjunto de esquema nativo, ensaya Freerouting y ejecuta DRC/ERC/paridad con KiCad 10.0.8. El cierre eléctrico sigue abierto: la hija CM5 conserva seis desconexiones de +5 V y hallazgos de otras interfaces; el esquema mantiene cables y etiquetas por limpiar. Se conserva una fuente por placa. Mezclar CM4/CM5, generalizar el esquema a otros bloques, completar los mapas de pines restantes y dibujar las ranuras HAT siguen pendientes. El [prompt previo](prompts/PC-EJECUCION-DISENO.md) requiere contrastarse con este estado.
 
 ### Otras piezas
 

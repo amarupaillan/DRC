@@ -83,7 +83,7 @@ export function argumentosClaude(): string[] {
     '--strict-mcp-config',
     '--safe-mode',
     '--disable-slash-commands',
-    '--permission-prompts', 'none',
+    '--permission-mode', 'dontAsk',
     '--no-session-persistence',
   ];
 }

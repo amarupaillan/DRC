@@ -13,6 +13,8 @@ export interface PedidoBloque {
   id: string;
   /** Borde donde va el conector del bloque. Por defecto, el mismo que en la referencia. */
   borde?: Borde;
+  /** Conserva exactamente la posición fuente: módulo y CSI no se separan. */
+  conservarPosicion?: boolean;
   /** Distancia en mm desde el inicio del borde (izquierda en N/S, arriba en E/O) al conector. */
   posicion?: number;
   /** Posición absoluta del ancla y giro, si se quiere fijar a mano. */
@@ -143,11 +145,18 @@ export function componer(ficha: FichaPlaca, ref: Referencia, pro: Record<string,
     for (const { r } of rectsDe(id, m)) ocupado.push({ bloque: id, r });
   };
   const orden = [...pedidos].sort((a, b) => {
-    const peso = (p: PedidoBloque) => (p.x !== undefined ? 0 : p.id === "modulo" ? 1 : porId.get(p.id)!.bordeAncla || p.borde ? 2 : 3);
+    const peso = (p: PedidoBloque) => (p.x !== undefined || p.conservarPosicion ? 0 : p.id === "modulo" ? 1 : porId.get(p.id)!.bordeAncla || p.borde ? 2 : 3);
     return peso(a) - peso(b);
   });
   for (const p of orden) {
     const b = porId.get(p.id)!;
+    if (p.conservarPosicion) {
+      if(p.x!==undefined||p.y!==undefined||p.borde||p.posicion!==undefined||p.giro!==undefined)throw Error("Una posición conservada no admite otra transformación.");
+      const exentos=new Set(ref.mecanica.conectoresBorde.filter(c=>b.refs.includes(c.ref)).map(c=>c.ref));
+      const problema=motivo(p.id,null,exentos);
+      if(problema)throw Error(`No cabe el bloque rígido «${p.id}»: ${problema}. No se separa del módulo ni se modifica su ruteo.`);
+      fijar(p.id,null,"posición fuente conservada para interfaz rápida");continue;
+    }
     if (p.x !== undefined && p.y !== undefined) {
       fijar(p.id, { dx: p.x - b.origen.x, dy: p.y - b.origen.y, giro: p.giro ?? 0, centro: { x: b.origen.x, y: b.origen.y } }, "fijada en la ficha");
       if (choca(p.id, movidas.get(p.id)!)) avisos.push(`${p.id}: la posición fijada en la ficha choca con otro bloque o sale del contorno.`);
@@ -250,7 +259,7 @@ export function componer(ficha: FichaPlaca, ref: Referencia, pro: Record<string,
   else {
     const linea = ref.mecanica.contorno.map((s) => leer(s)[0] as Lista).find((n) => nombre(n) === "gr_line");
     if (!linea) throw new Error("La referencia no tiene una línea de contorno que sirva de modelo.");
-    const r = Math.min(ficha.contorno.radio ?? 0, (caja[2] - caja[0]) / 2, (caja[3] - caja[1]) / 2);
+    const r = Math.min((ficha.contorno !== "referencia" ? ficha.contorno.radio ?? 0 : 0), (caja[2] - caja[0]) / 2, (caja[3] - caja[1]) / 2);
     const [x0, y0, x1, y1] = caja;
     const seg = (a: Pt, b: Pt, mid?: Pt) => {
       const n = clonar(linea);

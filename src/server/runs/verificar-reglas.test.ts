@@ -2,9 +2,9 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { kicadCliStatus } from '@/server/kicad/locate';
+import { kicadCliStatus, locateKicadCli } from '@/server/kicad/locate';
 import { crearCorrida } from './ejecutar';
-import { bloquesDru, pistasDru } from './verificar-reglas';
+import { bloquesDru, pistasDru, verificarReglas } from './verificar-reglas';
 
 const SONDA = path.join(process.cwd(), 'pcbqa/examples/kicad-10.0.8-sonda');
 const placaB = readFileSync(path.join(SONDA, 'B/placa.kicad_pcb'));
@@ -34,6 +34,15 @@ describe.skipIf(!estado.available)('reglas personalizadas con kicad-cli real (#2
     rules: { nombre: 'reglas.kicad_dru', datos: Buffer.from(dru) },
     projectId: 'sonda-29', revisionId: 'B', carpeta,
   });
+
+  it.skipIf(estado.version !== '10.0.8')('carga la plantilla íntegra de interfaces con sus catorce reglas en KiCad 10.0.8', async () => {
+    const original = readFileSync(path.join(process.cwd(), 'knowledge/interfaces/plantillas/interfaces.kicad_dru'));
+    const bin = await locateKicadCli();
+    expect(estado.version).toBe('10.0.8');
+    expect(bin).not.toBeNull();
+    expect(await verificarReglas(bin!, estado.version!, original)).toEqual({ estado:'cargadas', reglas:14 });
+    expect(readFileSync(path.join(process.cwd(), 'knowledge/interfaces/plantillas/interfaces.kicad_dru'))).toEqual(original);
+  }, 60_000);
 
   it('con la regla bien escrita, el DRC aplica el margen de 1,5 mm', async () => {
     const { run } = await correr(DRU_OK);

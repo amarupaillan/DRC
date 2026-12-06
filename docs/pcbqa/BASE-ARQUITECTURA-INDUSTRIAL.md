@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-06. Base inspeccionada: `origin/main` `4dff4466`.
 
-Este documento describe lo publicado en esa base. Los resultados de su ejecución se registran en [CONSOLIDACION-20261206.md](CONSOLIDACION-20261206.md). No convierte en implementadas las capacidades del roadmap ni las de otras ramas.
+La candidata `base/consolidacion-industrial` integra además la rama local hasta `e6d836d`, con biblioteca, agentes unificados, suite de ensayos y encaje. Este documento distingue esa candidata de la base remota publicada. Los resultados de su ejecución se registran en [CONSOLIDACION-20261206.md](CONSOLIDACION-20261206.md). No convierte en implementadas las capacidades del roadmap ni las de otras ramas.
 
 ## Producto y alcance industrial
 
@@ -120,9 +120,9 @@ npm run demo
 
 Abrir `http://127.0.0.1:3000/pcbqa/crear`. Si el CLI de Claude está en otra ubicación, definir `PCBQA_CLAUDE_BIN` como la ruta de `command -v claude` antes de ambos comandos. `--instalar` prepara Java/Freerouting cuando corresponde; KiCad y Claude se preparan aparte.
 
-La alternativa VibeProxy debe elegirse explícitamente con `PCBQA_DISENO_PROVEEDOR=vibeproxy` y tener su conexión configurada. El preflight de `demo-pieza.mjs` en esta base aún comprueba Claude incluso con esa alternativa; no equivale a comprobar VibeProxy.
+La alternativa VibeProxy debe elegirse explícitamente con `PCBQA_DISENO_PROVEEDOR=vibeproxy` y tener su conexión configurada. En la candidata, el preflight comprueba Claude solo cuando fue elegido y busca también su instalación en `~/.local/bin`. La respuesta real del proveedor se comprueba en la interfaz; detectar un ejecutable o un modelo anunciado no equivale a obtener una respuesta.
 
-**Diferencia de modos:** `/api/agente/diseno` devuelve 404 en producción en esta base. `npm start` sirve QA, pero no habilita creación aunque la página exista. El acceso local/origen ajeno también se comprueba en desarrollo. No hay autenticación multiusuario ni trabajador distribuido recuperable para ofrecer el producto públicamente.
+**Diferencia de modos:** en el main auditado `/api/agente/diseno` devolvía 404 en producción. En la candidata, creación y asistentes se habilitan expresamente mediante `PCBQA_LOCAL_DESIGN=1 npm start -- -H 127.0.0.1`; sin ese indicador devuelven 503. El acceso local/origen ajeno también se comprueba en desarrollo. No hay autenticación multiusuario ni trabajador distribuido recuperable para ofrecer el producto públicamente.
 
 Prompt propuesto para el ensayo industrial:
 

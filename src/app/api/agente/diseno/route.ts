@@ -1,14 +1,9 @@
 import { ZodError } from 'zod';
 import { actuarDiseno, conexionDiseno, detalleDiseno, listarDisenos, contextoDiseno } from '@/huecos/agente/diseno/servicio';
 import { detalleProducto, archivoProducto } from '@/huecos/agente/diseno/producto/servicio';
+import { accesoAgenteLocal as acceso } from '../acceso-local';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-function acceso(request:Request) {
-  if(process.env.NODE_ENV==='production') return Response.json({error:'El diseño local está disponible solo en desarrollo.'},{status:404});
-  const url=new URL(request.url),origin=request.headers.get('origin');
-  if(!['localhost','127.0.0.1','[::1]'].includes(url.hostname) || (origin && origin!==url.origin)) return Response.json({error:'Solo se permite el origen local de la aplicación.'},{status:403});
-  return null;
-}
 export async function GET(request:Request) {
   const denied=acceso(request);if(denied)return denied;
   try {

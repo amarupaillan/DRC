@@ -20,7 +20,7 @@ npm run typecheck
 
 Para **crear PCB**, ejecutar `npm run demo -- --verificar` y después `npm run demo`. Abrir `http://127.0.0.1:3000/pcbqa/crear`. El verificador requiere KiCad 10 con sus bibliotecas/Python, Java 25, Freerouting 2.6.0 y Claude Code. Si Claude está en otra ruta, configurar `PCBQA_CLAUDE_BIN` con la ruta de su ejecutable. La guía detalla las variables y la alternativa VibeProxy.
 
-Para **revisión DRC desde el build**, ejecutar `npm start` y, en otra terminal, `node pcbqa/scripts/demo-smoke.mjs http://localhost:3000`. Requiere KiCad 10. **La API de creación está deshabilitada en producción en esta versión**: que `/pcbqa/crear` cargue no significa que pueda generar con `npm start`. Los dos recorridos se revisan por separado.
+Para **revisión DRC desde el build**, ejecutar `npm start` y, en otra terminal, `node pcbqa/scripts/demo-smoke.mjs http://localhost:3000`. Requiere KiCad 10. **Para habilitar creación y asistentes en el build local**, arrancar con `PCBQA_LOCAL_DESIGN=1 npm start -- -H 127.0.0.1`. Se conserva el control de origen local; el proveedor de IA y las herramientas CAD deben estar configurados. Sin ese indicador la API devuelve 503.
 
 ## Contenido
 
@@ -47,6 +47,8 @@ Los agentes en DRC pueden invocar [`$disenar-placa`](.agents/skills/disenar-plac
 Usa [`$automejora-drc`](.agents/skills/automejora-drc/SKILL.md) para consultar lo aprendido antes de un ensayo y guardar al cierre los patrones que puedan cambiar la siguiente decisión. Las [notas](.agents/skills/automejora-drc/notes/) incluyen los casos en que una simplificación falló.
 
 Los optimizadores de resistores y pistas aprenden el orden de ensayo con un modelo de Markov local. Cada variante incluye la acción probada, sus antecedentes y un identificador de observación cuando la medición fue comparable. Si indicas que prefieres una fusión, el agente puede registrarla con `./pcbqa/pcb preferencia ID priorizar`. También admite `postergar` y `neutral`. El historial se guarda en `DRC_STATE_DIR` (por defecto, `plataforma/.estado/`).
+
+La demo web incorpora [cámaras CM4/CM5, encaje y priorización por regresión](docs/pcbqa/CAMARAS-ENCAJE-APRENDIZAJE.md). Crear ofrece un caso de Camera Module 3 Standard con bloques CSI conservados y esquema nativo; continúa con hallazgos eléctricos abiertos. Encaje compara contorno KiCad y alturas declaradas con intervalos y fuentes, conservando historial por revisión. La regresión registra evidencia y sólo puede ordenar intentos tras superar sus referencias en proyectos separados; actualmente informa datos insuficientes.
 
 Desde la raíz, con Node 24+, Python 3 y KiCad 10 con sus bibliotecas, este ejemplo crea esquema, PCB ruteada y variantes. La simulación del divisor utiliza libngspice, incluida en KiCad para Mac. En otras instalaciones puedes indicar `KICAD_CLI`, `KICAD10_SYMBOL_DIR`, `KICAD10_FOOTPRINT_DIR` y `NGSPICE_LIBRARY`.
 

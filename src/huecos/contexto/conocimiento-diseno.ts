@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { buscarCredencial } from './paquete';
 import { camposPendientes, PREGUNTAS_DISENO, type FuenteDiseno, type SesionDiseno } from './diseno';
+import { CAMARA_DEMO, seleccionCamara } from './camaras';
 import catalogo from './catalogo-productos.json';
 import type { evidenciaProducto } from './evidencia-producto';
 
@@ -70,9 +71,10 @@ export async function recuperarConocimientoDiseno(s: SesionDiseno) {
   }
   // El conocimiento se recupera por capacidades y con hashes; el modelo no abre las placas originales.
   if(s.familia==='raspberry'){
-    const fuente=/cm5/i.test(s.idea)?'cm5io':'cm4io';const documento=`knowledge/diseno/referencias/${fuente}/bloques.json`;
+    const texto=[s.idea,...s.requisitos.map(r=>r.valor??'')].join(' ');const camara=seleccionCamara(texto);const fuente=camara.fuente??(/cm5/i.test(texto)?'cm5io':'cm4io');
+    if(camara.solicitada)fuentes.push({id:'camara-module-3',titulo:CAMARA_DEMO.nombre,documento:CAMARA_DEMO.fuentes[0],seccion:'Specification; Camera connector pinout; Attach a Camera Module',sha256:hashDiseno(JSON.stringify(CAMARA_DEMO)),extracto:JSON.stringify({...CAMARA_DEMO,interfaz:'CSI-2, dos carriles, módulo completo externo de 15 pines; portadora 22 pines mediante cable cámara Standard-Mini',alimentacion:'3,3 V nominales en pin 22 de portadora; no se ha medido presupuesto de corriente',puerto:'CAM0 solamente; CM4 requiere J6 con dos jumpers verticales; CM5 CAM/DISP0 sin jumpers',limites:camara.limitaciones}),enlaces:CAMARA_DEMO.fuentes,nivel:'fabricante'});const documento=`knowledge/diseno/referencias/${fuente}/bloques.json`;
     try{const bytes=await readFile(path.join(process.cwd(),documento));const bloques=JSON.parse(bytes.toString('utf8')) as {id:string;funcion:string;refs:string[]}[];
-      fuentes.push({id:'referencia-bloques',titulo:`Bloques extraídos de ${fuente}`,documento,seccion:'IDs y piezas del catálogo local',sha256:hashDiseno(bytes),extracto:JSON.stringify({fuente,bloques:bloques.map(b=>({id:b.id,funcion:b.funcion,piezas:b.refs.length})),limite:'Una fuente por placa. Sin esquema ni firmware; pares rápidos y ruteo entre bloques requieren revisión.'}),enlaces:[],nivel:'documentacion'});
+      fuentes.push({id:'referencia-bloques',titulo:`Bloques extraídos de ${fuente}`,documento,seccion:'IDs y piezas del catálogo local',sha256:hashDiseno(bytes),extracto:JSON.stringify({fuente,bloques:bloques.map(b=>({id:b.id,funcion:b.funcion,piezas:b.refs.length})),limite:'Una fuente por placa. Esquema nativo por subconjunto sólo en caso Camera Module 3 catalogado; otras composiciones sin esquema. Firmware, pares rápidos y ruteo entre bloques requieren revisión.'}),enlaces:[],nivel:'documentacion'});
       const guia=await fragmento('constructor-referencia','knowledge/diseno/README.md','Compositor de placas Raspberry Pi','# Diseño de placas','## Ficha');if(guia)fuentes.push(guia);
     }catch{/* Se muestra bloqueado si falta la referencia. */}
   }
@@ -134,6 +136,7 @@ export function prepararPaqueteDiseno(s: SesionDiseno, fuentes: FuenteDiseno[], 
       'Hay constructores de prototipos gps-usb (SAM-M8Q con antena integrada + XIAO ESP32C3) y temperatura-usb (TMP36 + XIAO). Construible significa que se puede generar CAD, no producto funcional. Describe los componentes concretos y cita sus fuentes.',
       'Propón un primer CAD temprano: los detalles opcionales pueden quedar como limitaciones explícitas del plan. El usuario puede pedir Preparar primer diseño en cualquier momento. No exige voltajes ni cargas: usa las decisiones documentadas del constructor, sujetas a aprobación.',
       'GPS USB/Bluetooth no es rastreo celular remoto. Si el pedido requiere batería, antena externa, pantalla o celular, explica qué falta; no prometas esas funciones. En Raspberry selecciona solo bloques necesarios y siempre modulo.',
+      'Para cámaras solo está catalogada Camera Module 3 Standard con filtro IR, CSI CAM0 y cable de cámara Standard-Mini. Pregunta referencia CM4/CM5, alimentación y cable si faltan. El esquema y captura física siguen pendientes; no declares cámara funcional.',
       'Si hay evidencia de una revisión anterior, cita mensajes exactos, códigos y punteros de los hallazgos. Puedes explicar y proponer una revisión; nunca ocultar, relajar o excluir reglas. No declares corregido ningún hallazgo hasta comparar corridas comparables. Si el constructor no permite el cambio, identifica la capacidad que falta.',
       'El panel dispone de operaciones acotadas para completar ruteo y separar C1 del GNSS. La propuesta requiere aprobación explícita y crea una hija; no ejecutes código ni atribuyas aprobación. Usa evidencia.reparacion para explicar el objetivo medido, las regresiones y los pendientes. Solo resolved cuenta como hallazgo DRC corregido; moved y rules_changed no son mejoras.',
     ] };

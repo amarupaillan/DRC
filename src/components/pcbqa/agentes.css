@@ -1,0 +1,47 @@
+.dx .agent-container { overflow: hidden; }
+.dx .agent-container__head { padding: 22px 20px 12px; }
+.dx .agent-container__head h2 { margin: 6px 0; font-size: 24px; font-weight: 400; letter-spacing: -.04em; }
+.dx .agent-container__head p { margin: 6px 0; color: var(--t3); font-size: 12px; line-height: 1.6; }
+.dx .agent-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 12px; border-bottom: 1px solid var(--border); }
+.dx .agent-tabs button { font: inherit; font-size: 12px; color: var(--t3); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 14px 4px; cursor: pointer; }
+.dx .agent-tabs button[aria-selected='true'] { border-bottom-color: var(--t1); color: var(--t1); }
+.dx .agent-tabs button:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
+.dx .agent-connection { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; padding: 14px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.dx .agent-connection p { margin: 5px 0; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.dx .agent-connection .status-mark { font-size: 11px; }
+.dx .agent-container [role='tabpanel'][hidden] { display: none; }
+.dx .agent-container .dx-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: none; }
+.dx .agent-container .ar-pcb, .dx .agent-suite, .dx .agent-product-repair { padding: 20px; }
+.dx .agent-container .ar-pcb h2, .dx .agent-suite h2 { margin-top: 6px; font-size: 22px; letter-spacing: -.03em; font-weight: 400; }
+.dx .agent-container .ar-pcb p, .dx .agent-suite p, .dx .agent-product-repair p { font-size: 12px; line-height: 1.65; }
+.dx .agent-container .ar-pcb__actions { gap: 8px; justify-content: start; }
+.dx .agent-container .dx-btn { min-height: 36px; font-size: 11px; }
+.dx .agent-container .agent-suite .ar-pcb__actions { display: grid; margin: 18px 0; }
+.dx .agent-container .ar-pcb__pending { font-size: 12px; }
+.dx .agent-empty { padding: 24px; }
+.dx .agent-empty a { display: inline-flex; margin: 12px 16px 12px 0; }
+.dx .agent-table { overflow-x: auto; margin: 16px 0; }
+.dx .agent-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+.dx .agent-table th, .dx .agent-table td { vertical-align: top; padding: 12px 6px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.dx .agent-table th { font-weight: 500; }
+.dx .agent-table td .status-mark { white-space: normal; font-size: 10px; }
+.dx .agent-table td p { margin-top: 0; }
+.dx .agent-table td:first-of-type { min-width: 100px; }
+.dx .agent-evidence, .dx .agent-suite__identity { overflow-wrap: anywhere; font-size: 10px; }
+.dx .agent-product-repair .area { border: 0; background: transparent; box-shadow: none; margin: 20px 0; }
+.dx .agent-product-repair .area__head { padding: 12px 0; }
+.dx .agent-product-repair .pq-form { padding: 12px 0; }
+.dx .agent-product-repair table { width: 100%; font-size: 11px; }
+.dx .agent-product-repair details { margin: 16px 0; font-size: 12px; }
+.dx .agent-workspace { --col: clamp(360px, 32vw, 500px); }
+.dx .agent-board { display: flex; flex-direction: column; align-items: stretch; overflow: hidden; min-height: 600px; }
+.dx .agent-board__head { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 22px; position: relative; z-index: 1; }
+.dx .agent-board__head h1 { margin: 4px 0; font-size: 20px; letter-spacing: -.03em; font-weight: 400; overflow-wrap: anywhere; }
+.dx .agent-board__head a { font-size: 11px; }
+.dx .agent-board > .board-viewer { flex: 1; min-height: 430px; }
+.dx .agent-board__findings { padding: 20px; max-height: 250px; overflow: auto; border-top: 1px solid var(--border); font-size: 12px; }
+.dx .agent-board__findings button { width: 100%; display: grid; gap: 6px; padding: 10px 0; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--border); text-align: left; font: inherit; cursor: pointer; }
+.dx .agent-board__findings .mono { font-size: 10px; color: var(--t3); }
+@media (min-width: 1100px) { .dx .agent-board { position: sticky; top: 82px; height: calc(100dvh - 110px); } }
+@media (max-width: 1099px) { .dx .agent-workspace { grid-template-columns: minmax(0, 1fr); } .dx .agent-board { order: -1; min-height: 400px; } .dx .agent-board > .board-viewer { min-height: 320px; } }
+@media (prefers-reduced-motion: reduce) { .dx .agent-container * { transition: none; animation: none; } }

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { PCBQA_ID_PATTERN, PcbQaComparison, PcbQaRun } from '@/contracts/pcbqa';
 import type { Metricas } from '@/huecos/metricas/medir';
 import { EstadoComparacion } from './etiquetas';
+import { ContornoPersonalizado } from './ContornoPersonalizado';
 
 /**
  * Hueco 4 · Manos en el panel. Aplica un cambio a una COPIA de la revisión activa, ejecuta el DRC
@@ -61,6 +62,7 @@ export function EditarPlaca({ run, onCreada }: { run: PcbQaRun | null; onCreada:
 
   return (
     <div className="dx-editar">
+      <ContornoPersonalizado key={run.runId} run={run} onCreada={onCreada} />
       <form className="dx-editar__form" onSubmit={enviar} noValidate>
         <div className="dx-editar__cambio">
           <span className="eyebrow">Cambio</span>

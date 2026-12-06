@@ -7,6 +7,7 @@ export const ConstruccionDiseno = z.discriminatedUnion('tipo', [
     controlExterno:z.boolean(), descripcion:z.string().max(1200) }).strict(),
   z.object({ tipo:z.literal('referencia'), fuente:z.enum(['cm4io','cm5io']),
     bloques:z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1).max(30),
+    camara:z.object({id:z.literal('camera-module-3-standard'),puerto:z.literal('cam0'),cable:z.literal('standard-mini')}).strict().optional(),
     anchoMm:z.number().min(140).max(400), altoMm:z.number().min(90).max(300) }).strict(),
 ]);
 export type ConstruccionDiseno = z.infer<typeof ConstruccionDiseno>;
@@ -28,3 +29,12 @@ export const LIMITES_PRODUCTO = [
   'La carcasa, el montaje y la protección mecánica y ambiental (agua, polvo, vibraciones) requieren diseño mecánico y ensayo.',
   'El firmware, la aplicación y las funciones de uso (registro de datos, conexión con el computador o el teléfono) no están escritos ni verificados.',
 ];
+
+export function limitesConstruccion(c:ConstruccionDiseno):string[]{
+  return c.tipo==='producto'?LIMITES_PRODUCTO:[
+    'Candidato CAD de ingeniería: no constituye un diseño aprobado para fabricación.',
+    'Funcionamiento, potencia bajo carga, temperatura, SI, EMC y firmware no están comprobados.',
+    'Encaje físico, altura de componentes, montaje y tolerancias requieren fuentes y sus comprobaciones.',
+    ...(c.camara?['Cámara completa externa conectada por CSI CAM0 mediante cable Standard-Mini; no se ha ensayado captura física.']:[]),
+  ];
+}

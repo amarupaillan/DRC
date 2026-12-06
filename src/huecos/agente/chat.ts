@@ -104,7 +104,7 @@ export function argumentosChat(s: Sesion, nueva: boolean): string[] {
     '--tools', 'Read,Grep,Glob',
     '--setting-sources', 'project',
     '--strict-mcp-config',
-    '--permission-prompts', 'none',
+    '--permission-mode', 'dontAsk',
     ...(nueva ? ['--session-id', s.sessionId] : ['--resume', s.sessionId]),
   ];
 }

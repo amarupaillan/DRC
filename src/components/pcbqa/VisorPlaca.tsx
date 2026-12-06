@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { etiquetasComponentesPCB } from './etiquetas-componentes';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import type { InventarioPlaca } from '../../../plataforma/src/kicad/inventario';
 import type { PcbQaFinding } from '@/contracts/pcbqa';
@@ -14,7 +15,7 @@ const COLOR_CAPA: Record<string, string> = {
 
 export function VisorPlaca({
   board, findings, selectedId, onSelect, nivelesCapas, componentesInventario, componenteSeleccionado, onComponente,
-  selectedNet = null, showReferences = false, grafica, focusPoint,
+  selectedNet = null, showReferences = true, grafica, focusPoint,
 }: {
   board: Board | null;
   findings: PcbQaFinding[];
@@ -29,6 +30,16 @@ export function VisorPlaca({
   grafica?: GraficaProducto | null;
   focusPoint?: { id: string; x: number; y: number; label: string } | null;
 }) {
+  const [opcionReferencias, setOpcionReferencias] = useState<boolean | null>(null);
+  const mostrarReferencias = opcionReferencias ?? showReferences;
+  const [mostrarValores, setMostrarValores] = useState(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [pantalla, setPantalla] = useState({ ancho: 800, alto: 500 });
+  useEffect(() => {
+    const svg = svgRef.current; if (!svg) return;
+    const observer = new ResizeObserver(([entry]) => { const { width, height } = entry.contentRect; if (width > 0 && height > 0) setPantalla({ ancho: width, alto: height }); });
+    observer.observe(svg); return () => observer.disconnect();
+  }, [board]);
   const [capasVisibles, setCapasVisibles] = useState<string[] | null>(null);
   // El zoom vuelve a su valor inicial cuando cambia el hallazgo elegido (patrón de prop previa, sin efecto).
   const ZOOM_HALLAZGO = 2.5;
@@ -61,6 +72,9 @@ export function VisorPlaca({
   const nivel = (capa: string) => nivelesCapas ? nivelesCapas[capa] ?? 1 : Number(visible.has(capa));
   const nivelMulticapa = (nombres: string[]) => nombres.reduce((maximo, capa) => Math.max(maximo, nivel(capa)), 0);
   const huellasVisibles = componentesInventario?.filter(({ capa }) => !capa || nivel(capa) > 0) ?? [];
+  const etiquetas = etiquetasComponentesPCB(board, componentesInventario, grafica).filter(e => !e.capa || nivel(e.capa) > 0);
+  const tamanoTexto = 12 * Math.max(viewW / pantalla.ancho, viewH / pantalla.alto);
+  const etiquetaSeleccionada = etiquetas.find(e => e.id === componenteSeleccionado);
   const huellaEnTeclado = huellasVisibles.find(({ id }) => id === componenteSeleccionado) ?? huellasVisibles[0];
   const netSelected = (net: string) => selectedNet !== null && net.replace(/^\//, '') === selectedNet.replace(/^\//, '');
   const toggleLayer = (layer: string) => setCapasVisibles((current) => {
@@ -76,6 +90,8 @@ export function VisorPlaca({
         <button type="button" onClick={() => setZoom((z) => Math.max(z / 1.5, 1))} aria-label="Alejar">−</button>
         <button type="button" onClick={() => setZoom(1)}>Encuadrar</button>
         <span className="mono">{Math.round(zoom * 100)}%</span>
+        <label><input type="checkbox" checked={mostrarReferencias} onChange={e => setOpcionReferencias(e.target.checked)} /> Referencias</label>
+        <label><input type="checkbox" checked={mostrarValores} onChange={e => setMostrarValores(e.target.checked)} /> Valores</label>
       </div>
       {!nivelesCapas && <div className="board-layers" aria-label="Capas de cobre">
         {board.copperLayers.map((layer) => <label key={layer}>
@@ -84,7 +100,7 @@ export function VisorPlaca({
           <span className="mono">{layer}</span>
         </label>)}
       </div>}
-    <svg className="board-svg" viewBox={viewBox} role={onComponente ? 'group' : 'img'} aria-label={`Geometría 2D de la placa ${board.file}. ${at.length} hallazgos con coordenadas.`}>
+    <svg ref={svgRef} className="board-svg" viewBox={viewBox} role={onComponente ? 'group' : 'img'} aria-label={`Geometría 2D de la placa ${board.file}. ${at.length} hallazgos con coordenadas.`}>
       <g className="board-copper">
         {board.zones.map((z, i) => nivel(z.layer) > 0 && <polygon key={i} points={z.pts.map((p) => `${p.x},${p.y}`).join(' ')} fillRule="evenodd" fill={COLOR_CAPA[z.layer] ?? 'var(--cu-in1)'} opacity={.13 * nivel(z.layer)} />)}
         {board.tracks.map((t, i) => nivel(t.layer) > 0 && <line key={i} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke={COLOR_CAPA[t.layer] ?? 'var(--cu-in1)'} strokeWidth={Math.max(t.width, .06)} strokeLinecap="round" opacity={nivel(t.layer)} />)}
@@ -108,8 +124,8 @@ export function VisorPlaca({
         {board.tracks.filter((t) => nivel(t.layer) > 0 && netSelected(t.net)).map((t, i) => <line key={`nt${i}`} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} stroke="var(--accent)" strokeWidth={t.width + .15} />)}
         {board.pads.filter((p) => nivelMulticapa(p.layers) > 0 && netSelected(p.net)).map((p, i) => <circle key={`np${i}`} cx={p.at.x} cy={p.at.y} r={Math.max(p.w, p.h) / 2 + .3} fill="none" stroke="var(--accent)" strokeWidth=".15" />)}
       </g>}
-      {showReferences && <g fill="var(--t1)" fontFamily="var(--f-mono)" fontSize=".9" textAnchor="middle">
-        {grafica?grafica.referencias.map(p=><text key={p.ref} x={p.x} y={p.y}>{p.ref}<title>{p.ref} · {p.valor}</title></text>):[...new Map(board.pads.map((p) => [p.ref, p])).values()].map((p) => <text key={p.ref} x={p.at.x} y={p.at.y - Math.max(p.h, 1) - .6}>{p.ref}</text>)}
+      {mostrarReferencias && <g fill="var(--t1)" stroke="var(--s0)" strokeWidth={tamanoTexto * .24} paintOrder="stroke" strokeLinejoin="round" fontFamily="var(--f-mono)" fontSize={tamanoTexto} fontWeight="500" textAnchor="middle" pointerEvents="none" aria-label="Referencias de componentes declaradas en el CAD">
+        {etiquetas.map(p => <text key={p.id} x={p.x} y={p.y - tamanoTexto * .75}>{p.referencia}{mostrarValores && p.valor && <tspan x={p.x} dy={tamanoTexto * 1.2}>{p.valor}</tspan>}</text>)}
       </g>}
       <g className="board-edge" opacity={nivelesCapas?.['Edge.Cuts'] ?? 1}>
         {board.edges.map(([a, b], i) => <line key={`e${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}
@@ -157,6 +173,11 @@ export function VisorPlaca({
         })}
       </g>
     </svg>
+    {etiquetaSeleccionada && <p className="mono" aria-live="polite"><b>{etiquetaSeleccionada.referencia}</b> · Valor: {etiquetaSeleccionada.valor ?? 'no declarado'} · Huella: {etiquetaSeleccionada.huella ?? 'no declarada'}. Campos del archivo KiCad.</p>}
+    <details className="board-component-legend"><summary>Componentes y valores del CAD ({etiquetas.length})</summary>
+      <div className="lab-table-wrap"><table><thead><tr><th>Referencia</th><th>Valor</th><th>Huella declarada</th></tr></thead><tbody>{etiquetas.map(e => <tr key={e.id}><td>{onComponente && e.fuente === 'inventario_cad' ? <button type="button" className="mono" onClick={() => onComponente(e.id)}>{e.referencia}</button> : <code>{e.referencia}</code>}</td><td><code>{e.valor ?? 'no declarado'}</code></td><td><code>{e.huella ?? 'no declarada'}</code></td></tr>)}</tbody></table></div>
+      {!etiquetas.length && <p>El archivo disponible no declara referencias de componentes para dibujar.</p>}
+    </details>
     </div>
   );
 }

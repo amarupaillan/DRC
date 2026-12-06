@@ -30,9 +30,20 @@ export default async function Marco() {
       </header>
 
       <main className="page">
+        <section className="area" aria-labelledby="t-trabajar">
+          <div className="area__head">
+            <h1 className="area__title" id="t-trabajar">Trabajar en una PCB</h1>
+            <span className="area__note">Elige un diseño o empieza uno nuevo.</span>
+          </div>
+          <nav className="workspace-actions" aria-label="Trabajo con placas">
+            <Link href="/pcbqa/biblioteca"><strong>Mis diseños</strong><span>Proyectos, revisiones y archivo recuperable.</span></Link>
+            <Link href="/pcbqa/crear?nueva=1"><strong>Crear PCB</strong><span>Describe el producto y revisa un plan antes de generar.</span></Link>
+            <Link href="/pcbqa/agentes"><strong>Chat y agentes</strong><span>Testear, modificar y arreglar una revisión desde el mismo espacio.</span></Link>
+          </nav>
+        </section>
         <section className="area" aria-labelledby="t-huecos">
           <div className="area__head">
-            <h1 className="area__title" id="t-huecos">Huecos</h1>
+            <h2 className="area__title" id="t-huecos">Estado del sistema</h2>
             <span className="area__note">Cada pieza del sistema enchufa en uno. Un hueco vacío lo dice.</span>
             <span className="area__count mono">
               {cuenta('conectado')} conectados · {cuenta('ejemplo')} con ejemplo · {cuenta('sin_conectar')} sin conectar · {cuenta('error')} con error

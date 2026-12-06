@@ -7,7 +7,7 @@ import { fueraDelContorno, tipoPieza, type TipoPieza } from './despiece';
 import estilos from './VisorPlaca3D.module.css';
 
 /** Una placa del repositorio por nombre, o cualquier .kicad_pcb que el usuario abra (se convierte en el navegador). */
-export type FuentePlaca = { ref: string; archivo?: undefined } | { archivo: File; ref?: undefined };
+export type FuentePlaca = ({ ref: string; archivo?: undefined } | { archivo: File; ref?: undefined }) & { modelosUrl?: string; boardHash?: string };
 export type Seleccion3D = {
   componenteSeleccionado?: string | null;
   onComponente?: (id: string | null) => void;
@@ -39,11 +39,12 @@ export function VisorPlaca3D({ fuente, ...seleccion }: { fuente: FuentePlaca } &
   if (estado.tipo === 'error') return <p className="pq-empty" role="alert">No se pudo armar la vista 3D. {estado.mensaje}</p>;
   // `pi4-<sha256>` es una copia de demo: usa los modelos de la Pi 4. La pieza movida no calza con su modelo y se dibuja estimada.
   const pi4 = ref === 'pi4' || !!ref?.startsWith('pi4-');
-  const realistaInicial = pi4 || ref === 'cm4io' || ref === 'cm5io';
-  return <Lienzo3D key={ref ?? estado.escena.nombre} escena={estado.escena} pi4={pi4} realistaInicial={realistaInicial} {...seleccion} />;
+  const modelosUrl = fuente.modelosUrl ?? (pi4 ? '/pcbqa-modelos/pi4-rev-1.4.glb' : ref === 'cm4io' || ref === 'cm5io' ? `/pcbqa/modelos?ref=${ref}` : undefined);
+  const realistaInicial = !!modelosUrl;
+  return <Lienzo3D key={ref ?? estado.escena.nombre} escena={estado.escena} pi4={pi4} realistaInicial={realistaInicial} modelosUrl={modelosUrl} boardHash={fuente.boardHash} {...seleccion} />;
 }
 
-function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean; realistaInicial: boolean } & Seleccion3D) {
+function Lienzo3D({ escena, pi4, realistaInicial, modelosUrl, boardHash, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean; realistaInicial: boolean; modelosUrl?: string; boardHash?: string } & Seleccion3D) {
   const caja = useRef<HTMLDivElement>(null);
   const motor = useRef<Motor | null>(null);
   const [acabadoElegido, setAcabadoElegido] = useState<boolean | null>(null);
@@ -59,7 +60,7 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
     ? elegidoLocal
     : escena.componentes.find((componente) => componente.id === componenteSeleccionado) ?? null;
   const [biblioteca, setBiblioteca] = useState<Biblioteca | null>(null);
-  const [cargandoModelos, setCargandoModelos] = useState(pi4);
+  const [cargandoModelos, setCargandoModelos] = useState(!!modelosUrl);
   const [errorModelos, setErrorModelos] = useState('');
   const [aislar, setAislar] = useState(false);
   const [ocultas, setOcultas] = useState<ReadonlySet<string>>(() => new Set());
@@ -89,11 +90,15 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
       emitir.current?.(componente?.id ?? null);
     }, { modoDespiece: pi4, realista: realistaInicial });
     const solicitud = new AbortController();
-    if (pi4) {
-      fetch('/pcbqa-modelos/pi4-rev-1.4.glb', { signal: solicitud.signal })
+    if (modelosUrl) {
+      fetch(modelosUrl, { signal: solicitud.signal })
         .then(async (res) => {
-          if (!res.ok) throw new Error('No se pudo cargar el GLB de la Pi 4. La vista muestra las piezas estimadas.');
-          const archivo = new File([await res.blob()], 'pi4-rev-1.4.glb', { type: 'model/gltf-binary' });
+          if (!res.ok) {
+            const detalle = await res.json().catch(() => null);
+            throw new Error(detalle?.error ?? 'No se pudieron cargar las bibliotecas. La vista muestra las piezas estimadas.');
+          }
+          if (boardHash && res.headers.get('X-PCBQA-Board-Hash') !== boardHash) throw new Error('Los modelos no corresponden a esta revisión de la placa.');
+          const archivo = new File([await res.blob()], 'bibliotecas-kicad.glb', { type: 'model/gltf-binary' });
           return solicitud.signal.aborted ? null : actual.modelos(archivo);
         })
         .then((resultado) => { if (!solicitud.signal.aborted) setBiblioteca(resultado); })
@@ -103,7 +108,7 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
         .finally(() => { if (!solicitud.signal.aborted) setCargandoModelos(false); });
     }
     return () => { solicitud.abort(); actual.destruir(); motor.current = null; };
-  }, [escena, webgl, pi4, realistaInicial]);
+  }, [escena, webgl, pi4, realistaInicial, modelosUrl, boardHash]);
   useEffect(() => {
     if (componenteSeleccionado !== undefined) motor.current?.seleccionar(componenteSeleccionado);
   }, [escena, componenteSeleccionado]);
@@ -218,7 +223,7 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
         <p className="board-3d__ficha" role="status">La pieza seleccionada no tiene geometría 3D en esta revisión.</p>
       )}
       <details className={`board-3d__ficha ${estilos.biblioteca}`}>
-        <summary>{biblioteca ? `Modelos GLB (${biblioteca.ids.size})` : 'Modelos GLB'}</summary>
+        <summary>{cargandoModelos ? 'Cargando bibliotecas KiCad…' : biblioteca ? `Biblioteca KiCad · ${biblioteca.ids.size}/${escena.componentes.length} modelos` : 'Modelos 3D · geometría estimada'}</summary>
         <label>
           Modelos GLB de KiCad{' '}
           <input type="file" accept=".glb,model/gltf-binary" disabled={cargandoModelos} onChange={(event) => {
