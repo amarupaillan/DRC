@@ -1,0 +1,198 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-06T08:46:44",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "lampara-usb.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de SW1 en F.Silkscreen",
+                    "pos": {
+                        "x": 119.6,
+                        "y": 128.73
+                    },
+                    "uuid": "f72daa94-adee-4235-92dd-6cc11a68959b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de SW1 en F.Silkscreen",
+                    "pos": {
+                        "x": 119.6,
+                        "y": 130.02
+                    },
+                    "uuid": "9a834048-ba50-4a68-9585-508e2671cc73"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de SW1 en F.Silkscreen",
+                    "pos": {
+                        "x": 120.9,
+                        "y": 130.02
+                    },
+                    "uuid": "ae14fcef-c506-4bb1-bcc6-0169c0eeeb16"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de SW1 en F.Silkscreen",
+                    "pos": {
+                        "x": 120.9,
+                        "y": 130.02
+                    },
+                    "uuid": "7104ac23-e382-4975-a631-4857e69aabb1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de J1 en F.Silkscreen",
+                    "pos": {
+                        "x": 104.3,
+                        "y": 128.4
+                    },
+                    "uuid": "eaa33e3b-690d-4ab6-bab6-c8595a40ce23"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Rectángulo en Edge.Cuts",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 100.0
+                    },
+                    "uuid": "7b088e46-f2aa-42e7-bd08-da7368cd271a"
+                },
+                {
+                    "description": "Segmento de J1 en F.Silkscreen",
+                    "pos": {
+                        "x": 113.7,
+                        "y": 128.4
+                    },
+                    "uuid": "e3aa9e9f-bdf2-4bf1-a6a0-7d8502b315ce"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Texto de PCB 'ON / OFF' en F.Silkscreen",
+                    "pos": {
+                        "x": 129.0,
+                        "y": 128.4
+                    },
+                    "uuid": "7218b499-87ab-455e-803a-f526ce2ffc91"
+                },
+                {
+                    "description": "Pad 1 [GND] de R6 en F.Cu",
+                    "pos": {
+                        "x": 132.0,
+                        "y": 127.8625
+                    },
+                    "uuid": "0165a4f1-283f-40b0-a10e-29e8c42f17df"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

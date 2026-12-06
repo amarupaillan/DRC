@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DRC · Diseña hardware con IA</title>
+  <meta name="description" content="Sube tu placa de KiCad. Un agente de IA la revisa con motores reales, prueba mejoras en copias y mide cada cambio. Tú decides qué entra.">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Diseña hardware con IA">
+  <meta property="og:description" content="Un agente revisa tu placa con motores reales, prueba mejoras en copias y mide cada cambio. Tú decides.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DRC",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Linux",
+    "description": "Plataforma que revisa placas de KiCad con motores reales, prueba mejoras en copias con un agente de IA y mide cada cambio con evidencia.",
+    "url": "https://drc-landing-nine.vercel.app/",
+    "inLanguage": "es"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="/agentes">Agentes</a>
+        <a class="nav__link" href="/confianza">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/agentes">Agentes</a>
+      <a href="/confianza">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- HÉROE · propósito: vender. Promesa en 5 palabras, prueba en 1 frase, riesgo cero debajo. -->
+    <section class="hero section--flush" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow" data-reveal="fade">Hardware × IA</span>
+          <h1 id="hero-title" class="display" data-split>Diseña hardware <span class="accent-text">con IA.</span></h1>
+          <p class="lead" data-reveal="up" style="--i:4">Sube tu placa. Un agente la revisa, la mejora y mide cada cambio. Tú decides.</p>
+          <div class="hero__actions" data-reveal="up" style="--i:6">
+            <a class="btn btn--primary btn--lg" href="/empezar" data-magnetic>
+              <span class="btn__label">Pedir acceso</span>
+              <svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--glass btn--lg" href="/como-funciona" data-magnetic><span class="btn__label">Ver cómo funciona</span></a>
+          </div>
+          <p class="micro" data-reveal="fade" style="--i:8">Para proyectos de KiCad 10. Tu diseño original nunca se toca.</p>
+        </div>
+
+        <div class="hero__visual" data-reveal="blur" style="--i:9">
+          <div class="device glass" data-tilt="3" data-spotlight>
+            <div class="device__screen">
+              <div class="device__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">modulo-gafas · rev-02.kicad_pcb</span></div>
+              <svg class="pcb" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración de una placa con pistas por las que viaja la señal">
+                <defs>
+                  <linearGradient id="scanGrad" x1="0" x2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                    <stop offset="0.5" stop-color="#fff" stop-opacity="0.07"/>
+                    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="accentGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="540"><stop offset="0" stop-color="#c4b0ff"/><stop offset="0.5" stop-color="#8f72ff"/><stop offset="1" stop-color="#2fa8ff"/></linearGradient>
+                  <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" fill-opacity="0.06"/></pattern>
+                </defs>
+                <rect width="1000" height="540" fill="url(#dots)"/>
+                <g id="traces">
+                  <path class="trace trace--draw" style="--i:0" pathLength="1" d="M420 222H340L300 182H120"/>
+                  <path class="trace trace--draw" style="--i:1" pathLength="1" d="M420 252H320L280 292H160V400"/>
+                  <path class="trace trace--draw" style="--i:2" pathLength="1" d="M420 282H360L330 312V440H90"/>
+                  <path class="trace trace--draw" style="--i:3" pathLength="1" d="M420 312H380L350 342V480H220"/>
+                  <path class="trace trace--draw" style="--i:4" pathLength="1" d="M580 222H660L700 182H880"/>
+                  <path class="trace trace--draw" style="--i:5" pathLength="1" d="M580 252H700L740 212V110H860"/>
+                  <path class="trace trace--draw" style="--i:6" pathLength="1" d="M580 282H720L760 322H900"/>
+                  <path class="trace trace--draw" style="--i:7" pathLength="1" d="M580 312H660L700 352V450H820"/>
+                  <path class="trace trace--draw" style="--i:8" pathLength="1" d="M462 200V140L432 110V60"/>
+                  <path class="trace trace--draw" style="--i:9" pathLength="1" d="M500 200V70"/>
+                  <path class="trace trace--draw" style="--i:10" pathLength="1" d="M538 200V140L568 110V60H680"/>
+                  <path class="trace trace--draw" style="--i:11" pathLength="1" d="M462 340V400L432 430V490"/>
+                  <path class="trace trace--draw" style="--i:12" pathLength="1" d="M538 340V420L578 460H700"/>
+                </g>
+                <g aria-hidden="true">
+                  <path class="pulse" style="--i:0" pathLength="1" d="M420 222H340L300 182H120"/>
+                  <path class="pulse" style="--i:2" pathLength="1" d="M420 282H360L330 312V440H90"/>
+                  <path class="pulse" style="--i:5" pathLength="1" d="M580 252H700L740 212V110H860"/>
+                  <path class="pulse" style="--i:7" pathLength="1" d="M580 312H660L700 352V450H820"/>
+                  <path class="pulse" style="--i:9" pathLength="1" d="M500 200V70"/>
+                  <path class="pulse" style="--i:12" pathLength="1" d="M538 340V420L578 460H700"/>
+                </g>
+                <g>
+                  <rect class="chip-body" x="420" y="200" width="160" height="140" rx="10"/>
+                  <text class="label" x="500" y="275" text-anchor="middle">U1</text>
+                  <circle class="pad" cx="120" cy="182" r="8"/><circle class="pad" cx="160" cy="400" r="8"/>
+                  <circle class="pad" cx="90" cy="440" r="8"/><circle class="pad" cx="220" cy="480" r="8"/>
+                  <circle class="pad" cx="880" cy="182" r="8"/><circle class="pad" cx="860" cy="110" r="8"/>
+                  <circle class="pad" cx="900" cy="322" r="8"/><circle class="pad" cx="820" cy="450" r="8"/>
+                  <circle class="via" cx="432" cy="60" r="6"/><circle class="via" cx="500" cy="70" r="6"/>
+                  <circle class="via" cx="680" cy="60" r="6"/><circle class="via" cx="432" cy="490" r="6"/>
+                  <circle class="via" cx="700" cy="460" r="6"/>
+                  <rect class="pad" x="236" y="168" width="18" height="28" rx="3"/><rect class="pad" x="782" y="168" width="18" height="28" rx="3"/>
+                  <text class="label" x="245" y="160" text-anchor="middle">R4</text>
+                  <text class="label" x="791" y="160" text-anchor="middle">C2</text>
+                  <text class="label" x="905" y="300">J1</text>
+                </g>
+                <rect class="scan" x="0" y="0" width="300" height="540"/>
+              </svg>
+              <div class="device__chips" data-cycle="2000">
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Revisar</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Proponer</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Medir</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Decidir</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERRAMIENTAS · propósito: autoridad. Nombres que el ingeniero ya conoce. -->
+    <section class="section--tight section--flush" aria-label="Motores y herramientas">
+      <div class="container">
+        <p class="eyebrow eyebrow--plain center" style="display:block;margin-bottom:var(--s-6)" data-reveal="fade">Corre sobre motores reales</p>
+        <div class="marquee" data-reveal="fade">
+          <div class="marquee__track">
+            <span class="marquee__item">KiCad 10</span><span class="marquee__item">DRC</span><span class="marquee__item">ERC</span><span class="marquee__item">ngspice</span><span class="marquee__item">Monte Carlo</span><span class="marquee__item">MCP</span><span class="marquee__item">Claude</span><span class="marquee__item">Codex</span>
+            <span class="marquee__item" aria-hidden="true">KiCad 10</span><span class="marquee__item" aria-hidden="true">DRC</span><span class="marquee__item" aria-hidden="true">ERC</span><span class="marquee__item" aria-hidden="true">ngspice</span><span class="marquee__item" aria-hidden="true">Monte Carlo</span><span class="marquee__item" aria-hidden="true">MCP</span><span class="marquee__item" aria-hidden="true">Claude</span><span class="marquee__item" aria-hidden="true">Codex</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEMA · propósito: conectar. Nombrar el dolor con sus palabras, sin exagerar. -->
+    <section class="section" aria-labelledby="problema-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">El problema</span>
+          <div class="section-head__body">
+            <h2 id="problema-title" data-split>Cada vuelta de una placa cuesta semanas.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">Revisas a mano. Esperas el prototipo. Encuentras el error. Vuelves a empezar.</p>
+          </div>
+        </div>
+        <div class="grid" data-stagger>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">01</span>
+            <h3 class="card__title">Revisión a mano</h3>
+            <p class="card__text">Una persona encuentra el problema. Otra herramienta lo vuelve a comprobar.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">02</span>
+            <h3 class="card__title">Esperar al fabricante</h3>
+            <p class="card__text">Sabes si la corrección funcionó cuando llega el prototipo. No antes.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">03</span>
+            <h3 class="card__title">Saber en una sola cabeza</h3>
+            <p class="card__text">Si esa persona no está, la placa espera.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUCIÓN · propósito: informar. Un verbo por tarjeta, una frase por verbo. -->
+    <section class="section" aria-labelledby="solucion-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Qué hace</span>
+          <div class="section-head__body">
+            <h2 id="solucion-title" data-split>Todo el ciclo, en un solo lugar.</h2>
+          </div>
+        </div>
+        <div class="bento" data-stagger>
+          <article class="bento--wide glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Revisa</span>
+            <h3 class="card__title">Motores reales, no opiniones.</h3>
+            <p class="card__text">DRC y ERC de KiCad. Cada hallazgo llega con el mensaje exacto del motor y dónde está.</p>
+            <div class="card__foot row">
+              <span class="chip"><span class="chip__dot chip__dot--live"></span>DRC · KiCad 10</span>
+              <span class="chip"><span class="chip__dot chip__dot--full"></span>ERC</span>
+              <span class="chip"><span class="chip__dot chip__dot--full"></span>Paridad</span>
+            </div>
+          </article>
+          <article class="bento--narrow glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Mejora</span>
+            <h3 class="card__title">En una copia.</h3>
+            <p class="card__text">Cada cambio se prueba aparte. Tu original queda intacto.</p>
+          </article>
+          <article class="bento--narrow glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Simula</span>
+            <h3 class="card__title">Antes de fabricar.</h3>
+            <p class="card__text">ngspice y Monte Carlo para tolerancias y estrés.</p>
+          </article>
+          <article class="bento--wide glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Compara</span>
+            <h3 class="card__title">Revisión contra revisión.</h3>
+            <p class="card__text">Qué se resolvió, qué apareció y qué cambió. Con la evidencia al lado.</p>
+            <div class="card__foot row">
+              <span class="chip"><span class="chip__dot chip__dot--full"></span>Resuelto</span>
+              <span class="chip"><span class="chip__dot chip__dot--half"></span>Nuevo</span>
+              <span class="chip"><span class="chip__dot chip__dot--empty"></span>Sin medir</span>
+            </div>
+          </article>
+          <article class="bento--full glass card" data-reveal="up" data-spotlight>
+            <div class="grid" style="align-items:end">
+              <div class="col-6 stack-sm">
+                <span class="card__index">Aprende</span>
+                <h3 class="card__title">Cada decisión tuya afina la siguiente.</h3>
+              </div>
+              <p class="col-6 card__text">El agente guarda qué aceptaste, qué rechazaste y por qué. La próxima propuesta empieza desde ahí.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFIESTO · propósito: confianza. Tres frases que resuelven el miedo a la IA. -->
+    <section class="section section--inverse" aria-label="Principio">
+      <div class="container">
+        <p class="manifesto" data-manifesto>La IA propone. El motor decide. <span class="accent-text">Tú apruebas.</span></p>
+      </div>
+    </section>
+
+    <!-- PROCESO · propósito: informar y bajar la carga cognitiva. Cuatro pasos. -->
+    <section class="section section--flush" aria-labelledby="pasos-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Cómo funciona</span>
+          <div class="section-head__body">
+            <h2 id="pasos-title" data-split>Cuatro pasos. Sin adivinar.</h2>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="step__num">01</span><h3 class="step__title">Sube</h3><p class="step__text">Tu proyecto de KiCad, tal como está.</p></li>
+          <li class="step"><span class="step__num">02</span><h3 class="step__title">Revisa</h3><p class="step__text">Los motores encuentran qué falla y dónde.</p></li>
+          <li class="step"><span class="step__num">03</span><h3 class="step__title">Mejora</h3><p class="step__text">El agente prueba variantes en copias y mide cada una.</p></li>
+          <li class="step"><span class="step__num">04</span><h3 class="step__title">Decide</h3><p class="step__text">Ves la evidencia. Eliges tú.</p></li>
+        </ol>
+        <div class="mt-6" data-reveal="fade"><a class="btn btn--ghost" href="/como-funciona"><span class="btn__label">Ver el detalle</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </div>
+    </section>
+
+    <!-- PARA QUIÉN · propósito: conectar por identidad. El lector se reconoce. -->
+    <section class="section" aria-labelledby="quien-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Para quién</span>
+          <div class="section-head__body">
+            <h2 id="quien-title" data-split>Para equipos sin un ingeniero por disciplina.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">El criterio vive en el sistema. Se aplica en cada vuelta, sin esperar a nadie.</p>
+          </div>
+        </div>
+        <div class="grid" data-stagger>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <h3 class="card__title">Startups de hardware</h3>
+            <p class="card__text">Iteran más sin sumar gente.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <h3 class="card__title">Laboratorios</h3>
+            <p class="card__text">Cada prueba queda registrada y se puede repetir.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <h3 class="card__title">Equipos con agentes</h3>
+            <p class="card__text">Claude o Codex trabajan con tus placas por MCP.</p>
+            <div class="card__foot"><a class="btn btn--ghost" href="/agentes"><span class="btn__label">Para agentes</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HONESTIDAD · propósito: confianza (efecto de la imperfección admitida). -->
+    <section class="section" aria-labelledby="limites-title">
+      <div class="container">
+        <div class="glass card" data-reveal="up" data-spotlight style="padding:clamp(2rem,5vw,4rem)">
+          <div class="grid" style="align-items:center">
+            <div class="col-7 stack">
+              <span class="eyebrow">Sin letra chica</span>
+              <h2 id="limites-title">Lo que no comprobamos, también lo decimos.</h2>
+            </div>
+            <div class="col-5 stack">
+              <p class="body">No certificamos. Un DRC aprobado no es un circuito que funciona. Cada prueba dice qué midió y qué no.</p>
+              <div><a class="btn btn--glass" href="/confianza" data-magnetic><span class="btn__label">Lo que medimos</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE · propósito: vender. Una sola acción, fricción mínima. -->
+    <section class="section section--flush" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band glass" data-reveal="scale">
+          <div class="aurora" aria-hidden="true"></div>
+          <span class="eyebrow">Acceso anticipado</span>
+          <h2 id="cta-title" class="h1">Tu próxima placa empieza aquí.</h2>
+          <p class="lead">Estamos sumando a los primeros equipos.</p>
+          <a class="btn btn--primary btn--lg" href="/empezar" data-magnetic>
+            <span class="btn__label">Pedir acceso</span>
+            <svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <p class="micro">Sin tarjeta. Sin compromiso.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+</body>
+</html>

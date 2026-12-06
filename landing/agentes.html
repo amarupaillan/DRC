@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agentes · DRC</title>
+  <meta name="description" content="Para equipos que ya trabajan con Claude o Codex. Skills para diseñar, verificar, simplificar y simular placas de KiCad, y acceso por MCP que tú autorizas.">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/agentes">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Tu agente, con motores reales">
+  <meta property="og:description" content="Claude o Codex revisan tus placas con KiCad y ngspice. Tú autorizas qué ve el agente y decides qué entra.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/agentes">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DRC",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Linux",
+    "description": "Plataforma que revisa placas de KiCad con motores reales, prueba mejoras en copias con un agente de IA y mide cada cambio con evidencia.",
+    "url": "https://drc-landing-nine.vercel.app/",
+    "inLanguage": "es"
+  }
+  </script>
+  <style>
+    /* Solo esta página. Todo sale de tokens. */
+    .skill { font-size: var(--t-small); color: var(--fg); letter-spacing: 0; }
+    .bento > .card { min-height: 0; }
+    .terminal__body .t { color: var(--fg); }
+    .terminal__body { min-height: 380px; }
+    @media (max-width: 520px) { .terminal { font-size: var(--t-micro); } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="/agentes" aria-current="page">Agentes</a>
+        <a class="nav__link" href="/confianza">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/agentes" aria-current="page">Agentes</a>
+      <a href="/confianza">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- HÉROE · propósito: identidad. «Para» + un rasgo del lector. -->
+    <section class="hero hero--page section--flush" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow" data-reveal="fade">Para agentes</span>
+          <h1 id="hero-title" class="display" data-split>Tu agente, con <span class="accent-text">motores reales.</span></h1>
+          <p class="lead" data-reveal="up" style="--i:3">Para equipos que ya trabajan con Claude o Codex. El agente propone, el motor mide y tú decides.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS · propósito: informar. Un verbo por tarjeta, una frase por verbo. -->
+    <section class="section section--flush" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Skills</span>
+          <div class="section-head__body">
+            <h2 id="skills-title" data-split>Pídelo por su nombre.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">Cada skill corre herramientas locales sobre copias. Tu proyecto fuente se conserva.</p>
+          </div>
+        </div>
+        <div class="bento" data-stagger>
+          <article class="bento--wide glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$aplicar-algoritmo-drc</span>
+            <h3 class="card__title">Dirige el ciclo.</h3>
+            <p class="card__text">Mide la base, ensaya cambios en copias y entrega la mejor revisión admisible con el motivo de parada.</p>
+          </article>
+          <article class="bento--narrow glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$verificar-placa</span>
+            <h3 class="card__title">Verifica.</h3>
+            <p class="card__text">ERC, DRC, paridad y netlist con KiCad.</p>
+          </article>
+          <article class="bento--narrow glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$simular-pcb</span>
+            <h3 class="card__title">Simula.</h3>
+            <p class="card__text">Tolerancias y estrés con Monte Carlo.</p>
+          </article>
+          <article class="bento--wide glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$simplificar-placa</span>
+            <h3 class="card__title">Simplifica.</h3>
+            <p class="card__text">Quita piezas o tramos de ruteo en variantes, sin romper las restricciones eléctricas ni de fabricación.</p>
+          </article>
+          <article class="glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$disenar-placa</span>
+            <h3 class="card__title">Diseña.</h3>
+            <p class="card__text">De la idea a requisitos, bloques y un proyecto KiCad.</p>
+          </article>
+          <article class="glass card" data-reveal="up" data-spotlight>
+            <span class="skill mono">$multiestacion-drc</span>
+            <h3 class="card__title">Cruza.</h3>
+            <p class="card__text">Lotes, ingeniería inversa de una PCB o netlist y tareas cuando falta evidencia.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MCP · propósito: dar confianza. Tú controlas qué ve el agente. -->
+    <section class="section" aria-labelledby="mcp-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">MCP</span>
+          <div class="section-head__body">
+            <h2 id="mcp-title" data-split>Tú autorizas qué ve tu agente.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">Tu cliente MCP pone el modelo. La evidencia la autorizas tú.</p>
+          </div>
+        </div>
+        <div class="grid" data-stagger>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">01</span>
+            <h3 class="card__title">Inspecciona.</h3>
+            <p class="card__text">Revisas el paquete de evidencia de una revisión antes de compartirlo.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">02</span>
+            <h3 class="card__title">Autoriza.</h3>
+            <p class="card__text">El permiso vale solo para esa instantánea. Nada más.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">03</span>
+            <h3 class="card__title">Decide.</h3>
+            <p class="card__text">El agente propone con citas verificables. Una persona acepta o rechaza.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EJEMPLO · propósito: informar. Lenguaje natural arriba, comandos reales debajo. -->
+    <section class="section" aria-labelledby="ejemplo-title">
+      <div class="container">
+        <div class="grid" style="align-items:center">
+          <div class="col-5 stack">
+            <span class="eyebrow" data-reveal="fade">En tu terminal</span>
+            <h2 id="ejemplo-title" data-split>Pídelo como lo dirías.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">El agente traduce tu pedido a comandos reales y vuelve con la evidencia.</p>
+          </div>
+          <div class="col-7" data-reveal="up" style="--i:2">
+            <div class="terminal glass" data-terminal>
+              <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i><span>claude · codex</span></div>
+              <div class="terminal__body" role="img" aria-label="Ejemplo: pides al agente aplicar el algoritmo al divisor de ejemplo; el agente crea la ficha, prueba variantes en copias con ERC, DRC y ngspice, y te muestra la mejor revisión para que decidas."></div>
+              <template>
+<span class="p">tú ›</span> <span class="t">Aplica el algoritmo al divisor</span>
+<span class="t">     de ejemplo, reduce los resistores</span>
+<span class="t">     y muéstrame qué variante conserva</span>
+<span class="t">     la salida bajo carga.</span>
+
+<span class="p">$</span> <span class="c">./pcbqa/pcb ejemplo &gt; ficha.json</span>
+<span class="ok">✓</span> Ficha del divisor
+<span class="p">$</span> <span class="c">./pcbqa/pcb optimizar ficha.json variantes</span>
+<span class="ok">✓</span> Base medida · original intacto
+<span class="ok">✓</span> Variantes en copias
+<span class="ok">✓</span> ERC · DRC con paridad · ngspice
+<span class="p">→</span> variantes/optimizacion.json
+
+<span class="p">agente ›</span> Te muestro la mejor revisión,
+<span class="p">        </span> sus resultados y por qué paré.
+<span class="p">        </span> Decides tú.
+              </template>
+            </div>
+            <p class="micro mt-6">Salida ilustrativa. La real es JSON, con cada resultado y el motivo de parada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE · propósito: acción. Un primario, una alternativa en vidrio. -->
+    <section class="section section--flush" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band glass" data-reveal="scale">
+          <div class="aurora" aria-hidden="true"></div>
+          <span class="eyebrow">Acceso anticipado</span>
+          <h2 id="cta-title" class="h1">Conecta tu agente.</h2>
+          <p class="lead">Estamos sumando a los primeros equipos.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="/empezar" data-magnetic>
+              <span class="btn__label">Pedir acceso</span>
+              <svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--glass btn--lg" href="/como-funciona" data-magnetic><span class="btn__label">Ver cómo funciona</span></a>
+          </div>
+          <p class="micro">Sin tarjeta. Sin compromiso.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+</body>
+</html>

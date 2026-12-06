@@ -1,0 +1,144 @@
+/* ==========================================================================
+   DRC · Design tokens
+   Monocromo, negro dominante. Un solo lugar para color, tipo, espacio y
+   movimiento. Ningún componente define valores sueltos: todo sale de aquí.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Escala de grises (0 = negro puro, 12 = blanco puro) ---------------- */
+  --g-0: #000000;
+  --g-1: #050506;
+  --g-2: #0b0b0d;
+  --g-3: #121214;
+  --g-4: #1c1c1f;
+  --g-5: #2a2a2e;
+  --g-6: #3a3a3f;
+  --g-7: #6e6e73;
+  --g-8: #8e8e93;
+  --g-9: #a1a1a6;
+  --g-10: #d2d2d7;
+  --g-11: #f5f5f7;
+  --g-12: #ffffff;
+
+  /* ---- Acento bicolor: morado claro → azul eléctrico ------------------- */
+  /* Solo para titulares clave y detalles pequeños. Nunca texto de lectura,
+     rellenos de botón ni superficies grandes.                             */
+  --accent-1: #c4b0ff;   /* morado claro */
+  --accent-2: #8f72ff;   /* violeta */
+  --accent-3: #3d7dff;   /* azul eléctrico */
+  --accent-4: #2fa8ff;   /* azul rayo, punto más brillante */
+  --accent: linear-gradient(100deg, var(--accent-1) 0%, var(--accent-2) 26%, var(--accent-3) 52%, var(--accent-4) 72%, var(--accent-2) 88%, var(--accent-1) 100%);
+  --accent-deep: linear-gradient(100deg, #6b46ff 0%, #4a3dff 40%, #1f5bff 70%, #6b46ff 100%);
+  --accent-glow: rgba(120, 110, 255, 0.55);
+
+  /* ---- Roles semánticos --------------------------------------------------- */
+  --bg: var(--g-0);
+  --bg-raised: var(--g-2);
+  --bg-inverse: var(--g-11);
+  --fg: var(--g-11);
+  --fg-2: var(--g-9);          /* texto secundario, contraste AA sobre negro */
+  --fg-3: var(--g-8);          /* metadatos, pies */
+  --fg-inverse: var(--g-0);
+  --fg-inverse-2: var(--g-7);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --focus: var(--g-12);
+
+  /* ---- Vidrio (glassmorphism) ------------------------------------------- */
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-hover: rgba(255, 255, 255, 0.075);
+  --glass-bg-strong: rgba(18, 18, 20, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-border-hover: rgba(255, 255, 255, 0.22);
+  --glass-blur: blur(24px) saturate(150%);
+  --glass-blur-strong: blur(40px) saturate(170%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+                  0 24px 60px -24px rgba(0, 0, 0, 0.8);
+
+  /* ---- Tipografía (Apple primero, Inter como respaldo) ------------------ */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+               "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --t-hero: clamp(3rem, 7.4vw + 0.5rem, 8.25rem);
+  --t-h1: clamp(2.5rem, 5vw + 0.25rem, 5.25rem);
+  --t-h2: clamp(2rem, 3.4vw + 0.4rem, 3.75rem);
+  --t-h3: clamp(1.35rem, 1.2vw + 0.8rem, 1.75rem);
+  --t-lead: clamp(1.15rem, 0.9vw + 0.85rem, 1.6rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+  --t-micro: 0.75rem;
+
+  --lh-tight: 1.02;
+  --lh-snug: 1.15;
+  --lh-body: 1.55;
+
+  --tr-hero: -0.05em;
+  --tr-head: -0.032em;
+  --tr-body: -0.011em;
+  --tr-eyebrow: 0.16em;
+
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
+
+  /* ---- Espacio (base 4 px) --------------------------------------------- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --section-y: clamp(6rem, 12vw, 11rem);
+
+  /* ---- Grilla suiza ------------------------------------------------------ */
+  --container: 1240px;
+  --container-narrow: 820px;
+  --gutter: clamp(16px, 3vw, 32px);
+  --cols: 12;
+
+  /* ---- Radios ------------------------------------------------------------ */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-xl: 40px;
+  --r-pill: 999px;
+
+  /* ---- Movimiento -------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* entradas: rápido y suave */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* cambios de estado */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote leve, solo micro */
+  --d-1: 120ms;   /* press, focus */
+  --d-2: 240ms;   /* hover */
+  --d-3: 480ms;   /* paneles */
+  --d-4: 800ms;   /* revelados */
+  --d-5: 1400ms;  /* titulares, trazos */
+  --stagger: 70ms;
+
+  /* ---- Capas ------------------------------------------------------------- */
+  --z-bg: -1;
+  --z-base: 1;
+  --z-nav: 50;
+  --z-overlay: 80;
+  --z-top: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-1: 0ms;
+    --d-2: 0ms;
+    --d-3: 0ms;
+    --d-4: 0ms;
+    --d-5: 0ms;
+    --stagger: 0ms;
+  }
+}

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cómo funciona · DRC</title>
+  <meta name="description" content="Sube tu placa de KiCad 10. Un agente la revisa con DRC, ERC y ngspice, prueba cambios en copias y compara cada revisión. Tú decides.">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/como-funciona">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Cómo funciona DRC">
+  <meta property="og:description" content="Revisa, prueba en copias, mide y compara. Tú decides con la evidencia.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/como-funciona">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DRC",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Linux",
+    "description": "Plataforma que revisa placas de KiCad con motores reales, prueba mejoras en copias con un agente de IA y mide cada cambio con evidencia.",
+    "url": "https://drc-landing-nine.vercel.app/",
+    "inLanguage": "es"
+  }
+  </script>
+  <style>
+    /* Solo esta página: los comandos caben sin recorte en pantallas angostas. */
+    @media (max-width: 480px) {
+      .terminal { font-size: var(--t-micro); }
+      .terminal__body { padding-inline: var(--s-4); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona" aria-current="page">Cómo funciona</a>
+        <a class="nav__link" href="/agentes">Agentes</a>
+        <a class="nav__link" href="/confianza">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona" aria-current="page">Cómo funciona</a>
+      <a href="/agentes">Agentes</a>
+      <a href="/confianza">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+    <main id="contenido">
+
+    <!-- HÉROE · propósito: informar. Qué pasa con tu placa, en una línea. -->
+    <section class="hero hero--page section--flush" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow" data-reveal="fade">Cómo funciona</span>
+          <h1 id="hero-title" class="display" data-split>Del archivo <span class="accent-text">a la decisión.</span></h1>
+          <p class="lead" data-reveal="up" style="--i:3">El agente revisa y prueba en copias. Tú decides con la evidencia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUCLE · propósito: informar y bajar la carga cognitiva. Un verbo por paso, una frase por verbo. -->
+    <section class="section section--flush" aria-labelledby="bucle-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">El bucle</span>
+          <div class="section-head__body">
+            <h2 id="bucle-title" data-split>Seis pasos. El último es tuyo.</h2>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="step__num">01</span><h3 class="step__title">Sube</h3><p class="step__text">Tu proyecto de KiCad 10, tal como está.</p></li>
+          <li class="step"><span class="step__num">02</span><h3 class="step__title">Revisa</h3><p class="step__text">DRC y ERC reales dicen qué falla y dónde.</p></li>
+          <li class="step"><span class="step__num">03</span><h3 class="step__title">Propone</h3><p class="step__text">El agente sugiere un cambio y cita el hallazgo.</p></li>
+          <li class="step"><span class="step__num">04</span><h3 class="step__title">Prueba</h3><p class="step__text">Aplica el cambio en una copia y vuelve a medir.</p></li>
+          <li class="step"><span class="step__num">05</span><h3 class="step__title">Compara</h3><p class="step__text">Cada hallazgo y cada métrica, revisión contra revisión.</p></li>
+          <li class="step"><span class="step__num">06</span><h3 class="step__title">Decides</h3><p class="step__text">Eliges tú. El sistema solo informa.</p></li>
+        </ol>
+        <p class="small mt-6" data-reveal="fade">Si un cambio rompe otra cosa, lo intenta de nuevo. Tras tres intentos, te entrega el estado.</p>
+      </div>
+    </section>
+
+    <!-- QUÉ RECIBES · propósito: informar. Agrupar lo tangible de cada revisión. -->
+    <section class="section" aria-labelledby="recibes-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Qué recibes</span>
+          <div class="section-head__body">
+            <h2 id="recibes-title" data-split>Cada revisión, con su evidencia.</h2>
+          </div>
+        </div>
+        <div class="grid" data-stagger>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">CAD</span>
+            <h3 class="card__title">Archivos CAD</h3>
+            <p class="card__text">Esquema, placa y reglas de cada revisión.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">KiCad</span>
+            <h3 class="card__title">ERC y DRC</h3>
+            <p class="card__text">Reportes del motor, con paridad y relleno.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Redes</span>
+            <h3 class="card__title">Netlist</h3>
+            <p class="card__text">Las conexiones reales de la revisión.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">Potencia</span>
+            <h3 class="card__title">Límites de potencia</h3>
+            <p class="card__text">Cada componente frente a su límite.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">ngspice</span>
+            <h3 class="card__title">Puntos DC</h3>
+            <p class="card__text">Tensiones simuladas antes de fabricar.</p>
+          </article>
+          <article class="col-4 glass card" data-reveal="up" data-spotlight>
+            <span class="card__index">A → B</span>
+            <h3 class="card__title">Comparación</h3>
+            <p class="card__text">Qué se resolvió, qué apareció y qué cambió.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMINAL · propósito: dar confianza. Comandos reales; la salida es ilustrativa. -->
+    <section class="section" aria-labelledby="terminal-title">
+      <div class="container">
+        <div class="grid" style="align-items:center">
+          <div class="col-5 stack">
+            <span class="eyebrow" data-reveal="fade">Desde tu terminal</span>
+            <h2 id="terminal-title" data-split>Los mismos pasos, en comandos.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">Cada ensayo conserva el proyecto fuente.</p>
+          </div>
+          <div class="col-7" data-reveal="up" style="--i:2">
+            <div class="terminal glass" data-terminal>
+              <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+              <div class="terminal__body" role="img" aria-label="Ejemplo: verificar una placa y optimizar variantes en copias"></div>
+              <template>
+<span class="p">$</span> <span class="c">./pcbqa/pcb verificar placa.kicad_pro rev1</span>
+<span class="ok">✓</span> ERC        reporte guardado
+<span class="ok">✓</span> DRC        reporte guardado
+<span class="p">·</span> original   sin cambios
+
+<span class="p">$</span> <span class="c">./pcbqa/pcb ejemplo &gt; ficha.json</span>
+<span class="p">$</span> <span class="c">./pcbqa/pcb optimizar ficha.json salida 12</span>
+<span class="ok">✓</span> variantes  12 en copias
+<span class="ok">✓</span> ngspice    puntos DC por variante
+<span class="ok">✓</span> resumen    optimizacion.json
+              </template>
+            </div>
+            <p class="micro mt-6">Salida abreviada, solo de ejemplo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANTES Y DESPUÉS · propósito: informar el cambio concreto en cada vuelta. -->
+    <section class="section" aria-labelledby="compara-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Antes y después</span>
+          <div class="section-head__body">
+            <h2 id="compara-title" data-split>Cada vuelta deja evidencia.</h2>
+          </div>
+        </div>
+        <div class="compare" data-stagger>
+          <div class="compare__col glass card" data-reveal="up">
+            <h3>Sin DRC</h3>
+            <ul class="compare__list">
+              <li>Revisas a mano cada vuelta.</li>
+              <li>Pruebas la corrección cuando llega el prototipo.</li>
+              <li>No sabes si rompió otra cosa.</li>
+              <li>El criterio vive en una cabeza.</li>
+              <li>«Cumple» se dice a ojo.</li>
+            </ul>
+          </div>
+          <div class="compare__col compare__col--on glass card" data-reveal="up" data-spotlight>
+            <h3>Con DRC</h3>
+            <ul class="compare__list">
+              <li>El motor revisa cada vuelta y guarda el resultado.</li>
+              <li>La pruebas en una copia, antes de fabricar.</li>
+              <li>Ves cada hallazgo nuevo o sin resolver.</li>
+              <li>El criterio queda en la fuente citada.</li>
+              <li>Cada prueba dice qué comprobó y qué no.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS · propósito: dar confianza. Decir el límite antes de que pregunten. -->
+    <section class="section" id="preguntas" aria-labelledby="preguntas-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Preguntas</span>
+          <div class="section-head__body">
+            <h2 id="preguntas-title" data-split>Lo que nos preguntan primero.</h2>
+          </div>
+        </div>
+        <div class="faq" data-reveal="up">
+          <details>
+            <summary>¿Necesito instalar algo?</summary>
+            <div class="faq__body"><p>Hoy sí. Corre en tu equipo con Node 24, Python 3 y KiCad 10. En el acceso anticipado revisamos contigo la primera placa.</p></div>
+          </details>
+          <details>
+            <summary>¿Toca mi diseño original?</summary>
+            <div class="faq__body"><p>No. Cada cambio se prueba en una copia con su propio hash. Nada llega al original sin tu aprobación.</p></div>
+          </details>
+          <details>
+            <summary>¿Reemplaza a un ingeniero?</summary>
+            <div class="faq__body"><p>No. El agente propone y el motor mide. Las decisiones de seguridad las aprueba una persona.</p></div>
+          </details>
+          <details>
+            <summary>¿Certifica mi placa?</summary>
+            <div class="faq__body"><p>No. Un DRC aprobado no es un circuito que funciona. Los ensayos de laboratorio, como EMC o hipot, quedan listados como pendientes.</p></div>
+          </details>
+          <details>
+            <summary>¿Qué formatos acepta?</summary>
+            <div class="faq__body"><p>Proyectos de KiCad 10. Lo demás se rechaza con su motivo.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE · propósito: vender. Una sola acción, fricción mínima. -->
+    <section class="section section--flush" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band glass" data-reveal="scale">
+          <div class="aurora" aria-hidden="true"></div>
+          <span class="eyebrow">Acceso anticipado</span>
+          <h2 id="cta-title" class="h1">Prueba el bucle con tu placa.</h2>
+          <p class="lead">Revisamos contigo la primera.</p>
+          <a class="btn btn--primary btn--lg" href="/empezar" data-magnetic>
+            <span class="btn__label">Pedir acceso</span>
+            <svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <p class="micro">Sin tarjeta. Sin compromiso.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+</body>
+</html>

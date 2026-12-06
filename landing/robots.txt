@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /recursos
+
+Sitemap: https://drc-landing-nine.vercel.app/sitemap.xml

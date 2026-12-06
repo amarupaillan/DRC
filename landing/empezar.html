@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pedir acceso · DRC</title>
+  <meta name="description" content="Acceso anticipado a DRC. Cuéntanos qué placa construyes y la revisamos contigo con motores reales.">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/empezar">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Empieza con tu próxima placa">
+  <meta property="og:description" content="Acceso anticipado a DRC. Cuéntanos qué placa construyes y la revisamos contigo con motores reales.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/empezar">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DRC",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Linux",
+    "description": "Plataforma que revisa placas de KiCad con motores reales, prueba mejoras en copias con un agente de IA y mide cada cambio con evidencia.",
+    "url": "https://drc-landing-nine.vercel.app/",
+    "inLanguage": "es"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="/agentes">Agentes</a>
+        <a class="nav__link" href="/confianza">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" aria-current="page" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/agentes">Agentes</a>
+      <a href="/confianza">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ACCESO · propósito: vender con fricción mínima. Tres campos obligatorios, el resto opcional. -->
+    <section class="hero hero--page section--flush" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="grid" style="align-items:start">
+          <div class="col-5 stack">
+            <span class="eyebrow" data-reveal="fade">Acceso anticipado</span>
+            <h1 id="hero-title" class="h1" data-split>Empieza con tu <span class="accent-text">próxima placa.</span></h1>
+            <p class="lead" data-reveal="up" style="--i:3">Cuéntanos qué construyes. Revisamos contigo la primera.</p>
+            <ol class="steps mt-6" aria-label="Qué pasa después">
+              <li class="step" style="grid-template-columns:48px 1fr;padding-block:var(--s-5)"><span class="step__num">01</span><p class="step__text"><strong style="color:var(--fg)">Te escribimos.</strong> Para entender tu placa.</p></li>
+              <li class="step" style="grid-template-columns:48px 1fr;padding-block:var(--s-5)"><span class="step__num">02</span><p class="step__text"><strong style="color:var(--fg)">La revisamos.</strong> Con motores reales, en una copia.</p></li>
+              <li class="step" style="grid-template-columns:48px 1fr;padding-block:var(--s-5)"><span class="step__num">03</span><p class="step__text"><strong style="color:var(--fg)">Tú decides.</strong> Con la evidencia en la mano.</p></li>
+            </ol>
+          </div>
+          <div class="col-6 start-7">
+            <form class="form glass glass--strong card" data-form data-endpoint="" data-reveal="up" style="--i:2" data-spotlight novalidate>
+              <div class="field">
+                <label for="f-nombre">Nombre</label>
+                <input class="input" id="f-nombre" name="nombre" autocomplete="name" required placeholder="Cómo te llamas">
+              </div>
+              <div class="field">
+                <label for="f-correo">Correo</label>
+                <input class="input" id="f-correo" name="correo" type="email" autocomplete="email" required placeholder="tu@equipo.com">
+              </div>
+              <div class="field">
+                <label for="f-equipo">Equipo o empresa <span class="muted">(opcional)</span></label>
+                <input class="input" id="f-equipo" name="equipo" autocomplete="organization" placeholder="Dónde trabajas">
+              </div>
+              <fieldset class="field" style="border:0;padding:0;margin:0">
+                <legend class="small" style="margin-bottom:8px">Qué construyes</legend>
+                <div class="segmented">
+                  <input type="radio" id="t-proto" name="tipo" value="prototipo" required><label for="t-proto">Prototipo</label>
+                  <input type="radio" id="t-prod" name="tipo" value="producto"><label for="t-prod">Producto</label>
+                  <input type="radio" id="t-lab" name="tipo" value="laboratorio"><label for="t-lab">Laboratorio</label>
+                  <input type="radio" id="t-otro" name="tipo" value="otro"><label for="t-otro">Otro</label>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="f-placa">¿Qué placa quieres revisar? <span class="muted">(opcional)</span></label>
+                <textarea class="input" id="f-placa" name="placa" rows="3" placeholder="Una línea basta"></textarea>
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit" data-magnetic="0.15"><span class="btn__label">Pedir acceso</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <p class="form__note" role="status" aria-live="polite">Sin tarjeta. Sin compromiso.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+</body>
+</html>
