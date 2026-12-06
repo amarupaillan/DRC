@@ -79,7 +79,7 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
       <div className="workbench__context">
         <div>
           <span className="eyebrow">Espacio de revisión</span>
-          <h1>{vistaRaspberry ? 'Raspberry Pi CM4 IO' : run?.revisionLabel || run?.projectId || 'Revisión de PCB'}</h1>
+          <h1>{vistaRaspberry ? 'Raspberry Pi' : run?.revisionLabel || run?.projectId || 'Revisión de PCB'}</h1>
           <p>{vistaRaspberry ? 'Diseño descargado · vista 2D · sin test ejecutado' : run ? <><span className="mono">{run.projectId}</span><span className="context-divider">/</span>revisión <span className="mono">{run.revisionId}</span><span className="context-divider">·</span> corrida <span className="mono">{run.runId}</span></> : 'Selecciona o sube una revisión para comenzar.'}</p>
         </div>
         <label className="run-picker"><span>Placa / revisión activa</span><select className="pq-input mono" value={vistaRaspberry ? '__raspberry_cm4io__' : runId ?? ''} onChange={(e) => { if (e.target.value === '__raspberry_cm4io__') setVistaRaspberry(true); else { setVistaRaspberry(false); elegirCorrida(e.target.value); } }}><option value="">Sin revisión</option><option value="__raspberry_cm4io__">Raspberry Pi CM4 IO · solo vista</option>{fuente.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.runId.slice(0, 10)}{r.isSampleData ? ' · EJEMPLO' : ''}</option>)}</select></label>
