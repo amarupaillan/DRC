@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import type { PcbQaComparison, PcbQaRun } from '@/contracts/pcbqa';
+import { AlternativasMedidas } from './AlternativasMedidas';
 import { pedirComparacion, type Origen } from './datos';
 import { EstadoComparacion, EtiquetaEjemplo } from './etiquetas';
 
@@ -10,39 +11,60 @@ const MOTIVO: Record<string, string> = {
   rules_unknown: 'Ninguna corrida adjuntó reglas y la versión del motor cambió: las reglas por defecto no se pueden dar por iguales.',
 };
 
-export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; comparisons: PcbQaComparison[]; origen: Origen }) {
+export function Comparacion({ runs, comparisons, origen, onAbrirRevision }: {
+  runs: PcbQaRun[];
+  comparisons: PcbQaComparison[];
+  origen: Origen;
+  onAbrirRevision?: (run: PcbQaRun) => void;
+}) {
   const [base, setBase] = useState('');
   const [head, setHead] = useState('');
+  const [segunda, setSegunda] = useState('');
+  const [evidencia, setEvidencia] = useState<'B' | 'C'>('B');
   const [calculadas, setCalculadas] = useState<PcbQaComparison[]>([]);
   const [cargando, setCargando] = useState(false);
   // El error pertenece al par que se pidió: si cambias A o B, deja de mostrarse.
   const [error, setError] = useState<{ par: string; texto: string } | null>(null);
-  const par = `${base}→${head}`;
+  const par = `${base}→${head}→${segunda}`;
   const pedido = useRef(0);
+  const encabezadoEvidencia = useRef<HTMLHeadingElement>(null);
 
   const porId = useMemo(() => new Map(runs.map((r) => [r.runId, r])), [runs]);
   const runBase = porId.get(base);
   const candidatos = runs.filter((r) => runBase && r.runId !== base && r.projectId === runBase.projectId);
-  const elegida = [...calculadas, ...comparisons].find((c) => c.baseRunId === base && c.headRunId === head) ?? null;
+  const runB = candidatos.find((r) => r.runId === head);
+  const runC = candidatos.find((r) => r.runId === segunda);
+  const comparacionDe = (id: string) => [...calculadas, ...comparisons].find((c) => c.baseRunId === base && c.headRunId === id) ?? null;
+  const comparacionB = comparacionDe(head);
+  const comparacionC = comparacionDe(segunda);
+  const nombreEvidencia = evidencia === 'C' && runC ? 'C' : 'B';
+  const elegida = nombreEvidencia === 'C' ? comparacionC : comparacionB;
 
   const comparar = async () => {
     setError(null);
     if (origen === 'ejemplo') {
-      if (!elegida) setError({ par, texto: 'No hay una comparación de ejemplo para este par. Con datos de ejemplo no se calcula ninguna.' });
+      if (!comparacionB || (segunda && !comparacionC)) setError({ par, texto: 'Falta una comparación guardada de ejemplo. Sube las revisiones para calcularla con el motor.' });
       return;
     }
     const esta = ++pedido.current;
     const parPedido = par;
     setCargando(true);
-    const r = await pedirComparacion(base, head);
+    const variantes = segunda ? [head, segunda] : [head];
+    const resultados = await Promise.all(variantes.map((id) => pedirComparacion(base, id)));
     if (esta !== pedido.current) return; // llegó una respuesta de un pedido anterior: se ignora
     setCargando(false);
-    if (r.ok) setCalculadas((c) => [r.comparison, ...c]);
-    else setError({ par: parPedido, texto: r.motivo });
+    const nuevas = resultados.flatMap((r) => r.ok ? [r.comparison] : []);
+    if (nuevas.length) setCalculadas((c) => [...nuevas, ...c]);
+    const motivos = resultados.flatMap((r, i) => r.ok ? [] : [`${i === 0 ? 'B' : 'C'}: ${r.motivo}`]);
+    if (motivos.length) setError({ par: parPedido, texto: motivos.join(' ') });
   };
 
   const cuenta = (s: string) => elegida?.items.filter((i) => i.status === s).length ?? 0;
   const mensaje = (runId: string, findingId: string | null) => (findingId ? porId.get(runId)?.findings.find((f) => f.findingId === findingId)?.message : undefined);
+  const verEvidencia = (variante: 'B' | 'C') => {
+    setEvidencia(variante);
+    requestAnimationFrame(() => encabezadoEvidencia.current?.focus());
+  };
 
   return (
     <section className="area" aria-labelledby="t-comparacion">
@@ -54,29 +76,50 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
         <div className="pq-row2">
           <label className="pq-field">
             <span>Revisión A (base)</span>
-            <select className="pq-input mono" value={base} disabled={cargando} onChange={(e) => { setBase(e.target.value); setHead(''); setError(null); }}>
+            <select className="pq-input mono" value={base} disabled={cargando} onChange={(e) => {
+              setBase(e.target.value); setHead(''); setSegunda(''); setEvidencia('B'); setError(null);
+            }}>
               <option value="">Elegir corrida</option>
               {runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
           </label>
           <label className="pq-field">
             <span>Revisión B</span>
-            <select className="pq-input mono" value={head} onChange={(e) => { setHead(e.target.value); setError(null); }} disabled={!base || cargando}>
+            <select className="pq-input mono" value={head} onChange={(e) => {
+              setHead(e.target.value); setEvidencia('B'); setError(null);
+              if (!e.target.value || e.target.value === segunda) setSegunda('');
+            }} disabled={!base || cargando}>
               <option value="">{base && !candidatos.length ? 'No hay otra corrida de este proyecto' : 'Elegir corrida'}</option>
-              {candidatos.map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
+              {candidatos.filter((r) => r.runId !== segunda).map((r) => <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
             </select>
           </label>
         </div>
+        {runB && candidatos.length > 1 && <label className="pq-field">
+          <span>Revisión C (opcional)</span>
+          <select className="pq-input mono" value={segunda} disabled={cargando} onChange={(e) => {
+            setSegunda(e.target.value); setEvidencia('B'); setError(null);
+          }}>
+            <option value="">Sin segunda variante</option>
+            {candidatos.filter((r) => r.runId !== head).map((r) =>
+              <option key={r.runId} value={r.runId}>{r.projectId}/{r.revisionId} · {r.revisionLabel}{r.isSampleData ? ' · ejemplo' : ''}</option>)}
+          </select>
+        </label>}
         <div className="pq-actions">
-          <button type="button" className="pq-btn pq-btn--primary" onClick={comparar} disabled={!base || !head || cargando} aria-busy={cargando}>
+          <button type="button" className="pq-btn pq-btn--primary" onClick={comparar} disabled={!runBase || !runB || cargando} aria-busy={cargando}>
             {cargando ? 'Comparando…' : origen === 'ejemplo' ? 'Ver comparación de ejemplo' : 'Comparar'}
           </button>
         </div>
         {error && error.par === par && <div className="pq-alert pq-alert--bad" role="alert"><p>{error.texto}</p></div>}
       </div>
 
+      {runBase && runB && (comparacionB || comparacionC) && <AlternativasMedidas
+        key={par} base={runBase} b={{ nombre: 'B', corrida: runB, comparacion: comparacionB }}
+        c={runC ? { nombre: 'C', corrida: runC, comparacion: comparacionC } : null}
+        onAbrirRevision={onAbrirRevision} onVerEvidencia={verEvidencia} />}
+
       {elegida && (
         <>
+          <div className="area__head"><h3 ref={encabezadoEvidencia} tabIndex={-1} className="area__title">Evidencia A → {nombreEvidencia}</h3></div>
           <div className="pq-count" aria-label="Resumen de la comparación">
             {elegida.comparable ? <>
               <div><b>{cuenta('resolved')}</b><span>resueltos</span></div>
@@ -108,7 +151,7 @@ export function Comparacion({ runs, comparisons, origen }: { runs: PcbQaRun[]; c
                     <th scope="col">Código</th>
                     <th scope="col">Mensaje del motor</th>
                     <th scope="col">En A</th>
-                    <th scope="col">En B</th>
+                    <th scope="col">En {nombreEvidencia}</th>
                   </tr>
                 </thead>
                 <tbody>

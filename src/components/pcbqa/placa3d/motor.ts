@@ -3,13 +3,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Clase, Componente, Escena3D } from '../../../../plataforma/src/kicad/escena3d';
+import type { ModelosKiCad } from './modelos';
 import { COLOR, pintarCara } from './texturas';
 
 export type Vista = 'iso' | 'arriba' | 'abajo';
+export type Biblioteca = { ids: ReadonlySet<string>; fuente: string };
 export interface Motor {
   mascara(visible: boolean): void;
   componentes(visible: boolean): void;
   vista(v: Vista): void;
+  seleccionar(id: string | null): void;
+  modelos(archivo: File | null): Promise<Biblioteca | null>;
   destruir(): void;
 }
 
@@ -18,10 +22,7 @@ const COLOR_CLASE: Record<Clase, string> = {
   led: '#f4efd8', ic: '#1e1f22', plastico: '#161616', gris: '#4a4a4a', modulo: '#1d5a32', metal: '#c8ccd2',
 };
 const METALICAS = new Set<Clase>(['metal']);
-const ENTRADA_MS = 1700;
-
 const suave = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
-const tramo = (t: number, a: number, b: number) => suave((t - a) / (b - a));
 
 function forma(e: Escena3D, signoY: 1 | -1): THREE.Shape {
   const pts = (p: number[]) => {
@@ -65,12 +66,13 @@ function rgbDeCss(css: string): string {
   return `rgb(${r},${g},${b})`;
 }
 
-interface Instancia { malla: THREE.InstancedMesh; i: number; pos: THREE.Vector3; rot: THREE.Quaternion; esc: THREE.Vector3; retraso: number; comp: number }
+interface Instancia { malla: THREE.InstancedMesh; i: number; color: string; comp: Componente; matriz: THREE.Matrix4 }
 
 export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (c: Componente | null) => void): Motor {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, tactil ? 1.25 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   contenedor.appendChild(renderer.domElement);
@@ -78,9 +80,11 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const ambiente = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(ambiente, 0.04).texture;
+  const entorno = pmrem.fromScene(ambiente, 0.04, 0.1, 100, { size: 128 });
+  scene.environment = entorno.texture;
   scene.environmentIntensity = 0.75;
   ambiente.dispose();
+  pmrem.dispose();
   const sol = new THREE.DirectionalLight('#ffffff', 0.9);
   sol.position.set(-120, 260, 160);
   scene.add(sol);
@@ -91,11 +95,10 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   placa.position.set(-(x0 + x1) / 2, -t / 2, -(y0 + y1) / 2);
   scene.add(placa);
 
-  // Texturas por cara: la superior con más resolución, que es la que se mira.
+  // La densidad queda acotada por tamaño físico y por memoria, incluso en placas pequeñas.
   const maxTex = renderer.capabilities.maxTextureSize;
-  const fino = matchMedia('(pointer: coarse)').matches ? 2048 : 4096;
-  const pxPorMm = Math.min(fino, maxTex) / Math.max(x1 - x0, y1 - y0);
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const largo = Math.max(x1 - x0, y1 - y0);
+  const aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const textura = (c: HTMLCanvasElement, color: boolean) => {
     const tx = new THREE.CanvasTexture(c);
     tx.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -103,39 +106,45 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     return tx;
   };
 
-  const mascaras: THREE.Mesh[] = [];
-  for (const lado of ['F', 'B'] as const) {
-    const lienzos = pintarCara(e, lado, lado === 'F' ? pxPorMm : pxPorMm / 2);
-    const props = textura(lienzos.propiedades, false);
-    const cobre = new THREE.Mesh(plano(e, lado, lado === 'F' ? t + 0.005 : -0.005), new THREE.MeshStandardMaterial({
-      map: textura(lienzos.cobre, true), roughnessMap: props, metalnessMap: props, roughness: 1, metalness: 1,
-    }));
-    const mascara = new THREE.Mesh(plano(e, lado, lado === 'F' ? t + 0.03 : -0.03), new THREE.MeshStandardMaterial({
-      map: textura(lienzos.mascara, true), transparent: true, opacity: 0.94, roughness: 0.32, metalness: 0, depthWrite: false,
-    }));
-    placa.add(cobre, mascara);
-    mascaras.push(mascara);
-  }
+  const caras = (['F', 'B'] as const).map((lado) => {
+    const limite = tactil ? 1536 : lado === 'F' ? 2560 : 2048;
+    const densidad = Math.min(tactil ? 24 : 32, Math.min(limite, maxTex) / largo);
+    const material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 });
+    const malla = new THREE.Mesh(plano(e, lado, lado === 'F' ? t + 0.005 : -0.005), material);
+    placa.add(malla);
+    return { lado, densidad, material };
+  });
+  const pintarCaras = (visible: boolean) => {
+    for (const { lado, densidad, material } of caras) {
+      const { color, propiedades } = pintarCara(e, lado, densidad, visible);
+      material.map?.dispose();
+      material.roughnessMap?.dispose();
+      material.map = textura(color, true);
+      material.roughnessMap = material.metalnessMap = textura(propiedades, false);
+    }
+  };
+  pintarCaras(true);
   const cuerpo = new THREE.ExtrudeGeometry(forma(e, -1), { depth: t, bevelEnabled: false, curveSegments: 24 });
   cuerpo.rotateX(-Math.PI / 2);
-  placa.add(new THREE.Mesh(cuerpo, new THREE.MeshStandardMaterial({ color: '#8c8656', roughness: 0.8 })));
+  const sustrato = new THREE.Mesh(cuerpo, new THREE.MeshStandardMaterial({ color: '#8c8656', roughness: 0.8 }));
+  placa.add(sustrato);
 
   // Componentes: tres mallas instanciadas (cuerpos, metal, pines dorados), pocas llamadas de dibujo.
-  type Pieza = { metal: boolean; pin: boolean; x: number; y: number; z: number; w: number; h: number; alto: number; a: number; color: string; comp: number };
+  type Pieza = { metal: boolean; pin: boolean; x: number; y: number; z: number; w: number; h: number; alto: number; a: number; color: string; comp: Componente };
   const piezas: Pieza[] = [];
-  e.componentes.forEach((c, idx) => {
+  e.componentes.forEach((c) => {
     const s = c.lado === 'F' ? 1 : -1;
     const base = c.lado === 'F' ? t : 0;
     const zc = base + s * (c.z0 + c.alto / 2);
-    piezas.push({ metal: METALICAS.has(c.clase), pin: false, x: c.x, y: c.y, z: zc, w: c.w, h: c.h, alto: c.alto, a: c.a, color: COLOR_CLASE[c.clase], comp: idx });
+    piezas.push({ metal: METALICAS.has(c.clase), pin: false, x: c.x, y: c.y, z: zc, w: c.w, h: c.h, alto: c.alto, a: c.a, color: COLOR_CLASE[c.clase], comp: c });
     for (let k = 0; k + 3 < c.terminales.length; k += 4) {
       const [x, y, w, h] = c.terminales.slice(k, k + 4);
-      piezas.push({ metal: true, pin: false, x, y, z: zc, w: w + 0.02, h: h + 0.02, alto: c.alto + 0.02, a: c.a, color: '#d6d8dc', comp: idx });
+      piezas.push({ metal: true, pin: false, x, y, z: zc, w: w + 0.02, h: h + 0.02, alto: c.alto + 0.02, a: c.a, color: '#d6d8dc', comp: c });
     }
     const arriba = c.alto + 6, abajo = 3;
     for (let k = 0; k + 1 < c.pines.length; k += 2) {
       // El pin atraviesa la placa: sobresale `abajo` por la cara opuesta y `arriba` por la del componente.
-      piezas.push({ metal: true, pin: true, x: c.pines[k], y: c.pines[k + 1], z: (t + s * (arriba - abajo)) / 2, w: 0.64, h: 0.64, alto: arriba + abajo + t, a: c.a, color: COLOR.oro, comp: idx });
+      piezas.push({ metal: true, pin: true, x: c.pines[k], y: c.pines[k + 1], z: (t + s * (arriba - abajo)) / 2, w: 0.64, h: 0.64, alto: arriba + abajo + t, a: c.a, color: COLOR.oro, comp: c });
     }
   });
   const caja = new THREE.BoxGeometry(1, 1, 1);
@@ -144,40 +153,45 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     metal: new THREE.InstancedMesh(caja, new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 1 }), Math.max(1, piezas.filter((p) => p.metal && !p.pin).length)),
     pin: new THREE.InstancedMesh(caja, new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 1 }), Math.max(1, piezas.filter((p) => p.pin).length)),
   };
-  const usados = { cuerpo: 0, metal: 0, pin: 0 };
-  const instancias: Instancia[] = [];
+  const lotes = Object.values(mallas).map((malla) => ({ malla, instancias: [] as Instancia[], activas: [] as Instancia[] }));
+  const [loteCuerpo, loteMetal, lotePin] = lotes;
+  const lotePorMalla = new Map<THREE.Object3D, typeof loteCuerpo>(lotes.map((lote) => [lote.malla, lote]));
+  const porComponente = new Map<string, Instancia[]>();
   const color = new THREE.Color();
-  const ancho = x1 - x0;
+  const matriz = new THREE.Object3D();
   for (const p of piezas) {
-    const k = p.pin ? 'pin' : p.metal ? 'metal' : 'cuerpo';
-    const malla = mallas[k];
-    const i = usados[k]++;
-    const inst: Instancia = {
-      malla, i, comp: p.comp,
-      pos: new THREE.Vector3(p.x, p.z, p.y),
-      rot: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (p.a * Math.PI) / 180, 0)),
-      esc: new THREE.Vector3(p.w, p.alto, p.h),
-      retraso: ((p.x - x0) / ancho) * 0.45,
-    };
-    instancias.push(inst);
-    malla.setColorAt(i, color.set(p.color));
+    const lote = p.pin ? lotePin : p.metal ? loteMetal : loteCuerpo;
+    matriz.position.set(p.x, p.z, p.y);
+    matriz.rotation.y = THREE.MathUtils.degToRad(p.a);
+    matriz.scale.set(p.w, p.alto, p.h);
+    matriz.updateMatrix();
+    const inst = { malla: lote.malla, i: -1, comp: p.comp, color: p.color, matriz: matriz.matrix.clone() };
+    lote.instancias.push(inst);
+    const grupo = porComponente.get(p.comp.id) ?? [];
+    if (!grupo.length) porComponente.set(p.comp.id, grupo);
+    grupo.push(inst);
   }
-  for (const [k, m] of Object.entries(mallas)) {
-    m.count = usados[k as keyof typeof usados];
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    placa.add(m);
-  }
-  const matriz = new THREE.Matrix4();
-  const tmp = new THREE.Vector3();
-  const colocar = (caida: (inst: Instancia) => number) => {
-    for (const inst of instancias) {
-      tmp.copy(inst.pos);
-      tmp.y += caida(inst) * (inst.pos.y >= t / 2 ? 1 : -1);
-      inst.malla.setMatrixAt(inst.i, matriz.compose(tmp, inst.rot, inst.esc));
+  let biblioteca: ModelosKiCad | null = null;
+  const actualizarInstancias = () => {
+    for (const { malla, instancias, activas } of lotes) {
+      activas.length = 0;
+      for (const inst of instancias) {
+        inst.i = -1;
+        if (biblioteca?.porId.has(inst.comp.id)) continue;
+        inst.i = activas.length;
+        activas.push(inst);
+        malla.setMatrixAt(inst.i, inst.matriz);
+        malla.setColorAt(inst.i, color.set(inst.color));
+      }
+      malla.count = activas.length;
+      malla.instanceMatrix.needsUpdate = true;
+      if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
+      malla.boundingSphere = null;
+      if (malla.count) placa.add(malla);
+      else malla.removeFromParent();
     }
-    for (const m of Object.values(mallas)) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
   };
-  colocar(() => 0);
+  actualizarInstancias();
 
   // Cámara y controles.
   const camera = new THREE.PerspectiveCamera(32, contenedor.clientWidth / Math.max(contenedor.clientHeight, 1) || 1, 1, 5000);
@@ -191,13 +205,13 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   // Encuadre según el formato del visor: la placa llena el lado que primero toca el borde.
   const distancia = () => {
     const tanV = Math.tan((camera.fov * Math.PI) / 360);
-    return Math.max((y1 - y0) / 2 / tanV, (x1 - x0) / 2 / (tanV * camera.aspect)) * 1.12;
+    const margen = tactil ? 1.24 : 1.12;
+    return Math.max((y1 - y0) / 2 / tanV, (x1 - x0) / 2 / (tanV * camera.aspect)) * margen;
   };
-  const posVista = (v: Vista) => (v === 'arriba' ? new THREE.Vector3(0, 1, 0.001) : v === 'abajo' ? new THREE.Vector3(0, -1, 0.001) : new THREE.Vector3(-0.3, 0.8, 0.62))
+  const posVista = (v: Vista) => (v === 'arriba' ? new THREE.Vector3(0, 1, 0.001) : v === 'abajo' ? new THREE.Vector3(0, -1, -0.001) : new THREE.Vector3(-0.3, 0.8, 0.62))
     .normalize().multiplyScalar(distancia() * (v === 'iso' ? 1.4 : 1));
 
   let pendiente = 0;
-  let listo = false;
   let destruido = false;
   let animacion: ((ahora: number) => boolean) | null = null;
   const cuadro = (ahora: number) => {
@@ -208,78 +222,87 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     renderer.render(scene, camera);
     if (sigue) pedir();
   };
-  const pedir = () => { if (listo && !pendiente) pendiente = requestAnimationFrame(cuadro); };
+  const pedir = () => { if (!destruido && !pendiente) pendiente = requestAnimationFrame(cuadro); };
   controls.addEventListener('change', pedir);
 
   const moverCamara = (destino: THREE.Vector3, ms: number) => {
+    if (reducido) {
+      camera.position.copy(destino);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      pedir();
+      return;
+    }
     const desde = camera.position.clone();
     const objetivo0 = controls.target.clone();
     const inicio = performance.now();
     animacion = (ahora) => {
       const k = suave((ahora - inicio) / ms);
       camera.position.lerpVectors(desde, destino, k);
-      controls.target.lerpVectors(objetivo0, new THREE.Vector3(), k);
+      controls.target.copy(objetivo0).multiplyScalar(1 - k);
       return k < 1;
     };
     pedir();
   };
 
-  // Entrada: cobre desnudo → máscara → componentes que caen en su lugar, una sola vez.
-  const mascaraMat = mascaras.map((m) => m.material as THREE.MeshStandardMaterial);
-  const terminarEntrada = () => { mascaraMat.forEach((m) => (m.opacity = 0.94)); colocar(() => 0); };
-  const desde = posVista('iso').multiplyScalar(reducido ? 1 : 1.5);
-  camera.position.copy(desde);
-  camera.lookAt(0, 0, 0);
-  const entrada = (inicio: number) => (ahora: number) => {
-    const k = (ahora - inicio) / ENTRADA_MS;
-    camera.position.lerpVectors(desde, posVista('iso'), suave(k));
-    mascaraMat.forEach((m) => (m.opacity = 0.94 * tramo(k, 0.18, 0.45)));
-    colocar((inst) => 14 * (1 - tramo(k, 0.42 + inst.retraso, 0.42 + inst.retraso + 0.2)));
-    if (k >= 1) terminarEntrada();
-    return k < 1;
-  };
-  // Los shaders se compilan sin bloquear la página; la entrada arranca cuando ya puede correr fluida.
-  renderer.compileAsync(scene, camera).catch(() => undefined).then(() => {
-    if (destruido) return;
-    listo = true;
-    if (!reducido) animacion = entrada(performance.now());
-    pedir();
-  });
-  const cortarEntrada = () => { if (animacion) { animacion = null; terminarEntrada(); pedir(); } };
-  renderer.domElement.addEventListener('pointerdown', cortarEntrada);
+  camera.position.copy(posVista('iso'));
+  controls.update();
 
   // Selección por clic (sin arrastre).
   const acento = rgbDeCss(getComputedStyle(contenedor).getPropertyValue('--accent').trim() || '#3b82f6');
   const ray = new THREE.Raycaster();
-  let abajo: { x: number; y: number } | null = null;
-  let elegido: number | null = null;
-  const pintarSeleccion = (comp: number | null, c: string | null) => {
-    if (comp === null) return;
-    for (const inst of instancias) if (inst.comp === comp && inst.malla !== mallas.pin) {
-      inst.malla.setColorAt(inst.i, color.set(c ?? (inst.malla === mallas.metal ? (e.componentes[comp].clase === 'metal' ? COLOR_CLASE.metal : '#d6d8dc') : COLOR_CLASE[e.componentes[comp].clase])));
+  let abajo: { x: number; y: number; id: number } | null = null;
+  let elegido: Componente | null = null;
+  let piezasVisibles = true;
+  let carga = 0;
+  const seleccionGlb = new THREE.BoxHelper(new THREE.Object3D(), acento);
+  seleccionGlb.visible = false;
+  scene.add(seleccionGlb);
+  const marcarModelo = () => {
+    const nodo = elegido && biblioteca?.porId.get(elegido.id);
+    seleccionGlb.visible = !!nodo && piezasVisibles;
+    if (nodo) seleccionGlb.setFromObject(nodo);
+  };
+  const pintarSeleccion = (comp: Componente | null, c?: string) => {
+    if (!comp) return;
+    for (const inst of porComponente.get(comp.id) ?? []) {
+      if (inst.i < 0) continue;
+      inst.malla.setColorAt(inst.i, color.set(c ?? inst.color));
       inst.malla.instanceColor!.needsUpdate = true;
     }
   };
-  const alBajar = (ev: PointerEvent) => { abajo = { x: ev.clientX, y: ev.clientY }; };
+  const alBajar = (ev: PointerEvent) => {
+    animacion = null;
+    abajo = ev.isPrimary && ev.button === 0 ? { x: ev.clientX, y: ev.clientY, id: ev.pointerId } : null;
+  };
   const alSoltar = (ev: PointerEvent) => {
-    if (!abajo || Math.hypot(ev.clientX - abajo.x, ev.clientY - abajo.y) > 4) return;
+    const origen = abajo;
+    abajo = null;
+    if (!origen || origen.id !== ev.pointerId || Math.hypot(ev.clientX - origen.x, ev.clientY - origen.y) > 4) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects([mallas.cuerpo, mallas.metal], false).find((h) => h.object.visible && h.instanceId !== undefined);
-    const inst = hit ? instancias.find((x) => x.malla === hit.object && x.i === hit.instanceId) : undefined;
-    pintarSeleccion(elegido, null);
-    elegido = inst ? inst.comp : null;
+    const cara = ray.intersectObject(sustrato, false)[0]?.distance ?? Infinity;
+    const objetos = piezasVisibles ? Object.values(mallas).filter((m) => m.count) as THREE.Object3D[] : [];
+    if (piezasVisibles && biblioteca) objetos.push(biblioteca.grupo);
+    const hit = ray.intersectObjects(objetos, true)[0];
+    pintarSeleccion(elegido);
+    elegido = !hit || hit.distance > cara ? null : hit.instanceId !== undefined
+      ? lotePorMalla.get(hit.object)?.activas[hit.instanceId]?.comp ?? null
+      : biblioteca?.porMalla.get(hit.object) ?? null;
     pintarSeleccion(elegido, acento);
-    onSeleccion(elegido === null ? null : e.componentes[elegido]);
+    marcarModelo();
+    onSeleccion(elegido);
     pedir();
   };
   renderer.domElement.addEventListener('pointerdown', alBajar);
   renderer.domElement.addEventListener('pointerup', alSoltar);
+  const cancelarPuntero = () => { abajo = null; };
+  renderer.domElement.addEventListener('pointercancel', cancelarPuntero);
 
   const ajustar = () => {
     const { clientWidth: w, clientHeight: h } = contenedor;
     if (!w || !h) return;
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     pedir();
@@ -289,24 +312,63 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   ajustar();
 
   return {
-    mascara(visible) { cortarEntrada(); mascaras.forEach((m) => (m.visible = visible)); pedir(); },
-    componentes(visible) { cortarEntrada(); Object.values(mallas).forEach((m) => (m.visible = visible)); pedir(); },
-    vista(v) { cortarEntrada(); moverCamara(posVista(v), reducido ? 0.001 : 650); },
+    mascara(visible) { pintarCaras(visible); pedir(); },
+    componentes(visible) {
+      piezasVisibles = visible;
+      Object.values(mallas).forEach((m) => (m.visible = visible));
+      if (biblioteca) biblioteca.grupo.visible = visible;
+      marcarModelo();
+      pedir();
+    },
+    vista(v) { moverCamara(posVista(v), 450); },
+    seleccionar(id) {
+      pintarSeleccion(elegido);
+      elegido = e.componentes.find((componente) => componente.id === id) ?? null;
+      pintarSeleccion(elegido, acento);
+      marcarModelo();
+      pedir();
+    },
+    async modelos(archivo) {
+      const solicitud = ++carga;
+      const nueva = archivo ? await (await import('./modelos')).cargarModelosKiCad(archivo, e.componentes, e.grosor) : null;
+      if (destruido || solicitud !== carga) { nueva?.destruir(); return null; }
+      biblioteca?.destruir();
+      biblioteca = nueva;
+      if (nueva) {
+        nueva.grupo.visible = piezasVisibles;
+        placa.add(nueva.grupo);
+      }
+      actualizarInstancias();
+      pintarSeleccion(elegido, acento);
+      marcarModelo();
+      pedir();
+      return nueva ? { ids: new Set(nueva.porId.keys()), fuente: nueva.fuente } : null;
+    },
     destruir() {
       destruido = true;
       cancelAnimationFrame(pendiente);
       ro.disconnect();
       controls.dispose();
+      renderer.domElement.removeEventListener('pointerdown', alBajar);
+      renderer.domElement.removeEventListener('pointerup', alSoltar);
+      renderer.domElement.removeEventListener('pointercancel', cancelarPuntero);
+      biblioteca?.destruir();
+      seleccionGlb.dispose();
+      for (const m of Object.values(mallas)) {
+        m.dispose();
+        m.material.dispose();
+        placa.remove(m);
+      }
+      caja.dispose();
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         o.geometry.dispose();
         for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) {
-          for (const tx of [m.map, m.roughnessMap, m.metalnessMap]) tx?.dispose();
+          for (const tx of new Set([m.map, m.roughnessMap, m.metalnessMap])) tx?.dispose();
           m.dispose();
         }
       });
-      scene.environment?.dispose();
-      pmrem.dispose();
+      entorno.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },

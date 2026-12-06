@@ -63,7 +63,7 @@ export interface RespuestaChat {
 
 /** Texto de avance legible para una herramienta que usó el agente. */
 export function describirPaso(nombre: string, entrada: Record<string, unknown>): string {
-  const ruta = (v: unknown) => (typeof v === 'string' ? path.relative(RAIZ(), v) || v : '');
+  const ruta = (v: unknown) => (typeof v === 'string' ? (path.relative(RAIZ(), v) || v).split(path.sep).join('/') : '');
   if (nombre === 'Read') return `Leyendo ${ruta(entrada.file_path)}`;
   if (nombre === 'Grep') return `Buscando «${String(entrada.pattern ?? '').slice(0, 40)}»${entrada.path ? ` en ${ruta(entrada.path)}` : ''}`;
   if (nombre === 'Glob') return `Listando ${String(entrada.pattern ?? '')}`;
