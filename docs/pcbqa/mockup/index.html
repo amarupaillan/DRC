@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB QA · Mockup de interfaz</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6474; --line:#d9dee7; --ok:#1f7a4d; --warn:#9a6700; --bad:#b42318; --bg:#f3f5f8; --card:#fff; --accent:#2b5bd7; --board:#0f5132; --trace:#d4a017; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  .banner { padding:8px 16px; background:#fff7e0; color:var(--warn); font-size:12px; border-bottom:1px solid #f1d98a; }
+
+  /* Barra de fases (arriba) */
+  .phases { display:flex; gap:0; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto; }
+  .phase { position:relative; padding:12px 22px 12px 26px; font-size:13px; white-space:nowrap; border-right:1px solid var(--line); }
+  .phase::after { content:""; position:absolute; right:-10px; top:0; bottom:0; width:18px; background:var(--card); transform:skewX(-20deg); border-right:1px solid var(--line); z-index:1; }
+  .phase:last-child::after { display:none; }
+  .phase .st { display:block; font-size:11px; margin-top:2px; }
+  .phase.done .st { color:var(--ok); }
+  .phase.run .st { color:var(--accent); }
+  .phase.wait .st { color:var(--muted); }
+  .phase.active { background:#eef3ff; font-weight:600; }
+
+  /* Cuerpo */
+  .body { display:grid; grid-template-columns:300px 1fr; gap:0; height:calc(100vh - 110px); min-height:560px; }
+  @media (max-width:900px) { .body { grid-template-columns:1fr; height:auto; } }
+
+  /* Panel de proceso (izquierda) */
+  .process { background:var(--card); border-right:1px solid var(--line); display:flex; flex-direction:column; overflow:hidden; }
+  .process h2 { margin:0; padding:12px 14px; font-size:14px; border-bottom:1px solid var(--line); }
+  .section { padding:10px 14px; border-bottom:1px solid var(--line); }
+  .section h3 { margin:0 0 6px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .rate { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
+  .rate b { font-weight:600; }
+  .test { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:12px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .test:last-child { border-bottom:none; }
+  .test .tag { font-size:11px; padding:1px 6px; border-radius:999px; }
+  .tag.ok { background:#effaf4; color:var(--ok); }
+  .tag.bad { background:#fef3f2; color:var(--bad); }
+  .tag.na { background:#f2f4f7; color:var(--muted); }
+  .test .meta { grid-column:1 / 3; color:var(--muted); font-size:11px; }
+  .log { flex:1; overflow:auto; padding:10px 14px; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; line-height:1.5; color:#344054; }
+  .log .l { margin-bottom:6px; }
+  .log .i { color:var(--accent); }
+  .log .d { color:var(--ok); }
+  .log .x { color:var(--bad); }
+  .log .n { color:var(--muted); }
+
+  /* Columna derecha */
+  .right { display:grid; grid-template-rows:auto 1fr auto; min-width:0; }
+  .toolbar { display:flex; align-items:center; gap:10px; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); font-size:13px; flex-wrap:wrap; }
+  .toolbar .sel { padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .toolbar .sel.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .toolbar .sep { width:1px; height:18px; background:var(--line); }
+  .chip { font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .chip.on { background:#eef3ff; color:var(--accent); border-color:#c7d6fb; }
+  .stage { display:grid; grid-template-columns:150px 1fr; min-height:0; }
+  @media (max-width:900px) { .stage { grid-template-columns:1fr; } }
+
+  /* Miniatura y capas */
+  .side { background:var(--card); border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:12px; }
+  .thumb { border:1px solid var(--line); border-radius:8px; background:#0b1d14; padding:8px; }
+  .thumb.on { border-color:var(--accent); box-shadow:0 0 0 2px #c7d6fb; }
+  .thumb .lbl { font-size:12px; color:#dfe9e3; margin-top:6px; }
+  .layers h3 { margin:0 0 6px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .layer { display:flex; align-items:center; gap:8px; font-size:12px; padding:4px 0; }
+  .layer i { width:12px; height:12px; border-radius:3px; display:inline-block; border:1px solid #0002; }
+
+  /* Lienzo */
+  .canvas { position:relative; background:#0b1d14; min-height:360px; overflow:hidden; }
+  .canvas svg { width:100%; height:100%; display:block; }
+  .canvas .hud { position:absolute; left:12px; top:10px; font-size:12px; color:#cfe6d8; background:#0b1d14cc; padding:4px 8px; border-radius:6px; }
+
+  /* Panel no comprobado (abajo) */
+  .footer { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; background:var(--card); border-top:1px solid var(--line); }
+  @media (max-width:900px) { .footer { grid-template-columns:1fr; } }
+  .fbox { padding:10px 14px; font-size:12px; line-height:1.45; border-right:1px solid var(--line); }
+  .fbox:last-child { border-right:none; }
+  .fbox h4 { margin:0 0 4px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .fbox .v { color:var(--ink); }
+  .fbox .nc { color:var(--warn); font-weight:600; }
+  .ph { color:var(--warn); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="banner">Mockup con datos de ejemplo. Las cifras marcadas [medir] se miden antes de presentar.</div>
+
+<!-- Barra de fases -->
+<nav class="phases">
+  <div class="phase done">Carga<span class="st">Listo</span></div>
+  <div class="phase done">DRC<span class="st">Ejecutado · 1 infracción</span></div>
+  <div class="phase wait">ERC<span class="st">No ejecutado: sin esquema</span></div>
+  <div class="phase wait">Cálculos<span class="st">Pendiente</span></div>
+  <div class="phase wait">SPICE<span class="st">Pendiente</span></div>
+  <div class="phase active">Iteración<span class="st">Intento 2 de 3</span></div>
+  <div class="phase wait">Informe<span class="st">Pendiente</span></div>
+</nav>
+
+<div class="body">
+
+  <!-- Proceso: log del agente + lista de pruebas con rendimiento -->
+  <aside class="process">
+    <h2>Proceso</h2>
+
+    <div class="section">
+      <h3>Rendimiento</h3>
+      <div class="rate"><span>Intentos del agente</span><b>2 / 3</b></div>
+      <div class="rate"><span>Hallazgos resueltos</span><b>1 de 1</b></div>
+      <div class="rate"><span>Hallazgos nuevos</span><b>0 (intento 2)</b></div>
+      <div class="rate"><span>Tiempo por vuelta</span><b class="ph">[medir]</b></div>
+      <div class="rate"><span>Costo de la corrida</span><b class="ph">[medir]</b></div>
+    </div>
+
+    <div class="section">
+      <h3>Lista de pruebas</h3>
+      <div class="test"><span>DRC (kicad-cli)</span><span class="tag bad">1 infracción</span><span class="meta">A · código 5 · reporte sin cambios</span></div>
+      <div class="test"><span>ERC</span><span class="tag na">No ejecutado</span><span class="meta">Falta esquema</span></div>
+      <div class="test"><span>Ancho de pista (IPC-2152)</span><span class="tag na">Pendiente</span><span class="meta">Requiere tolerancias (CA-1)</span></div>
+      <div class="test"><span>Copia B' en DRC</span><span class="tag ok">Sin nuevos</span><span class="meta">resolved 1 · new 0</span></div>
+    </div>
+
+    <div class="log">
+      <div class="l n">[10:42:01] Carga de placa.kicad_pcb (sha256 …a41f)</div>
+      <div class="l n">[10:42:03] DRC sobre el original, código 5</div>
+      <div class="l i">[10:42:19] Agente · propuesta: separar pistas VCC a 0,2 mm</div>
+      <div class="l n">[10:42:20] Copia B' creada, original sin cambios</div>
+      <div class="l d">[10:43:02] DRC en B' · resolved 1 · new 0 → candidato</div>
+      <div class="l i">[10:43:40] Agente · propuesta 2: revisar ruta por zona de cobre</div>
+      <div class="l x">[10:44:15] Intento 1 rechazado · new 1 (ruta sobre zona)</div>
+      <div class="l n">Esperando aprobación de Luis para aplicar la copia</div>
+    </div>
+  </aside>
+
+  <!-- Columna derecha -->
+  <section class="right">
+    <div class="toolbar">
+      <span class="sel on">Revisión A</span>
+      <span class="sel">Copia B'</span>
+      <span class="sep"></span>
+      <span class="chip on">Cobre superior</span>
+      <span class="chip on">Cobre inferior</span>
+      <span class="chip">Serigrafía</span>
+      <span class="chip">Máscara</span>
+      <span class="chip on">Contorno</span>
+      <span class="sep"></span>
+      <span class="chip on">Hallazgos</span>
+    </div>
+
+    <div class="stage">
+      <!-- Miniatura de revisiones -->
+      <div class="side">
+        <div class="thumb on">
+          <svg viewBox="0 0 120 80" width="100%" height="70">
+            <rect x="4" y="4" width="112" height="72" rx="6" fill="#0f5132" stroke="#c7d6fb" stroke-width="1"/>
+            <rect x="22" y="22" width="18" height="14" fill="#1d2330"/>
+            <rect x="60" y="30" width="30" height="18" fill="#1d2330"/>
+            <path d="M10 60 H50 V44 H84" stroke="#d4a017" stroke-width="2" fill="none"/>
+          </svg>
+          <div class="lbl">A · original</div>
+        </div>
+        <div class="thumb">
+          <svg viewBox="0 0 120 80" width="100%" height="70">
+            <rect x="4" y="4" width="112" height="72" rx="6" fill="#0f5132" stroke="#2b5bd7" stroke-width="1"/>
+            <rect x="22" y="22" width="18" height="14" fill="#1d2330"/>
+            <rect x="60" y="30" width="30" height="18" fill="#1d2330"/>
+            <path d="M10 60 H50 V50 H84" stroke="#d4a017" stroke-width="2" fill="none"/>
+          </svg>
+          <div class="lbl">B' · copia</div>
+        </div>
+        <div class="layers">
+          <h3>Capas</h3>
+          <div class="layer"><i style="background:#d4a017"></i>Cobre superior</div>
+          <div class="layer"><i style="background:#b87333"></i>Cobre inferior</div>
+          <div class="layer"><i style="background:#f2f4f7"></i>Serigrafía</div>
+          <div class="layer"><i style="background:#8b5cf6"></i>Máscara</div>
+          <div class="layer"><i style="background:#ffffff"></i>Contorno</div>
+        </div>
+      </div>
+
+      <!-- Lienzo CAD por capas -->
+      <div class="canvas">
+        <div class="hud">Revisión A · capas visibles: cobre sup. / inf. / contorno</div>
+        <svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+          <rect x="60" y="60" width="680" height="340" rx="14" fill="none" stroke="#ffffff" stroke-width="2"/>
+          <!-- Cobre superior -->
+          <path d="M120 300 H360 V180 H560" stroke="#d4a017" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M160 120 H520" stroke="#d4a017" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>
+          <rect x="250" y="150" width="90" height="60" fill="none" stroke="#d4a017" stroke-width="2"/>
+          <circle cx="620" cy="260" r="14" fill="#1d2330" stroke="#d4a017" stroke-width="3"/>
+          <!-- Cobre inferior -->
+          <path d="M140 380 H600" stroke="#b87333" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+          <!-- Hallazgo: clearance entre dos pistas VCC (revisión A) -->
+          <circle cx="360" cy="240" r="26" fill="none" stroke="#f04438" stroke-width="3" stroke-dasharray="6 4"/>
+          <line x1="386" y1="232" x2="440" y2="200" stroke="#f04438" stroke-width="2"/>
+          <rect x="446" y="170" width="170" height="44" rx="6" fill="#fef3f2" stroke="#f04438"/>
+          <text x="456" y="188" font-size="13" fill="#b42318" font-family="system-ui">clearance · VCC</text>
+          <text x="456" y="204" font-size="11" fill="#5b6474" font-family="system-ui">ID …a41f · resolved en B'</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Panel fijo: qué se comprobó y qué no -->
+    <div class="footer">
+      <div class="fbox">
+        <h4>Comprobado</h4>
+        <div class="v">DRC sobre A y sobre B' · ERC no ejecutado</div>
+      </div>
+      <div class="fbox">
+        <h4>No comprobado</h4>
+        <div class="nc">Funcionamiento · EMC · aprobación para fabricación</div>
+      </div>
+      <div class="fbox">
+        <h4>Decisión</h4>
+        <div class="v">Aplicar la copia B' requiere aprobación de Luis.</div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
