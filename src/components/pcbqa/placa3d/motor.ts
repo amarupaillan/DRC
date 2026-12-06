@@ -5,12 +5,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Clase, Componente, Escena3D } from '../../../../plataforma/src/kicad/escena3d';
 import type { ModelosKiCad } from './modelos';
 import { COLOR, pintarCara } from './texturas';
+import { muestraSuperficie } from './acabados';
 import { fueraDelContorno, prepararDespiece, tipoPieza, type TipoPieza } from './despiece';
 
 export type Vista = 'iso' | 'arriba' | 'abajo';
 export type Biblioteca = { ids: ReadonlySet<string>; fuente: string };
 export type VistaPiezas = { solo: string | null; tipo: TipoPieza | ''; ocultas: ReadonlySet<string>; separacion: number; corte: number; mostrarFuera: boolean };
 export interface Motor {
+  acabado(realista: boolean): void;
   mascara(visible: boolean): void;
   componentes(visible: boolean): void;
   vista(v: Vista): void;
@@ -60,6 +62,20 @@ function plano(e: Escena3D, lado: 'F' | 'B', altura: number): THREE.ShapeGeometr
   return g;
 }
 
+/** Las bandas se limitan al canto de la PCB y comparten la llamada de dibujo del sustrato. */
+function laminar(g: THREE.ExtrudeGeometry, grosor: number) {
+  const bandas = ['#285737', '#bd9d61', '#9a7e51', '#c4a66c', '#a18854', '#bd9e63', '#275638'].map((rgb) => new THREE.Color(rgb));
+  const pos = g.attributes.position;
+  const rgb = new Float32Array(pos.count * 3);
+  const color = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const capa = THREE.MathUtils.clamp(Math.round(pos.getY(i) / grosor * 6), 0, 6);
+    const fibra = 0.94 + Math.sin(pos.getX(i) * 3.7 + pos.getZ(i) * 4.3) * 0.06;
+    color.copy(bandas[capa]).multiplyScalar(fibra).toArray(rgb, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+}
+
 /** THREE.Color no lee oklch(): el navegador lo resuelve a sRGB pintando un píxel. */
 function rgbDeCss(css: string): string {
   const ctx = document.createElement('canvas').getContext('2d')!;
@@ -71,7 +87,12 @@ function rgbDeCss(css: string): string {
 
 interface Instancia { malla: THREE.InstancedMesh; i: number; color: string; comp: Componente; matriz: THREE.Matrix4 }
 
-export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (c: Componente | null) => void, mostrarFuera = true): Motor {
+export function montarMotor(
+  contenedor: HTMLElement,
+  e: Escena3D,
+  onSeleccion: (c: Componente | null) => void,
+  { mostrarFuera = true, realista = false } = {},
+): Motor {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tactil = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -83,9 +104,18 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const ambiente = new RoomEnvironment();
+  // Paneles de estudio que aparecen solo en el mapa de reflejos, uno por cada cara.
+  const panel = new THREE.PlaneGeometry(13, 3);
+  const frontal = new THREE.Mesh(panel, new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 4.4, 4.6) }));
+  frontal.position.set(1.5, 9, -6);
+  frontal.rotation.set(Math.PI / 2, 0, -0.32);
+  const reverso = new THREE.Mesh(panel, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 3.05, 3.2) }));
+  reverso.position.set(-0.55, -0.76, 0.45);
+  reverso.rotation.set(-Math.PI / 2, 0, 0.65);
+  reverso.scale.set(0.12, 0.18, 1);
+  ambiente.add(frontal, reverso);
   const entorno = pmrem.fromScene(ambiente, 0.04, 0.1, 100, { size: 128 });
   scene.environment = entorno.texture;
-  scene.environmentIntensity = 0.75;
   ambiente.dispose();
   pmrem.dispose();
   const sol = new THREE.DirectionalLight('#ffffff', 0.9);
@@ -130,18 +160,23 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     placa.add(malla);
     return { lado, densidad, material };
   });
-  const pintarCaras = (visible: boolean) => {
+  let mascaraVisible = true;
+  let acabadoRealista = realista;
+  const pintarCaras = () => {
     for (const { lado, densidad, material } of caras) {
-      const { color, propiedades } = pintarCara(e, lado, densidad, visible);
+      const { color, propiedades } = pintarCara(e, lado, densidad, mascaraVisible, acabadoRealista);
       material.map?.dispose();
       material.roughnessMap?.dispose();
       material.map = textura(color, true);
       material.roughnessMap = material.metalnessMap = textura(propiedades, false);
+      material.bumpMap = acabadoRealista ? material.roughnessMap : null;
+      material.bumpScale = 0.28;
+      material.needsUpdate = true;
     }
   };
-  pintarCaras(true);
-  const cuerpo = new THREE.ExtrudeGeometry(forma(e, -1), { depth: t, bevelEnabled: false, curveSegments: 24 });
+  const cuerpo = new THREE.ExtrudeGeometry(forma(e, -1), { depth: t, steps: 6, bevelEnabled: false, curveSegments: 24 });
   cuerpo.rotateX(-Math.PI / 2);
+  laminar(cuerpo, t);
   const sustrato = new THREE.Mesh(cuerpo, new THREE.MeshStandardMaterial({ color: '#8c8656', roughness: 0.8 }));
   placa.add(sustrato);
 
@@ -169,6 +204,20 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     metal: new THREE.InstancedMesh(caja, new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 1 }), Math.max(1, piezas.filter((p) => p.metal && !p.pin).length)),
     pin: new THREE.InstancedMesh(caja, new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 1 }), Math.max(1, piezas.filter((p) => p.pin).length)),
   };
+  const acero = textura(muestraSuperficie('acero', true), false);
+  const aplicarAcabado = () => {
+    scene.environmentIntensity = acabadoRealista ? 0.82 : 0.75;
+    sustrato.material.vertexColors = acabadoRealista;
+    sustrato.material.color.set(acabadoRealista ? '#ffffff' : '#8c8656');
+    sustrato.material.needsUpdate = true;
+    mallas.metal.material.roughnessMap = acabadoRealista ? acero : null;
+    mallas.metal.material.bumpMap = acabadoRealista ? acero : null;
+    mallas.metal.material.bumpScale = 0.21;
+    mallas.metal.material.roughness = acabadoRealista ? 1 : 0.28;
+    mallas.metal.material.needsUpdate = true;
+    pintarCaras();
+  };
+  aplicarAcabado();
   const lotes = Object.values(mallas).map((malla) => ({ malla, instancias: [] as Instancia[], activas: [] as Instancia[] }));
   const [loteCuerpo, loteMetal, lotePin] = lotes;
   const lotePorMalla = new Map<THREE.Object3D, typeof loteCuerpo>(lotes.map((lote) => [lote.malla, lote]));
@@ -357,7 +406,18 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   ajustar();
 
   return {
-    mascara(visible) { pintarCaras(visible); pedir(); },
+    acabado(realista) {
+      if (acabadoRealista === realista) return;
+      acabadoRealista = realista;
+      aplicarAcabado();
+      pedir();
+    },
+    mascara(visible) {
+      if (mascaraVisible === visible) return;
+      mascaraVisible = visible;
+      pintarCaras();
+      pedir();
+    },
     componentes(visible) {
       piezasVisibles = visible;
       Object.values(mallas).forEach((m) => (m.visible = visible));
@@ -420,6 +480,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
       renderer.domElement.removeEventListener('pointercancel', cancelarPuntero);
       biblioteca?.destruir();
       seleccionGlb.dispose();
+      acero.dispose();
       for (const m of Object.values(mallas)) {
         m.dispose();
         m.material.dispose();

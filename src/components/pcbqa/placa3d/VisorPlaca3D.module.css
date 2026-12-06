@@ -88,8 +88,16 @@
 .herramientas input[type='range'] { width: 5rem; accent-color: var(--accent); }
 
 @media (max-width: 600px) {
+  :global(.board-stage):has(> .despiece) {
+    height: auto;
+  }
+
   .visor {
     grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .visor :global(.board-layers[aria-label]) {
+    justify-content: flex-start;
   }
 
   .visor :global(.board-controls[aria-label]),

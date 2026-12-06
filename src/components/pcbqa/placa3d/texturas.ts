@@ -1,6 +1,7 @@
 // Pinta cada cara exterior de la placa en lienzos 2D, como hace pcb2blender con sus SVG por capa.
 // La GPU recibe dos texturas opacas por cara: color y propiedades PBR empaquetadas.
 import type { Cara, Escena3D, Lado, PadPlano, Trazo } from '../../../../plataforma/src/kicad/escena3d';
+import { patronSuperficie, pintarDesgaste } from './acabados';
 
 export const COLOR = {
   fr4: '#a89a5e',
@@ -11,13 +12,14 @@ export const COLOR = {
   mascaraSobreCobre: '#23703f',
   serigrafia: '#f1f1ea',
 };
-// Mapa de propiedades: G = rugosidad, B = metalicidad (convención de three.js).
+// Mapa de propiedades: R = relieve, G = rugosidad, B = metalicidad.
 const PROP: typeof COLOR = {
   fr4: 'rgb(0,220,0)', cobre: 'rgb(0,95,255)', oro: 'rgb(0,60,255)', taladro: 'rgb(0,255,0)',
   mascara: 'rgb(0,101,0)', mascaraSobreCobre: 'rgb(0,90,0)', serigrafia: 'rgb(0,210,0)',
 };
 
 export interface LienzosCara { color: HTMLCanvasElement; propiedades: HTMLCanvasElement }
+type Pintura = string | CanvasPattern;
 
 function lienzo(e: Escena3D, pxPorMm: number, c = document.createElement('canvas')) {
   const [x0, y0, x1, y1] = e.bbox;
@@ -36,7 +38,7 @@ function poligono(ctx: CanvasRenderingContext2D, p: number[]) {
   ctx.closePath();
 }
 
-function pistas(ctx: CanvasRenderingContext2D, cara: Cara, color: string) {
+function pistas(ctx: CanvasRenderingContext2D, cara: Cara, color: Pintura) {
   const porAncho = new Map<number, number[]>();
   for (let k = 0; k + 4 < cara.pistas.length; k += 5) {
     const w = cara.pistas[k + 4];
@@ -113,15 +115,13 @@ function textos(ctx: CanvasRenderingContext2D, cara: Cara, espejo: boolean) {
   }
 }
 
-function fondo({ c, ctx }: ReturnType<typeof lienzo>, color: string) {
-  ctx.save();
-  ctx.resetTransform();
+function fondo(ctx: CanvasRenderingContext2D, e: Escena3D, color: Pintura) {
+  const [x0, y0, x1, y1] = e.bbox;
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.restore();
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
 }
 
-function metal(ctx: CanvasRenderingContext2D, e: Escena3D, cara: Cara, color: string, expuesto = color) {
+function metal(ctx: CanvasRenderingContext2D, e: Escena3D, cara: Cara, color: Pintura, expuesto = color) {
   ctx.fillStyle = color;
   // Zonas distintas se rellenan por separado para que los solapes no se anulen.
   for (const z of cara.zonas) {
@@ -144,21 +144,26 @@ function metal(ctx: CanvasRenderingContext2D, e: Escena3D, cara: Cara, color: st
   }
 }
 
-export function pintarCara(e: Escena3D, lado: Lado, pxPorMm: number, conMascara: boolean): LienzosCara {
+export function pintarCara(e: Escena3D, lado: Lado, pxPorMm: number, conMascara: boolean, realista: boolean): LienzosCara {
   const cara = e.caras[lado];
   const auxiliar = conMascara ? document.createElement('canvas') : undefined;
-  const pintarMapa = (densidad: number, paleta: typeof COLOR) => {
+  const pintarMapa = (densidad: number, propiedades: boolean) => {
+    const paleta = propiedades ? PROP : COLOR;
+    const pintura = (ctx: CanvasRenderingContext2D, superficie: Parameters<typeof patronSuperficie>[1]) =>
+      realista ? patronSuperficie(ctx, superficie, propiedades) : paleta[superficie];
     const base = lienzo(e, densidad);
-    fondo(base, paleta.fr4);
-    metal(base.ctx, e, cara, paleta.cobre, paleta.oro);
+    fondo(base.ctx, e, pintura(base.ctx, 'fr4'));
+    metal(base.ctx, e, cara, pintura(base.ctx, 'cobre'), pintura(base.ctx, 'oro'));
 
     if (auxiliar) {
       const mascara = lienzo(e, densidad, auxiliar);
       const m = mascara.ctx;
-      fondo(mascara, paleta.mascara);
-      metal(m, e, cara, paleta.mascaraSobreCobre);
-      m.fillStyle = paleta.serigrafia;
-      m.strokeStyle = paleta.serigrafia;
+      fondo(m, e, pintura(m, 'mascara'));
+      metal(m, e, cara, pintura(m, 'mascaraSobreCobre'));
+      if (realista) pintarDesgaste(m, e, lado, propiedades);
+      const serigrafiaMate = realista && propiedades ? 'rgb(148,207,0)' : paleta.serigrafia;
+      m.fillStyle = serigrafiaMate;
+      m.strokeStyle = serigrafiaMate;
       serigrafia(m, cara.serigrafia);
       textos(m, cara, lado === 'B');
       m.globalCompositeOperation = 'destination-out';
@@ -170,12 +175,12 @@ export function pintarCara(e: Escena3D, lado: Lado, pxPorMm: number, conMascara:
       base.ctx.restore();
     }
 
-    base.ctx.fillStyle = paleta.taladro;
+    base.ctx.fillStyle = realista && propiedades ? 'rgb(112,235,0)' : paleta.taladro;
     taladros(base.ctx, e);
     return base.c;
   };
-  const color = pintarMapa(pxPorMm, COLOR);
-  const propiedades = pintarMapa(pxPorMm / 2, PROP);
+  const color = pintarMapa(pxPorMm, false);
+  const propiedades = pintarMapa(pxPorMm / 2, true);
   if (auxiliar) auxiliar.width = 0;
 
   return { color, propiedades };

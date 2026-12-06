@@ -37,12 +37,15 @@ export function VisorPlaca3D({ fuente, ...seleccion }: { fuente: FuentePlaca } &
 
   if (!estado || estado.fuente !== origen) return <p className="pq-empty" aria-busy="true">Preparando la vista 3D…</p>;
   if (estado.tipo === 'error') return <p className="pq-empty" role="alert">No se pudo armar la vista 3D. {estado.mensaje}</p>;
-  return <Lienzo3D key={estado.escena.nombre} escena={estado.escena} pi4={ref === 'pi4'} {...seleccion} />;
+  const realistaInicial = ref === 'pi4' || ref === 'cm4io' || ref === 'cm5io';
+  return <Lienzo3D key={estado.escena.nombre} escena={estado.escena} pi4={ref === 'pi4'} realistaInicial={realistaInicial} {...seleccion} />;
 }
 
-function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean } & Seleccion3D) {
+function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean; realistaInicial: boolean } & Seleccion3D) {
   const caja = useRef<HTMLDivElement>(null);
   const motor = useRef<Motor | null>(null);
+  const [acabadoElegido, setAcabadoElegido] = useState<boolean | null>(null);
+  const realista = acabadoElegido ?? realistaInicial;
   const [mascara, setMascara] = useState(true);
   const [componentes, setComponentes] = useState(true);
   const [vistaLocal, setVistaLocal] = useState<{ cara: typeof cara; vista: Vista } | null>(null);
@@ -82,7 +85,7 @@ function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: {
       setElegidoLocal(componente);
       if (!componente) setAislar(false);
       emitir.current?.(componente?.id ?? null);
-    }, !pi4);
+    }, { mostrarFuera: !pi4, realista: realistaInicial });
     const solicitud = new AbortController();
     if (pi4) {
       fetch('/pcbqa-modelos/pi4-rev-1.4.glb', { signal: solicitud.signal })
@@ -98,7 +101,7 @@ function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: {
         .finally(() => { if (!solicitud.signal.aborted) setCargandoModelos(false); });
     }
     return () => { solicitud.abort(); actual.destruir(); motor.current = null; };
-  }, [escena, webgl, pi4]);
+  }, [escena, webgl, pi4, realistaInicial]);
   useEffect(() => {
     if (componenteSeleccionado !== undefined) motor.current?.seleccionar(componenteSeleccionado);
   }, [escena, componenteSeleccionado]);
@@ -185,7 +188,14 @@ function Lienzo3D({ escena, pi4, componenteSeleccionado, onComponente, cara }: {
           </button>
         ))}
       </div>
-      <div className="board-layers" aria-label="Capas visibles">
+      <div className="board-layers" aria-label="Apariencia 3D">
+        <label title="Reflejos y desgaste superficial simulado">
+          <input type="checkbox" checked={realista} onChange={(evento) => {
+            setAcabadoElegido(evento.target.checked);
+            motor.current?.acabado(evento.target.checked);
+          }} />
+          <span>Acabado realista</span>
+        </label>
         <label><input type="checkbox" checked={mascara} onChange={() => { setMascara(!mascara); motor.current?.mascara(!mascara); }} /><span>Máscara y serigrafía</span></label>
         <label><input type="checkbox" checked={componentes} onChange={() => { setComponentes(!componentes); motor.current?.componentes(!componentes); }} /><span>Componentes</span></label>
       </div>
