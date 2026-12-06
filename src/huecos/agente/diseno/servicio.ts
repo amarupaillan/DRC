@@ -14,6 +14,7 @@ import { responderDiseno, estadoModeloDiseno, type SalidaDiseno } from './modelo
 import { crearProducto, ejecutarProducto,inspeccionarProducto,proponerReparacionProducto,aplicarReparacionProducto,recomprobarProducto } from './producto/servicio';
 import { LIMITES_PRODUCTO, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
+import { dimensionesRaspberry } from '@/huecos/contexto/dimensiones-raspberry';
 
 const root = () => path.join(stateDir(),'disenos');
 const dir = (id:string) => path.join(root(),z.string().uuid().parse(id));
@@ -100,8 +101,11 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
     if(s.requisitos.some(r=>r.valor===null))limitaciones.push('Los datos desconocidos siguen pendientes; las hipótesis del prototipo se muestran antes de construir.');
   }else if(s.familia==='raspberry'){
     if(!bloques.some(b=>b.id==='modulo'))bloqueos.push('Una portadora de Compute Module requiere el bloque modulo.');
-    construccion={tipo:'referencia',fuente:/cm5/i.test(s.idea)?'cm5io':'cm4io',bloques:bloques.map(b=>b.id),anchoMm:140,altoMm:90};
-    limitaciones.push(...LIMITES_PRODUCTO,'Portadora preliminar de 140 × 90 mm. El compositor conserva bloques de una sola referencia.','Sin esquema por composición ni ruteo garantizado entre bloques. Las interfaces rápidas requieren revisión específica.');
+    const requisito=s.requisitos.find(r=>r.campo==='dimensiones');
+    const envolvente=dimensionesRaspberry(requisito?.valor??(/\d\s*(?:mm|cm)?\s*[x×]\s*\d/i.test(s.idea)?s.idea:null));
+    if(envolvente.bloqueo)bloqueos.push(envolvente.bloqueo);
+    if(envolvente.medidas)construccion={tipo:'referencia',fuente:/cm5/i.test(s.idea)?'cm5io':'cm4io',bloques:bloques.map(b=>b.id),...envolvente.medidas};
+    limitaciones.push(...LIMITES_PRODUCTO,envolvente.limitacion,'El compositor conserva bloques de una sola referencia.','Sin esquema por composición ni ruteo garantizado entre bloques. Las interfaces rápidas requieren revisión específica.');
   }else{
     if(camposPendientes(s).length)bloqueos.push('Faltan decisiones de la entrevista antes de construir.');
     if(s.requisitos.some(r=>r.valor===null))bloqueos.push('Hay decisiones desconocidas: falta una recomendación técnica respaldada.');
