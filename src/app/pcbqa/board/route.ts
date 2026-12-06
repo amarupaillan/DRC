@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseBoard } from '../../../../prototipo-vite/src/lib/kicad';
 import { graficaProducto } from '@/huecos/panel/geometria-producto';
 import { referenciaKiCad } from '@/server/kicad/referencias';
+import { archivoPi4, REVISION_PI4 } from '@/server/pi4-demo';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -14,9 +15,13 @@ export async function GET(request: Request) {
   if (!referencia || (modelo !== 'cm4io' && modelo !== 'pi4')) {
     return Response.json({ error: 'Referencia Raspberry Pi desconocida.' }, { status: 404 });
   }
-  const file = path.join(process.cwd(), 'pcbqa', referencia.archivo);
+  // Una copia de demo de la Pi 4 (`revision` = su sha256) solo se abre en desarrollo.
+  const revision = modelo === 'pi4' && process.env.NODE_ENV === 'development'
+    ? new URL(request.url).searchParams.get('revision') : null;
+  if (revision && !REVISION_PI4.test(revision)) return Response.json({ error: 'Revisión inválida.' }, { status: 400 });
+  const file = revision ? archivoPi4(revision) : path.join(process.cwd(), 'pcbqa', referencia.archivo);
   if (!existsSync(file)) {
-    return Response.json({ error: 'No se encontró la placa de referencia.' }, { status: 404 });
+    return Response.json({ error: revision ? 'Revisión de demo no disponible.' : 'No se encontró la placa de referencia.' }, { status: 404 });
   }
   try {
     const texto = readFileSync(file, 'utf8');

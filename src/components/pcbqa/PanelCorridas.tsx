@@ -107,7 +107,7 @@ function moverLuz(e: ReactPointerEvent<HTMLDivElement>) {
   el.style.setProperty('--my', `${e.clientY - r.top}px`);
 }
 
-export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: Record<string, Board>; contrato: string; abrirPi4?: boolean }) {
+export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision }: { boards: Record<string, Board>; contrato: string; abrirPi4?: boolean; pi4Revision?: string }) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
@@ -292,7 +292,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
   const real = run && !run.isSampleData ? run.runId : null;
   const refInventario = referenciaRaspberry
     ?? (run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null);
-  const explorador = useExploradorPlaca(real, refInventario);
+  const explorador = useExploradorPlaca(real, refInventario, run?.projectId, run?.boardHash);
   const { placa, controles } = explorador;
   const pieza = placa?.componentes.find((componente) => componente.id === controles.seleccionado);
   const seleccionarHallazgo = (id: string | null) => {
@@ -460,7 +460,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
                 </button>}
               </div>
               <PanelCapas key={explorador.clave} inventario={placa}
-                claveRevision={run?.boardHash ?? explorador.clave ?? undefined}
+                clasificacion={explorador.clasificacion} correcciones={explorador.correcciones} corregir={explorador.corregir}
                 niveles={controles.niveles} onNivel={explorador.ponerNivel} capaSolo={controles.capaSolo} onSolo={explorador.ponerSolo}
                 cara={controles.cara} onCara={explorador.ponerCara}
                 seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
@@ -471,7 +471,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
         </div>
 
         <section className={`dx-escenario${referenciaRaspberry === 'pi4' ? ' dx-escenario--pi4' : ''}`} aria-label="Placa" data-spotlight>
-          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} {...vista2D} {...vista3D} /></div>
+          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} revision={referenciaRaspberry === 'pi4' ? pi4Revision : undefined} {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)

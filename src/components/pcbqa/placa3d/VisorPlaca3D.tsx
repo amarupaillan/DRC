@@ -37,8 +37,10 @@ export function VisorPlaca3D({ fuente, ...seleccion }: { fuente: FuentePlaca } &
 
   if (!estado || estado.fuente !== origen) return <p className="pq-empty" aria-busy="true">Preparando la vista 3D…</p>;
   if (estado.tipo === 'error') return <p className="pq-empty" role="alert">No se pudo armar la vista 3D. {estado.mensaje}</p>;
-  const realistaInicial = ref === 'pi4' || ref === 'cm4io' || ref === 'cm5io';
-  return <Lienzo3D key={estado.escena.nombre} escena={estado.escena} pi4={ref === 'pi4'} realistaInicial={realistaInicial} {...seleccion} />;
+  // `pi4-<sha256>` es una copia de demo: usa los modelos de la Pi 4. La pieza movida no calza con su modelo y se dibuja estimada.
+  const pi4 = ref === 'pi4' || !!ref?.startsWith('pi4-');
+  const realistaInicial = pi4 || ref === 'cm4io' || ref === 'cm5io';
+  return <Lienzo3D key={ref ?? estado.escena.nombre} escena={estado.escena} pi4={pi4} realistaInicial={realistaInicial} {...seleccion} />;
 }
 
 function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComponente, cara }: { escena: Escena3D; pi4: boolean; realistaInicial: boolean } & Seleccion3D) {
@@ -85,7 +87,7 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
       setElegidoLocal(componente);
       if (!componente) setAislar(false);
       emitir.current?.(componente?.id ?? null);
-    }, { mostrarFuera: !pi4, realista: realistaInicial });
+    }, { modoDespiece: pi4, realista: realistaInicial });
     const solicitud = new AbortController();
     if (pi4) {
       fetch('/pcbqa-modelos/pi4-rev-1.4.glb', { signal: solicitud.signal })
@@ -206,7 +208,8 @@ function Lienzo3D({ escena, pi4, realistaInicial, componenteSeleccionado, onComp
           <span className="mono">{elegido.huella.split(':').pop()}</span>
           <span>Cara {elegido.lado === 'F' ? 'superior' : 'inferior'}</span>
           {pi4 && elegidaFuera && <span>Huella fuera del contorno de referencia.</span>}
-          {tieneModelo ? <span>Modelo GLB · {biblioteca?.fuente}</span>
+          {biblioteca?.estimados.has(elegido.id) ? <span>Modelo de referencia · Innerscene</span>
+            : tieneModelo ? <span>Modelo GLB · {biblioteca?.fuente}</span>
             : <span>Geometría estimada · {elegido.w.toFixed(1)} × {elegido.h.toFixed(1)} × {elegido.alto} mm</span>}
           {elegido.modelo && <span>Modelo declarado <span className="mono">{elegido.modelo}</span></span>}
         </div>

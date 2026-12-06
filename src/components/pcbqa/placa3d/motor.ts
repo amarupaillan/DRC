@@ -9,7 +9,7 @@ import { muestraSuperficie } from './acabados';
 import { fueraDelContorno, prepararDespiece, tipoPieza, type TipoPieza } from './despiece';
 
 export type Vista = 'iso' | 'arriba' | 'abajo';
-export type Biblioteca = { ids: ReadonlySet<string>; fuente: string };
+export type Biblioteca = { ids: ReadonlySet<string>; estimados: ReadonlySet<string>; fuente: string };
 export type VistaPiezas = { solo: string | null; tipo: TipoPieza | ''; ocultas: ReadonlySet<string>; separacion: number; corte: number; mostrarFuera: boolean };
 export interface Motor {
   acabado(realista: boolean): void;
@@ -91,7 +91,7 @@ export function montarMotor(
   contenedor: HTMLElement,
   e: Escena3D,
   onSeleccion: (c: Componente | null) => void,
-  { mostrarFuera = true, realista = false } = {},
+  { modoDespiece = false, realista = false } = {},
 ): Motor {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tactil = matchMedia('(pointer: coarse)').matches;
@@ -132,11 +132,11 @@ export function montarMotor(
   const offsets = prepararDespiece(e);
   const desplazada = new THREE.Matrix4();
   const posicionModelo = new Map<string, THREE.Vector3>();
-  const fuera = mostrarFuera ? [] : e.componentes.filter((c) => fueraDelContorno(c, e.bbox));
+  const fuera = modoDespiece ? e.componentes.filter((c) => fueraDelContorno(c, e.bbox)) : [];
   const idsFuera = new Set(fuera.map((c) => c.id));
   const extX = fuera.reduce((b, c) => [Math.min(b[0], c.x - c.w / 2), Math.max(b[1], c.x + c.w / 2)], [x0, x1]);
   const extZ = fuera.reduce((b, c) => [Math.min(b[0], c.y - c.h / 2), Math.max(b[1], c.y + c.h / 2)], [y0, y1]);
-  let despiece: VistaPiezas = { solo: null, tipo: '', ocultas: new Set(), separacion: 0, corte: 0, mostrarFuera };
+  let despiece: VistaPiezas = { solo: null, tipo: '', ocultas: new Set(), separacion: 0, corte: 0, mostrarFuera: !modoDespiece };
   const mostrarPieza = (c: Componente) => (!despiece.solo || despiece.solo === c.id)
     && (!despiece.tipo || tipoPieza(c) === despiece.tipo) && !despiece.ocultas.has(c.id)
     && (despiece.mostrarFuera || !idsFuera.has(c.id));
@@ -155,7 +155,9 @@ export function montarMotor(
   const caras = (['F', 'B'] as const).map((lado) => {
     const limite = tactil ? 1536 : lado === 'F' ? 2560 : 2048;
     const densidad = Math.min(tactil ? 24 : 32, Math.min(limite, maxTex) / largo);
-    const material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 });
+    const material = new THREE.MeshStandardMaterial({
+      roughness: 1, metalness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+    });
     const malla = new THREE.Mesh(plano(e, lado, lado === 'F' ? t + 0.005 : -0.005), material);
     placa.add(malla);
     return { lado, densidad, material };
@@ -292,15 +294,16 @@ export function montarMotor(
   const escalaVista = (vista: VistaPiezas) => {
     const ancho = vista.mostrarFuera ? extX[1] - extX[0] : x1 - x0;
     const largo = vista.mostrarFuera ? extZ[1] - extZ[0] : y1 - y0;
-    return Math.max(ancho / (x1 - x0), largo / (y1 - y0)) * (1 + 0.52 * vista.separacion);
+    const margenDespiece = tactil ? 0.3 : 0.52;
+    return Math.max(ancho / (x1 - x0), largo / (y1 - y0)) * (1 + margenDespiece * vista.separacion);
   };
   // Encuadre según el formato del visor: la placa llena el lado que primero toca el borde.
   const distancia = () => {
     const tanV = Math.tan((camera.fov * Math.PI) / 360);
-    const margen = tactil ? 1.24 : 1.12;
+    const margen = tactil ? 1.24 : modoDespiece ? 1.2 : 1.12;
     return Math.max((y1 - y0) / 2 / tanV, (x1 - x0) / 2 / (tanV * camera.aspect)) * margen;
   };
-  const posVista = (v: Vista) => (v === 'arriba' ? new THREE.Vector3(0, 1, 0.001) : v === 'abajo' ? new THREE.Vector3(0, -1, -0.001) : new THREE.Vector3(-0.3, 0.8, 0.62))
+  const posVista = (v: Vista) => (v === 'arriba' ? new THREE.Vector3(0, 1, 0.001) : v === 'abajo' ? new THREE.Vector3(0, -1, -0.001) : new THREE.Vector3(modoDespiece ? 0.6 : -0.3, 0.8, 0.62))
     .normalize().multiplyScalar(distancia() * (v === 'iso' ? 1.4 : 1) * escalaVista(despiece)).add(centroVista(despiece));
 
   let pendiente = 0;
@@ -468,7 +471,7 @@ export function montarMotor(
       pintarSeleccion(elegido, acento);
       marcarModelo();
       pedir();
-      return nueva ? { ids: new Set(nueva.porId.keys()), fuente: nueva.fuente } : null;
+      return nueva ? { ids: new Set(nueva.porId.keys()), estimados: nueva.estimados, fuente: nueva.fuente } : null;
     },
     destruir() {
       destruido = true;

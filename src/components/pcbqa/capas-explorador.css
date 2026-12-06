@@ -168,7 +168,7 @@
 }
 
 .capas-explorador__inspector {
-  max-height: 8rem;
+  max-height: min(16rem, 38vh);
   overflow-y: auto;
   border-bottom: 1px solid var(--border);
 }
@@ -184,6 +184,28 @@
 
 .capas-explorador__inspector summary {
   cursor: pointer;
+}
+
+.capas-explorador__clasificacion {
+  display: grid;
+  gap: .35rem;
+  overflow-wrap: anywhere;
+}
+
+.capas-explorador__clasificacion form,
+.capas-explorador__clasificacion form label {
+  display: grid;
+  gap: .3rem;
+}
+
+.capas-explorador__clasificacion form :is(input, select, button) {
+  min-width: 0;
+  padding: .2rem .35rem;
+  color: var(--t1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: .3rem;
+  font: inherit;
 }
 
 .capas-explorador__piezas button {
