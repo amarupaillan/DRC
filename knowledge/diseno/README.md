@@ -8,7 +8,7 @@ Creado el 2026-12-06. Detalla cómo el sistema arma una placa del nivel de la CM
 | ------- | ------------ | ----- |
 | `referencias/cm4io/`, `referencias/cm5io/` | Piezas con MPN y fabricante, los 200 pines del módulo con su red, mecánica (contorno, agujeros, conectores de borde), clases de red y bloques con sus puertos | K1, K2, K3, K6 |
 | [`plantillas/hat.json`](plantillas/hat.json) | Mecánica y reglas eléctricas de una HAT y una HAT+ | K6 |
-| [`fichas/`](fichas/) | Fichas de ejemplo para `pcb disenar`: la CM4 IO completa (ida y vuelta) y una placa base más chica | — |
+| [`fichas/`](fichas/) | Fichas de ejemplo para `pcb disenar`: la CM4 IO completa (ida y vuelta), una placa base más chica y la portadora compacta de 117 × 90 mm (caso 4) | — |
 | [`ubicacion.md`](ubicacion.md) | Reglas de ubicación con fuente y lo medido en la CM4 IO | K4 |
 | [`alimentacion.md`](alimentacion.md) | Arquitectura de alimentación de la CM4 IO, pieza por pieza | K7 |
 | [`notas-fabricacion.md`](notas-fabricacion.md) | Plantilla de nota de fabricación y capacidades de JLCPCB | K8 |
