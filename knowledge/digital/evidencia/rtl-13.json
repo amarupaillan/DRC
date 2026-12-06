@@ -1,0 +1,23 @@
+{
+  "fecha_utc": "2026-12-06T02:42:10.285184+00:00",
+  "id": "DIG-RTL-001",
+  "paquete": "Homebrew icarus-verilog, arm64_golden_gate",
+  "distribucion": "https://formulae.brew.sh/api/formula/icarus-verilog.json",
+  "sha256_paquete": "de6f721fcebd0ab67e29fc79de453070923656103260720973c96151de5f2d54",
+  "modo": "Distribución temporal; iverilog -B <lib/ivl> y vvp -M <lib/ivl>. Prueba ejecutada con fixture/simular.sh.",
+  "codigo_lanzador": 0,
+  "huellas": {
+    "tb_contador.sv": "c11b4e9de65b2178f2a41e90c3040e10d993b9ac7024e85d08640115f90c7b42",
+    "vectores.txt": "6694b2bdb218cc43eba7a769b85c4fee46c01245ad921e3ca11193973d8ff1a1",
+    "simular.sh": "ef8a9937fccc62b4518c0f84a0a7f78949c02b94445473549abc98f6951368d7",
+    "referencia.py": "96e00b832d18b4e702bb2c66eede29e1795800740eea51bf21d4d5f3d5714333",
+    "contador.sv": "17a8fe1b86a99378e962216630e9e9edca4c5a9dbc7d3f87c44c7a5b1cda4517"
+  },
+  "marcadores": [
+    "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "Icarus Verilog runtime version 13.0 (stable) (v13_0)",
+    "NOMINAL_OK ciclos=13",
+    "FATAL: fixture/tb_contador.sv:30: DISCREPANCIA ciclo=3 esperado=1 observado=2",
+    "CONTROL_NEGATIVO_DETECTADO codigo=1"
+  ]
+}

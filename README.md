@@ -19,10 +19,24 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 
 La skill [`$simular-pcb`](.agents/skills/simular-pcb/SKILL.md) incluye un ejemplo reproducible de Monte Carlo para un divisor de tensión, un resumen de corridas de otros motores y una predicción bayesiana a partir de ensayos de banco.
 
-## Aprendizaje de los ensayos
+## Skills de diseño, verificación y simplificación de PCB
+
+Para dirigir el ciclo completo desde Codex o Claude usa [`$aplicar-algoritmo-drc`](.agents/skills/aplicar-algoritmo-drc/SKILL.md). Por ejemplo, «Aplica el algoritmo al divisor de ejemplo, reduce los resistores y muéstrame qué variante conserva la salida bajo carga». El agente mide la base, ensaya cambios en copias y entrega la mejor revisión admisible con los resultados y el motivo de parada.
+
+Los agentes en DRC pueden invocar [`$disenar-placa`](.agents/skills/disenar-placa/SKILL.md), [`$verificar-placa`](.agents/skills/verificar-placa/SKILL.md) y [`$simplificar-placa`](.agents/skills/simplificar-placa/SKILL.md). Aplican [Conocimiento práctico](docs/pcbqa/CONOCIMIENTO-PRACTICO.md), traído de `main` en `62ca472e`, junto con los ensayos de [knowledge/](knowledge/README.md).
 
 Usa [`$automejora-drc`](.agents/skills/automejora-drc/SKILL.md) para consultar lo aprendido antes de un ensayo y guardar al cierre los patrones que puedan cambiar la siguiente decisión. Las [notas](.agents/skills/automejora-drc/notes/) incluyen los casos en que una simplificación falló.
 
-## Qué no está aquí
+Los optimizadores de resistores y pistas aprenden el orden de ensayo con un modelo de Markov local. Cada variante incluye la acción probada, sus antecedentes y un identificador de observación cuando la medición fue comparable. Si indicas que prefieres una fusión, el agente puede registrarla con `./pcbqa/pcb preferencia ID priorizar`. También admite `postergar` y `neutral`. El historial se guarda en `DRC_STATE_DIR` (por defecto, `plataforma/.estado/`).
 
-Este repositorio no contiene el código de la aplicación. La herramienta que se usó para escribir el código no es parte del proyecto.
+Desde la raíz, con Node 24+, Python 3 y KiCad 10 con sus bibliotecas, este ejemplo crea esquema, PCB ruteada y variantes. La simulación del divisor utiliza libngspice, incluida en KiCad para Mac. En otras instalaciones puedes indicar `KICAD_CLI`, `KICAD10_SYMBOL_DIR`, `KICAD10_FOOTPRINT_DIR` y `NGSPICE_LIBRARY`.
+
+```sh
+ensayo=$(mktemp -d)
+./pcbqa/pcb ejemplo > "$ensayo/ficha.json"
+./pcbqa/pcb optimizar "$ensayo/ficha.json" "$ensayo/variantes" 12
+```
+
+Abre `optimizacion.json` en la carpeta de variantes. Cada revisión contiene sus archivos CAD, ERC, DRC con paridad y relleno, netlist, límites de potencia y tres puntos DC de ngspice. El ejemplo usa valores nominales y un perfil geométrico ilustrativo. La aceptación industrial necesita datos de las piezas y del fabricante elegidos.
+
+Para evaluar un proyecto propio usa `./pcbqa/pcb verificar ruta/producto.kicad_pro salida-nueva`. Para simplificar segmentos de una red lenta usa `./pcbqa/pcb optimizar-pistas ruta/producto.kicad_pcb '/VIN' salida-nueva 12`. Los ensayos conservan el proyecto fuente. `./pcbqa/pcb --help` detalla las demás operaciones, incluidas las revisiones del módulo STM32.

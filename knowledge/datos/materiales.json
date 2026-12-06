@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-06",
+  "materiales": [
+    {
+      "id": "isola-370hr",
+      "nombre": "Isola 370HR (epoxi FR-4 reforzado con tejido de vidrio)",
+      "categoria": "laminado",
+      "usos": [
+        "PCB multicapa",
+        "aislamiento entre capas de cobre"
+      ],
+      "propiedades": {
+        "tg_C": {
+          "valor": 180,
+          "condicion": "Valor típico por calorimetría diferencial de barrido (DSC), método IPC-TM-650 2.4.25C.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila de transición vítrea por DSC",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cte_z_ppm_K": {
+          "valor": 45,
+          "condicion": "Valor típico a través del espesor, por debajo de Tg, método IPC-TM-650 2.4.24C.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila Z-Axis CTE, apartado A (Pre-Tg)",
+            "consultado": "2026-12-06"
+          }
+        },
+        "permitividad_relativa": {
+          "valor": 4.04,
+          "condicion": "Valor típico a 2 GHz, medido por el método Bereskin Stripline.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila Dk, apartado C",
+            "consultado": "2026-12-06"
+          }
+        },
+        "tangente_perdidas": {
+          "valor": 0.021,
+          "condicion": "Valor típico a 2 GHz, medido por el método Bereskin Stripline.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila Df, apartado C",
+            "consultado": "2026-12-06"
+          }
+        },
+        "rigidez_dielectrica_kV_mm": {
+          "valor": 54,
+          "condicion": "Valor típico para laminado y prepreg laminado, método IPC-TM-650 2.5.6.2A.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila Electric Strength",
+            "consultado": "2026-12-06"
+          }
+        },
+        "absorcion_humedad_pct": {
+          "valor": 0.15,
+          "condicion": "Valor típico según IPC-TM-650 2.6.2.1A.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Isola, ficha del laminado 370HR, actualización del 18 de noviembre de 2026",
+            "url": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf",
+            "ubicacion": "p. 2, Typical Values Table, fila Moisture Absorption",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "El CTE en Z cambia al cruzar la transición vítrea. Isola informa por separado los coeficientes en X e Y. Para un apilado concreto, compruebe la construcción del dieléctrico."
+    },
+    {
+      "id": "rogers-ro4350b",
+      "nombre": "Rogers RO4350B",
+      "categoria": "laminado",
+      "usos": [
+        "circuitos de radiofrecuencia",
+        "antenas",
+        "amplificadores de potencia"
+      ],
+      "propiedades": {
+        "permitividad_relativa": {
+          "valor": 3.48,
+          "valor_min": 3.43,
+          "valor_max": 3.53,
+          "condicion": "Dk de proceso, valor central del intervalo publicado (±0,05). Eje Z, 10 GHz y 23 °C, línea de cinta sujeta a presión (IPC-TM-650 2.5.5.5). La variante de 4 mil tiene otro intervalo.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Rogers Corporation, RO4000 Series High Frequency Circuit Materials, PUB 92-004 (2022)",
+            "url": "https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/data-sheets/ro4000-laminates-ro4003c-and-ro4350b---data-sheet.pdf",
+            "ubicacion": "p. 3, columna RO4350B, fila de constante dieléctrica de proceso y nota 1",
+            "consultado": "2026-12-06"
+          }
+        },
+        "tangente_perdidas": {
+          "valor": 0.0037,
+          "condicion": "Valor típico en Z a 10 GHz y 23 °C, método IPC-TM-650 2.5.5.5.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Rogers Corporation, RO4000 Series High Frequency Circuit Materials, PUB 92-004 (2022)",
+            "url": "https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/data-sheets/ro4000-laminates-ro4003c-and-ro4350b---data-sheet.pdf",
+            "ubicacion": "p. 3, columna RO4350B, fila de factor de disipación a 10 GHz",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cte_z_ppm_K": {
+          "valor": 32,
+          "condicion": "Valor típico a través del espesor entre −55 y 288 °C, método IPC-TM-650 2.4.41.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Rogers Corporation, RO4000 Series High Frequency Circuit Materials, PUB 92-004 (2022)",
+            "url": "https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/data-sheets/ro4000-laminates-ro4003c-and-ro4350b---data-sheet.pdf",
+            "ubicacion": "p. 3, columna RO4350B, fila de expansión térmica, eje Z",
+            "consultado": "2026-12-06"
+          }
+        },
+        "densidad_kg_m3": {
+          "valor": 1860,
+          "condicion": "Valor típico a 23 °C según ASTM D792. La ficha expresa la densidad en g/cm³ (1,86).",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Rogers Corporation, RO4000 Series High Frequency Circuit Materials, PUB 92-004 (2022)",
+            "url": "https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/data-sheets/ro4000-laminates-ro4003c-and-ro4350b---data-sheet.pdf",
+            "ubicacion": "p. 3, columna RO4350B, fila Density",
+            "consultado": "2026-12-06"
+          }
+        },
+        "absorcion_humedad_pct": {
+          "valor": 0.06,
+          "condicion": "Valor típico tras 48 h de inmersión a 50 °C con una muestra de 0,060 pulgadas, método ASTM D570.",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Rogers Corporation, RO4000 Series High Frequency Circuit Materials, PUB 92-004 (2022)",
+            "url": "https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/data-sheets/ro4000-laminates-ro4003c-and-ro4350b---data-sheet.pdf",
+            "ubicacion": "p. 3, columna RO4350B, fila Moisture Absorption",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "Datos del laminado estándar. Rogers publica por separado la permitividad de diseño para modelar líneas de transmisión y documenta la variante con lámina LoPro."
+    }
+  ]
+}

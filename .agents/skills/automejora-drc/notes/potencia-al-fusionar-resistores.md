@@ -8,3 +8,5 @@ En el divisor de ejemplo, el cálculo bajo carga dio el mismo intervalo de salid
 
 - Para la salida mínima usa `Bmin = 3960 || 100000` y calcula `3,2 × Bmin / (4040 + Bmin)`. Para la máxima usa `Bmax = 4040 || 1000000` y calcula `Vmax = 3,4 × Bmax / (3960 + Bmax)`. Ambas variantes tienen el mismo brazo superior total.
 - La cota de corriente del brazo superior es `Imax = 3,4 / (3960 + Bmin)`. Para cada resistor superior de valor nominal R, usa la cota conservadora `Imax² × 1,01 × R`. Para el inferior usa `Vmax² / 3960`. La mayor cota corresponde al resistor inferior en la base y al superior en la variante.
+
+El caso se reproduce desde la raíz con `node --test --test-name-pattern='las esquinas incluyen la carga' plataforma/test/pcb-agente.test.ts`. [Prueba del divisor](../../../../plataforma/test/pcb-agente.test.ts) · [Cálculo de las cotas](../../../../plataforma/src/pcb/divisor.ts)

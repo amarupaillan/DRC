@@ -1,0 +1,122 @@
+{
+  "test_id": "PCB-PROFILE-001",
+  "kicad": "10.0.8",
+  "runs": [
+    {
+      "revision": "A",
+      "profile": "default",
+      "args": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--exit-code-violations",
+        "-o",
+        "report.json",
+        "placa.kicad_pcb"
+      ],
+      "input_sha256": "0f7c4879dc290ba11052c9742dc70645b00c87439df146b6c25942e226422007",
+      "exit": 5,
+      "included_severities": [
+        "error",
+        "warning"
+      ],
+      "findings": [
+        "clearance/error",
+        "track_dangling/warning",
+        "track_dangling/warning"
+      ],
+      "report_written": true
+    },
+    {
+      "revision": "A",
+      "profile": "errors",
+      "args": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--exit-code-violations",
+        "--severity-error",
+        "-o",
+        "report.json",
+        "placa.kicad_pcb"
+      ],
+      "input_sha256": "0f7c4879dc290ba11052c9742dc70645b00c87439df146b6c25942e226422007",
+      "exit": 5,
+      "included_severities": [
+        "error"
+      ],
+      "findings": [
+        "clearance/error"
+      ],
+      "report_written": true
+    },
+    {
+      "revision": "B",
+      "profile": "default",
+      "args": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--exit-code-violations",
+        "-o",
+        "report.json",
+        "placa.kicad_pcb"
+      ],
+      "input_sha256": "4fe2f4ce8edb97843fffd7566b44792fb7e334fdb6df69256a617e0ffd86967e",
+      "exit": 5,
+      "included_severities": [
+        "error",
+        "warning"
+      ],
+      "findings": [
+        "track_dangling/warning",
+        "track_dangling/warning"
+      ],
+      "report_written": true
+    },
+    {
+      "revision": "B",
+      "profile": "errors",
+      "args": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--exit-code-violations",
+        "--severity-error",
+        "-o",
+        "report.json",
+        "placa.kicad_pcb"
+      ],
+      "input_sha256": "4fe2f4ce8edb97843fffd7566b44792fb7e334fdb6df69256a617e0ffd86967e",
+      "exit": 0,
+      "included_severities": [
+        "error"
+      ],
+      "findings": [],
+      "report_written": true
+    },
+    {
+      "revision": "invalido",
+      "profile": "default",
+      "args": [
+        "pcb",
+        "drc",
+        "--format",
+        "json",
+        "--exit-code-violations",
+        "-o",
+        "report.json",
+        "placa.kicad_pcb"
+      ],
+      "input_sha256": "d89a1a8c302d6da6271c532738139484c1f5d4952f10bbff540338cc6007670e",
+      "exit": 3,
+      "included_severities": null,
+      "findings": null,
+      "report_written": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+PI-AB: pulso de carga en dos ramas independientes de 3.3 V
+Vfuente fuente 0 DC 3.3
+Ra fuente a 1
+Rb fuente b 1
+Ca a 0 100n
+Cb b 0 10u
+Ia a 0 DC 10m PULSE(10m 110m 1u 10n 10n 1u 10u)
+Ib b 0 DC 10m PULSE(10m 110m 1u 10n 10n 1u 10u)
+.tran 1n 4u 0 1n
+.meas tran reposo_a FIND v(a) AT=0.5u
+.meas tran reposo_b FIND v(b) AT=0.5u
+.meas tran fin_a FIND v(a) AT=2.01u
+.meas tran fin_b FIND v(b) AT=2.01u
+.end

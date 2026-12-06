@@ -1,0 +1,52 @@
+{
+  "caso": "voladizo-rectangular-sintetico-v1",
+  "python": "3.9.6",
+  "sha256_runner": "8f22cf569974c06eecaf6f784572b447a1f8fb9bdf77deddbb15f18afba7deec",
+  "sha256_fixture": "3eb9dc8ee53c10ccb3fa6331135f0cb325cdaaaa8a86fb0d988be658887cc67a",
+  "control_signo": true,
+  "resultado": "rechazado",
+  "calculado": {
+    "area_m2": 0.00012,
+    "inercia_m4": 3.6e-10,
+    "reaccion_vertical_N": 1.2,
+    "momento_interno_raiz_Nm": -0.36,
+    "tension_superior_raiz_Pa": 3000000.0,
+    "deformacion_superior_raiz": 3e-05,
+    "flecha_punta_m": -0.0002999999999999999,
+    "frecuencia_1_Hz": 68.11126804850066,
+    "amplitud_Pa": 2000000.0,
+    "tension_media_Pa": 1000000.0
+  },
+  "mallas": [
+    {
+      "tramos": 16,
+      "flecha_m": 0.00029970703125,
+      "error_absoluto_m": 0.0005997070312499999
+    },
+    {
+      "tramos": 32,
+      "flecha_m": 0.00029992675781250004,
+      "error_absoluto_m": 0.0005999267578125
+    },
+    {
+      "tramos": 64,
+      "flecha_m": 0.00029998168945312485,
+      "error_absoluto_m": 0.0005999816894531248
+    }
+  ],
+  "comprobaciones": {
+    "area_m2": true,
+    "inercia_m4": true,
+    "reaccion_vertical_N": true,
+    "momento_interno_raiz_Nm": true,
+    "tension_superior_raiz_Pa": true,
+    "deformacion_superior_raiz": true,
+    "flecha_punta_m": true,
+    "frecuencia_1_Hz": true,
+    "amplitud_Pa": true,
+    "tension_media_Pa": true,
+    "refinamiento_de_malla": false,
+    "acuerdo_flecha_64_tramos": false
+  },
+  "codigo_salida": 1
+}

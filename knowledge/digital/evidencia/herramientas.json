@@ -1,0 +1,71 @@
+{
+  "fecha": "2026-12-05T23:40:04-03:00",
+  "sistema": "Darwin",
+  "arquitectura": "arm64",
+  "python": "3.9.6",
+  "en_path": {
+    "iverilog": null,
+    "vvp": null,
+    "verilator": null,
+    "verilator_bin": null,
+    "ghdl": null,
+    "yosys": null,
+    "nvc": null,
+    "vsim": null,
+    "xsim": null,
+    "xrun": null,
+    "vcs": null,
+    "vivado": null,
+    "quartus_sh": null,
+    "sta": null,
+    "nextpnr-ice40": null
+  },
+  "fuera_de_path": [
+    {
+      "raiz": "/Applications",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "/opt",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "/usr/local",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "/Library/Developer",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "~/Applications",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "~/.local",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "~/Downloads",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    },
+    {
+      "raiz": "~/Library",
+      "ejecutables": [],
+      "errores_de_lectura": 458
+    },
+    {
+      "raiz": "/Users/Shared",
+      "ejecutables": [],
+      "errores_de_lectura": 0
+    }
+  ],
+  "alcance": "Coincidencia por nombre de ejecutable en los árboles legibles indicados. Sin seguir enlaces a directorios ni inspeccionar máquinas virtuales o archivos comprimidos."
+}
