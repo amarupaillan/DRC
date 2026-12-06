@@ -7,6 +7,7 @@ export const runtime = 'nodejs';
 
 /** Placas de `pcbqa/` que se pueden pedir por nombre. Ninguna ruta del usuario llega al disco. */
 const REFERENCIAS: Record<string, { archivo: string; nombre: string }> = {
+  pi4: { archivo: 'references/raspberry-pi/pi4-boardview/1.4/pi4_rev_1.4.kicad_pcb', nombre: 'Raspberry Pi 4 Model B rev. 1.4' },
   cm4io: { archivo: 'references/raspberry-pi/CM4IO/CM4IOv5.kicad_pcb', nombre: 'Raspberry Pi CM4 IO' },
   cm5io: { archivo: 'references/raspberry-pi/CM5IO/CM5IO.kicad_pcb', nombre: 'Raspberry Pi CM5 IO' },
   'fixture-A': { archivo: 'examples/kicad-10.0.8-sonda/A/placa.kicad_pcb', nombre: 'Fixture A' },

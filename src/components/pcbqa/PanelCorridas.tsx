@@ -197,7 +197,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           <select className="mono" value={vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
             onChange={(e) => { const v = e.target.value; if (v === RASPBERRY) setVistaLibre('raspberry'); else if (v === ARCHIVO) setVistaLibre('archivo'); else { setVistaLibre(null); elegirCorrida(v); } }}>
             <option value="">Sin revisión</option>
-            <option value={RASPBERRY}>Raspberry Pi CM4 IO · solo vista</option>
+            <option value={RASPBERRY}>Raspberry Pi · solo vista</option>
             <option value={ARCHIVO}>Abrir archivo .kicad_pcb · 3D</option>
             {fuente?.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.isSampleData ? 'EJEMPLO' : new Date(r.startedAt).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</option>)}
           </select>
@@ -212,7 +212,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
 
           {fuente && vistaLibre && <section className="dx-card dx-resumen">
-            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
+            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi' : 'Placa abierta en 3D'}</h1>
             <p className="dx-resumen__frase">{vistaLibre === 'raspberry' ? 'Diseño de referencia del repositorio, en 2D y 3D. No tiene una prueba ejecutada.' : 'Cualquier placa KiCad 6 a 10, convertida en este navegador. No se sube ni se ejecuta ningún test.'}</p>
             <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
