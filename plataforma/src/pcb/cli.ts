@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { calcular, ejemplo, validarFicha } from "./divisor.ts";
 import { MemoriaMarkov } from "./markov.ts";
@@ -10,6 +10,7 @@ import { ejemplo as ejemploModulo } from "../modulo.ts";
 import { crearRevision, evaluar, obtenerRevision } from "../revisiones.ts";
 import { compararCorridas } from "../comparar.ts";
 import { dirConocimiento } from "../rutas.ts";
+import { construirEscena } from "../kicad/escena3d.ts";
 
 const ayuda = `pcb — diseño y ensayo local, salida JSON
   multiestacion ENTRADA DIR [PLAN]   Interpretar un lote, combinar señales y reconstruir circuitos
@@ -25,6 +26,7 @@ const ayuda = `pcb — diseño y ensayo local, salida JSON
   optimizar-pistas PCB RED DIR [N]   Fusionar tramos rectos en una copia de PCB KiCad
   preferencia ID VALOR               Priorizar, postergar o neutral (observación de una variante)
   catalogo [DISCIPLINA]              Consultar ensayos y límites de knowledge/
+  escena3d PCB SALIDA.json           Convertir cualquier .kicad_pcb en la escena 3D del panel
   modulo-ejemplo                     Parámetros del módulo STM32 del panel
   modulo-crear FICHA.json            Crear revisión visible en el panel (padre opcional)
   modulo-evaluar ID                  Ejecutar motores del panel sobre la revisión
@@ -108,6 +110,25 @@ async function main([cmd, ...args]: string[]) {
       aridad(2);
       using memoria = new MemoriaMarkov();
       return memoria.preferir(args[0], args[1]);
+    }
+    case "escena3d": {
+      aridad(2);
+      if (!args[0].endsWith(".kicad_pcb")) throw Error("La entrada debe ser un .kicad_pcb.");
+      if (existsSync(args[1])) throw Error("La salida ya existe: elige un archivo nuevo.");
+      const e = construirEscena(readFileSync(args[0], "utf8"), args[0]);
+      writeFileSync(args[1], JSON.stringify(e));
+      const clases: Record<string, number> = {};
+      for (const c of e.componentes) clases[c.clase] = (clases[c.clase] ?? 0) + 1;
+      return {
+        salida: resolve(args[1]),
+        tamano_mm: [+(e.bbox[2] - e.bbox[0]).toFixed(2), +(e.bbox[3] - e.bbox[1]).toFixed(2)],
+        grosor_mm: e.grosor,
+        componentes: e.componentes.length,
+        por_clase: clases,
+        pistas: { F: e.caras.F.pistas.length / 5, B: e.caras.B.pistas.length / 5 },
+        vias: e.vias.length / 4,
+        avisos: e.avisos,
+      };
     }
     case "catalogo": {
       aridad(0, 1);

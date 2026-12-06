@@ -10,7 +10,9 @@ import { Decisiones } from './Decisiones';
 import { FlujoAgente } from './FlujoAgente';
 import { Severidad } from './etiquetas';
 import { VisorPlaca } from './VisorPlaca';
+import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
+import { Visor3D } from './placa3d/Visor3D';
 import './panel.css';
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
@@ -28,7 +30,8 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
   const [fase, setFase] = useState<Fase>('drc');
-  const [vistaRaspberry, setVistaRaspberry] = useState(false);
+  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(null);
+  const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
   const [versionDecisiones, setVersionDecisiones] = useState(0);
 
   const leer = useCallback(() => {
@@ -52,11 +55,12 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
   if (estado.tipo === 'error') return <main className="pq-page"><div className="pq-alert pq-alert--bad" role="alert"><p>No se pudieron cargar las corridas. {estado.motivo}</p><button className="pq-btn" type="button" onClick={reintentar}>Reintentar</button></div></main>;
 
   const { fuente } = estado;
-  const run = vistaRaspberry ? null : fuente.runs.find((r) => r.runId === runId) ?? null;
+  const run = vistaLibre ? null : fuente.runs.find((r) => r.runId === runId) ?? null;
   const selected = run?.findings.find((f) => f.findingId === findingId) ?? null;
   const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
   const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
   const board = run?.isSampleData ? boards[run.revisionId] ?? null : null;
+  const modo3d = modoPlaca === '3d' && !!board;
   const drc = run ? RESULTADO[run.result] : { estado: 'Sin corrida', clase: 'idle' };
   const fases: { id: Fase; numero: string; nombre: string; estado: string; clase: string; resumen: string }[] = [
     { id: 'revision', numero: '01', nombre: 'Revisión', estado: run ? 'Lista' : 'Sin datos', clase: run ? 'ok' : 'idle', resumen: run ? `${run.revisionId} · ${run.inputs.board.bytes.toLocaleString('es-CL')} B` : 'Sube una placa' },
@@ -74,15 +78,15 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
 
   return (
     <main className="pq-page workbench">
-      {fuente.origen === 'ejemplo' && !vistaRaspberry && <div className="sample-banner" role="status"><span className="sample-banner__pip" /> <span><b>Modo de ejemplo</b> · la corrida proviene de datos de muestra; el motor no la produjo en esta sesión.</span><button type="button" className="pq-btn" onClick={reintentar}>Actualizar</button></div>}
+      {fuente.origen === 'ejemplo' && !vistaLibre && <div className="sample-banner" role="status"><span className="sample-banner__pip" /> <span><b>Modo de ejemplo</b> · la corrida proviene de datos de muestra; el motor no la produjo en esta sesión.</span><button type="button" className="pq-btn" onClick={reintentar}>Actualizar</button></div>}
 
       <div className="workbench__context">
         <div>
           <span className="eyebrow">Espacio de revisión</span>
-          <h1>{vistaRaspberry ? 'Raspberry Pi CM4 IO' : run?.revisionLabel || run?.projectId || 'Revisión de PCB'}</h1>
-          <p>{vistaRaspberry ? 'Diseño descargado · vista 2D · sin test ejecutado' : run ? <><span className="mono">{run.projectId}</span><span className="context-divider">/</span>revisión <span className="mono">{run.revisionId}</span><span className="context-divider">·</span> corrida <span className="mono">{run.runId}</span></> : 'Selecciona o sube una revisión para comenzar.'}</p>
+          <h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi CM4 IO' : vistaLibre === 'archivo' ? 'Placa abierta en 3D' : run?.revisionLabel || run?.projectId || 'Revisión de PCB'}</h1>
+          <p>{vistaLibre === 'raspberry' ? 'Diseño descargado · vista 2D y 3D · sin test ejecutado' : vistaLibre === 'archivo' ? 'Archivo local convertido en el navegador · sin test ejecutado' : run ? <><span className="mono">{run.projectId}</span><span className="context-divider">/</span>revisión <span className="mono">{run.revisionId}</span><span className="context-divider">·</span> corrida <span className="mono">{run.runId}</span></> : 'Selecciona o sube una revisión para comenzar.'}</p>
         </div>
-        <label className="run-picker"><span>Placa / revisión activa</span><select className="pq-input mono" value={vistaRaspberry ? '__raspberry_cm4io__' : runId ?? ''} onChange={(e) => { if (e.target.value === '__raspberry_cm4io__') setVistaRaspberry(true); else { setVistaRaspberry(false); elegirCorrida(e.target.value); } }}><option value="">Sin revisión</option><option value="__raspberry_cm4io__">Raspberry Pi CM4 IO · solo vista</option>{fuente.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.runId.slice(0, 10)}{r.isSampleData ? ' · EJEMPLO' : ''}</option>)}</select></label>
+        <label className="run-picker"><span>Placa / revisión activa</span><select className="pq-input mono" value={vistaLibre === 'raspberry' ? '__raspberry_cm4io__' : vistaLibre === 'archivo' ? '__archivo__' : runId ?? ''} onChange={(e) => { const v = e.target.value; if (v === '__raspberry_cm4io__') setVistaLibre('raspberry'); else if (v === '__archivo__') setVistaLibre('archivo'); else { setVistaLibre(null); elegirCorrida(v); } }}><option value="">Sin revisión</option><option value="__raspberry_cm4io__">Raspberry Pi CM4 IO · solo vista</option><option value="__archivo__">Abrir archivo .kicad_pcb · 3D</option>{fuente.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.runId.slice(0, 10)}{r.isSampleData ? ' · EJEMPLO' : ''}</option>)}</select></label>
       </div>
 
       <nav className="phase-strip" aria-label="Fases de revisión">
@@ -92,7 +96,7 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
         </button>)}
       </nav>
 
-      {!run ? vistaRaspberry ? <div className="raspberry-preview-wrap"><VistaRaspberry /><button type="button" className="pq-btn" onClick={() => setVistaRaspberry(false)}>Volver a la corrida seleccionada</button></div> : <section className="empty-workspace"><h2>Comienza con una revisión</h2><p>Sube una placa KiCad para crear una corrida DRC y recorrer sus resultados.</p><a className="pq-btn pq-btn--primary" href="#subir-revision">Subir placa</a></section> : <>
+      {!run ? vistaLibre ? <div className="raspberry-preview-wrap">{vistaLibre === 'raspberry' ? <VistaRaspberry /> : <VistaArchivo3D />}<button type="button" className="pq-btn" onClick={() => setVistaLibre(null)}>Volver a la corrida seleccionada</button></div> : <section className="empty-workspace"><h2>Comienza con una revisión</h2><p>Sube una placa KiCad para crear una corrida DRC y recorrer sus resultados.</p><a className="pq-btn pq-btn--primary" href="#subir-revision">Subir placa</a></section> : <>
         <div className="run-summary">
           <div className={`run-summary__result status-mark status-mark--${drc.clase}`}><i />{drc.estado}<small>resultado del motor DRC</small></div>
           <div className="run-summary__metric run-summary__metric--bad"><b>{errors.length}</b><span>Críticos / errores</span></div>
@@ -105,11 +109,11 @@ export function PanelCorridas({ boards }: { boards: Record<string, Board> }) {
         {fase === 'propuesta' && !selected && <section className="phase-status-panel phase-status-panel--compact" aria-live="polite"><span className="status-mark status-mark--idle"><i />Pendiente</span><h2>Elige un hallazgo para preparar una propuesta</h2><p>La lista DRC sigue disponible a la derecha. El agente solo recibirá el paquete de contexto que armes y revises.</p></section>}
         <div className="workbench-grid">
           <section className="visual-panel" aria-labelledby="visual-title">
-            <div className="visual-panel__head"><div><span className="eyebrow">Vista de placa</span><h2 id="visual-title">{board ? 'Vista 2D · geometría KiCad' : 'Vista 2D'}</h2></div><div className="view-switch" aria-label="Modo de vista"><button type="button" className="is-active" aria-pressed="true">2D</button><button type="button" disabled title="El render 3D aún no está conectado">3D <span>no disponible</span></button></div></div>
-            <div className="board-stage">{board ? <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={setFindingId} /> : <VisorPlaca board={null} findings={run.findings} selectedId={findingId} onSelect={setFindingId} />}
-              {board && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
+            <div className="visual-panel__head"><div><span className="eyebrow">Vista de placa</span><h2 id="visual-title">{board ? `Vista ${modo3d ? '3D' : '2D'} · geometría KiCad` : 'Vista 2D'}</h2></div><div className="view-switch" aria-label="Modo de vista">{(['2d', '3d'] as const).map((m) => <button key={m} type="button" className={(m === '3d') === modo3d ? 'is-active' : undefined} aria-pressed={(m === '3d') === modo3d} disabled={m === '3d' && !board} title={m === '3d' && !board ? 'Esta corrida no expone la geometría de su placa' : undefined} onClick={() => setModoPlaca(m)}>{m.toUpperCase()}{m === '3d' && !board && <span> sin geometría</span>}</button>)}</div></div>
+            <div className="board-stage">{modo3d ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} /> : board ? <VisorPlaca board={board} findings={run.findings} selectedId={findingId} onSelect={setFindingId} /> : <VisorPlaca board={null} findings={run.findings} selectedId={findingId} onSelect={setFindingId} />}
+              {board && !modo3d && <div className="board-legend"><span><i className="legend-diamond" /> Error</span><span><i className="legend-triangle" /> Aviso</span><span className="mono">mm</span></div>}
             </div>
-            <div className="visual-caption"><span>{board ? `Geometría cargada desde fixture ${run.revisionId} · ${board.copperLayers.length} capas de cobre` : 'No hay geometría disponible para esta corrida.'}</span><span className="mono">{run.inputs.board.sha256.slice(0, 12)}…</span></div>
+            <div className="visual-caption"><span>{board ? modo3d ? `Fixture ${run.revisionId} en 3D · los hallazgos se marcan en la vista 2D` : `Geometría cargada desde fixture ${run.revisionId} · ${board.copperLayers.length} capas de cobre` : 'No hay geometría disponible para esta corrida.'}</span><span className="mono">{run.inputs.board.sha256.slice(0, 12)}…</span></div>
           </section>
 
           <aside className="finding-panel" aria-labelledby="finding-title">
