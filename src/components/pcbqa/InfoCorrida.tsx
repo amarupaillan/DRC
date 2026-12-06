@@ -88,18 +88,19 @@ interface FichaVista { id: string; titulo: string; disciplina: string; resumen: 
 /** Hueco 10 · fichas de `knowledge/` que aplican a un hallazgo, cada una con su fuente. */
 export function FichasHallazgo({ ruleCode, message }: { ruleCode: string; message: string }) {
   const clave = `${ruleCode}|${message}`;
-  const [r, setR] = useState<{ clave: string; fichas: FichaVista[]; detalle: string } | null>(null);
+  const [r, setR] = useState<{ clave: string; fichas: FichaVista[]; total: number; detalle: string } | null>(null);
   useEffect(() => {
     let vivo = true;
     fetch(`/api/conocimiento?ruleCode=${encodeURIComponent(ruleCode)}&message=${encodeURIComponent(message.slice(0, 500))}`, { cache: 'no-store' })
       .then((x) => (x.ok ? x.json() : null))
-      .then((d: { fichas?: FichaVista[]; detalle?: string } | null) => { if (vivo) setR({ clave: `${ruleCode}|${message}`, fichas: d?.fichas ?? [], detalle: d?.detalle ?? 'La biblioteca no respondió.' }); })
-      .catch(() => { if (vivo) setR({ clave: `${ruleCode}|${message}`, fichas: [], detalle: 'La biblioteca no respondió.' }); });
+      .then((d: { fichas?: FichaVista[]; total?: number; detalle?: string } | null) => { if (vivo) setR({ clave: `${ruleCode}|${message}`, fichas: d?.fichas ?? [], total: d?.total ?? d?.fichas?.length ?? 0, detalle: d?.detalle ?? 'La biblioteca no respondió.' }); })
+      .catch(() => { if (vivo) setR({ clave: `${ruleCode}|${message}`, fichas: [], total: 0, detalle: 'La biblioteca no respondió.' }); });
     return () => { vivo = false; };
   }, [ruleCode, message]);
   if (!r || r.clave !== clave) return <p className="dx-nota">Buscando fichas que aplican…</p>;
   if (!r.fichas.length) return <p className="dx-nota">{r.detalle}</p>;
-  return (
+  return (<>
+    {r.total > r.fichas.length && <p className="dx-nota dx-fichas__total">{r.detalle}</p>}
     <ul className="dx-fichas">
       {r.fichas.map((f) => <li key={f.id}>
         <span className="mono dx-fichas__id">{f.id}</span>
@@ -107,5 +108,5 @@ export function FichasHallazgo({ ruleCode, message }: { ruleCode: string; messag
         <span className="dx-fichas__fuente">{f.fuente.url ? <a href={f.fuente.url} target="_blank" rel="noreferrer">{f.fuente.nombre}</a> : f.fuente.nombre}</span>
       </li>)}
     </ul>
-  );
+  </>);
 }
