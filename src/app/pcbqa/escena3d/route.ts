@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const mtime = statSync(file).mtimeMs;
     let hit = cache.get(ref);
     if (hit?.mtime !== mtime) {
-      hit = { mtime, escena: construirEscena(readFileSync(file, 'utf8'), entrada.nombre) };
+      hit = { mtime, escena: construirEscena(readFileSync(file, 'utf8'), entrada.nombre, entrada.contornoVisual) };
       cache.set(ref, hit);
     }
     return Response.json({ escena: hit.escena }, { headers: { 'Cache-Control': 'no-store' } });
