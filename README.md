@@ -40,3 +40,7 @@ ensayo=$(mktemp -d)
 Abre `optimizacion.json` en la carpeta de variantes. Cada revisión contiene sus archivos CAD, ERC, DRC con paridad y relleno, netlist, límites de potencia y tres puntos DC de ngspice. El ejemplo usa valores nominales y un perfil geométrico ilustrativo. La aceptación industrial necesita datos de las piezas y del fabricante elegidos.
 
 Para evaluar un proyecto propio usa `./pcbqa/pcb verificar ruta/producto.kicad_pro salida-nueva`. Para simplificar segmentos de una red lenta usa `./pcbqa/pcb optimizar-pistas ruta/producto.kicad_pcb '/VIN' salida-nueva 12`. Los ensayos conservan el proyecto fuente. `./pcbqa/pcb --help` detalla las demás operaciones, incluidas las revisiones del módulo STM32.
+
+### Multiestación e ingeniería inversa
+
+Desde la raíz, `./pcbqa/pcb multiestacion ENTRADA SALIDA [PLAN.json]` analiza un archivo o un lote, ejecuta los simuladores disponibles y cruza las señales que declara el plan. Con una netlist o PCB reconstruye redes y patrones de pasivos. Un divisor compatible puede pasar directamente al ciclo de simplificación con ERC, DRC, paridad y ngspice. `./pcbqa/pcb tareas listar asignada` muestra los recursos faltantes y el responsable local. La [skill de multiestación](.agents/skills/multiestacion-drc/SKILL.md) y los [planes de ejemplo](.agents/skills/multiestacion-drc/references/operacion.md) describen los lectores, perfiles adaptativos y límites de interpretación.
