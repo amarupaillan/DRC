@@ -498,6 +498,7 @@
   .dx { height: auto; min-height: 100dvh; overflow: visible; }
   .dx-main { grid-template-columns: minmax(0, 1fr); padding-bottom: 6.5rem; }
   .dx-escenario { order: -1; height: 56vh; min-height: 20rem; }
+  .dx-escenario--pi4 { height: auto; }
   .dx-hallazgos { flex: none; }
   .dx-hoja { top: 0; right: 0; bottom: 0; width: 100vw; }
   .dx--hoja .dx-main { padding-right: var(--gap); }

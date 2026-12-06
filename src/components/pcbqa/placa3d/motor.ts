@@ -5,14 +5,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Clase, Componente, Escena3D } from '../../../../plataforma/src/kicad/escena3d';
 import type { ModelosKiCad } from './modelos';
 import { COLOR, pintarCara } from './texturas';
+import { fueraDelContorno, prepararDespiece, tipoPieza, type TipoPieza } from './despiece';
 
 export type Vista = 'iso' | 'arriba' | 'abajo';
 export type Biblioteca = { ids: ReadonlySet<string>; fuente: string };
+export type VistaPiezas = { solo: string | null; tipo: TipoPieza | ''; ocultas: ReadonlySet<string>; separacion: number; corte: number; mostrarFuera: boolean };
 export interface Motor {
   mascara(visible: boolean): void;
   componentes(visible: boolean): void;
   vista(v: Vista): void;
   seleccionar(id: string | null): void;
+  despiece(vista: VistaPiezas): void;
   modelos(archivo: File | null): Promise<Biblioteca | null>;
   destruir(): void;
 }
@@ -68,7 +71,7 @@ function rgbDeCss(css: string): string {
 
 interface Instancia { malla: THREE.InstancedMesh; i: number; color: string; comp: Componente; matriz: THREE.Matrix4 }
 
-export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (c: Componente | null) => void): Motor {
+export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (c: Componente | null) => void, mostrarFuera = true): Motor {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tactil = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -94,6 +97,19 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   const placa = new THREE.Group();
   placa.position.set(-(x0 + x1) / 2, -t / 2, -(y0 + y1) / 2);
   scene.add(placa);
+  const planoCorte = new THREE.Plane(new THREE.Vector3(1, 0, 0));
+  const intersectaVista = (punto: THREE.Vector3) => !renderer.clippingPlanes.length || planoCorte.distanceToPoint(punto) >= 0;
+  const offsets = prepararDespiece(e);
+  const desplazada = new THREE.Matrix4();
+  const posicionModelo = new Map<string, THREE.Vector3>();
+  const fuera = mostrarFuera ? [] : e.componentes.filter((c) => fueraDelContorno(c, e.bbox));
+  const idsFuera = new Set(fuera.map((c) => c.id));
+  const extX = fuera.reduce((b, c) => [Math.min(b[0], c.x - c.w / 2), Math.max(b[1], c.x + c.w / 2)], [x0, x1]);
+  const extZ = fuera.reduce((b, c) => [Math.min(b[0], c.y - c.h / 2), Math.max(b[1], c.y + c.h / 2)], [y0, y1]);
+  let despiece: VistaPiezas = { solo: null, tipo: '', ocultas: new Set(), separacion: 0, corte: 0, mostrarFuera };
+  const mostrarPieza = (c: Componente) => (!despiece.solo || despiece.solo === c.id)
+    && (!despiece.tipo || tipoPieza(c) === despiece.tipo) && !despiece.ocultas.has(c.id)
+    && (despiece.mostrarFuera || !idsFuera.has(c.id));
 
   // La densidad queda acotada por tamaño físico y por memoria, incluso en placas pequeñas.
   const maxTex = renderer.capabilities.maxTextureSize;
@@ -177,10 +193,15 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
       activas.length = 0;
       for (const inst of instancias) {
         inst.i = -1;
-        if (biblioteca?.porId.has(inst.comp.id)) continue;
+        if (biblioteca?.porId.has(inst.comp.id) || !mostrarPieza(inst.comp)) continue;
         inst.i = activas.length;
         activas.push(inst);
-        malla.setMatrixAt(inst.i, inst.matriz);
+        const [x, y, z] = offsets.get(inst.comp.id)!;
+        desplazada.copy(inst.matriz);
+        desplazada.elements[12] += x * despiece.separacion;
+        desplazada.elements[13] += y * despiece.separacion;
+        desplazada.elements[14] += z * despiece.separacion;
+        malla.setMatrixAt(inst.i, desplazada);
         malla.setColorAt(inst.i, color.set(inst.color));
       }
       malla.count = activas.length;
@@ -192,6 +213,18 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     }
   };
   actualizarInstancias();
+  const actualizarModelos = () => {
+    if (!biblioteca) return;
+    for (const comp of e.componentes) {
+      const nodo = biblioteca.porId.get(comp.id);
+      if (!nodo) continue;
+      const [x, y, z] = offsets.get(comp.id)!;
+      const origen = posicionModelo.get(comp.id)!;
+      const factor = despiece.separacion / biblioteca.grupo.scale.x;
+      nodo.position.set(origen.x + x * factor, origen.y + y * factor, origen.z + z * factor);
+      nodo.visible = mostrarPieza(comp);
+    }
+  };
 
   // Cámara y controles.
   const camera = new THREE.PerspectiveCamera(32, contenedor.clientWidth / Math.max(contenedor.clientHeight, 1) || 1, 1, 5000);
@@ -202,6 +235,16 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   const radio = Math.hypot(x1 - x0, y1 - y0) / 2;
   controls.minDistance = radio * 0.15;
   controls.maxDistance = radio * 12;
+  const centroVista = (vista: VistaPiezas) => new THREE.Vector3(
+    vista.mostrarFuera ? (extX[0] + extX[1] - x0 - x1) / 2 : 0,
+    0,
+    vista.mostrarFuera ? (extZ[0] + extZ[1] - y0 - y1) / 2 : 0,
+  );
+  const escalaVista = (vista: VistaPiezas) => {
+    const ancho = vista.mostrarFuera ? extX[1] - extX[0] : x1 - x0;
+    const largo = vista.mostrarFuera ? extZ[1] - extZ[0] : y1 - y0;
+    return Math.max(ancho / (x1 - x0), largo / (y1 - y0)) * (1 + 0.52 * vista.separacion);
+  };
   // Encuadre según el formato del visor: la placa llena el lado que primero toca el borde.
   const distancia = () => {
     const tanV = Math.tan((camera.fov * Math.PI) / 360);
@@ -209,7 +252,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     return Math.max((y1 - y0) / 2 / tanV, (x1 - x0) / 2 / (tanV * camera.aspect)) * margen;
   };
   const posVista = (v: Vista) => (v === 'arriba' ? new THREE.Vector3(0, 1, 0.001) : v === 'abajo' ? new THREE.Vector3(0, -1, -0.001) : new THREE.Vector3(-0.3, 0.8, 0.62))
-    .normalize().multiplyScalar(distancia() * (v === 'iso' ? 1.4 : 1));
+    .normalize().multiplyScalar(distancia() * (v === 'iso' ? 1.4 : 1) * escalaVista(despiece)).add(centroVista(despiece));
 
   let pendiente = 0;
   let destruido = false;
@@ -226,9 +269,10 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   controls.addEventListener('change', pedir);
 
   const moverCamara = (destino: THREE.Vector3, ms: number) => {
+    const objetivo = centroVista(despiece);
     if (reducido) {
       camera.position.copy(destino);
-      controls.target.set(0, 0, 0);
+      controls.target.copy(objetivo);
       controls.update();
       pedir();
       return;
@@ -239,13 +283,14 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     animacion = (ahora) => {
       const k = suave((ahora - inicio) / ms);
       camera.position.lerpVectors(desde, destino, k);
-      controls.target.copy(objetivo0).multiplyScalar(1 - k);
+      controls.target.lerpVectors(objetivo0, objetivo, k);
       return k < 1;
     };
     pedir();
   };
 
   camera.position.copy(posVista('iso'));
+  controls.target.copy(centroVista(despiece));
   controls.update();
 
   // Selección por clic (sin arrastre).
@@ -260,7 +305,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   scene.add(seleccionGlb);
   const marcarModelo = () => {
     const nodo = elegido && biblioteca?.porId.get(elegido.id);
-    seleccionGlb.visible = !!nodo && piezasVisibles;
+    seleccionGlb.visible = !!nodo?.visible && piezasVisibles;
     if (nodo) seleccionGlb.setFromObject(nodo);
   };
   const pintarSeleccion = (comp: Componente | null, c?: string) => {
@@ -281,10 +326,10 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     if (!origen || origen.id !== ev.pointerId || Math.hypot(ev.clientX - origen.x, ev.clientY - origen.y) > 4) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera);
-    const cara = ray.intersectObject(sustrato, false)[0]?.distance ?? Infinity;
+    const cara = ray.intersectObject(sustrato, false).find((h) => intersectaVista(h.point))?.distance ?? Infinity;
     const objetos = piezasVisibles ? Object.values(mallas).filter((m) => m.count) as THREE.Object3D[] : [];
-    if (piezasVisibles && biblioteca) objetos.push(biblioteca.grupo);
-    const hit = ray.intersectObjects(objetos, true)[0];
+    if (piezasVisibles && biblioteca) objetos.push(...[...biblioteca.porId.values()].filter((nodo) => nodo.visible));
+    const hit = ray.intersectObjects(objetos, true).find((h) => intersectaVista(h.point));
     pintarSeleccion(elegido);
     elegido = !hit || hit.distance > cara ? null : hit.instanceId !== undefined
       ? lotePorMalla.get(hit.object)?.activas[hit.instanceId]?.comp ?? null
@@ -328,17 +373,38 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
       marcarModelo();
       pedir();
     },
+    despiece(vista) {
+      if (vista.separacion !== despiece.separacion || vista.mostrarFuera !== despiece.mostrarFuera) {
+        animacion = null;
+        const traslado = centroVista(vista).sub(centroVista(despiece));
+        camera.position.sub(controls.target).multiplyScalar(escalaVista(vista) / escalaVista(despiece));
+        controls.target.add(traslado);
+        camera.position.add(controls.target);
+        controls.update();
+      }
+      despiece = vista;
+      planoCorte.constant = (x1 - x0) * (0.5 - vista.corte);
+      renderer.clippingPlanes = vista.corte > 0 ? [planoCorte] : [];
+      actualizarInstancias();
+      actualizarModelos();
+      pintarSeleccion(elegido, acento);
+      marcarModelo();
+      pedir();
+    },
     async modelos(archivo) {
       const solicitud = ++carga;
       const nueva = archivo ? await (await import('./modelos')).cargarModelosKiCad(archivo, e.componentes, e.grosor) : null;
       if (destruido || solicitud !== carga) { nueva?.destruir(); return null; }
       biblioteca?.destruir();
       biblioteca = nueva;
+      posicionModelo.clear();
       if (nueva) {
         nueva.grupo.visible = piezasVisibles;
         placa.add(nueva.grupo);
+        for (const [id, nodo] of nueva.porId) posicionModelo.set(id, nodo.position.clone());
       }
       actualizarInstancias();
+      actualizarModelos();
       pintarSeleccion(elegido, acento);
       marcarModelo();
       pedir();

@@ -62,6 +62,7 @@ const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'propuesta', 'editar', 'com
 const PANELES: Hoja[] = [...DOCK];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
+const PI4 = '__raspberry_pi4__';
 const ARCHIVO = '__archivo__';
 const PASOS = ['Subir la placa', 'Revisar con KiCad', 'Elegir un hallazgo', 'Proponer y decidir'];
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -97,13 +98,14 @@ function moverLuz(e: ReactPointerEvent<HTMLDivElement>) {
   el.style.setProperty('--my', `${e.clientY - r.top}px`);
 }
 
-export function PanelCorridas({ boards, contrato }: { boards: Record<string, Board>; contrato: string }) {
+export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: Record<string, Board>; contrato: string; abrirPi4?: boolean }) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
-  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(null);
+  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'pi4' | 'archivo'>(abrirPi4 ? 'pi4' : null);
   const vistaRaspberry = vistaLibre !== null;
+  const referenciaRaspberry = vistaLibre === 'pi4' ? 'pi4' : vistaLibre === 'raspberry' ? 'cm4io' : null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
   const [versionDecisiones, setVersionDecisiones] = useState(0);
   const [adjuntos, setAdjuntos] = useState<string[]>([]);
@@ -258,9 +260,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
   const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
   const real = run && !run.isSampleData ? run.runId : null;
-  const [modeloRaspberry, setModeloRaspberry] = useState<'cm4io' | 'pi4'>('cm4io');
-  const refInventario = vistaLibre === 'raspberry' ? modeloRaspberry
-    : run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null;
+  const refInventario = referenciaRaspberry
+    ?? (run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null);
   const explorador = useExploradorPlaca(real, refInventario);
   const { placa, controles } = explorador;
   const pieza = placa?.componentes.find((componente) => componente.id === controles.seleccionado);
@@ -313,10 +314,17 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
         <span className="dx-top__producto">Revisión de placas KiCad</span>
         <label className="dx-picker">
           <span className="sr-only">Placa o revisión activa</span>
-          <select className="mono" value={vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
-            onChange={(e) => { const v = e.target.value; if (v === RASPBERRY) setVistaLibre('raspberry'); else if (v === ARCHIVO) setVistaLibre('archivo'); else { setVistaLibre(null); elegirCorrida(v); } }}>
+          <select className="mono" value={vistaLibre === 'pi4' ? PI4 : vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === PI4) setVistaLibre('pi4');
+              else if (v === RASPBERRY) setVistaLibre('raspberry');
+              else if (v === ARCHIVO) setVistaLibre('archivo');
+              else { setVistaLibre(null); elegirCorrida(v); }
+            }}>
             <option value="">Sin revisión</option>
             <option value={RASPBERRY}>Raspberry Pi CM4 IO · solo vista</option>
+            <option value={PI4}>Raspberry Pi 4 Model B · rev. 1.4</option>
             <option value={ARCHIVO}>Abrir archivo .kicad_pcb · 3D</option>
             {fuente?.runs.map((r) => <option key={r.runId} value={r.runId}>{r.projectId} / {r.revisionId} · {r.isSampleData ? 'EJEMPLO' : new Date(r.startedAt).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</option>)}
           </select>
@@ -331,8 +339,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           {estado.tipo === 'error' && <section className="dx-card dx-resumen" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h1>No se pudieron cargar las corridas</h1><p className="dx-resumen__frase">{estado.motivo}</p><button className="dx-btn dx-btn--glass dx-btn--sm" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></section>}
 
           {fuente && vistaLibre && <section className="dx-card dx-resumen">
-            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'raspberry' ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
-            <p className="dx-resumen__frase">{vistaLibre === 'raspberry' ? 'Diseño de referencia del repositorio, en 2D y 3D. No tiene una prueba ejecutada.' : 'Cualquier placa KiCad 6 a 10, convertida en este navegador. No se sube ni se ejecuta ningún test.'}</p>
+            <span className="eyebrow">Solo vista</span><h1>{vistaLibre === 'pi4' ? 'Raspberry Pi 4 Model B' : referenciaRaspberry ? 'Raspberry Pi CM4 IO' : 'Placa abierta en 3D'}</h1>
+            <p className="dx-resumen__frase">{referenciaRaspberry ? 'Referencia en 2D y 3D. Sin corrida DRC asociada.' : 'Placa KiCad 6 a 10 convertida en este navegador.'}</p>
             <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
 
@@ -425,8 +433,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           </div>}
         </div>
 
-        <section className="dx-escenario" aria-label="Placa" data-spotlight>
-          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><label>Referencia <select value={modeloRaspberry} onChange={(event) => setModeloRaspberry(event.target.value as 'cm4io' | 'pi4')}><option value="cm4io">CM4 IO</option><option value="pi4">Pi 4 Model B</option></select></label><VistaRaspberry key={modeloRaspberry} modelo={modeloRaspberry} {...vista2D} {...vista3D} /></div>
+        <section className={`dx-escenario${referenciaRaspberry === 'pi4' ? ' dx-escenario--pi4' : ''}`} aria-label="Placa" data-spotlight>
+          {referenciaRaspberry ? <div className="dx-escenario__raspberry"><VistaRaspberry key={referenciaRaspberry} referencia={referenciaRaspberry} {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)

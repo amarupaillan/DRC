@@ -38,6 +38,55 @@
   overflow-wrap: anywhere;
 }
 
+.despiece {
+  width: 100%;
+  min-width: 0;
+}
+
+.sinDespiece { display: contents; }
+
+.despiece :global(.board-viewer--3d) {
+  height: clamp(20rem, 49vh, 38rem);
+}
+
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+  padding: .55rem .75rem;
+  border-bottom: 1px solid var(--border, var(--line));
+  color: var(--t2);
+  font-size: .75rem;
+}
+
+.herramientas label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.herramientas select,
+.herramientas button {
+  min-height: 2rem;
+  max-width: 11rem;
+  padding: .2rem .45rem;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--r-sm, 4px);
+  color: var(--t1);
+  background: var(--surface, var(--s1));
+  font: inherit;
+}
+
+.herramientas button[aria-pressed='true'] {
+  background: var(--t1);
+  color: var(--surface, var(--s1));
+}
+
+.herramientas button:disabled { opacity: .55; }
+.herramientas input[type='range'] { width: 5rem; accent-color: var(--accent); }
+
 @media (max-width: 600px) {
   .visor {
     grid-template-rows: auto auto minmax(0, 1fr);
