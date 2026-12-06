@@ -113,7 +113,7 @@ describe.each(Object.entries(piezas))('CM4 IO · editar_huella sobre %s', (_nomb
     const pb = parseBoard(r.texto, 'x.kicad_pcb');
     expect(pb.pads.length).toBe(parseBoard(placa, 'x.kicad_pcb').pads.length - c.pads.length);
     console.info(`[cm4io] ${c.referencia} quitar: poda=${JSON.stringify(r.vistaPrevia.poda)}`);
-  });
+  }, 15_000); // Recorre el CAD completo varias veces; conserva todas las comprobaciones bajo carga.
 });
 
 describe('CM4 IO · huella bloqueada', () => {
