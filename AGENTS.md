@@ -2,9 +2,26 @@
 
 Un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica lo que falla con evidencia, propone cambios revisables, los prueba en copias y compara cada revisión. Una persona decide qué entra al diseño.
 
+## 0. Antes de todo: partir del último push
+
+Vale para Claude, Codex y cualquier otro agente, en cualquier rama, worktree o sesión. El repo cambia varias veces por hora; trabajar sobre una copia vieja deja el resultado desalineado (ya pasó: una propuesta entera se hizo sobre un objetivo que `main` había reemplazado horas antes).
+
+```sh
+git fetch --all --prune
+git for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:iso) %(refname:short) %(objectname:short) %(subject)' | head -10
+git log --oneline HEAD..origin/main
+```
+
+1. Mira cuál es el último push (primera línea) y qué trae `origin/main` que tu rama no tiene.
+2. Si estás atrás, ponte al día **antes** de leer o escribir: `git rebase origin/main` en tu rama, o un worktree nuevo desde `origin/main`. Nunca trabajes sobre `main` local sin traer el remoto.
+3. Si el último push toca lo mismo que vas a hacer (mismo documento, componente u objetivo), léelo primero y parte de ahí. No dupliques ni contradigas trabajo ya subido.
+4. Lee el objetivo vigente en `README.md` y `docs/pcbqa/OBJETIVO-DISENO.md`. Si lo que te pidieron choca con él, dilo antes de construir.
+5. **Repite el paso 1 justo antes de hacer push o abrir un PR.** Si entró algo mientras trabajabas, intégralo primero.
+6. Al entregar, di sobre qué commit de `origin/main` trabajaste (hash corto).
+
 ## Leer antes de escribir código
 
-1. Este archivo.
+1. Este archivo, empezando por la sección 0.
 2. `docs/pcbqa/handoff/01-reglas-universales.md` (RU-1 a RU-28). No se negocian.
 3. `docs/pcbqa/CONTRACT.md` y `src/contracts/pcbqa.ts`.
 4. `src/contracts/huecos.ts`: los nueve huecos.
