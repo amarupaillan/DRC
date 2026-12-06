@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
-import { actuarDiseno, conexionDiseno, detalleDiseno, listarDisenos } from '@/huecos/agente/diseno/servicio';
+import { actuarDiseno, conexionDiseno, detalleDiseno, listarDisenos, contextoDiseno } from '@/huecos/agente/diseno/servicio';
+import { detalleProducto, archivoProducto } from '@/huecos/agente/diseno/producto/servicio';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 function acceso(request:Request) {
@@ -10,7 +11,19 @@ function acceso(request:Request) {
 }
 export async function GET(request:Request) {
   const denied=acceso(request);if(denied)return denied;
-  try {const id=new URL(request.url).searchParams.get('id');return Response.json(id?{sesion:await detalleDiseno(id)}:{sesiones:await listarDisenos(),agente:await conexionDiseno()},{headers:{'Cache-Control':'no-store'}});}
+  try {
+    const params=new URL(request.url).searchParams,producto=params.get('producto');
+    if(params.get('contexto')){
+      try{return Response.json({contexto:await contextoDiseno(params.get('contexto')!)},{headers:{'Cache-Control':'no-store'}});}
+      catch(e){return Response.json({error:(e as Error).message},{status:400});}
+    }
+    if(producto){
+      const key=params.get('archivo');
+      if(key){const a=await archivoProducto(producto,key);return new Response(new Uint8Array(a.bytes),{headers:{'Content-Type':a.tipo,'Content-Disposition':`attachment; filename="${a.nombre}"`,'Cache-Control':'no-store'}});}
+      return Response.json(await detalleProducto(producto),{headers:{'Cache-Control':'no-store'}});
+    }
+    const id=params.get('id');return Response.json(id?{sesion:await detalleDiseno(id)}:{sesiones:await listarDisenos(),agente:await conexionDiseno()},{headers:{'Cache-Control':'no-store'}});
+  }
   catch {return Response.json({error:'Sesión no encontrada.'},{status:404});}
 }
 export async function POST(request:Request) {

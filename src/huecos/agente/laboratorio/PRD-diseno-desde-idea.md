@@ -1,7 +1,8 @@
 # PRD: de una idea a una PCB trazable
 
-Fecha: 2026-12-06. Estado: diagnóstico confirmado; entrevista y agente implementados;
-construcción de nuevas familias pendiente.
+Fecha: 2026-12-06. Estado actual: constructores GPS USB, temperatura USB y
+composición CM4/CM5 conectados; ver el incremento de la sección 9.
+Las secciones de diagnóstico y el primer incremento se conservan como historial.
 Ruta afectada: `/pcbqa/crear`. Prioridad: P0 para evitar una creación engañosa;
 P1 para habilitar el primer producto diseñado desde una conversación.
 
@@ -235,7 +236,7 @@ diseño general en la versión actual.
 
 ## 8. Límites de esta intervención
 
-### Implementación del 6 de diciembre
+### Primer incremento del 6 de diciembre (histórico)
 
 - P0: ejemplo separado en UI y API; no admite sustituir un pedido GPS por el
   divisor. Los registros anteriores conservan sus archivos y muestran su límite.
@@ -261,7 +262,7 @@ PCB. Cada llamada real conserva el modelo y el esfuerzo en el registro de sesió
 Pasaron typecheck, lint y build durante la implementación. No se ejecutó la suite
 automatizada ni se afirma que los criterios futuros completos estén satisfechos.
 
-### Pendientes del PRD
+### Pendientes al cerrar el primer incremento (histórico)
 
 | Requisito | Alcance entregado | Falta |
 | --- | --- | --- |
@@ -286,3 +287,40 @@ Fuentes internas de producto: `docs/pcbqa/OBJETIVO-DISENO.md`,
 `docs/pcbqa/ROADMAP-DISENO.md`, `docs/pcbqa/CONOCIMIENTO-PRACTICO.md` A1/A2/A9,
 `AGENTS.md`, reglas universales y contratos existentes. Las rutas de documentos
 heredados no sustituyen las rutas y responsabilidades reales de este repo.
+
+
+## 9. Incremento: prompt → prototipo KiCad y ensayos por fases
+
+Se implementó el constructor de portadoras GPS USB (SAM-M8Q-0-10 y XIAO ESP32C3),
+temperatura USB (TMP36GT9Z y XIAO, con salida lógica opcional) y el puente al
+compositor CM4/CM5. Las fuentes, los pines y las hipótesis están en
+`src/huecos/contexto/catalogo-productos.json`. La documentación operacional es
+`src/huecos/agente/diseno/producto/README.md`.
+
+- La persona puede preparar un primer diseño sin completar detalles opcionales.
+  El plan declara sus hipótesis; requisitos incompatibles permanecen bloqueados.
+- Se conserva la aprobación explícita y se vuelve a comprobar el plan, sus
+  requisitos, fuentes y capacidades antes de generar archivos.
+- Se producen PCB, esquema de las recetas de producto, bibliotecas, BOM,
+  topología y un ZIP descargable; la vista 2D usa el archivo generado.
+- El ruteo crea una hija y conserva el original. DRC, ERC, paridad y comprobación
+  estática tienen estados y evidencia separados. La comprobación de esfuerzo
+  continúa no ejecutada cuando no hay un modelo físico apropiado.
+- El hueco 5 recupera documentación nueva y normaliza resultados para la siguiente
+  consulta al agente. Puede revisarse el paquete preparado, sin CAD ni reportes
+  crudos. No se declara corregido nada sin una comparación comparable.
+
+Evidencia de desarrollo: `.pcbqa-state/desarrollo-producto/resumen.json` y
+`resultado-servicio.json`. El GPS se generó, se ruteó en una hija y KiCad produjo
+reportes reales: cero elementos no conectados y cero diferencias de paridad;
+DRC y ERC conservaron cuatro avisos de bibliotecas. Los datos de esta corrida
+están marcados como ejemplo y no registran aprobación de producto. También se
+generaron una placa de temperatura y una portadora CM4 seleccionada.
+
+**Pendiente:** suite de aplicación solicitada explícitamente; revisión manual
+de la interacción; resolver el transporte/habilitación de bibliotecas del
+adaptador DRC; firmware, aplicación, medición de alimentación, antena/RF,
+encaje y ensayos ambientales; componentes pasivos con MPN de compra; baterías,
+pantallas, almacenamiento y celular; nuevos constructores fuera del catálogo.
+El 3D de estas revisiones permanece sin conectar. No es diseño general
+universal ni validación funcional ni autorización para fabricar.

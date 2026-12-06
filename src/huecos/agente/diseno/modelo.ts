@@ -8,7 +8,7 @@ import type { prepararPaqueteDiseno } from '@/huecos/contexto/conocimiento-disen
 export const MODELO_DISENO = 'gpt-6.1-sol';
 export const ESFUERZO_DISENO = 'high';
 export const SalidaDiseno = z.object({ familia: FamiliasDiseno, campo: CampoDiseno.nullable(), mensaje: z.string().trim().min(1).max(1200),
-  opciones: z.array(z.string().trim().min(1).max(160)).max(4), bloques: z.array(z.string().max(60)).max(12), fuentes: z.array(z.string().max(80)).min(1).max(8),
+  opciones: z.array(z.string().trim().min(1).max(160)).max(4), bloques: z.array(z.string().max(60)).max(30), fuentes: z.array(z.string().max(80)).min(1).max(8),
   extraidos: z.array(z.object({ campo: CampoDiseno, valor: z.string().trim().min(1).max(500), mensajeId: z.string().uuid() }).strict()).max(9),
   propuestas:z.array(z.object({campo:CampoDiseno,valor:z.string().trim().min(1).max(500),motivo:z.string().trim().min(1).max(500),fuentes:z.array(z.string().max(80)).min(1).max(8)}).strict()).max(9),
 }).strict();

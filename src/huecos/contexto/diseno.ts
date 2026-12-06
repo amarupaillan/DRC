@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { FichaDivisor } from './laboratorio';
+import { ConstruccionDiseno } from './construccion';
 
-export const FamiliasDiseno = z.enum(['gps', 'temperatura', 'divisor', 'otro']);
+export const FamiliasDiseno = z.enum(['gps', 'temperatura', 'divisor', 'raspberry', 'otro']);
 export type FamiliaDiseno = z.infer<typeof FamiliasDiseno>;
 export const CAMPOS_DISENO = {
   funcion: 'Qué debe hacer', montaje: 'Carcasa y montaje', energia: 'Cómo se alimentará',
@@ -23,6 +24,7 @@ export const PlanDiseno = z.object({ id: z.string().uuid(), hash: z.string(), re
   fuentes: z.array(FuenteDiseno), bloqueos: z.array(z.string()), ficha: FichaDivisor.nullable(), cargaEsfuerzo: z.tuple([z.number(), z.number()]).nullable(),
   pruebas: z.array(z.object({ nombre: z.string(), estado: z.enum(['disponible', 'not_executed']), motivo: z.string() })),
   requiresHumanApproval: z.literal(true), creado: z.string(), modelo: z.string(), estado: z.enum(['bloqueado', 'propuesto']),
+  construccion:ConstruccionDiseno.nullable().optional(), limitaciones:z.array(z.string()).optional(),
 });
 export type PlanDiseno = z.infer<typeof PlanDiseno>;
 export const SesionDiseno = z.object({ version: z.literal('pcbqa.diseno-local.v1'), id: z.string().uuid(), creada: z.string(), actualizada: z.string(), revision: z.number().int().nonnegative(),
@@ -33,6 +35,9 @@ export const SesionDiseno = z.object({ version: z.literal('pcbqa.diseno-local.v1
   revisionCad: z.string().uuid().nullable(), fichaTecnica: FichaDivisor.nullable(), cargaEsfuerzo: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
   fuentes: z.array(FuenteDiseno), error: z.string().nullable(),
   propuestas: z.array(PropuestaDecision).max(9).default([]),
+  productoId:z.string().uuid().nullable().optional(),
+  isSampleData:z.boolean().optional(),
+  evidenciaProductoId:z.string().uuid().nullable().optional(),
   aprobacion: z.object({ planId: z.string().uuid(), planHash: z.string(), requisitosHash: z.string(), fecha: z.string() }).nullable(),
 });
 export type SesionDiseno = z.infer<typeof SesionDiseno>;
@@ -42,6 +47,8 @@ export const PeticionDiseno = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('responder'), id, revision, campo: CampoDiseno, respuesta: texto }).strict(),
   z.object({ accion: z.literal('editar'), id, revision, campo: CampoDiseno, respuesta: texto }).strict(),
   z.object({ accion: z.literal('continuar'), id, revision }).strict(),
+  z.object({ accion:z.literal('preparar'),id,revision }).strict(),
+  z.object({ accion:z.literal('ejecutar'),id,revision,fase:z.enum(['ruteo','drc','erc','paridad','electrica']) }).strict(),
   z.object({ accion: z.literal('aceptar'), id, revision, propuestaId:id }).strict(),
   z.object({ accion: z.literal('tecnica'), id, revision, ficha: FichaDivisor.nullable(), cargaEsfuerzo: z.tuple([z.number().positive(), z.number().positive()]).refine(([a,b])=>a<=b).nullable() }).strict(),
   z.object({ accion: z.literal('construir'), id, revision, planId: id, planHash: z.string().regex(/^[a-f0-9]{64}$/), aprobada: z.literal(true) }).strict(),
@@ -65,11 +72,12 @@ export function detectarFamilia(idea: string): FamiliaDiseno {
   if (/\b(gps|gnss|localizador|rastreador)\b/.test(t)) candidatas.push('gps');
   if (/\b(termostato|termometro|temperatura)\b/.test(t)) candidatas.push('temperatura');
   if (/\bdivisor\b/.test(t)) candidatas.push('divisor');
+  if (/\b(raspberry|cm4|cm5|compute module)\b/.test(t)) candidatas.push('raspberry');
   return candidatas.length === 1 ? candidatas[0] : 'otro';
 }
 
 export function camposPendientes(s: SesionDiseno): CampoDiseno[] {
-  const respondidos = new Set(s.requisitos.filter(r=>r.mensajeId !== null).map(r=>r.campo));
+  const respondidos = new Set(s.requisitos.filter(r=>r.mensajeId !== null && (r.campo!=='funcion'||!['gps','temperatura'].includes(s.familia)||/recorrido|registr|guard|distancia|robo|medir|control|temperatura.*(?:mostrar|pantalla|telefono)/i.test(r.valor??''))).map(r=>r.campo));
   const campos: CampoDiseno[] = ['funcion', 'montaje', 'dimensiones', 'energia', 'conectores', 'interfaz'];
   if (s.familia === 'gps') campos.push('antena');
   if (s.familia === 'temperatura') campos.push('control');
