@@ -31,6 +31,9 @@
 .design-suggestions .pq-btn { white-space:normal; text-align:left; }
 .design-wait { margin:0; padding:1rem; font-size:.8rem; color:var(--accent); }
 .product-review{min-width:0; margin-block:1rem;}
+.product-summary{margin-bottom:1rem;}.product-summary p,.product-inspection p{line-height:1.6;}
+.product-summary .area__head{flex-wrap:wrap;}.product-metrics{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin:0;}.product-metrics dt{font-size:.75rem;color:var(--t2);}.product-metrics dd{margin:.4rem 0 0;font-size:.9rem;}
+.product-inspection{margin-top:1rem;}.product-inspection td{vertical-align:top;padding:.7rem;}.product-inspection td:first-child{min-width:11rem;}.product-inspection details{max-width:50rem;}.product-inspection .mono{overflow-wrap:anywhere;font-size:.7rem;}
 .product-phases{display:flex;overflow-x:auto;border:1px solid var(--line);margin-bottom:1rem;}
 .product-phases>button{min-width:9rem;flex:1;text-align:left;padding:.8rem;background:var(--s1);color:var(--t2);border:0;border-right:1px solid var(--line);cursor:pointer;}
 .product-phases>button b{display:block;margin-bottom:.4rem;}

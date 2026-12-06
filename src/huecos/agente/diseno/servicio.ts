@@ -8,7 +8,7 @@ import { bloquesParaFamilia, hashDiseno, prepararPaqueteDiseno, recuperarConocim
 import { buscarCredencial } from '@/huecos/contexto/paquete';
 import { construirRevisionDiseno } from '../laboratorio/servicio';
 import { responderDiseno, estadoModeloDiseno, type SalidaDiseno } from './modelo';
-import { crearProducto, ejecutarProducto } from './producto/servicio';
+import { crearProducto, ejecutarProducto,inspeccionarProducto } from './producto/servicio';
 import { LIMITES_PRODUCTO, type ConstruccionDiseno } from '@/huecos/contexto/construccion';
 import { evidenciaProducto } from '@/huecos/contexto/evidencia-producto';
 
@@ -22,6 +22,15 @@ async function guardar(s:SesionDiseno) {
 }
 function mensaje(s:SesionDiseno,rol:'usuario'|'agente'|'sistema',texto:string,origen:string) {
   const m={id:randomUUID(),rol,texto,fecha:new Date().toISOString(),origen};s.mensajes.push(m);return m;
+}
+async function compactarActividadRepetida(s:SesionDiseno){
+  if(s.mensajes.length<88)return;
+  const grupos:{mensaje:SesionDiseno['mensajes'][number];veces:number}[]=[];
+  for(const m of s.mensajes){const ultimo=grupos.at(-1);if(m.rol==='sistema'&&ultimo?.mensaje.rol==='sistema'&&ultimo.mensaje.texto===m.texto&&ultimo.mensaje.origen===m.origen)ultimo.veces++;else grupos.push({mensaje:m,veces:1});}
+  if(grupos.length===s.mensajes.length)return;
+  const archivo=`mensajes-completos-${s.revision}.json`;
+  await writeFile(path.join(dir(s.id),'historial',archivo),JSON.stringify(s.mensajes,null,2),{flag:'wx'}).catch((e:NodeJS.ErrnoException)=>{if(e.code!=='EEXIST')throw e;});
+  s.mensajes=grupos.map(({mensaje,veces})=>veces===1?mensaje:{...mensaje,texto:`${mensaje.texto}\nMismo resultado repetido ${veces} veces. Eventos completos conservados en el historial de esta sesión.`});
 }
 const desconocido = (v:string) => /^(no s[eé](?:,? recomi[eé]ndame)?|todav[ií]a no lo s[eé]|no lo s[eé])\.?$/i.test(v.trim());
 function registrar(s:SesionDiseno,campo:keyof typeof CAMPOS_DISENO,valor:string,mensajeId:string) {
@@ -175,11 +184,15 @@ export async function actuarDiseno(raw:unknown) {
     const planPreparado=p.accion==='preparar'?await prepararPlanActual(s):null;
     // Una revisión idéntica devuelve el resultado existente sin consumir mensajes ni revisiones.
     if(planPreparado&&s.plan&&!s.error&&!s.productoId&&!s.revisionCad&&s.plan.hash===planPreparado.hash&&s.plan.estado===planPreparado.estado&&JSON.stringify(s.plan.bloqueos)===JSON.stringify(planPreparado.bloqueos))return s;
-    if (s.mensajes.length>=94) throw Error('La sesión alcanzó el límite de mensajes. Crea una nueva idea.');
     await mkdir(path.join(dir(s.id),'historial'),{recursive:true});
+    await compactarActividadRepetida(s);
+    if (s.mensajes.length>=94) throw Error('La sesión alcanzó el límite de mensajes. Crea una nueva idea.');
     await writeFile(path.join(dir(s.id),'historial',`${s.revision}.json`),JSON.stringify(s,null,2),{flag:'wx'}).catch((e:NodeJS.ErrnoException)=>{if(e.code!=='EEXIST')throw e;});
     s.revision++;
-    if(p.accion==='ejecutar'){
+    if(p.accion==='inspeccionar'){
+      if(!s.productoId)throw Error('Primero genera una PCB.');
+      await inspeccionarProducto(s.productoId);
+    }else if(p.accion==='ejecutar'){
       if(!s.productoId)throw Error('Primero genera una PCB desde un plan aprobado.');
       const r=await ejecutarProducto(s.productoId,p.fase);s.productoId=r.id;s.evidenciaProductoId=r.id;s.estado='artefactos';s.error=r.error;
       mensaje(s,'sistema',r.fases[p.fase].detalle,'herramienta local');
@@ -195,11 +208,21 @@ export async function actuarDiseno(raw:unknown) {
       if (plan.fuentes.some(f=>!fuentes.some(actual=>actual.id===f.id && actual.sha256===f.sha256))) throw Error('Las fuentes cambiaron. Prepara un plan actualizado antes de construir.');
       const vigente=await crearPlan(s,plan.bloques.map(b=>b.id));
       if(vigente.bloqueos.length||vigente.hash!==plan.hash)throw Error('Las capacidades o condiciones del constructor cambiaron. Actualiza y revisa el plan antes de construir.');
-      s.aprobacion={planId:plan.id,planHash:plan.hash,requisitosHash:plan.requisitosHash,fecha:new Date().toISOString()};
+      if(!s.aprobacion||s.aprobacion.planId!==plan.id||s.aprobacion.planHash!==plan.hash||s.aprobacion.requisitosHash!==plan.requisitosHash)s.aprobacion={planId:plan.id,planHash:plan.hash,requisitosHash:plan.requisitosHash,fecha:new Date().toISOString()};
       await guardar(s);
       if(plan.construccion){
         const r=await crearProducto(s.id,plan.hash,plan.requisitosHash,plan.construccion,s.isSampleData??false);s.productoId=r.id;s.estado=r.boardHash?'artefactos':'bloqueado';s.error=r.error;
         mensaje(s,'sistema',r.fases.construccion.detalle,'constructor local · plan aprobado');
+        await guardar(s);
+        if(r.boardHash&&!r.error&&plan.construccion.tipo==='producto'){
+          // Generar CAD no termina el recorrido: la aprobación incluye la revisión hija y los ensayos previstos.
+          for(const fase of ['ruteo','drc','erc','paridad','electrica'] as const){
+            const resultado=await ejecutarProducto(s.productoId!,fase);s.productoId=resultado.id;s.evidenciaProductoId=resultado.id;
+            mensaje(s,'sistema',`${fase}: ${resultado.fases[fase].detalle}`,'secuencia local · plan aprobado');await guardar(s);
+            if(resultado.fases[fase].estado==='tool_error'){s.error=resultado.error??`La fase ${fase} no terminó.`;break;}
+          }
+          if(!s.error)await inspeccionarProducto(s.productoId!);
+        }
       }else{
         const r=await construirRevisionDiseno(s.idea,plan.ficha!,plan.cargaEsfuerzo!,{sesionId:s.id,planId:plan.id,planHash:plan.hash,requisitosHash:plan.requisitosHash,aprobacion:s.aprobacion.fecha});
         s.revisionCad=r.id;s.estado=r.boardHash?'artefactos':'bloqueado';

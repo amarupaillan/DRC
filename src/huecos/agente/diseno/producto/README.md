@@ -6,7 +6,7 @@
 
 **Preparar primer diseño** permite revisar un candidato sin completar todas las decisiones opcionales. No equivale a haber confirmado esos datos. La aceptación del plan es el paso explícito antes de construir. Las medidas, carga y tensiones no se exigen al usuario para las recetas de producto: sus decisiones eléctricas están documentadas en el catálogo y sus límites permanecen visibles.
 
-Las conversaciones anteriores que quedaron bloqueadas pueden usar **Actualizar plan con los constructores disponibles**. El plan antiguo no se aplica con fuentes o capacidades distintas: se vuelve a calcular y requiere nueva aprobación.
+Las conversaciones anteriores que quedaron bloqueadas pueden usar **Volver a revisar el plan**. El plan antiguo no se aplica con fuentes o capacidades distintas: se vuelve a calcular y requiere nueva aprobación.
 
 ## Capacidades reales
 
@@ -48,7 +48,7 @@ El ZIP contiene PCB, esquema cuando existe, proyecto, tablas, bibliotecas locale
 
 La corrida local de desarrollo está en `.pcbqa-state/desarrollo-producto/resultado-servicio.json`. Sus datos están rotulados `isSampleData: true`. Produjo el proyecto GPS, su hija ruteada y resultados reales de KiCad; no registra aprobación de producto. DRC y ERC conservaron avisos de bibliotecas. KiCad 10 tiene un reporte upstream sobre este comportamiento: https://gitlab.com/kicad/code/kicad/-/issues/23222 . No se excluyeron esas comprobaciones.
 
-Se ejecutaron los cuatro controles exigidos por AGENTS.md: `npm test` (79 tests pasaron, uno de integración optativa omitido), `npm run typecheck`, `npm run lint` y `npm run build`, todos con código 0. Los logs están en `.pcbqa-state/desarrollo-producto/`. La ruta y la API del producto respondieron HTTP 200 con la app local. La revisión manual de la interacción en navegador continúa pendiente; no se afirma que se haya realizado.
+Se ejecutaron los cuatro controles exigidos por AGENTS.md: `npm test` (79 tests pasaron, uno de integración optativa omitido), `npm run typecheck`, `npm run lint` y `npm run build`, todos con código 0. Los logs están en `.pcbqa-state/desarrollo-producto/`. La ruta y la API del producto respondieron HTTP 200 con la app local. La revisión del navegador se realizó después sobre la sesión GPS del usuario; el registro vigente se describe a continuación.
 
 ## Cómo extender
 
@@ -57,3 +57,22 @@ Se ejecutaron los cuatro controles exigidos por AGENTS.md: `npm test` (79 tests 
 3. Incluir la nueva capacidad en el paquete del hueco 5 y en el plan, con restricciones y pruebas pendientes.
 4. Construir una revisión aislada con aprobación y recoger evidencia de KiCad. Solo entonces anunciar esa capacidad.
 5. Pedir a Base cualquier cambio de contrato compartido o dependencia. No modificar rutas ajenas.
+
+## Recorrido y revisión del GPS (2026-12-06)
+
+Para las recetas de producto, **Aprobar, generar y comprobar PCB** genera el CAD, rutea una hija, ejecuta DRC/ERC/paridad/estática e inspecciona CAD y netlist. Cada paso guarda resultados; la interfaz consulta el estado mientras la solicitud está activa. Una avería de herramienta detiene los pasos posteriores y queda visible. Los hallazgos no se ocultan. Raspberry conserva el alcance de su compositor, sin esquema ni ruteo de interfaces rápidas.
+
+**Regenerar y comprobar el plan aprobado** reutiliza la aprobación existente solo si se conservan el plan, sus fuentes y requisitos. La fecha de aprobación original se conserva. No cambia componentes, reglas ni hipótesis para hacer desaparecer hallazgos.
+
+La revisión inicial del GPS tenía 18 entradas de conexiones pendientes. El recorrido del navegador produjo una revisión ruteada con 29 segmentos, DRC sin errores y 4 avisos de bibliotecas; ERC conserva 4 avisos y paridad no tiene entradas. Esto no implica funcionamiento.
+
+- `inspeccion.ts`: contrasta los pads del CAD y una netlist nueva exportada por KiCad con el pinout documentado, sin consultar BOM ni topología del generador. Devuelve coincidencias, aspectos para revisar y pendientes con puntero de evidencia.
+- `inspeccion-v2.json` conserva hashes de PCB, esquema y netlist, versión de KiCad y limitaciones. La revisión inicial v1 se conserva donde se ejecutó; v2 corrige la lectura de nombres de red de zonas de KiCad 10. No se reescriben reportes previos.
+- La estática `pcbqa-static-product-v2` usa pads reales y exige redes explícitas: dos pines ausentes nunca cuentan como conectados. El valor nominal del riel sigue siendo una hipótesis, no una medida.
+- `geometria-producto.ts` extrae cuerpos y serigrafía reales, y dibuja solo polígonos rellenados de zonas. No representa un keepout ni el contorno sin relleno como un plano conductor.
+- La interfaz distingue colocación, pistas y conexiones pendientes medidas por DRC. Incluye el informe, netlist, limitaciones y localización de observaciones en la PCB.
+- Hueco 5 entrega únicamente el resumen validado de inspección y sus punteros; el agente sigue sin recibir CAD ni netlist crudos.
+
+**Pendiente de diseño:** C1 está a 4,63 mm del cuerpo del SAM-M8Q; el manual UBX-16018358 R07 §2.6 recomienda una separación de 10 mm. La posición debe revisarse junto con el desacoplo. No se aplicó silenciosamente un cambio de layout. Alimentación en arranque, RF, acceso al USB, montaje, firmware, aplicación y banco siguen pendientes. La PCB no se presenta como lista para fabricar.
+
+Evidencia reproducible local: `.pcbqa-state/auditoria-gps/resumen.json`; reportes originales en las revisiones allí identificadas. Los tests de inspección utilizan datos sintéticos explícitos.

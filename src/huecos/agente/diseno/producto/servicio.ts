@@ -11,6 +11,9 @@ import { ejecutarFijo } from './proceso';
 import { PcbQaRun, PCBQA_DRC_ARGV } from '@/contracts/pcbqa';
 import { normalizarDrc } from '@/server/runs/normalizar';
 import { ConstruccionDiseno, RevisionProducto, FASES_PRODUCTO, LIMITES_PRODUCTO, type FaseProductoId } from '@/huecos/contexto/construccion';
+import { graficaProducto } from '@/huecos/panel/geometria-producto';
+import { inspeccionarCad } from './inspeccion';
+import { InspeccionProductoSchema } from '@/huecos/contexto/inspeccion-producto';
 
 const root=()=>path.join(stateDir(),'productos');
 const dir=(id:string)=>path.join(root(),z.string().uuid().parse(id));
@@ -64,8 +67,32 @@ export async function crearProducto(sesionId:string,planHash:string,requisitosHa
 export async function detalleProducto(id:string){
   const r=await read(id);if(r.boardHash)await intacta(r);
   const run=PcbQaRun.safeParse(await readJson(path.join(dir(id),'drc-run.json')).catch(()=>null));
-  return {revision:r,board:r.boardHash?parseBoard(await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'),r.construccion.tipo==='producto'?r.construccion.receta:r.construccion.fuente):null,run:run.success?run.data:null,
+  const pcb=r.boardHash?await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'):null;
+  const board=pcb?parseBoard(pcb,r.construccion.tipo==='producto'?r.construccion.receta:r.construccion.fuente):null;
+  const grafica=pcb&&board?graficaProducto(pcb,board):null;
+  return {revision:r,board,grafica,inspeccion:await readJson(path.join(dir(id),'inspeccion-v2.json')).catch(()=>null),run:run.success?run.data:null,
     bom:await readJson(path.join(dir(id),'cad/bom.json')).catch(()=>[]),erc:await readJson(path.join(dir(id),'erc.json')).catch(()=>null)};
+}
+
+/** Exportación de netlist de KiCad y revisión documentada; no declara aptitud funcional. */
+export async function inspeccionarProducto(id:string){
+  const r=await read(id);await intacta(r);
+  if(r.construccion.tipo!=='producto')throw Error('Esta inspección requiere el esquema del constructor de producto.');
+  const lockPath=path.join(dir(id),'.lock'),lock=await open(lockPath,'wx').catch(()=>{throw Error('La revisión tiene otra operación en curso.');});
+  try{
+    const existente=await readJson(path.join(dir(id),'inspeccion-v2.json')).catch(()=>null);
+    if(existente){if(existente.boardHash!==r.boardHash)throw Error('La inspección no pertenece a este hash de placa.');return r;}
+    const cli=await locateKicadCli();if(!cli)throw Error('KiCad no está disponible.');
+    await cp(path.join(dir(id),'cad'),path.join(dir(id),'inspeccion-copia-v2'),{recursive:true,errorOnExist:true,force:false});
+    const version=await ejecutar(r,'inspeccion-v2-version',cli,['version']);if(version.exitCode!==0||!version.stdout.startsWith('10.'))throw Error('La inspección requiere KiCad 10.');
+    const out=await ejecutar(r,'inspeccion-v2-netlist',cli,['sch','export','netlist','--format','kicadsexpr','--output','inspeccion-v2.net','inspeccion-copia-v2/board.kicad_sch']);
+    if(out.exitCode!==0)throw Error('KiCad no pudo exportar la netlist para inspección.');
+    const [pcb,sch,netlist]=await Promise.all(['cad/board.kicad_pcb','cad/board.kicad_sch','inspeccion-v2.net'].map(file=>readFile(path.join(dir(id),file),'utf8')));
+    const informe=InspeccionProductoSchema.parse(inspeccionarCad(pcb,sch,netlist,version.stdout.trim()));
+    await writeFile(path.join(dir(id),'inspeccion-v2.json'),JSON.stringify(informe,null,2),{flag:'wx'});
+    r.actividad.push({fecha:informe.creada,origen:'Inspección de CAD y netlist',estado:'observado',texto:`${informe.observaciones.filter(o=>o.estado==='revisar').length} observaciones para revisar; ${informe.observaciones.filter(o=>o.estado==='pendiente').length} aspectos pendientes. No equivale a validación física.`});
+    await intacta(r);await guardar(r);return r;
+  }finally{await lock.close();await unlink(lockPath);}
 }
 export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'paridad'|'electrica'){
   const original=await read(id);await intacta(original);const lock=await open(path.join(dir(id),'.lock'),'wx').catch(()=>{throw Error('Esta revisión tiene una operación en curso.');});
@@ -105,15 +132,16 @@ export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'par
         fase(r,'drc',run.run.result==='no_findings'?'completed':run.run.result==='findings'?'findings':'tool_error',run.run.result==='no_findings'?'El motor terminó sin entradas en el reporte.':run.run.result==='findings'?`${run.run.findings.length} entradas en el reporte de KiCad.`:run.run.toolError?.message??'No ejecutada.','drc-run.json',[...run.run.coverage.notChecked,'Esta corrida DRC no comprobó paridad esquema–PCB.']);
       }else if(accion==='electrica'){
         if(r.construccion.tipo!=='producto')throw Error('La portadora Raspberry requiere sus presupuestos eléctricos específicos.');
-        const bom=await readJson(path.join(dir(id),'cad/bom.json')) as {referencia:string;pines:{pin:string;red:string|null}[]}[];
-        const net=(ref:string,pin:string)=>bom.find(c=>c.referencia===ref)?.pines.find(p=>p.pin===pin)?.red;
+        const pcb=parseBoard(await readFile(path.join(dir(id),'cad/board.kicad_pcb'),'utf8'),'board.kicad_pcb');
+        const net=(ref:string,pin:string)=>{const pads=pcb.pads.filter(p=>p.ref===ref&&p.num===pin);return pads.length===1?pads[0].net.replace(/^\//,''):null;};
         const gps=r.construccion.receta==='gps-usb';
         const reglas=[{id:'rail-range',valor:3.3,min:2.7,max:gps?3.6:5.5,unidad:'V',fuente:gps?'gps-sam-m8q':'tmp36',cumple:3.3>=2.7&&3.3<=(gps?3.6:5.5)},
           {id:'rail-topology',fuente:'xiao-esp32c3',cumple:net('U1','12')==='3V3'&&net('U1','13')==='GND'},
-          ...(gps?[{id:'uart-cross',fuente:'gps-sam-m8q + xiao-esp32c3',cumple:net('U1','8')===net('U2','13')&&net('U1','7')===net('U2','14')},
-            {id:'gnss-supply',fuente:'gps-layout',cumple:['2','3','17'].every(p=>net('U2',p)==='3V3')}]:[{id:'adc-topology',fuente:'tmp36 + xiao-esp32c3',cumple:net('U2','2')==='TEMP_ADC'&&net('U1','1')==='TEMP_ADC'}])];
+          ...(gps?[{id:'uart-cross',fuente:'gps-sam-m8q + xiao-esp32c3',cumple:net('U1','8')==='GNSS_TX'&&net('U2','13')==='GNSS_TX'&&net('U1','7')==='HOST_TX'&&net('U2','14')==='HOST_TX'},
+            {id:'gnss-supply',fuente:'gps-layout',cumple:['2','3','17'].every(p=>net('U2',p)==='3V3')},
+            {id:'gnss-ground',fuente:'gps-layout tabla 1',cumple:['1','4','5','6','10','11','15','16','20'].every(p=>net('U2',p)==='GND')}]:[{id:'adc-topology',fuente:'tmp36 + xiao-esp32c3',cumple:net('U2','2')==='TEMP_ADC'&&net('U1','1')==='TEMP_ADC'&&net('U2','1')==='3V3'&&net('U2','3')==='GND'}])];
         const notChecked=[...LIMITES_PRODUCTO,'Comprobación estática de rangos y topología; no ejecuta SPICE, no mide el riel y no verifica estabilidad, ruido ni corriente de arranque.'];
-        await writeFile(path.join(dir(id),'electrica.json'),JSON.stringify({motor:'pcbqa-static-product-v1',boardHash:r.boardHash,reglas,notChecked,fuentes:'catálogo documentado incluido en el plan aprobado'},null,2));
+        await writeFile(path.join(dir(id),'electrica.json'),JSON.stringify({motor:'pcbqa-static-product-v2',boardHash:r.boardHash,origen:'Pads del PCB; no se lee bom.json. La tensión es una hipótesis nominal del plan, no una medida.',reglas,notChecked,fuentes:'catálogo documentado incluido en el plan aprobado'},null,2));
         fase(r,'electrica',reglas.every(r=>r.cumple)?'completed':'findings','Comprobación estática de rangos nominales y conexiones; no es una prueba eléctrica bajo carga.','electrica.json',notChecked);
       }else{
         const cli=await locateKicadCli();if(!cli)throw Error('KiCad no está disponible.');
@@ -147,7 +175,7 @@ export async function ejecutarProducto(id:string,accion:'ruteo'|'drc'|'erc'|'par
   }finally{await lock.close();await unlink(path.join(dir(id),'.lock'));}
 }
 
-const permitidos={placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
+const permitidos={placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',ruteo:'freerouting.stdout',error:'construir.stderr'};
 export async function archivoProducto(id:string,key:string){
   const r=await read(id);if(r.boardHash)await intacta(r);
   if(key==='proyecto-zip'){
