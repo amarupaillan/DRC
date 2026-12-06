@@ -19,3 +19,4 @@ export const IconoAdjuntar = () => <Svg size={16}><path d="M13.5 9.5 9 14a3.2 3.
 export const IconoPlaca = () => <Svg size={16}><circle cx="10" cy="10" r="2.2" /><circle cx="10" cy="10" r="6.5" /></Svg>;
 export const IconoFijar = () => <Svg size={16}><path d="M7.5 3.5h5l-.8 4.2 2.3 2.3H6l2.3-2.3z" /><path d="M10 10v6.5" /></Svg>;
 export const IconoFlecha = () => <Svg size={16}><path d="M4 10h11M11 6l4 4-4 4" /></Svg>;
+export const IconoContexto = () => <Svg><rect x="4" y="2.5" width="12" height="15" rx="2" /><path d="M7.5 7h5M7.5 10h5M7.5 13h2.5" /><path d="M8 2.5v1.5h4V2.5" /></Svg>;

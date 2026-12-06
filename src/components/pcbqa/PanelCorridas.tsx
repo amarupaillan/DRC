@@ -4,15 +4,17 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { PcbQaRun } from '@/contracts/pcbqa';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
+import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import { ChatContexto, MIME_HALLAZGO } from './ChatContexto';
 import { Comparacion } from './Comparacion';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
+import { Entrevista } from './Entrevista';
 import { FlujoAgente } from './FlujoAgente';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoChat, IconoComparar, IconoDecisiones, IconoFlecha, IconoMarco, IconoPropuesta, IconoRevision, IconoSubir } from './iconos';
+import { IconoAdjuntar, IconoChat, IconoComparar, IconoContexto, IconoDecisiones, IconoFlecha, IconoMarco, IconoPropuesta, IconoRevision, IconoSubir } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaRaspberry } from './VistaRaspberry';
 import './panel.css';
@@ -20,7 +22,7 @@ import './estudio.css';
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
 type Fase = 'revision' | 'drc' | 'erc' | 'propuesta' | 'comparar';
-type Vista = 'revision' | 'propuesta' | 'comparar' | 'decisiones' | 'subir';
+type Vista = 'contexto' | 'revision' | 'propuesta' | 'comparar' | 'decisiones' | 'subir';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -30,6 +32,7 @@ const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> =
 };
 
 const VISTAS: { id: Vista; nombre: string; hash: string; icono: ReactNode }[] = [
+  { id: 'contexto', nombre: 'Contexto', hash: '#contexto', icono: <IconoContexto /> },
   { id: 'revision', nombre: 'Revisión', hash: '#revision', icono: <IconoRevision /> },
   { id: 'propuesta', nombre: 'Propuesta', hash: '#propuesta', icono: <IconoPropuesta /> },
   { id: 'comparar', nombre: 'Comparar', hash: '#comparacion', icono: <IconoComparar /> },
@@ -83,6 +86,18 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   // 'auto': abierto en pantallas anchas, cerrado en angostas (donde es una hoja encima).
   const [chat, setChat] = useState<'auto' | 'abierto' | 'cerrado'>('auto');
   const [adjuntos, setAdjuntos] = useState<string[]>([]);
+  // Ficha de producto: la última guardada en el servidor y las respuestas en curso de la entrevista.
+  // Viven aquí para que cambiar de vista no pierda el avance.
+  const [ficha, setFicha] = useState<FichaGuardada | null>(null);
+  const [respuestas, setRespuestas] = useState<Respuestas>({});
+  useEffect(() => {
+    let vivo = true;
+    fetch('/api/contexto/ficha', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ficha: FichaGuardada | null } | null) => { if (vivo && d?.ficha) setFicha(d.ficha); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
 
   const leer = useCallback(() => {
     cargarFuente()
@@ -172,7 +187,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           <span className="dx-top__vista">{VISTAS.find((v) => v.id === vista)?.nombre}</span>
           {run && <><span className="dx-top__sep">/</span><span className="mono dx-top__run">{run.projectId} · {run.revisionId}</span></>}
         </div>
-        {fuente?.origen === 'ejemplo' && !vistaRaspberry && <span className="dx-muestra" role="status" title="La corrida proviene de datos de muestra; el motor no la produjo en esta sesión."><i />Datos de ejemplo</span>}
+        {fuente?.origen === 'ejemplo' && !vistaRaspberry && vista !== 'contexto' && <span className="dx-muestra" role="status" title="La corrida proviene de datos de muestra; el motor no la produjo en esta sesión."><i />Datos de ejemplo</span>}
         <label className="dx-picker">
           <span className="sr-only">Placa o revisión activa</span>
           <select className="mono" value={vistaRaspberry ? RASPBERRY : runId ?? ''} disabled={!fuente}
@@ -189,10 +204,13 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       </header>
 
       <main className="dx-main" id="contenido" tabIndex={-1}>
-        {estado.tipo === 'cargando' && <div className="dx-carga" aria-busy="true"><span className="dx-carga__barra" /><p>Cargando revisiones…</p></div>}
-        {estado.tipo === 'error' && <div className="dx-vacio" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h2>No se pudieron cargar las corridas</h2><p>{estado.motivo}</p><button className="dx-btn dx-btn--glass" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></div>}
+        {vista !== 'contexto' && estado.tipo === 'cargando' && <div className="dx-carga" aria-busy="true"><span className="dx-carga__barra" /><p>Cargando revisiones…</p></div>}
+        {vista !== 'contexto' && estado.tipo === 'error' && <div className="dx-vacio" role="alert"><span className="status-mark status-mark--bad"><i />Sin datos</span><h2>No se pudieron cargar las corridas</h2><p>{estado.motivo}</p><button className="dx-btn dx-btn--glass" type="button" onClick={reintentar}><span className="dx-btn__label">Reintentar</span></button></div>}
 
-        {fuente && <div key={vista + (vistaRaspberry ? '-rpi' : '')} className="dx-view">
+        {(fuente || vista === 'contexto') && <div key={vista + (vistaRaspberry ? '-rpi' : '')} className="dx-view">
+          {vista === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
+
+          {fuente && <>
           {vista === 'revision' && <>
             <div className="dx-head">
               <div className="dx-head__label"><span className="eyebrow">Espacio de revisión</span><span className="mono dx-head__id">{run ? run.runId : vistaRaspberry ? 'solo vista' : '—'}</span></div>
@@ -301,12 +319,14 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
             <Cabecera etiqueta="Nueva revisión" titulo="Sube una placa KiCad" bajada="El original no se modifica. Cada archivo crea una revisión con su hash." />
             <section className="dx-card dx-envoltura"><FormSubida onCreada={agregar} servidorConectado={fuente.origen === 'servidor'} /></section>
           </>}
+          </>}
         </div>}
       </main>
 
       <div className="dx-chat-dock" aria-hidden={!chatAbierto} inert={!chatAbierto}>
         <ChatContexto key={run?.runId ?? 'sin-corrida'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
           onVerEnPlaca={(id) => { irA('revision'); seleccionar(id); }} onIrPropuesta={(id) => { setFindingId(id); irA('propuesta'); }}
+          ficha={ficha} onIrContexto={() => irA('contexto')}
           onCerrar={() => setChatAbierto(false)} />
       </div>
       {chatAbierto && <button type="button" className="dx-velo" aria-label="Cerrar chat" onClick={() => setChatAbierto(false)} />}

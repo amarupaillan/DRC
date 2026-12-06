@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · agente CLI local · bucle «la IA está trabajando»</title>
+<style>
+/* Maqueta estática del plan agente-cli-local.md. Copia los tokens de src/components/pcbqa/estudio.css.
+   La simulación avanza con temporizadores: es una maqueta, no habla con ningún modelo. */
+:root {
+  --g-0:#000; --g-3:#121214; --g-7:#6e6e73; --g-8:#8e8e93; --g-9:#a1a1a6; --g-10:#d2d2d7; --g-11:#f5f5f7; --g-12:#fff;
+  --glass-bg:rgba(255,255,255,.045); --glass-bg-strong:rgba(14,14,16,.66); --glass-border:rgba(255,255,255,.1);
+  --s0:rgba(0,0,0,.42); --s1:rgba(255,255,255,.035); --s2:rgba(255,255,255,.06); --s3:rgba(255,255,255,.1);
+  --t1:var(--g-11); --t2:var(--g-9); --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+  --ok:oklch(.8 .14 152); --warn:oklch(.86 .13 85); --bad:oklch(.7 .19 25); --neutral:var(--g-8);
+  --f-text:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --f-display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+  --r-sm:12px; --r-md:20px; --r-lg:28px; --r-pill:999px;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --d-2:240ms; --d-3:480ms; --d-4:800ms;
+}
+* { box-sizing:border-box; }
+body { margin:0; min-height:100dvh; background:
+  radial-gradient(60% 50% at 70% 30%, rgba(255,255,255,.07), transparent 70%),
+  radial-gradient(40% 40% at 20% 80%, rgba(255,255,255,.04), transparent 70%), var(--g-0);
+  color:var(--t1); font:400 .875rem/1.5 var(--f-text); letter-spacing:-.006em; }
+.mono { font-family:var(--f-mono); }
+.eyebrow { color:var(--t2); font:500 .6875rem/1.2 var(--f-mono); letter-spacing:.14em; text-transform:uppercase; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.glass { background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(24px) saturate(150%); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+
+.app { display:grid; grid-template-columns:minmax(0,1fr) 23.5rem; grid-template-rows:4rem minmax(0,1fr); gap:.75rem; height:100dvh; padding:.75rem; }
+.top { grid-column:1; display:flex; align-items:center; gap:.9rem; padding:0 .5rem 0 1.1rem; border-radius:var(--r-pill); }
+.top__vista { font:600 .95rem/1 var(--f-display); }
+.top__run { color:var(--t2); font-size:.75rem; }
+.maqueta { margin-left:auto; padding:.3rem .7rem; border:1px solid color-mix(in oklch, var(--warn) 40%, transparent); border-radius:var(--r-pill); color:var(--warn); font:500 .6875rem/1 var(--f-mono); }
+
+/* Pastilla: la tercera instancia. Aquí no anima (la principal es Propuesta): solo reloj y fase. */
+.pastilla { display:inline-flex; align-items:center; gap:.5rem; height:2.5rem; padding:0 .9rem; border:0; border-radius:var(--r-pill); background:var(--s2); box-shadow:inset 0 0 0 1px var(--glass-border); color:var(--t1); font:500 .6875rem/1 var(--f-mono); }
+.pastilla[hidden] { display:none; }
+.pastilla__fase { color:var(--t2); }
+
+main { grid-column:1; overflow:auto; padding:1.5rem 1.75rem 3rem; }
+.head { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; padding-top:1.1rem; border-top:1px solid var(--line-strong); }
+.head > div:first-child { grid-column:span 3; }
+.head > div:last-child { grid-column:span 9; }
+.head h1 { margin:0; font:600 clamp(2rem,3.6vw,3.4rem)/1.02 var(--f-display); letter-spacing:-.045em; }
+.head p { margin:.8rem 0 0; max-width:62ch; color:var(--t2); font-size:1rem; }
+
+.card { margin-top:1.5rem; border-radius:var(--r-md); overflow:hidden; }
+.card__head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding:1rem 1.15rem .9rem; border-bottom:1px solid var(--line); }
+.card__head h2 { margin:.3rem 0 0; font-size:1.05rem; font-weight:600; letter-spacing:-.015em; }
+.reloj { font:500 1.05rem/1 var(--f-mono); font-variant-numeric:tabular-nums; }
+.cuerpo { display:grid; gap:1rem; padding:1.15rem; }
+
+/* Fases de la llamada: la gramática de .dx-fases. La activa lleva el bucle. */
+@keyframes dx-trabajo { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+.fases { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; margin:0; padding:0; list-style:none; }
+.fase { position:relative; display:grid; gap:.2rem; padding-top:.7rem; border-top:1px solid var(--line-strong); color:var(--t2); font-size:.75rem; }
+.fase b { color:inherit; font:600 .8125rem/1.2 var(--f-display); }
+.fase small { font:.6875rem/1.3 var(--f-mono); }
+.fase.is-hecho, .fase.is-activo { color:var(--t1); }
+.fase.is-bad { color:var(--bad); }
+.barra { position:absolute; left:0; right:0; top:-1px; height:2px; overflow:hidden; }
+.barra::after { content:''; position:absolute; inset:0; background:var(--g-12); transform:scaleX(0); transform-origin:left; transition:transform var(--d-3) var(--ease-out); }
+.is-hecho > .barra::after { transform:scaleX(1); }
+.is-bad > .barra::after { transform:scaleX(1); background:var(--bad); }
+.is-activo > .barra::after { right:auto; width:40%; transform:translateX(-100%); transition:none; animation:dx-trabajo calc(var(--d-4) * 2) var(--ease-in-out) infinite; }
+
+.nota { margin:0; color:var(--t2); font-size:.8125rem; }
+.acciones { display:flex; gap:.75rem; flex-wrap:wrap; }
+.btn { height:2.75rem; padding:0 1.35rem; border:0; border-radius:var(--r-pill); font:600 .875rem/1 var(--f-text); cursor:pointer; }
+.btn--primary { background:var(--g-11); color:var(--g-0); }
+.btn--glass { background:var(--glass-bg); color:var(--t1); box-shadow:inset 0 0 0 1px var(--glass-border); }
+.btn:focus-visible, .pastilla:focus-visible, .tab:focus-visible { outline:2px solid var(--g-12); outline-offset:2px; }
+
+.resultado { display:grid; gap:.55rem; padding:.85rem; border-radius:16px; background:var(--s2); box-shadow:inset 0 0 0 1px var(--glass-border); }
+.resultado[hidden] { display:none; }
+.marca { display:inline-flex; align-items:center; gap:.35rem; font:500 .6875rem/1 var(--f-mono); text-transform:uppercase; letter-spacing:.06em; }
+.marca i { width:.45rem; height:.45rem; display:block; }
+.marca--ok { color:var(--ok); } .marca--ok i { border-radius:50%; background:currentColor; }
+.cita { margin:0; padding-left:.7rem; border-left:2px solid var(--line-strong); }
+.ref { color:var(--t2); font:.6875rem var(--f-mono); }
+
+/* Dock */
+.dock { grid-column:2; grid-row:1 / -1; display:flex; flex-direction:column; border-radius:var(--r-lg); background:var(--glass-bg-strong); border:1px solid var(--glass-border); backdrop-filter:blur(40px) saturate(170%); overflow:hidden; }
+.dock__head { display:flex; align-items:center; gap:.6rem; padding:1rem 1.15rem .9rem; border-bottom:1px solid var(--line); }
+.dock__head h2 { margin:.3rem 0 0; font-size:1.05rem; font-weight:600; }
+.estado-chat { margin-left:auto; padding:.3rem .6rem; border-radius:var(--r-pill); background:var(--s2); color:var(--t2); font:500 .6875rem/1 var(--f-mono); }
+.tabs { display:flex; gap:3px; margin:.55rem 1.15rem; padding:3px; border-radius:var(--r-pill); background:rgba(0,0,0,.3); box-shadow:inset 0 0 0 1px var(--glass-border); width:max-content; }
+.tab { height:2rem; padding:0 .9rem; border:0; border-radius:var(--r-pill); background:none; color:var(--t2); font:500 .75rem var(--f-mono); cursor:pointer; }
+.tab[aria-selected='true'] { background:var(--g-11); color:var(--g-0); }
+.panel { flex:1; overflow:auto; padding:0 1.15rem 1rem; }
+.panel[hidden] { display:none; }
+.hilo { display:grid; gap:.9rem; margin:0; padding:.5rem 0 0; list-style:none; }
+.msg { display:grid; gap:.35rem; padding-left:.75rem; border-left:1px solid var(--line-strong); }
+.msg--trabajando { border-left-color:var(--g-11); }
+.msg__autor { color:var(--t2); font:.625rem var(--f-mono); letter-spacing:.12em; }
+.msg p { margin:0; font-size:.8125rem; }
+.msg .barra { position:relative; top:0; height:1px; margin-top:.35rem; background:var(--line); }
+.msg .barra::after { right:auto; width:100%; transform:none; opacity:.45; }   /* instancia secundaria: sin bucle */
+.pie { color:var(--t2); font:.6875rem/1.4 var(--f-mono); }
+
+.registro { display:grid; margin:0; padding:0; list-style:none; }
+.registro li { display:grid; grid-template-columns:4.25rem minmax(0,1fr) auto; gap:.15rem .6rem; align-items:baseline; padding:.6rem 0; border-bottom:1px solid var(--line); }
+.registro time { color:var(--t2); font:.6875rem var(--f-mono); font-variant-numeric:tabular-nums; }
+.registro__ev { font-size:.8125rem; }
+.registro__origen { color:var(--t2); font:500 .625rem var(--f-mono); letter-spacing:.1em; margin-left:.4rem; }
+.registro__ms { color:var(--t2); font:.6875rem var(--f-mono); text-align:right; }
+figure { margin:0 0 .5rem; padding:.9rem 0; border-bottom:1px solid var(--line); }
+figcaption { color:var(--t2); font:.6875rem/1.4 var(--f-mono); margin-top:.4rem; }
+svg { display:block; width:100%; height:auto; overflow:visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-activo > .barra::after { animation:none; width:100%; transform:none; opacity:.45; }
+  .barra::after { transition:none; }
+}
+@media (max-width: 1000px) { .app { grid-template-columns:1fr; grid-template-rows:4rem auto auto; height:auto; } .dock { grid-column:1; grid-row:auto; min-height:32rem; } .fases { grid-template-columns:repeat(5,minmax(6.5rem,1fr)); overflow-x:auto; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top glass">
+    <span class="mono eyebrow">03</span><span class="top__vista">Propuesta</span>
+    <span class="mono top__run">/ cm4io · A</span>
+    <button class="pastilla" id="pastilla" type="button" hidden aria-label="Llamada al agente en curso. Ir a Propuesta">
+      <span class="pastilla__fase" id="pastilla-fase">pensando</span><span id="pastilla-reloj" aria-hidden="true">0,0 s</span>
+    </button>
+    <span class="maqueta">Maqueta · simulación</span>
+  </header>
+
+  <main>
+    <div class="head">
+      <div><span class="eyebrow">04 · Propuesta</span></div>
+      <div><h1>Del hallazgo a una propuesta</h1><p>El agente es un CLI que corre en esta máquina. Solo recibe el paquete que revisas aquí. Nada se aplica sin tu decisión.</p></div>
+    </div>
+
+    <section class="card glass" aria-labelledby="paso-agente">
+      <div class="card__head">
+        <div><span class="eyebrow" id="eyebrow-agente">06 · Agente · listo</span><h2 id="paso-agente">claude-code · sonnet · sin herramientas</h2></div>
+        <span class="reloj" id="reloj" aria-hidden="true">—</span>
+      </div>
+      <div class="cuerpo">
+        <ol class="fases" id="fases" aria-label="Fases de la llamada">
+          <li class="fase" data-f="cola"><span class="barra"></span><b>En cola</b><small>1 a la vez</small></li>
+          <li class="fase" data-f="arranque"><span class="barra"></span><b>Arrancando</b><small>evento init</small></li>
+          <li class="fase" data-f="pensando"><span class="barra"></span><b>Pensando</b><small>message_start</small></li>
+          <li class="fase" data-f="redactando"><span class="barra"></span><b>Redactando</b><small>StructuredOutput</small></li>
+          <li class="fase" data-f="validando"><span class="barra"></span><b>Validando</b><small>validar.ts</small></li>
+        </ol>
+        <p class="nota" id="nota">El paquete pesa 3.214 B. Aislamiento: cwd temporal vacío, sin herramientas, sin MCP; se comprueba con el evento init de cada corrida.</p>
+        <div class="acciones">
+          <button class="btn btn--primary" id="enviar" type="button">Enviar el paquete</button>
+          <button class="btn btn--glass" id="reducir" type="button" aria-pressed="false">Ver con movimiento reducido</button>
+        </div>
+        <div class="resultado" id="resultado" hidden tabindex="-1">
+          <span class="marca marca--ok"><i></i>Pasa la validación</span>
+          <p class="cita">Clearance entre pistas de la red <span class="mono">+3V3</span> y <span class="mono">GND</span> bajo el mínimo de la clase.</p>
+          <span class="ref">clearance · /violations/0</span>
+          <p class="nota">Propuesta · requiere aprobación humana. Texto de ejemplo de la maqueta.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="dock" aria-label="Chat de la revisión">
+    <div class="dock__head"><div><span class="eyebrow">Contexto</span><h2>Chat de la revisión</h2></div><span class="estado-chat">claude-code · local</span></div>
+    <div class="tabs" role="tablist" aria-label="Chat o registro">
+      <button class="tab" role="tab" id="t-hilo" aria-selected="true" aria-controls="p-hilo" type="button">Hilo</button>
+      <button class="tab" role="tab" id="t-reg" aria-selected="false" aria-controls="p-reg" type="button" tabindex="-1">Registro</button>
+    </div>
+    <div class="panel" id="p-hilo" role="tabpanel" aria-labelledby="t-hilo">
+      <ol class="hilo" id="hilo">
+        <li class="msg"><span class="msg__autor">SISTEMA · 14:30</span><p>Corrida cargada · kicad-cli 10.0.8 · 1 error</p></li>
+        <li class="msg"><span class="msg__autor">FICHA DE PRODUCTO · 14:30</span><p>Placa existente · achicar 25 % · viaja con el paquete.</p></li>
+      </ol>
+      <p class="pie" style="margin-top:1rem">El agente solo lee el paquete de Propuesta, uno por hallazgo, sin memoria entre envíos.</p>
+    </div>
+    <div class="panel" id="p-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
+      <figure>
+        <svg viewBox="0 0 320 72" role="img" aria-labelledby="graf-pie" id="grafico"></svg>
+        <figcaption id="graf-pie"></figcaption>
+      </figure>
+      <ol class="registro" id="registro" aria-label="Registro de la sesión"></ol>
+    </div>
+  </aside>
+</div>
+<p class="sr-only" role="status" id="anuncio"></p>
+
+<script>
+// Simulación de la maqueta. En la app, estas transiciones las marcan los eventos del sidecar
+// (init, message_start, tool_use de StructuredOutput, result), no temporizadores.
+const FASES = [['cola', 400], ['arranque', 900], ['pensando', 2600], ['redactando', 1700], ['validando', 120]];
+const NOMBRE = { cola: 'en cola', arranque: 'arrancando', pensando: 'pensando', redactando: 'redactando', validando: 'validando' };
+const $ = (id) => document.getElementById(id);
+const llamadas = [{ ms: 6, estado: 'aceptada', modelo: 'falso' }, { ms: 5400, estado: 'rechazada', modelo: 'claude-code' }, { ms: 7100, estado: 'aceptada', modelo: 'claude-code' }, { ms: 2300, estado: 'cancelada', modelo: 'claude-code' }];
+const registro = [];
+let reducido = matchMedia('(prefers-reduced-motion: reduce)').matches, corriendo = false;
+const fmt = (ms) => reducido ? `${Math.floor(ms / 1000)} s` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
+const hora = () => new Date().toLocaleTimeString('es-CL', { hour12: false });
+
+function evento(texto, origen, ms) { registro.unshift({ t: hora(), texto, origen, ms }); pintarRegistro(); }
+function pintarRegistro() {
+  $('registro').innerHTML = registro.map((e) => `<li><time>${e.t}</time><span class="registro__ev">${e.texto}<span class="registro__origen">${e.origen}</span></span><span class="registro__ms">${e.ms == null ? '' : e.ms.toLocaleString('es-CL') + ' ms'}</span></li>`).join('') || '<li><span></span><span class="registro__ev">Sin eventos en esta sesión.</span></li>';
+  const techo = [1000, 2000, 5000, 10000, 30000, 60000].find((c) => c >= Math.max(...llamadas.map((l) => l.ms))) || 60000;
+  const svg = llamadas.slice(-20).map((l, i, a) => {
+    const x = 320 - (a.length - i) * 16 + 3, h = Math.max(2, (l.ms / techo) * 52), y = 60 - h;
+    const marca = { aceptada: `<circle cx="${x + 5}" cy="${y - 5}" r="2.5" fill="var(--ok)"/>`, rechazada: `<rect x="${x + 2.5}" y="${y - 7.5}" width="5" height="5" transform="rotate(45 ${x + 5} ${y - 5})" fill="var(--bad)"/>`, cancelada: `<rect x="${x + 2}" y="${y - 6}" width="6" height="1.5" fill="var(--neutral)"/>` }[l.estado];
+    const barra = l.estado === 'cancelada' ? `<rect x="${x}" y="${y}" width="10" height="${h}" fill="none" stroke="var(--g-8)" stroke-dasharray="2 2"/>` : `<rect x="${x}" y="${y}" width="10" height="${h}" fill="var(--g-8)"/>`;
+    return `<g><title>${l.modelo} · ${l.estado} · ${l.ms.toLocaleString('es-CL')} ms</title>${barra}${marca}</g>`;
+  }).join('');
+  $('grafico').innerHTML = `<line x1="0" x2="320" y1="60.5" y2="60.5" stroke="var(--line-strong)"/><line x1="0" x2="320" y1="8" y2="8" stroke="var(--line)" stroke-dasharray="2 3"/><text x="0" y="5" fill="var(--g-9)" font-family="var(--f-mono)" font-size="9">máx. ${techo / 1000} s</text>${svg}`;
+  const ok = llamadas.filter((l) => l.estado === 'aceptada').length, rech = llamadas.filter((l) => l.estado === 'rechazada').length;
+  const med = llamadas.filter((l) => l.estado === 'aceptada' || l.estado === 'rechazada').map((l) => l.ms).sort((a, b) => a - b);
+  $('graf-pie').textContent = `${llamadas.length} llamadas · ${ok} pasan · ${rech} rechazada · mediana ${(med[Math.floor(med.length / 2)] / 1000).toFixed(1).replace('.', ',')} s`;
+}
+
+function enviar() {
+  if (corriendo) return;
+  corriendo = true; $('resultado').hidden = true; $('enviar').textContent = 'Cancelar espera';
+  $('pastilla').hidden = false; $('eyebrow-agente').textContent = '06 · Agente · en curso';
+  const msg = document.createElement('li'); msg.className = 'msg msg--trabajando';
+  msg.innerHTML = '<span class="msg__autor">AGENTE · ' + hora().slice(0, 5) + '</span><p>Esperando al modelo · <span id="msg-fase">en cola</span> · <span class="mono" id="msg-reloj" aria-hidden="true">0,0 s</span></p><span class="barra"></span>';
+  $('hilo').appendChild(msg);
+  $('anuncio').textContent = 'Paquete enviado a claude-code. Esperando respuesta.';
+  evento('Enviado a claude-code', 'AGENTE', null);
+  const t0 = performance.now(); let i = 0, finFase = FASES[0][1];
+  document.querySelectorAll('.fase').forEach((f) => f.className = 'fase');
+  const marcar = () => document.querySelectorAll('.fase').forEach((f, j) => f.className = 'fase' + (j < i ? ' is-hecho' : j === i ? ' is-activo' : ''));
+  marcar();
+  const tick = setInterval(() => {
+    const ms = performance.now() - t0;
+    $('reloj').textContent = $('pastilla-reloj').textContent = fmt(ms);
+    const r = document.getElementById('msg-reloj'); if (r) r.textContent = fmt(ms);
+    if (ms >= finFase) {
+      i++;
+      if (i >= FASES.length) return terminar(ms, tick, msg);
+      finFase += FASES[i][1]; marcar();
+      $('pastilla-fase').textContent = NOMBRE[FASES[i][0]];
+      const mf = document.getElementById('msg-fase'); if (mf) mf.textContent = NOMBRE[FASES[i][0]];
+    }
+  }, reducido ? 1000 : 100);
+  $('enviar').onclick = () => { clearInterval(tick); cancelar(performance.now() - t0, msg); };
+}
+function terminar(ms, tick, msg) {
+  clearInterval(tick); corriendo = false;
+  document.querySelectorAll('.fase').forEach((f) => f.className = 'fase is-hecho');
+  $('eyebrow-agente').textContent = '06 · Agente · respondió'; $('pastilla').hidden = true;
+  $('enviar').textContent = 'Volver a enviar'; $('enviar').onclick = enviar;
+  $('resultado').hidden = false; $('resultado').focus({ preventScroll: true });
+  msg.className = 'msg'; msg.innerHTML = `<span class="msg__autor">AGENTE · claude-code · ${hora().slice(0, 5)}</span><p><span class="marca marca--ok"><i></i>Pasa la validación</span></p><p>Clearance entre +3V3 y GND bajo el mínimo. Propuesta lista para tu decisión en Propuesta.</p><span class="pie">${Math.round(ms).toLocaleString('es-CL')} ms</span>`;
+  llamadas.push({ ms: Math.round(ms), estado: 'aceptada', modelo: 'claude-code' });
+  evento('Pasa la validación', 'VALIDADOR', Math.round(ms));
+  $('anuncio').textContent = `Respuesta en ${fmt(ms)}: pasa la validación.`;
+}
+function cancelar(ms, msg) {
+  corriendo = false; $('pastilla').hidden = true; $('eyebrow-agente').textContent = '06 · Agente · cancelada';
+  document.querySelectorAll('.fase').forEach((f) => f.className = 'fase');
+  $('enviar').textContent = 'Enviar el paquete'; $('enviar').onclick = enviar;
+  msg.className = 'msg'; msg.innerHTML = `<span class="msg__autor">TÚ · ${hora().slice(0, 5)}</span><p>Cancelaste la espera a los ${fmt(ms)}. El sidecar mató el proceso y sus hijos.</p>`;
+  llamadas.push({ ms: Math.round(ms), estado: 'cancelada', modelo: 'claude-code' });
+  evento('Espera cancelada', 'PERSONA', Math.round(ms));
+  $('anuncio').textContent = `Espera cancelada a los ${fmt(ms)}.`;
+}
+$('enviar').onclick = enviar;
+$('reducir').onclick = () => { reducido = !reducido; $('reducir').setAttribute('aria-pressed', String(reducido)); document.documentElement.style.setProperty('--d-4', reducido ? '0ms' : '800ms'); document.querySelectorAll('.barra').forEach((b) => b.style.setProperty('display', 'block')); document.body.classList.toggle('reducido', reducido); };
+const estiloReducido = document.createElement('style');
+estiloReducido.textContent = '.reducido .is-activo > .barra::after { animation:none; width:100%; transform:none; opacity:.45; }';
+document.head.appendChild(estiloReducido);
+for (const [t, p] of [['t-hilo', 'p-hilo'], ['t-reg', 'p-reg']]) $(t).onclick = () => {
+  for (const [t2, p2] of [['t-hilo', 'p-hilo'], ['t-reg', 'p-reg']]) { const on = t2 === t; $(t2).setAttribute('aria-selected', String(on)); $(t2).tabIndex = on ? 0 : -1; $(p2).hidden = !on; }
+};
+evento('DRC ejecutado · kicad-cli 10.0.8', 'MOTOR', 1840);
+evento('Ficha adjunta', 'CONTEXTO', null);
+</script>
+</body>
+</html>
