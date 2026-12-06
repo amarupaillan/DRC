@@ -7,12 +7,16 @@ import type { Cambio } from '@/huecos/edicion/cambios';
 import { pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
 import { IconoAdjuntar, IconoCerrar, IconoEnviar, IconoFijar, IconoFlecha, IconoMas, IconoPlaca } from './iconos';
+import { detenerPuente, enviarAlPuente, estadoPuente, historialPuente, leerPuente, limpiarEnlace, nuevaSesionPuente, olvidarPuente, type EstadoPuente, type Puente, type RespuestaPuente } from './puente';
 
 /**
  * Chat de la revisión, con una sesión persistente del agente por proyecto (CLI de Claude). Cada mensaje
  * invoca la skill knowledge-drc y retoma la sesión; el avance llega en vivo. El hilo se recupera del
  * servidor al abrir el panel. El agente solo propone cambios del catálogo; cada uno se aplica en una
  * copia cuando la persona lo aprueba, y el DRC decide el resultado.
+ *
+ * Modo «Mi PC»: si el navegador está conectado al puente local (`npm run puente`), el mismo chat habla con
+ * Claude Code en el Mac de la persona, que puede editar el repo y correr comandos. Ver `puente.ts`.
  */
 
 export const MIME_HALLAZGO = 'application/x-drc-hallazgo';
@@ -24,7 +28,16 @@ type Mensaje =
   | { id: string; tipo: 'documento'; runId: string; revision: string; hallazgo: PcbQaFinding; reacciones: Reaccion[] }
   | { id: string; tipo: 'persona'; texto: string; reacciones: Reaccion[] }
   | { id: string; tipo: 'ficha'; ficha: FichaGuardada; reacciones: Reaccion[] }
-  | { id: string; tipo: 'agente'; texto: string; fuentes: string[]; acciones: Accion[]; descartadas: string[]; modelo: string; ms: number; runId: string; pasos: string[]; reacciones: Reaccion[] };
+  | { id: string; tipo: 'agente'; texto: string; fuentes: string[]; acciones: Accion[]; descartadas: string[]; modelo: string; ms: number; runId: string; pasos: string[]; reacciones: Reaccion[]; origen?: 'pc' };
+
+type Modo = 'revision' | 'pc';
+type ConexionPc = { estado: 'sin-enlace' } | { estado: 'probando' } | { estado: 'conectado'; info: EstadoPuente } | { estado: 'caido'; motivo: string };
+
+const aMensajePc = (r: RespuestaPuente, id: string): Mensaje => ({
+  id, tipo: 'agente', origen: 'pc', texto: r.texto, fuentes: [], acciones: [], descartadas: [], modelo: r.modelo, ms: r.ms, runId: '', pasos: r.pasos ?? [], reacciones: [],
+});
+const avisoPc = (texto: string, detalle?: string): Mensaje => ({ id: nuevoId(), tipo: 'sistema', reacciones: [], texto, detalle });
+const enPanelLocal = () => typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 interface SesionVista { id: string; mensajes: number }
 interface RespuestaServidor { texto: string; fuentes?: string[]; acciones?: Omit<Accion, 'estado'>[]; descartadas?: string[]; modelo: string; ms: number; pasos?: string[]; sesion?: { id: string; nueva: boolean; mensajes: number } }
@@ -77,6 +90,38 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
   const [ultimaRev, setUltimaRev] = useState<string | null>(run?.runId ?? null);
   const hilo = useRef<HTMLOListElement>(null);
 
+  // Modo «Mi PC»: conversación aparte con Claude Code en el Mac, a través del puente local.
+  const [modo, setModo] = useState<Modo>('revision');
+  const [puente, setPuente] = useState<Puente | null>(null);
+  const [pc, setPc] = useState<ConexionPc>({ estado: 'sin-enlace' });
+  const [mensajesPc, setMensajesPc] = useState<Mensaje[]>([]);
+  const conectarPc = async (p: Puente | null, elegir: boolean) => {
+    setPuente(p);
+    if (!p) { setPc({ estado: 'sin-enlace' }); return; }
+    setPc({ estado: 'probando' });
+    try {
+      const info = await estadoPuente(p);
+      setPc({ estado: 'conectado', info });
+      if (elegir) setModo('pc');
+      const h = await historialPuente(p).catch(() => null);
+      if (h?.intercambios.length) {
+        const previos: Mensaje[] = [avisoPc(`Conversación recuperada · ${h.intercambios.length} ${h.intercambios.length === 1 ? 'intercambio' : 'intercambios'}`, `Claude Code en ${info.equipo} · ${info.carpeta}`)];
+        for (const [i, x] of h.intercambios.entries()) {
+          previos.push({ id: `pc-p-${i}`, tipo: 'persona', texto: x.mensaje, reacciones: [] });
+          previos.push(aMensajePc(x.respuesta, `pc-a-${i}`));
+        }
+        setMensajesPc(previos);
+      } else setMensajesPc([avisoPc(`Conectado a Claude Code en ${info.equipo}`, `${info.carpeta}${info.rama ? ` · rama ${info.rama}` : ''} · ${info.version ?? 'versión desconocida'}`)]);
+    } catch (err) {
+      setPc({ estado: 'caido', motivo: err instanceof Error && err.name !== 'TimeoutError' ? err.message : 'El puente no responde.' });
+    }
+  };
+  useEffect(() => {
+    // En Vercel el chat de revisión no tiene agente: si hay puente, se abre directo en «Mi PC».
+    limpiarEnlace();
+    void conectarPc(leerPuente(), !enPanelLocal());
+  }, []);
+
   // Cambios de revisión y de hallazgo abierto: se anotan en el hilo durante el render (patrón de prop previa).
   const runId = run?.runId ?? null;
   if (runId !== ultimaRev) {
@@ -126,11 +171,41 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
   }, [mensajes.length, pensando, pasosVivos.length]);
 
   const hallazgo = (id: string) => run?.findings.find((f) => f.findingId === id) ?? null;
-  const disponible = !!run && !run.isSampleData;
+  const esPc = modo === 'pc';
+  const disponible = esPc ? pc.estado === 'conectado' : !!run && !run.isSampleData;
+  const lista = esPc ? mensajesPc : mensajes;
+  const setLista = esPc ? setMensajesPc : setMensajes;
+
+  /** Lo que la persona tiene abierto en el panel, como referencia para Claude Code. */
+  const contextoPanel = () => [
+    `Panel DRC en ${location.origin}${location.pathname}.`,
+    run ? `Revisión activa: ${run.projectId}/${run.revisionId} (runId ${run.runId}${run.isSampleData ? ', datos de ejemplo' : ''}); ${run.findings.length} hallazgos.` : 'Sin revisión activa.',
+    seleccionado ? `Hallazgo abierto: ${seleccionado.ruleCode} (${seleccionado.severity}) — ${seleccionado.message}` : null,
+    adjuntos.length ? `Hallazgos adjuntos: ${adjuntos.map((id) => hallazgo(id)?.ruleCode ?? id).join(', ')}.` : null,
+  ].filter(Boolean).join('\n');
+
+  const enviarPc = async (t: string) => {
+    if (!puente) return;
+    setMensajesPc((ms) => [...ms, { id: nuevoId(), tipo: 'persona', texto: t, reacciones: [] }]);
+    setTexto('');
+    setPensando(true);
+    setPasosVivos([]);
+    pulsar(0.86, 0.85);
+    try {
+      const r = await enviarAlPuente(puente, t, contextoPanel(), (paso) => setPasosVivos((ps) => [...ps, paso]));
+      setPc((c) => (c.estado === 'conectado' ? { ...c, info: { ...c.info, rama: r.rama, sesion: { id: r.sesion.id, mensajes: r.sesion.mensajes } } } : c));
+      setMensajesPc((ms) => [...ms, aMensajePc(r, nuevoId())]);
+    } catch (err) {
+      setMensajesPc((ms) => [...ms, avisoPc('Claude Code no respondió', err instanceof Error ? err.message : String(err))]);
+    } finally {
+      setPensando(false);
+    }
+  };
 
   const enviar = async (e?: FormEvent) => {
     e?.preventDefault();
     const t = texto.trim();
+    if (esPc) { if (t && !pensando && disponible) await enviarPc(t); return; }
     if (!t || !run || pensando) return;
     const historial = mensajes.filter((m): m is Extract<Mensaje, { tipo: 'persona' | 'agente' }> => m.tipo === 'persona' || m.tipo === 'agente')
       .slice(-8).map((m) => ({ rol: m.tipo, texto: m.texto }));
@@ -200,13 +275,20 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
   };
 
   const nuevaConversacion = async () => {
+    if (esPc) {
+      if (!puente || pensando) return;
+      try { await nuevaSesionPuente(puente); } catch (err) { setMensajesPc((ms) => [...ms, avisoPc('No se abrió otra conversación', err instanceof Error ? err.message : String(err))]); return; }
+      setPc((c) => (c.estado === 'conectado' ? { ...c, info: { ...c.info, sesion: null } } : c));
+      setMensajesPc([avisoPc('Conversación nueva', 'Claude Code abrirá otra sesión con el próximo mensaje.')]);
+      return;
+    }
     if (!proyecto || pensando) return;
     const res = await fetch(`/api/chat?projectId=${encodeURIComponent(proyecto)}`, { method: 'DELETE' }).catch(() => null);
     if (!res?.ok) return;
     setSesion(null);
     setMensajes(run ? [{ ...avisoRevision(run), id: nuevoId() }, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'Conversación nueva', detalle: 'El agente abrirá otra sesión con el próximo mensaje.' }] : []);
   };
-  const reaccionar = (id: string, r: Reaccion) => setMensajes((ms) => ms.map((m) => m.id !== id ? m
+  const reaccionar = (id: string, r: Reaccion) => setLista((ms) => ms.map((m) => m.id !== id ? m
     : { ...m, reacciones: m.reacciones.includes(r) ? m.reacciones.filter((x) => x !== r) : [...m.reacciones, r] }));
 
   const soltar = (e: DragEvent) => {
@@ -215,7 +297,8 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
     const id = e.dataTransfer.getData(MIME_HALLAZGO);
     if (id && hallazgo(id)) { onAdjuntar(id); pulsar(0.86, 0.3); }
   };
-  const fijados = mensajes.filter((m) => m.reacciones.includes('fijado'));
+  const fijados = lista.filter((m) => m.reacciones.includes('fijado'));
+  const sesionPc = pc.estado === 'conectado' ? pc.info.sesion : null;
 
   return (
     <section className={`chat${sobre ? ' is-drop' : ''}`} aria-labelledby="chat-titulo"
@@ -227,10 +310,24 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
           <span className="eyebrow">Contexto</span>
           <h2 id="chat-titulo">Chat de la revisión</h2>
         </div>
-        <span className={`chat__estado${disponible ? ' is-on' : ''}`} title={sesion ? `Sesión ${sesion.id} · ${sesion.mensajes} mensajes · cada mensaje invoca /knowledge-drc` : 'Cada mensaje invoca /knowledge-drc en una sesión persistente'}><i />knowledge-drc{sesion ? ` · ${sesion.id.slice(0, 8)}` : ''}</span>
-        <button type="button" className="dx-icon-btn chat__nueva" onClick={nuevaConversacion} disabled={!proyecto || pensando || !sesion} aria-label="Nueva conversación" title="Nueva conversación"><IconoMas /></button>
+        {esPc
+          ? <span className={`chat__estado${disponible ? ' is-on' : ''}`} title={pc.estado === 'conectado' ? `Claude Code en ${pc.info.equipo} · ${pc.info.carpeta}${sesionPc ? ` · retoma en la terminal: claude --resume ${sesionPc.id}` : ''}` : 'Sin conexión con el puente'}><i />Mi PC{sesionPc ? ` · ${sesionPc.id.slice(0, 8)}` : ''}</span>
+          : <span className={`chat__estado${disponible ? ' is-on' : ''}`} title={sesion ? `Sesión ${sesion.id} · ${sesion.mensajes} mensajes · cada mensaje invoca /knowledge-drc` : 'Cada mensaje invoca /knowledge-drc en una sesión persistente'}><i />knowledge-drc{sesion ? ` · ${sesion.id.slice(0, 8)}` : ''}</span>}
+        <button type="button" className="dx-icon-btn chat__nueva" onClick={nuevaConversacion} disabled={pensando || (esPc ? !sesionPc : !proyecto || !sesion)} aria-label="Nueva conversación" title="Nueva conversación"><IconoMas /></button>
         <button type="button" className="dx-icon-btn chat__cerrar" onClick={onCerrar} aria-label="Cerrar chat"><IconoCerrar /></button>
       </header>
+
+      <div className="chat__modos" role="group" aria-label="Con quién hablas">
+        <button type="button" className={`chat__modo${!esPc ? ' is-on' : ''}`} aria-pressed={!esPc} onClick={() => setModo('revision')} disabled={pensando}>Revisión</button>
+        <button type="button" className={`chat__modo${esPc ? ' is-on' : ''}`} aria-pressed={esPc} onClick={() => setModo('pc')} disabled={pensando}><i className={`chat__modo-pip is-${pc.estado}`} />Mi PC</button>
+      </div>
+
+      {esPc && pc.estado !== 'conectado' && <div className="chat__puente" role="status">
+        {pc.estado === 'probando' && <p>Buscando el puente en tu Mac…</p>}
+        {pc.estado === 'sin-enlace' && <><p><b>Conecta Claude Code de tu Mac.</b> En la terminal, dentro del repo DRC:</p><code className="mono">npm run puente</code><p>Se abre un enlace que deja este navegador conectado. Para usarlo desde otro equipo o el teléfono: <code className="mono">npm run puente -- --tunel</code>.</p></>}
+        {pc.estado === 'caido' && <><p><b>El puente no responde.</b> {pc.motivo}</p><p>Revisa que <code className="mono">npm run puente</code> siga abierto en tu Mac. Si lo abriste con <code className="mono">--tunel</code>, la URL cambia en cada arranque: abre el enlace nuevo.</p>
+          <div className="doc__acciones"><button type="button" className="dx-chip-btn" onClick={() => void conectarPc(puente, true)}>Reintentar</button><button type="button" className="dx-chip-btn" onClick={() => { olvidarPuente(); void conectarPc(null, true); }}>Olvidar este puente</button></div></>}
+      </div>}
 
       <div className="chat__paquete" aria-label="Contexto adjunto">
         <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length + (ficha ? 1 : 0)}</span></div>
@@ -250,8 +347,8 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
       {fijados.length > 0 && <div className="chat__fijados"><IconoFijar /><span>{fijados.length} {fijados.length === 1 ? 'mensaje fijado' : 'mensajes fijados'}</span></div>}
 
       <ol className="chat__hilo" ref={hilo} aria-live="polite">
-        {mensajes.length === 0 && <li className="chat__vacio chat__vacio--hilo">Elige una revisión para empezar el hilo.</li>}
-        {mensajes.map((m) => {
+        {lista.length === 0 && <li className="chat__vacio chat__vacio--hilo">{esPc ? 'Pide un cambio y Claude Code lo hará en tu Mac.' : 'Elige una revisión para empezar el hilo.'}</li>}
+        {lista.map((m) => {
           const f = m.tipo === 'documento' ? m.hallazgo : null;
           const deEstaRevision = m.tipo === 'documento' && m.runId === run?.runId;
           return (
@@ -267,7 +364,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
               </>}
               {m.tipo === 'persona' && <><span className="msg__autor mono">TÚ</span><p className="msg__texto">{m.texto}</p></>}
               {m.tipo === 'agente' && <>
-                <span className="msg__autor mono">AGENTE · {m.modelo} · knowledge-drc · {(m.ms / 1000).toFixed(1)} s</span>
+                <span className="msg__autor mono">{m.origen === 'pc' ? `MI PC · ${m.modelo}` : `AGENTE · ${m.modelo} · knowledge-drc`} · {(m.ms / 1000).toFixed(1)} s</span>
                 {m.pasos.length > 0 && <details className="msg__pasos"><summary>{m.pasos.length} pasos</summary><ol>{m.pasos.map((x, k) => <li key={k}>{x}</li>)}</ol></details>}
                 <p className="msg__texto">{m.texto}</p>
                 {m.fuentes.length > 0 && <ul className="msg__fuentes" aria-label="Fuentes">{m.fuentes.map((s) => <li key={s} className="mono">{s}</li>)}</ul>}
@@ -303,16 +400,19 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
             </li>
           );
         })}
-        {pensando && <li className="msg msg--pensando" aria-busy="true"><span className="msg__autor mono">AGENTE</span><p className="msg__texto"><span className="chat__puntos"><i /><i /><i /></span>{pasosVivos[pasosVivos.length - 1] ?? 'Conectando con el agente…'}</p>
+        {pensando && <li className="msg msg--pensando" aria-busy="true"><span className="msg__autor mono">{esPc ? 'MI PC' : 'AGENTE'}</span><p className="msg__texto"><span className="chat__puntos"><i /><i /><i /></span>{pasosVivos[pasosVivos.length - 1] ?? (esPc ? 'Conectando con Claude Code…' : 'Conectando con el agente…')}</p>
+          {esPc && puente && <div className="doc__acciones"><button type="button" className="dx-chip-btn" onClick={() => void detenerPuente(puente).catch(() => {})}>Detener</button></div>}
           {pasosVivos.length > 1 && <ol className="msg__pasos-vivos">{pasosVivos.slice(0, -1).map((x, k) => <li key={k}>{x}</li>)}</ol>}</li>}
       </ol>
 
       <form className="chat__composer" onSubmit={enviar}>
         <label className="sr-only" htmlFor="chat-texto">Mensaje para el agente</label>
         <textarea id="chat-texto" rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclas}
-          placeholder={!run ? 'Sin revisión activa' : run.isSampleData ? 'Elige una revisión real para hablar con el agente' : 'Pide un análisis o un cambio en la placa…'} disabled={!disponible || pensando} />
+          placeholder={esPc ? (disponible ? 'Pide un cambio a Claude Code en tu Mac…' : 'Conecta el puente para hablar con tu Mac') : !run ? 'Sin revisión activa' : run.isSampleData ? 'Elige una revisión real para hablar con el agente' : 'Pide un análisis o un cambio en la placa…'} disabled={!disponible || pensando} />
         <button type="submit" className="chat__enviar" disabled={!texto.trim() || !disponible || pensando} aria-label="Enviar al agente"><IconoEnviar /></button>
-        <p className="chat__pie">Enter envía · cada mensaje invoca /knowledge-drc en la sesión del proyecto · los cambios solo se aplican si los apruebas, en una copia</p>
+        <p className="chat__pie">{esPc
+          ? <>Enter envía · Claude Code edita y corre comandos en {pc.estado === 'conectado' ? pc.info.carpeta : 'tu Mac'} · pide confirmación antes de push, deploy o borrar{sesionPc ? <> · en la terminal: <span className="mono">claude --resume {sesionPc.id.slice(0, 8)}…</span></> : null}</>
+          : 'Enter envía · cada mensaje invoca /knowledge-drc en la sesión del proyecto · los cambios solo se aplican si los apruebas, en una copia'}</p>
       </form>
     </section>
   );
