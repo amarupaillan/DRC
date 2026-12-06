@@ -11,11 +11,13 @@ Creado el 2026-12-06. Cubre USB 2.0, USB 3, USB-C, HDMI, Ethernet, PCIe, MIPI CS
 | 1 | **Ficha de interfaz:** impedancia, desfase, vías, componentes obligatorios, reglas de ruteo, prueba en hardware | [`interfaces.json`](interfaces.json) | Valores con fuente para 9 interfaces; los que no tienen fuente están marcados `Supuesta` |
 | 2 | **Bloque de referencia** con ruteo validado, extraído de diseños probados | [`bloques.md`](bloques.md) | Extraídos de la CM4 IO y la CM5 IO con `pcb extraer-referencia`; falta el DRC de KiCad 10 de las placas compuestas |
 | 3 | **Apilado del fabricante** con anchos y separaciones por impedancia | [`apilado.md`](apilado.md) | Medidas de la CM4 IO y apilados de JLCPCB; anchos de JLCPCB por calcular |
-| 4 | **Reglas de DRC por interfaz** | [`plantillas/interfaces.kicad_dru`](plantillas/interfaces.kicad_dru) | Borrador sin probar en KiCad 10 |
+| 4 | **Reglas de DRC por interfaz** | [`plantillas/interfaces.kicad_dru`](plantillas/interfaces.kicad_dru) | Carga de las 14 reglas comprobada con canario en KiCad 10.0.8; aplicación y límites requieren el perfil del producto |
 | 5 | **Verificadores propios** para lo que el DRC no revisa | [`verificadores.md`](verificadores.md) | Implementados en `pcb verificar-diseno` y calibrados: 0 hallazgos en la CM4 IO y la CM5 IO ([casos](../diseno/casos.md)) |
 | 6 | **Prueba en hardware** por interfaz | Campo `prueba_hardware` de cada ficha | Definida; sin ejecutar |
 
 Pruebas del catálogo: `IFZ-LINEA`, `IFZ-DRC`, `IFZ-GEOM` e `IFZ-BANCO` en [`../integridad/catalog.json`](../integridad/catalog.json).
+
+La plantilla anterior llevaba comentarios al final de sus restricciones y KiCad 10.0.8 no cargaba el conjunto. Se movieron a líneas propias, conservando los 14 bloques de reglas. Un control con la plantilla anterior no aplicó la regla canario; el archivo corregido sí la aplicó. La prueba real se repite en `src/server/runs/verificar-reglas.test.ts`; los reportes de esta intervención se conservan en `.pcbqa-state/incrementos-alcance-20261206/reglas-canario/`. Esto verifica carga, no integridad de señal ni un perfil de fabricante aprobado.
 
 ## Cómo agrega el agente una interfaz rápida
 

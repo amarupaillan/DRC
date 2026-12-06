@@ -1,69 +1,84 @@
 (version 1)
-# Plantilla de reglas por interfaz. BORRADOR: no se ha cargado todavía en KiCad 10.
-# Probar en el PC de ejecución (prueba IFZ-DRC) antes de usarla para decidir.
+# Plantilla de reglas por interfaz. Carga comprobada en KiCad 10.0.8 con canario.
+# Los límites y su aplicación siguen sujetos al producto y al apilado seleccionados.
 # Requisito: asignar las redes de cada interfaz a su clase (USB2, USB3, HDMI, ETH, PCIE, MIPI)
 # y fijar en el proyecto el ancho y la separación del par según el apilado del fabricante (apilado.md).
 # Valores: interfaces.json. Fuentes: CM4-DS (hoja de datos del CM4) y TI-HS (SPRAAR7J).
-# Por confirmar en KiCad 10: la opción (within_diff_pairs) de skew y la restricción via_count.
+# La carga no demuestra que todas las condiciones se activen en una placa concreta.
+# Comentarios en líneas propias: los comentarios inline impedían cargar el conjunto.
 
 # --- USB 2.0 ---
+# CM4-DS §2.4
 (rule "USB2 desfase dentro del par"
   (condition "A.NetClass == 'USB2'")
-  (constraint skew (max 0.15mm) (within_diff_pairs)))    # CM4-DS §2.4
+  (constraint skew (max 0.15mm) (within_diff_pairs)))
 
+# TI-HS tabla A-3
 (rule "USB2 vias por red"
   (condition "A.NetClass == 'USB2'")
-  (constraint via_count (max 4)))                         # TI-HS tabla A-3
+  (constraint via_count (max 4)))
 
+# TI-HS §3.1
 (rule "USB2 separacion a otras senales"
   (condition "A.NetClass == 'USB2' && B.NetClass != 'USB2'")
-  (constraint clearance (min 0.762mm)))                   # TI-HS §3.1
+  (constraint clearance (min 0.762mm)))
 
 # --- USB 3 ---
+# TI-HS tabla A-3
 (rule "USB3 desfase dentro del par"
   (condition "A.NetClass == 'USB3'")
-  (constraint skew (max 0.127mm) (within_diff_pairs)))   # TI-HS tabla A-3
+  (constraint skew (max 0.127mm) (within_diff_pairs)))
 
+# TI-HS tabla A-3
 (rule "USB3 vias por red"
   (condition "A.NetClass == 'USB3'")
-  (constraint via_count (max 2)))                         # TI-HS tabla A-3
+  (constraint via_count (max 2)))
 
+# TI-HS §3.1
 (rule "USB3 separacion a otras senales"
   (condition "A.NetClass == 'USB3' && B.NetClass != 'USB3'")
-  (constraint clearance (min 0.762mm)))                   # TI-HS §3.1
+  (constraint clearance (min 0.762mm)))
 
 # --- HDMI ---
+# CM4-DS §2.6
 (rule "HDMI desfase dentro del par"
   (condition "A.NetClass == 'HDMI'")
-  (constraint skew (max 0.15mm) (within_diff_pairs)))    # CM4-DS §2.6
+  (constraint skew (max 0.15mm) (within_diff_pairs)))
 
+# CM4-DS §2.6
 (rule "HDMI desfase entre pares"
   (condition "A.NetClass == 'HDMI'")
-  (constraint skew (max 25mm)))                           # CM4-DS §2.6
+  (constraint skew (max 25mm)))
 
+# TI-HS §3.1
 (rule "HDMI separacion a otras senales"
   (condition "A.NetClass == 'HDMI' && B.NetClass != 'HDMI'")
-  (constraint clearance (min 0.762mm)))                   # TI-HS §3.1
+  (constraint clearance (min 0.762mm)))
 
 # --- Ethernet 1000BASE-T (lado MDI) ---
+# CM4-DS §2.2
 (rule "ETH desfase dentro del par"
   (condition "A.NetClass == 'ETH'")
-  (constraint skew (max 0.15mm) (within_diff_pairs)))    # CM4-DS §2.2
+  (constraint skew (max 0.15mm) (within_diff_pairs)))
 
+# CM4-DS §2.2
 (rule "ETH desfase entre pares"
   (condition "A.NetClass == 'ETH'")
-  (constraint skew (max 50mm)))                           # CM4-DS §2.2
+  (constraint skew (max 50mm)))
 
 # --- PCIe Gen2 x1 ---
+# CM4-DS §2.3
 (rule "PCIE desfase dentro del par"
   (condition "A.NetClass == 'PCIE'")
-  (constraint skew (max 0.1mm) (within_diff_pairs)))     # CM4-DS §2.3
+  (constraint skew (max 0.1mm) (within_diff_pairs)))
 
+# TI-HS §3.1
 (rule "PCIE separacion a otras senales"
   (condition "A.NetClass == 'PCIE' && B.NetClass != 'PCIE'")
-  (constraint clearance (min 0.762mm)))                   # TI-HS §3.1
+  (constraint clearance (min 0.762mm)))
 
 # --- MIPI CSI-2 / DSI ---
+# CM4-DS §2.7-2.8
 (rule "MIPI desfase dentro del par"
   (condition "A.NetClass == 'MIPI'")
-  (constraint skew (max 0.15mm) (within_diff_pairs)))    # CM4-DS §2.7-2.8
+  (constraint skew (max 0.15mm) (within_diff_pairs)))
