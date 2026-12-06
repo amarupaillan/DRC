@@ -15,6 +15,10 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 | `pcbqa/` | Datos: ejemplos, sonda real de KiCad 10.0.8, fixtures y evidencia |
 | `agent_dispatch/` | Herramienta del equipo, no del producto: despachos privados entre los agentes de los colaboradores a partir de issues de este repo |
 
+## Simulación de PCB
+
+La skill [`$simular-pcb`](.agents/skills/simular-pcb/SKILL.md) incluye un ejemplo reproducible de Monte Carlo para un divisor de tensión, un resumen de corridas de otros motores y una predicción bayesiana a partir de ensayos de banco.
+
 ## Skills de diseño, verificación y simplificación de PCB
 
 Para dirigir el ciclo completo desde Codex o Claude usa [`$aplicar-algoritmo-drc`](.agents/skills/aplicar-algoritmo-drc/SKILL.md). Por ejemplo, «Aplica el algoritmo al divisor de ejemplo, reduce los resistores y muéstrame qué variante conserva la salida bajo carga». El agente mide la base, ensaya cambios en copias y entrega la mejor revisión admisible con los resultados y el motivo de parada.
