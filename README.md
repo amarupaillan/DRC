@@ -19,6 +19,10 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 
 La skill [`$simular-pcb`](.agents/skills/simular-pcb/SKILL.md) incluye un ejemplo reproducible de Monte Carlo para un divisor de tensión, un resumen de corridas de otros motores y una predicción bayesiana a partir de ensayos de banco.
 
+## Aprendizaje de los ensayos
+
+Usa [`$automejora-drc`](.agents/skills/automejora-drc/SKILL.md) para consultar lo aprendido antes de un ensayo y guardar al cierre los patrones que puedan cambiar la siguiente decisión. Las [notas](.agents/skills/automejora-drc/notes/) incluyen los casos en que una simplificación falló.
+
 ## Qué no está aquí
 
 Este repositorio no contiene el código de la aplicación. La herramienta que se usó para escribir el código no es parte del proyecto.
