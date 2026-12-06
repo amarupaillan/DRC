@@ -45,14 +45,23 @@ export function usePlanes(run: PcbQaRun | null): { planes: Planes | null; error:
 
 const CONFIANZA: Record<AccionRapida['confianza'], string> = { alta: 'Más probable', media: 'Probable', baja: 'Intento' };
 
-interface Probada { run: PcbQaRun; resueltos: number; nuevos: number; comparable: boolean; descripcion: string }
+interface Probada { run: PcbQaRun; resueltos: number; nuevos: number; comparable: boolean; descripcion: string; reutilizada: boolean }
+
+/**
+ * Hijas ya creadas en esta pestaña por (revisión base, cambio). Sobrevive a cerrar y reabrir el hallazgo:
+ * «Probar» no vuelve a crear otra hija de la misma aceptación (#33). Entre pestañas o sesiones lo
+ * resuelve el servidor, que devuelve la hija existente con `reutilizada: true`.
+ */
+const creadas = new Map<string, Probada>();
+const claveProbada = (runId: string, a: AccionRapida) => `${runId}|${JSON.stringify(a.cambio)}`;
 
 /** Lista de acciones rápidas de un hallazgo, dentro de su detalle. */
 export function AccionesHallazgo({ run, plan, onCreada, onAbrir, onAgente }: {
   run: PcbQaRun; plan: PlanHallazgo | undefined; onCreada: (r: PcbQaRun) => void; onAbrir: (r: PcbQaRun) => void; onAgente: (a: Alcance) => void;
 }) {
   const [probando, setProbando] = useState<string | null>(null);
-  const [hechas, setHechas] = useState<Record<string, Probada | { error: string }>>({});
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [, setVersion] = useState(0);
 
   if (run.isSampleData) return <p className="ar-nota">Acciones rápidas: esta revisión es de ejemplo y no tiene placa en el servidor. Sube una placa real para probarlas.</p>;
   if (!plan) return <p className="ar-nota" aria-busy="true">Buscando acciones rápidas…</p>;
@@ -64,11 +73,13 @@ export function AccionesHallazgo({ run, plan, onCreada, onAbrir, onAgente }: {
       const d = await res.json().catch(() => null);
       if (!res.ok) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
       const nuevo = PcbQaRun.parse(d.run), c = PcbQaComparison.parse(d.comparacion);
-      setHechas((h) => ({ ...h, [a.id]: { run: nuevo, comparable: c.comparable, descripcion: String(d.descripcion ?? ''),
-        resueltos: c.items.filter((i) => i.status === 'resolved').length, nuevos: c.items.filter((i) => i.status === 'new').length } }));
+      creadas.set(claveProbada(run.runId, a), { run: nuevo, comparable: c.comparable, descripcion: String(d.descripcion ?? ''), reutilizada: d.reutilizada === true,
+        resueltos: c.items.filter((i) => i.status === 'resolved').length, nuevos: c.items.filter((i) => i.status === 'new').length });
+      setErrores((x) => { const resto = { ...x }; delete resto[a.id]; return resto; });
+      setVersion((v) => v + 1);
       onCreada(nuevo);
     } catch (e) {
-      setHechas((h) => ({ ...h, [a.id]: { error: e instanceof Error ? e.message : String(e) } }));
+      setErrores((x) => ({ ...x, [a.id]: e instanceof Error ? e.message : String(e) }));
     } finally {
       setProbando(null);
     }
@@ -81,7 +92,8 @@ export function AccionesHallazgo({ run, plan, onCreada, onAbrir, onAgente }: {
       </div>
       {plan.acciones.length === 0 ? <p className="ar-nota">{plan.sinArreglo}</p> : <ul className="ar-acciones">
         {plan.acciones.map((a) => {
-          const h = hechas[a.id];
+          const h = creadas.get(claveProbada(run.runId, a)) ?? null;
+          const error = errores[a.id];
           return <li key={a.id} className="ar-accion">
             <div className="ar-accion__txt">
               <b>{a.titulo}</b>
@@ -89,17 +101,17 @@ export function AccionesHallazgo({ run, plan, onCreada, onAbrir, onAgente }: {
               <p>{a.detalle}</p>
               <p className="ar-accion__riesgo">{a.riesgo}</p>
             </div>
-            <button type="button" className="dx-btn dx-btn--glass dx-btn--sm ar-accion__btn" disabled={probando !== null} aria-busy={probando === a.id} onClick={() => probar(a)}>
-              <span className="dx-btn__label">{probando === a.id ? 'Midiendo…' : h && !('error' in h) ? 'Probar otra vez' : 'Probar'}</span>
-            </button>
-            {h && ('error' in h ? <p className="ar-resultado is-bad" role="alert">{h.error}</p>
-              : <div className="ar-resultado" role="status">
+            {!h && <button type="button" className="dx-btn dx-btn--glass dx-btn--sm ar-accion__btn" disabled={probando !== null} aria-busy={probando === a.id} onClick={() => probar(a)}>
+              <span className="dx-btn__label">{probando === a.id ? 'Midiendo…' : error ? 'Volver a intentar' : 'Probar'}</span>
+            </button>}
+            {error && !h && <p className="ar-resultado is-bad" role="alert">{error}</p>}
+            {h && <div className="ar-resultado" role="status">
                   <span className={`status-mark status-mark--${!h.comparable ? 'warn' : h.nuevos ? 'bad' : h.resueltos ? 'ok' : 'idle'}`}><i />
                     {!h.comparable ? 'No comparable' : h.nuevos ? `Crea ${h.nuevos} nuevo${h.nuevos === 1 ? '' : 's'}` : h.resueltos ? `Resuelve ${h.resueltos}` : 'Sin cambio en el DRC'}
                     {h.comparable && h.nuevos > 0 && h.resueltos > 0 ? ` · resuelve ${h.resueltos}` : ''}</span>
-                  <span className="mono ar-resultado__rev">{h.run.revisionId}</span>
+                  <span className="mono ar-resultado__rev">{h.reutilizada ? 'Ya existía: ' : ''}{h.run.revisionId}</span>
                   <button type="button" className="ar-link" onClick={() => onAbrir(h.run)}>Abrir revisión</button>
-                </div>)}
+                </div>}
           </li>;
         })}
       </ul>}

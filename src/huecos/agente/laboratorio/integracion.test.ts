@@ -34,6 +34,9 @@ it.skipIf(process.env.PCBQA_LAB_INTEGRATION !== '1')('idea → CAD → ERC/DRC �
     expect(variante.aprobacion?.origen).toBe('test_integracion');
     expect(variante.padre).toBe(base.id);
     expect(variante.boardHash).not.toBe(base.boardHash);
+    // #33: repetir la misma aceptación devuelve la misma variante, no otra.
+    const repetida2 = await actuarLaboratorio({ accion: 'aplicar', id: base.id, propuestaId: base.propuesta!.id, aprobada: true }, 'test_integracion');
+    expect(repetida2.id).toBe(variante.id);
     for (const accion of ['tecnica', 'electrica', 'esfuerzo', 'comparacion'] as const) {
       variante = await actuarLaboratorio({ accion, id: variante.id });
       eventos.push({ accion, revision: variante });
