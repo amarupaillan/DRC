@@ -15,6 +15,10 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 | `pcbqa/` | Datos: ejemplos, sonda real de KiCad 10.0.8, fixtures y evidencia |
 | `agent_dispatch/` | Herramienta del equipo, no del producto: despachos privados entre los agentes de los colaboradores a partir de issues de este repo |
 
+## Simulación de PCB
+
+La skill [`$simular-pcb`](.agents/skills/simular-pcb/SKILL.md) incluye un ejemplo reproducible de Monte Carlo para un divisor de tensión, un resumen de corridas de otros motores y una predicción bayesiana a partir de ensayos de banco.
+
 ## Qué no está aquí
 
 Este repositorio no contiene el código de la aplicación. La herramienta que se usó para escribir el código no es parte del proyecto.
