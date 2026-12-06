@@ -1,0 +1,109 @@
+{
+  "format": "pcbqa.cli-evidence.v1",
+  "checkType": "pcb_drc",
+  "result": "no_findings",
+  "notExecutedReason": null,
+  "toolError": null,
+  "startedAt": "2026-12-06T04:10:45.993+00:00",
+  "finishedAt": "2026-12-06T04:10:46.939+00:00",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 619,
+    "outputLimitExceeded": false,
+    "launchError": null,
+    "stdout": {
+      "name": "drc.stdout.txt",
+      "sha256": "66990774599b665cb1b9c565c3d057016e85aa7c711d0cea6e122854ad4b6cb4",
+      "bytes": 103
+    },
+    "stderr": {
+      "name": "drc.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "inputs": {
+    "board": {
+      "name": "board.kicad_pcb",
+      "sha256": "1eb57f542f81e52b41e98304d5f1ccaf847b80e811bfefa303b479f61529a39d",
+      "bytes": 446
+    }
+  },
+  "reports": [
+    {
+      "name": "drc.json",
+      "sha256": "477acc8633a86cad00feaf9776386d1cdadd18f77c31baec273fc67e93fc0e35",
+      "bytes": 1083
+    }
+  ],
+  "observations": [],
+  "coverage": {
+    "ruleCodesReported": [],
+    "ignoredChecks": [
+      {
+        "description": "Footprint has no courtyard defined",
+        "key": "missing_courtyard"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "key": "track_not_centered_on_via"
+      },
+      {
+        "description": "Tuning profile track geometries",
+        "key": "tuning_profile_track_geometries"
+      },
+      {
+        "description": "Footprint doesn't match symbol's footprint filters",
+        "key": "footprint_filters_mismatch"
+      },
+      {
+        "description": "Footprint component type doesn't match footprint pads",
+        "key": "footprint_type_mismatch"
+      }
+    ],
+    "includedSeverities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "notChecked": [
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check.",
+      "User/global footprint libraries are not loaded by this standalone probe."
+    ]
+  },
+  "limits": {
+    "timeoutSeconds": 30,
+    "outputBytes": 1048576,
+    "reportBytes": 33554432
+  },
+  "environmentKeys": [
+    "HOME",
+    "KICAD_CONFIG_HOME",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "XDG_CONFIG_HOME"
+  ],
+  "inputCopiesUnchanged": true
+}

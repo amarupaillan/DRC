@@ -1,0 +1,21 @@
+test_empty_state_is_written_before_connecting (pcbqa.cli.test_runner.TransportTests.test_empty_state_is_written_before_connecting) ... ok
+test_engine_modification_is_not_a_success (pcbqa.cli.test_runner.TransportTests.test_engine_modification_is_not_a_success) ... ok
+test_environment_is_allowlisted (pcbqa.cli.test_runner.TransportTests.test_environment_is_allowlisted) ... ok
+test_existing_directory_is_refused (pcbqa.cli.test_runner.TransportTests.test_existing_directory_is_refused) ... ok
+test_exit_code_and_report_must_agree (pcbqa.cli.test_runner.TransportTests.test_exit_code_and_report_must_agree) ... ok
+test_incomplete_or_wrong_report_cannot_pass (pcbqa.cli.test_runner.TransportTests.test_incomplete_or_wrong_report_cannot_pass) ... ok
+test_invalid_project_does_not_invoke_engine (pcbqa.cli.test_runner.TransportTests.test_invalid_project_does_not_invoke_engine) ... ok
+test_loop_stops_on_error_and_on_no_findings (pcbqa.cli.test_runner.TransportTests.test_loop_stops_on_error_and_on_no_findings) ... ok
+test_missing_binary_records_error (pcbqa.cli.test_runner.TransportTests.test_missing_binary_records_error) ... ok
+test_missing_report_and_invalid_json (pcbqa.cli.test_runner.TransportTests.test_missing_report_and_invalid_json) ... ok
+test_missing_schematic_does_not_invoke_engine (pcbqa.cli.test_runner.TransportTests.test_missing_schematic_does_not_invoke_engine) ... ok
+test_non_violation_sections_also_count (pcbqa.cli.test_runner.TransportTests.test_non_violation_sections_also_count) ... ok
+test_shell_names_are_never_arguments_and_sources_do_not_change (pcbqa.cli.test_runner.TransportTests.test_shell_names_are_never_arguments_and_sources_do_not_change) ... ok
+test_timeout_and_output_limit (pcbqa.cli.test_runner.TransportTests.test_timeout_and_output_limit) ... ok
+test_version_mismatch_prevents_drc (pcbqa.cli.test_runner.TransportTests.test_version_mismatch_prevents_drc) ... ok
+test_warnings_and_exclusions_remain_findings (pcbqa.cli.test_runner.TransportTests.test_warnings_and_exclusions_remain_findings) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 13.033s
+
+OK
