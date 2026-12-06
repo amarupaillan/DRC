@@ -126,11 +126,25 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       .then((fuente) => {
         setEstado({ tipo: 'listo', fuente });
         if (fuente.origen === 'servidor') fetch('/api/pcbqa/comparisons', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).then(setComparacionesServidor).catch(() => {});
-        setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual : fuente.runs[0]?.runId ?? null);
+        // Enlace profundo: /pcbqa?revision=<runId> abre esa revisión si existe (#40).
+        const pedida = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('revision') : null;
+        setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual
+          : pedida && fuente.runs.some((r) => r.runId === pedida) ? pedida
+          : fuente.runs[0]?.runId ?? null);
       })
       .catch((e: unknown) => setEstado({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }));
   }, []);
   useEffect(leer, [leer]);
+
+  // La revisión activa vive en la consulta (?revision=<runId>) para que el enlace se pueda copiar y
+  // recargar sin perderla. El hash (#comparacion, #chat…) se conserva. Las vistas libres no la escriben.
+  useEffect(() => {
+    if (estado.tipo !== 'listo' || vistaLibre || !runId) return;
+    const url = new URL(location.href);
+    if (url.searchParams.get('revision') === runId) return;
+    url.searchParams.set('revision', runId);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }, [estado.tipo, runId, vistaLibre]);
 
   // El foco vuelve al control que abrió el panel cuando se cierra (Escape, X o el mismo botón).
   const hojaAbierta = useRef<Hoja | null>(null);
