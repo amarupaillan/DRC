@@ -1,0 +1,46 @@
+{
+  "id": "PCB-DFX-001",
+  "kicad": "10.0.8",
+  "args": [
+    "pcb",
+    "drc",
+    "--format",
+    "json",
+    "--severity-error",
+    "--exit-code-violations",
+    "-o",
+    "report.json",
+    "placa.kicad_pcb"
+  ],
+  "observaciones": [
+    {
+      "caso": "control",
+      "ancho_mm": "0.1500",
+      "minimo_proyecto_mm": 0.1,
+      "codigo": 0,
+      "marcadores": []
+    },
+    {
+      "caso": "proceso_A",
+      "ancho_mm": "0.1500",
+      "minimo_proyecto_mm": 0.1524,
+      "codigo": 5,
+      "marcadores": [
+        [
+          "track_width",
+          "error",
+          [
+            "22222222-2222-4222-8222-222222222222"
+          ]
+        ]
+      ]
+    },
+    {
+      "caso": "proceso_B",
+      "ancho_mm": "0.1524",
+      "minimo_proyecto_mm": 0.1524,
+      "codigo": 0,
+      "marcadores": []
+    }
+  ]
+}

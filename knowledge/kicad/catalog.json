@@ -1,0 +1,269 @@
+[
+  {
+    "id": "KICAD-DRC-001",
+    "objetivo": "Detectar separación insuficiente entre SIG_A y SIG_B mediante una regla personalizada.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+      "Dos pads en F.Cu y una regla con condición sobre ambas redes."
+    ],
+    "entradas": [
+      "fixtures/pcb/A/placa.kicad_pcb",
+      "fixtures/pcb/B/placa.kicad_pcb",
+      "fixtures/pcb/regla/placa.kicad_dru"
+    ],
+    "unidades": "mm. Pads rectangulares de 4 × 1. Separación de borde a borde de 0,50 en A y 1,00 en B. Umbral de ensayo de 0,80.",
+    "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+    "procedimiento": [
+      "Copiar placa.kicad_dru junto a cada placa. Comparar A y B desplazando únicamente el pad 2.",
+      "Volver a ejecutar A sin la regla para comprobar que el margen por defecto permite la geometría.",
+      "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+    ],
+    "esperado": {
+      "A": "Código 5. Un clearance/error activo entre los pads 1 y 2.",
+      "B": "Código 0. Cero marcadores.",
+      "control_A_sin_configuracion": "Misma placa A, sin el archivo de configuración bajo prueba. Código 0 y cero marcadores."
+    },
+    "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+    "evidencia": [
+      "evidencia/resultados.json"
+    ],
+    "limitaciones": "Solo cara frontal y esta pareja. La batería no ensaya el punto exacto de transición ni el apilado dieléctrico.",
+    "datos_faltantes": "Reglas del fabricante, tensiones y requisitos de aislamiento de un producto real.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      {
+        "obra": "KiCad Command-Line Interface",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "4.1 PCB DRC",
+        "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+        "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+      },
+      {
+        "obra": "PCB Editor",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "15.5.2 Custom rule syntax",
+        "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#_custom_rule_syntax",
+        "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#_custom_rule_syntax"
+      }
+    ]
+  },
+  {
+    "id": "KICAD-DRC-002",
+    "objetivo": "Verificar la separación que impone la clase SEPARADA asignada por patrón a SIG_B.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+      "Clase Default de 0,20 mm y SEPARADA de 0,80 mm. Sin archivo de reglas personalizadas."
+    ],
+    "entradas": [
+      "fixtures/pcb/A/placa.kicad_pcb",
+      "fixtures/pcb/B/placa.kicad_pcb",
+      "fixtures/pcb/clase/placa.kicad_pro"
+    ],
+    "unidades": "mm. Pads rectangulares de 4 × 1. Separación de borde a borde de 0,50 en A y 1,00 en B. Umbral de ensayo de 0,80.",
+    "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+    "procedimiento": [
+      "Copiar placa.kicad_pro junto a A y B. Comparar los dos informes con las mismas clases.",
+      "Repetir A sin ese proyecto para comprobar que el margen predeterminado permite A.",
+      "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+    ],
+    "esperado": {
+      "A": "Código 5. Un clearance/error activo entre los pads 1 y 2.",
+      "B": "Código 0. Cero marcadores.",
+      "control_A_sin_configuracion": "Misma placa A, sin el archivo de configuración bajo prueba. Código 0 y cero marcadores."
+    },
+    "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+    "evidencia": [
+      "evidencia/resultados.json"
+    ],
+    "limitaciones": "Un patrón y una clase explícita. La prueba no cubre combinaciones de clases ni prioridades entre reglas.",
+    "datos_faltantes": "Asignación de redes y separaciones autorizadas para la placa de producción.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      {
+        "obra": "KiCad Command-Line Interface",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "4.1 PCB DRC",
+        "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+        "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+      },
+      {
+        "obra": "PCB Editor",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "4.3.6 Net classes",
+        "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#board-setup-net-classes",
+        "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#board-setup-net-classes"
+      }
+    ]
+  },
+  {
+    "id": "KICAD-DRC-003",
+    "objetivo": "Comprobar que una exclusión por regla conserva el defecto en el informe completo y cómo lo afecta el filtro de severidad.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+      "Usar la misma placa A en las tres corridas. Ambas reglas tienen la misma condición y el mismo mínimo."
+    ],
+    "entradas": [
+      "fixtures/pcb/A/placa.kicad_pcb",
+      "fixtures/pcb/regla/placa.kicad_dru",
+      "fixtures/pcb/exclusion/placa.kicad_dru"
+    ],
+    "unidades": "mm. Margen real de 0,50 frente al mínimo de 0,80 en todas las variantes.",
+    "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+    "procedimiento": [
+      "Ejecutar A con la regla normal y B con severity exclusion, ambas con --severity-all.",
+      "Repetir B con --severity-error --severity-warning.",
+      "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+    ],
+    "esperado": {
+      "A": "Código 5 y un clearance/error activo.",
+      "B": "Código 5 y el mismo clearance/error con excluded=true.",
+      "control_B_solo_activas": "Código 0, cero marcadores visibles."
+    },
+    "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+    "evidencia": [
+      "evidencia/resultados.json"
+    ],
+    "limitaciones": "Exclusión por regla. La exclusión manual de un marcador individual y la aprobación de una excepción de ingeniería quedan fuera de la prueba.",
+    "datos_faltantes": "Para una excepción real faltan justificación técnica, responsable y alcance aprobado.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      {
+        "obra": "KiCad Command-Line Interface",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "4.1 PCB DRC",
+        "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+        "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+      },
+      {
+        "obra": "PCB Editor",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "15.5.2 Severity Clause",
+        "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#_severity_clause",
+        "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#_severity_clause"
+      }
+    ]
+  },
+  {
+    "id": "KICAD-ERC-001",
+    "objetivo": "Detectar el conflicto entre dos salidas conectadas y verificar la conexión salida–entrada.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+      "Símbolos sintéticos de un pin, biblioteca local Sonda y matriz ERC predeterminada."
+    ],
+    "entradas": [
+      "fixtures/erc/A/circuito.kicad_sch",
+      "fixtures/erc/B/circuito.kicad_sch",
+      "fixtures/erc/comun/circuito.kicad_pro",
+      "fixtures/erc/comun/sym-lib-table",
+      "fixtures/erc/comun/Sonda.kicad_sym"
+    ],
+    "unidades": "mm para coordenadas. Cable de 20,32 mm en la hoja. Los tipos eléctricos son categóricos.",
+    "herramienta": "kicad-cli sch erc 10.0.8 mediante verificar.py",
+    "procedimiento": [
+      "En cada variante reunir esquema, proyecto, tabla y biblioteca. Mantener cable y pines en las mismas coordenadas.",
+      "En A conectar U1 salida con U2 salida. En B usar U2 entrada con el mismo pin físico 1.",
+      "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+    ],
+    "esperado": {
+      "A": "Código 5. Un pin_to_pin/error activo entre U1.1 y U2.1.",
+      "B": "Código 0. Cero marcadores."
+    },
+    "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+    "evidencia": [
+      "evidencia/resultados.json"
+    ],
+    "limitaciones": "Modelo lógico idealizado. La geometría del cable en la hoja carece de significado eléctrico físico.",
+    "datos_faltantes": "Hojas de datos, tensión, corriente admisible y temporización de componentes reales.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      {
+        "obra": "KiCad Command-Line Interface",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "5.1 Schematic ERC",
+        "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_schematic_erc",
+        "archivo_local": "Contents/SharedSupport/help/en/cli.html#_schematic_erc"
+      },
+      {
+        "obra": "Schematic Editor",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "2.20.5 ERC violation severity and pin conflicts map",
+        "url": "https://docs.kicad.org/10.0/en/eeschema/eeschema.html#_erc_violation_severity_and_pin_conflicts_map",
+        "archivo_local": "Contents/SharedSupport/help/en/eeschema.html#_erc_violation_severity_and_pin_conflicts_map"
+      }
+    ]
+  },
+  {
+    "id": "KICAD-ERC-002",
+    "objetivo": "Detectar la eliminación del único cable entre una salida y una entrada.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+      "Usar los mismos símbolos salida y entrada y conservar la misma asignación de pines."
+    ],
+    "entradas": [
+      "fixtures/erc/sin-cable/circuito.kicad_sch",
+      "fixtures/erc/B/circuito.kicad_sch",
+      "fixtures/erc/comun/circuito.kicad_pro",
+      "fixtures/erc/comun/sym-lib-table",
+      "fixtures/erc/comun/Sonda.kicad_sym"
+    ],
+    "unidades": "mm para coordenadas. El cable restituido entre U1.1 y U2.1 mide 20,32 mm en la hoja.",
+    "herramienta": "kicad-cli sch erc 10.0.8 mediante verificar.py",
+    "procedimiento": [
+      "Ejecutar A sin el segmento de cable.",
+      "Ejecutar B con el cable entre los mismos terminales. Comparar tipo y UUID de cada marcador.",
+      "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+    ],
+    "esperado": {
+      "A": "Código 5. Dos pin_not_connected/error, uno por pin, y un pin_not_driven/error exclusivamente en U2.1.",
+      "B": "Código 0. Cero marcadores."
+    },
+    "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+    "evidencia": [
+      "evidencia/resultados.json"
+    ],
+    "limitaciones": "Es un circuito de una hoja con una única conexión. Se comprueba topología declarada.",
+    "datos_faltantes": "Esquema real, intención de conexión y medición de continuidad en banco.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      {
+        "obra": "KiCad Command-Line Interface",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "5.1 Schematic ERC",
+        "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_schematic_erc",
+        "archivo_local": "Contents/SharedSupport/help/en/cli.html#_schematic_erc"
+      },
+      {
+        "obra": "Schematic Editor",
+        "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+        "actualizacion": "2026-10-06",
+        "consulta_local": "2026-12-05",
+        "seccion": "4.6.5 List of ERC checks / Connections ERC checks",
+        "url": "https://docs.kicad.org/10.0/en/eeschema/eeschema.html#_connections_erc_checks",
+        "archivo_local": "Contents/SharedSupport/help/en/eeschema.html#_connections_erc_checks"
+      }
+    ]
+  }
+]

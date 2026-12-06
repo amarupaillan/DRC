@@ -1,0 +1,70 @@
+[
+  {
+    "id": "DIG-RTL-001",
+    "objetivo": "Verificar en SystemVerilog el contador saturado y la capacidad del testbench para detectar una habilitación atascada.",
+    "precondiciones": [
+      "Icarus con modo SystemVerilog 2012 y motor vvp compatibles.",
+      "Un solo reloj ideal. Reset síncrono inicial. Entradas binarias estables en el flanco."
+    ],
+    "entradas": [
+      "digital/fixture/contador.sv",
+      "digital/fixture/tb_contador.sv",
+      "digital/fixture/vectores.txt",
+      "Mismos 13 vectores en nominal y con +HABILITAR_ATASCADA."
+    ],
+    "unidades": "Controles y cuenta adimensionales (1). Tiempos en s expresados en ns. Reloj ideal de período 10 ns.",
+    "herramienta": "Icarus Verilog y vvp 13.0 (v13_0), SystemVerilog 2012. Lanzador digital/fixture/simular.sh.",
+    "procedimiento": [
+      "Desde la raíz ejecutar sh knowledge/digital/fixture/simular.sh.",
+      "El lanzador compila el mismo DUT para ambos casos, exige éxito del nominal y comprueba código no nulo y diagnóstico específico del negativo."
+    ],
+    "esperado": "Nominal con 13 flancos aceptados. En el negativo, primera discrepancia en flanco 3, esperado 1 y observado 2.",
+    "tolerancia": "Coincidencia digital exacta. Una X o Z en una salida comprobada produce fallo.",
+    "evidencia": [
+      "digital/evidencia/rtl-13.json"
+    ],
+    "limitaciones": "Simulación RTL funcional de 13 estímulos, un solo reloj ideal. Los retardos físicos y el cierre temporal quedan fuera de esta prueba.",
+    "datos_faltantes": "Parte FPGA, restricciones de reloj y E/S, implementación y mediciones para evaluar un objetivo físico.",
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": [
+      "https://steveicarus.github.io/iverilog/usage/command_line_flags.html",
+      "https://steveicarus.github.io/iverilog/usage/vvp_flags.html",
+      "https://docs.amd.com/r/2024.2-English/ug900-vivado-logic-simulation/Behavioral-Simulation",
+      "https://docs.amd.com/r/2024.2-English/ug901-vivado-synthesis/Flip-Flop-Registers-with-Rising-Edge-Clock-Coding-VHDL-Example"
+    ]
+  },
+  {
+    "id": "DIG-REF-001",
+    "objetivo": "Contrastar la especificación tabulada con los vectores nominales y comprobar la sensibilidad de esos vectores al fallo de habilitación.",
+    "precondiciones": [
+      "Intérprete Python 3. La primera fila reinicia el estado. Modelo binario por flanco."
+    ],
+    "entradas": [
+      "digital/fixture/vectores.txt",
+      "Tabla de sucesores y fallo de habilitación en digital/fixture/referencia.py."
+    ],
+    "unidades": "Estados, controles y ordinal del flanco adimensionales (1).",
+    "herramienta": "Python 3.9.6, biblioteca estándar.",
+    "procedimiento": [
+      "Desde la raíz ejecutar python3 -B knowledge/digital/fixture/referencia.py.",
+      "Comparar la secuencia tabulada con los estados esperados. Repetir con habilitación constante y exigir el primer desacuerdo previsto."
+    ],
+    "esperado": "Nominal sin discrepancias en 13 flancos. Control negativo con esperado 1 y observado 2 en el flanco 3. Código de salida cero del verificador.",
+    "tolerancia": "Igualdad exacta del estado y del flanco de la primera discrepancia.",
+    "evidencia": [
+      "digital/fixture/referencia.py",
+      "digital/fixture/vectores.txt",
+      "digital/evidencia/referencia.json"
+    ],
+    "limitaciones": "Simulación de estados del modelo Python. Carece de compilación HDL, semántica de cuatro estados y comprobaciones entre flancos.",
+    "datos_faltantes": "Para correlacionar con el DUT se necesita una ejecución independiente de DIG-RTL-001.",
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": [
+      "digital/README.md",
+      "digital/fixture/vectores.txt",
+      "digital/fixture/referencia.py"
+    ]
+  }
+]

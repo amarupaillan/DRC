@@ -1,0 +1,12 @@
+{
+  "alcance": "modelo discreto de referencia en Python",
+  "python": "3.9.6",
+  "flancos_nominales_del_modelo": 13,
+  "primera_discrepancia_nominal": null,
+  "primera_discrepancia_control_negativo": {
+    "ciclo": 3,
+    "esperado": 1,
+    "observado": 2
+  },
+  "aceptado": true
+}

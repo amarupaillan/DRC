@@ -1,0 +1,53 @@
+[
+  {
+    "id": "MEC-01",
+    "objetivo": "Verificar el equilibrio, la tensión y deformación nominales de la fibra superior y la flecha firmada de un voladizo.",
+    "precondiciones": ["Viga rectangular maciza, esbelta y uniforme con raíz fija y punta libre.", "Respuesta elástica lineal, pequeños giros y carga cuasiestática perpendicular."],
+    "entradas": {"fixture": "fixture.json", "luz": 0.30, "ancho": 0.020, "alto": 0.006, "modulo": 100000000000, "carga_descendente": 1.2, "tramos": [16, 32, 64]},
+    "unidades": {"luz": "m", "ancho": "m", "alto": "m", "modulo": "Pa", "carga_descendente": "N", "tramos": "1", "area": "m²", "inercia": "m⁴", "reaccion": "N", "momento": "N·m", "tension": "Pa", "deformacion": "m/m", "flecha": "m"},
+    "herramienta": "Python 3 estándar, runner.py",
+    "procedimiento": ["Ejecutar runner.py. Evaluar la solución cerrada y cotejar los resultados con el fixture.", "Integrar la curvatura y el giro por trapecios desde la raíz en tres mallas. Comparar la flecha firmada en la punta con la solución cerrada.", "Repetir con --control-signo. Se invierte la carga únicamente en el integrador."],
+    "esperado": {"area": 0.00012, "inercia": 3.6e-10, "reaccion": 1.2, "momento": -0.36, "tension": 3000000, "deformacion": 0.00003, "flecha": -0.0003, "salida_nominal": 0, "salida_control": 1},
+    "tolerancia": "Referencias algebraicas del fixture con error relativo máximo de 1e-12. Error absoluto decreciente al refinar y máximo de 2e-8 m con 64 tramos. El control debe fallar con el mismo criterio.",
+    "evidencia": ["evidencia/nominal.json", "evidencia/control-signo.json"],
+    "limitaciones": ["La comparación independiente comparte las hipótesis de viga y la rigidez de entrada.", "Tensión nominal en la sección de raíz. Se omiten tensiones locales de sujeción, torsión y deformación por cortante."],
+    "datos_faltantes": ["Geometría y orientación construidas", "cargas reales y peso propio", "propiedades del material verificadas", "rigidez del apoyo y detalles locales", "flecha admisible de la aplicación"],
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/9aebe9fc6669d928aa716a5033cc9c9f_lab_1_s04.pdf#page=2", "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/96d839b02e4a6c63cf8031800e89cccd_MIT3_11F99_bstress.pdf#page=4", "https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/e5a0d036c217b7c10b335ab17b56dcad_lec21.pdf#page=1", "https://dlmf.nist.gov/3.5#i"]
+  },
+  {
+    "id": "MEC-02",
+    "objetivo": "Calcular la primera frecuencia propia de flexión de la viga uniforme y comprobar la conversión a Hz.",
+    "precondiciones": ["Vibración libre de pequeña amplitud, empotramiento ideal y extremo opuesto libre.", "Masa distribuida uniformemente, sin masa terminal ni precarga axial."],
+    "entradas": {"fixture": "fixture.json", "luz": 0.30, "ancho": 0.020, "alto": 0.006, "modulo": 100000000000, "densidad": 2500, "primera_raiz_publicada": 1.875104},
+    "unidades": {"luz": "m", "ancho": "m", "alto": "m", "modulo": "Pa", "densidad": "kg/m³", "primera_raiz_publicada": "1", "frecuencia": "Hz"},
+    "herramienta": "Python 3 estándar, runner.py",
+    "procedimiento": ["Ejecutar runner.py con el fixture de referencia.", "Evaluar la relación del primer modo y cotejar frecuencia_1_Hz con el valor tabulado del ejemplo."],
+    "esperado": {"frecuencia": 68.1113},
+    "tolerancia": "Diferencia máxima de 0,00005 Hz frente a la referencia redondeada a cuatro decimales.",
+    "evidencia": ["evidencia/nominal.json"],
+    "limitaciones": ["Cotejo algebraico del primer modo ideal. La amplitud forzada y los modos del montaje completo quedan fuera del cálculo."],
+    "datos_faltantes": ["Masas añadidas y posición", "amortiguamiento", "espectro y orientación de la excitación", "condiciones de montaje reales"],
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/9aebe9fc6669d928aa716a5033cc9c9f_lab_1_s04.pdf#page=10"]
+  },
+  {
+    "id": "MEC-03",
+    "objetivo": "Caracterizar los extremos de un ciclo uniaxial para interpretar una curva de fatiga.",
+    "precondiciones": ["Extremos firmados y ordenados de un ciclo individual en una misma fibra y dirección."],
+    "entradas": {"fixture": "fixture.json", "tension_minima": -1000000, "tension_maxima": 3000000},
+    "unidades": {"tension_minima": "Pa", "tension_maxima": "Pa", "amplitud": "Pa", "tension_media": "Pa"},
+    "herramienta": "Python 3 estándar, runner.py",
+    "procedimiento": ["Ejecutar runner.py.", "Contrastar semirrango y punto medio de los extremos con las referencias fijas del ciclo."],
+    "esperado": {"amplitud": 2000000, "tension_media": 1000000},
+    "tolerancia": "Error relativo máximo de 1e-12 en los dos descriptores del fixture.",
+    "evidencia": ["evidencia/nominal.json"],
+    "limitaciones": ["La operación ejecutada caracteriza un único ciclo sintético. La vida a fatiga sigue indeterminada.", "Las curvas empíricas dependen de probeta, medio, tensión media y criterio de fallo."],
+    "datos_faltantes": ["Historial y número de ciclos de servicio", "curva S–N con dispersión para material, detalle, ambiente y tensión media compatibles", "criterio de fallo y fiabilidad requerida"],
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://ocw.mit.edu/courses/3-91-mechanical-behavior-of-plastics-spring-2007/ee889472ac45a2049ccce27f914ca57c_24_fatigue.pdf#page=4", "https://ntrs.nasa.gov/citations/19980228273"]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "unidad_dxf": "mm",
+  "desviaciones_diametrales_um": {"AGUJERO": [-10, 10], "EJE": [-10, 10]},
+  "mutacion_desviacion_superior_eje_um": 35,
+  "requisito_juego_um": [15, 65],
+  "paso_sensibilidad_um": 1,
+  "metrologia_sintetica": {
+    "u_agujero_um": 3,
+    "u_eje_um": 4,
+    "correlacion": 0,
+    "factor_cobertura": 2,
+    "observaciones": [
+      {"D_um": 10020, "d_um": 9980, "aceptar": true},
+      {"D_um": 10010, "d_um": 9988, "aceptar": false},
+      {"D_um": 10010, "d_um": 9985, "aceptar": true},
+      {"D_um": 10030, "d_um": 9975, "aceptar": true},
+      {"D_um": 10030, "d_um": 9974, "aceptar": false}
+    ]
+  }
+}

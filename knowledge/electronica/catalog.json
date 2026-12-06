@@ -1,0 +1,53 @@
+[
+  {
+    "id": "ELEC-RC-001",
+    "objetivo": "Contrastar el punto de operación, la potencia entregada, el fasor en el corte y la carga inicial de un divisor RC con un oráculo analítico.",
+    "precondiciones": ["Python 3 estándar y libngspice con API compartida. Referencia local: ngspice 45.2 en KiCad 10.0.8."],
+    "entradas": ["electronica/fixtures/divisor_rc.cir", "Fuente de 4 V DC y 1 V AC, dos resistores de 2 kΩ, condensador ideal de 1 µF inicialmente a 0 V."],
+    "unidades": "V, A, W, Ω, F, Hz y s. Las componentes AC se expresan en V.",
+    "herramienta": "Python para el oráculo, libngspice para OP, AC y TRAN.",
+    "procedimiento": ["Desde la raíz, ejecutar python3 -B knowledge/electronica/fixtures/verificar.py --oraculo para obtener las referencias.", "Ejecutar python3 -B knowledge/electronica/fixtures/verificar.py y revisar los siete controles y el registro del motor."],
+    "esperado": "DC: 2 V, −0,001 A en Vbus y 0,004 W entregados. AC: punto de 159,154943091895 Hz, salida de 0,25 − j0,25 V. TRAN: 1,264241117657 V a 0,001 s.",
+    "tolerancia": "Absoluta e inclusiva: 10 nV en la salida DC y por componente AC, 0,1 nA en corriente, 1 nW en potencia, 10 nHz en frecuencia y 2 µV en la muestra transitoria.",
+    "evidencia": ["electronica/evidencia/ejecucion.json"],
+    "limitaciones": "Modelo lineal ideal, un único punto de frecuencia. El resultado de potencia utiliza la tensión y corriente del motor. El umbral numérico solo compara simulación y cálculo.",
+    "datos_faltantes": "Para una placa real faltan tolerancias medidas, impedancia de fuente y sonda, parásitos y condición térmica.",
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://www.analog.com/en/resources/analog-dialogue/studentzone/studentzone-january-2018.html", "https://wiki.analog.com/university/courses/alm1k/circuits1/alm-cir-5", "https://www.analog.com/en/resources/technical-articles/2022/07/16/07/15/a-filter-primer.html", "https://www.analog.com/media/en/training-seminars/design-handbooks/rms-dc-app-guide-sectIII.pdf#page=20", "https://ngspice.sourceforge.io/docs/ngspice-45-manual.pdf"]
+  },
+  {
+    "id": "ELEC-INC-001",
+    "objetivo": "Comparar las esquinas de tolerancia del tiempo RC con su incertidumbre estándar de primer orden.",
+    "precondiciones": ["Modelo equivalente RC positivo de un polo. Para el presupuesto probabilístico se suponen entradas uniformes e independientes."],
+    "entradas": ["Resistencia equivalente de 1 kΩ ±1 % y capacidad de 1 µF ±5 %."],
+    "unidades": "Ω y F en entradas, s en tiempos e incertidumbre.",
+    "herramienta": "Referencia analítica del README. Barrido SPICE de esquinas pendiente.",
+    "procedimiento": ["Preparar un RC equivalente con 2 V de excitación y condensador descargado. Combinar los dos extremos de resistencia con los dos de capacidad.", "En cada curva localizar el tiempo al 63,2120559 % de la salida final. Comparar sus extremos con los productos mínimo y máximo.", "Evaluar por separado el presupuesto de incertidumbre con sensibilidades respecto de R y C."],
+    "esperado": "Esquinas mínima y máxima de 0,9405 y 1,0605 ms. Incertidumbre estándar calculada del nominal: 29,44 µs.",
+    "tolerancia": "Propuesta para el barrido: error absoluto máximo de 2 µs por esquina. El presupuesto analítico se muestra redondeado a 0,01 µs.",
+    "evidencia": ["electronica/README.md"],
+    "limitaciones": "Las esquinas describen límites. La incertidumbre estándar depende de las distribuciones y de la correlación postuladas.",
+    "datos_faltantes": "Barrido de esquinas, distribución real de los componentes y dependencia térmica.",
+    "nivel": "simulación",
+    "estado": "documentado",
+    "fuentes": ["https://wiki.analog.com/university/courses/alm1k/circuits1/alm-cir-5", "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-4-type-b-evaluation-standard-uncertainty", "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty"]
+  },
+  {
+    "id": "ELEC-SEM-001",
+    "objetivo": "Evaluar límites estáticos de un diodo y un MOSFET bajo las condiciones publicadas.",
+    "precondiciones": ["Identidad del componente y revisión confirmadas, temperatura de unión de 25 °C, instrumentos calibrados y regla de decisión con incertidumbre definida."],
+    "entradas": ["1N4148 a 10 mA en directa. 2N7002 a 4,5 V entre puerta y fuente, con corriente de drenador de 75 mA."],
+    "unidades": "V, A, Ω, W y °C.",
+    "herramienta": "Protocolo de banco documentado para fuente-medidor y control térmico.",
+    "procedimiento": ["Contrastar la caída directa del diodo con el límite publicado a la corriente indicada.", "Para el MOSFET registrar la caída drenador-fuente y la corriente durante la conducción. Obtener la resistencia por la ley de Ohm y contrastarla con la tabla 7."],
+    "esperado": "1N4148: caída máxima de 1 V. 2N7002: resistencia máxima de 5,3 Ω, equivalente a una caída máxima de 0,3975 V en ese punto.",
+    "tolerancia": "Límites superiores de ficha. Si el intervalo de medida cruza un límite, el resultado es inconcluso bajo la regla conservadora propuesta.",
+    "evidencia": ["electronica/README.md"],
+    "limitaciones": "Protocolo documental. Los límites se aplican a las referencias, condiciones y revisiones identificadas.",
+    "datos_faltantes": "Muestras, identificación de lote, control térmico, calibración, presupuesto de incertidumbre y mediciones.",
+    "nivel": "banco",
+    "estado": "documentado",
+    "fuentes": ["https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf#page=3", "https://assets.nexperia.com/documents/data-sheet/2N7002.pdf#page=5"]
+  }
+]

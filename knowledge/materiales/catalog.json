@@ -1,0 +1,19 @@
+[
+  {
+    "id": "MAT-01",
+    "objetivo": "Reproducir la expansión libre del bloque del NIST y detectar un coeficiente del eje incorrecto al estimar el cambio de espesor de un laminado.",
+    "precondiciones": ["Temperatura uniforme, deformación pequeña y expansión libre en la dirección de interés.", "Para el 370HR, intervalo de 20 a 60 °C y CTE Z típico constante por debajo de Tg."],
+    "entradas": ["fixtures/expansion.json"],
+    "unidades": {"longitud_inicial": "m", "incremento_temperatura": "K", "coeficiente": "K⁻¹", "variacion_longitud": "m", "error_absoluto": "m"},
+    "herramienta": "Python 3 estándar. Ejecución de referencia con Python 3.9.6.",
+    "procedimiento": ["Desde materiales, ejecutar python3 -B ensayo_expansion.py y comparar con el informe nominal.", "Repetir con --control-eje. Conservar el valor esperado, la tolerancia y las demás entradas. Verificar el código 1 y que solo falle el caso del laminado."],
+    "esperado": "Nominal, código 0 con 1,15 µm para el bloque y 2,88 µm para el espesor. Control, código 1 con el bloque aceptado y el espesor rechazado al obtener 0,832 µm.",
+    "tolerancia": "Error absoluto máximo de 1e-12 m por caso, idéntico en ambos modos. Umbral aritmético para los datos declarados.",
+    "evidencia": ["evidencia/nominal.json", "evidencia/control-eje.json"],
+    "limitaciones": ["Modelo unidimensional, libre e isotermo. La fuente del laminado aporta valores típicos por dirección.", "El desplazamiento calculado no predice temperatura de unión, tensión en una vía, alabeo ni ciclos hasta fallo."],
+    "datos_faltantes": ["Construcción, orientación y espesor finales del apilado, cobre por capa, contenido de resina y CTE del lote con dispersión.", "Historial de humedad y curado, campo térmico medido, restricciones del montaje y perfil de servicio.", "Para confiabilidad de vías, geometría y metalización reales, criterio de fallo y resultados de cupones representativos."],
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph180.pdf#page=30", "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf?t=91797246"]
+  }
+]

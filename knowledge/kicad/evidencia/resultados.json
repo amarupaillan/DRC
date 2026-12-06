@@ -1,0 +1,548 @@
+{
+  "fecha_utc": "2026-12-06T02:35:18+00:00",
+  "version_kicad": "10.0.8",
+  "pruebas": {
+    "KICAD-DRC-001": {
+      "A": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "fixtures/pcb/regla/placa.kicad_dru": "1315ea95b01f0450d78897dfc08b4e0e4e922d0795207031b18db198fb2b34ce"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": [
+          {
+            "type": "clearance",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        ]
+      },
+      "B": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/B/placa.kicad_pcb": "f52f2ca45e65969a4f3dc89ee9761d4b52b654c4a5238cd4133340b9bb360fe4",
+          "fixtures/pcb/regla/placa.kicad_dru": "1315ea95b01f0450d78897dfc08b4e0e4e922d0795207031b18db198fb2b34ce"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": []
+      },
+      "control_A_sin_configuracion": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": []
+      }
+    },
+    "KICAD-DRC-002": {
+      "A": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "fixtures/pcb/clase/placa.kicad_pro": "5f31d23ae21dad56a70cd77f539198fd77c4588201ac45e0cfd1379f191b2951"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": [
+          {
+            "type": "clearance",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        ]
+      },
+      "B": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/B/placa.kicad_pcb": "f52f2ca45e65969a4f3dc89ee9761d4b52b654c4a5238cd4133340b9bb360fe4",
+          "fixtures/pcb/clase/placa.kicad_pro": "5f31d23ae21dad56a70cd77f539198fd77c4588201ac45e0cfd1379f191b2951"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": []
+      },
+      "control_A_sin_configuracion": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": []
+      }
+    },
+    "KICAD-DRC-003": {
+      "A": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "fixtures/pcb/regla/placa.kicad_dru": "1315ea95b01f0450d78897dfc08b4e0e4e922d0795207031b18db198fb2b34ce"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": [
+          {
+            "type": "clearance",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        ]
+      },
+      "B": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "fixtures/pcb/exclusion/placa.kicad_dru": "3aa1701170365ff499ecf6f3c194be06f28e01c55ac43adee1f297d5b6748dc1"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": [
+          {
+            "type": "clearance",
+            "severity": "error",
+            "excluded": true,
+            "objetos": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        ]
+      },
+      "control_B_solo_activas": {
+        "argumentos": [
+          "pcb",
+          "drc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-error",
+          "--severity-warning",
+          "-o",
+          "informe.json",
+          "placa.kicad_pcb"
+        ],
+        "sha256_entradas": {
+          "fixtures/pcb/A/placa.kicad_pcb": "13e9c6e03f5457c4ee498fc28e1c6aa7215c3007d9df2778fecf151fdec1d970",
+          "fixtures/pcb/exclusion/placa.kicad_dru": "3aa1701170365ff499ecf6f3c194be06f28e01c55ac43adee1f297d5b6748dc1"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/drc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning"
+        ],
+        "controles_ignorados": [
+          "footprint_filters_mismatch",
+          "footprint_type_mismatch",
+          "missing_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "marcadores": []
+      }
+    },
+    "KICAD-ERC-001": {
+      "A": {
+        "argumentos": [
+          "sch",
+          "erc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "circuito.kicad_sch"
+        ],
+        "sha256_entradas": {
+          "fixtures/erc/A/circuito.kicad_sch": "e4e681c6a708652f49257852180309aa05df12e2de8c88aaae97592745c474f7",
+          "fixtures/erc/comun/Sonda.kicad_sym": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "fixtures/erc/comun/circuito.kicad_pro": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "fixtures/erc/comun/sym-lib-table": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/erc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "marcadores": [
+          {
+            "type": "pin_to_pin",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "c6d5ad1c-9927-51ae-96e0-ec2927a07ea0",
+              "d518df7f-0e22-5bbd-a449-ea9d465c6f99"
+            ]
+          }
+        ]
+      },
+      "B": {
+        "argumentos": [
+          "sch",
+          "erc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "circuito.kicad_sch"
+        ],
+        "sha256_entradas": {
+          "fixtures/erc/B/circuito.kicad_sch": "f284f39288fc0c0cc8de14ddb153e857156ae3cf21737032c34951f2f425c722",
+          "fixtures/erc/comun/Sonda.kicad_sym": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "fixtures/erc/comun/circuito.kicad_pro": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "fixtures/erc/comun/sym-lib-table": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/erc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "marcadores": []
+      }
+    },
+    "KICAD-ERC-002": {
+      "A": {
+        "argumentos": [
+          "sch",
+          "erc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "circuito.kicad_sch"
+        ],
+        "sha256_entradas": {
+          "fixtures/erc/sin-cable/circuito.kicad_sch": "e49298d8f5f56e996b8067a196d5c4c1ecd1589defc1b281b48e08d387b8279b",
+          "fixtures/erc/comun/Sonda.kicad_sym": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "fixtures/erc/comun/circuito.kicad_pro": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "fixtures/erc/comun/sym-lib-table": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c"
+        },
+        "codigo": 5,
+        "formato": "https://schemas.kicad.org/erc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "marcadores": [
+          {
+            "type": "pin_not_connected",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "c6d5ad1c-9927-51ae-96e0-ec2927a07ea0"
+            ]
+          },
+          {
+            "type": "pin_not_connected",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "d518df7f-0e22-5bbd-a449-ea9d465c6f99"
+            ]
+          },
+          {
+            "type": "pin_not_driven",
+            "severity": "error",
+            "excluded": false,
+            "objetos": [
+              "c6d5ad1c-9927-51ae-96e0-ec2927a07ea0"
+            ]
+          }
+        ]
+      },
+      "B": {
+        "argumentos": [
+          "sch",
+          "erc",
+          "--format",
+          "json",
+          "--units",
+          "mm",
+          "--exit-code-violations",
+          "--severity-all",
+          "-o",
+          "informe.json",
+          "circuito.kicad_sch"
+        ],
+        "sha256_entradas": {
+          "fixtures/erc/B/circuito.kicad_sch": "f284f39288fc0c0cc8de14ddb153e857156ae3cf21737032c34951f2f425c722",
+          "fixtures/erc/comun/Sonda.kicad_sym": "85def43720e1d9ba0e9d6fdb219192b8ff7e88c57723db4af546c851190f5bee",
+          "fixtures/erc/comun/circuito.kicad_pro": "c4e66785059971a3b92142bd2f768e3fe462a5083ca7f788c55e8ce0df9eda40",
+          "fixtures/erc/comun/sym-lib-table": "ebb0a66b2b60e861683ae666d189f535a53f6a90acf217c80dbb1e620c23191c"
+        },
+        "codigo": 0,
+        "formato": "https://schemas.kicad.org/erc.v1.json",
+        "unidades": "mm",
+        "severidades_incluidas": [
+          "error",
+          "warning",
+          "exclusion"
+        ],
+        "controles_ignorados": [
+          "footprint_filter",
+          "four_way_junction",
+          "simulation_model_issue",
+          "single_global_label"
+        ],
+        "marcadores": []
+      }
+    }
+  }
+}

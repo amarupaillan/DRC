@@ -1,0 +1,24 @@
+{
+  "id": "voladizo-rectangular-sintetico-v1",
+  "entradas": {
+    "longitud_m": 0.30,
+    "ancho_m": 0.020,
+    "alto_m": 0.006,
+    "modulo_Pa": 100000000000,
+    "densidad_kg_m3": 2500,
+    "carga_descendente_N": 1.2,
+    "extremos_ciclo_Pa": [-1000000, 3000000]
+  },
+  "esperado": {
+    "area_m2": 0.00012,
+    "inercia_m4": 3.6e-10,
+    "reaccion_vertical_N": 1.2,
+    "momento_interno_raiz_Nm": -0.36,
+    "tension_superior_raiz_Pa": 3000000,
+    "deformacion_superior_raiz": 0.000030,
+    "flecha_punta_m": -0.00030,
+    "frecuencia_1_Hz": 68.1113,
+    "amplitud_Pa": 2000000,
+    "tension_media_Pa": 1000000
+  }
+}

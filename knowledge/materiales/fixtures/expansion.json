@@ -1,0 +1,26 @@
+{
+  "tolerancia_absoluta_m": 1e-12,
+  "casos": [
+    {
+      "id": "bloque_nist",
+      "longitud_inicial_m": 0.100,
+      "incremento_temperatura_K": 1,
+      "coeficiente_por_K": 0.0000115,
+      "esperado_m": 0.00000115,
+      "origen": "NIST Monograph 180, sección 3.3.1, p. 20. Entradas y resultado publicados."
+    },
+    {
+      "id": "espesor_370hr",
+      "longitud_inicial_m": 0.0016,
+      "incremento_temperatura_K": 40,
+      "coeficiente_por_K": 0.000045,
+      "esperado_m": 0.00000288,
+      "origen": "Espesor inicial y calentamiento de 20 a 60 °C propuestos para un laminado libre. CTE Z típico pre-Tg de Isola 370HR, rev. B. Referencia aritmética propia."
+    }
+  ],
+  "control_negativo": {
+    "caso": "espesor_370hr",
+    "coeficiente_sustituto_por_K": 0.000013,
+    "origen": "CTE X típico pre-Tg de la misma ficha aplicado por error al espesor."
+  }
+}
