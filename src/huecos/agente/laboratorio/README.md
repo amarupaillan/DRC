@@ -1,14 +1,45 @@
 # Laboratorio local: crear, medir y mejorar un divisor
 
 Pantalla: `/pcbqa/crear`. API de desarrollo: `/api/agente/laboratorio`.
+Diagnóstico de la creación genérica y requisitos del flujo desde una idea:
+[PRD de diseño desde una idea](./PRD-diseno-desde-idea.md).
 El servidor debe usar Node 24+ o tener `PCBQA_NODE` apuntando a ese ejecutable.
 Requiere KiCad 10 con sus bibliotecas y libngspice. No agrega dependencias.
+
+La idea textual se trabaja ahora en una sesión de diseño separada. El laboratorio
+solo acepta el modo explícito `ejemplo_divisor`, con su descripción fija. Un GPS
+o termostato nunca se redirige a ese generador. Una construcción desde producto
+requiere un plan vigente, una familia soportada y aprobación ligada a sus hashes.
 
 La idea textual conserva el pedido; la ficha explícita elige una familia soportada.
 Esta versión usa el generador de divisor de `plataforma/`, con contorno fijo
 60 × 8 mm y pads VIN/VOUT/GND. La selección general de bloques desde lenguaje
-natural y el LLM de diseño están **sin conectar**. Las placas generadas son
+natural se inicia desde la conversación. La composición de nuevas familias está
+**sin conectar**. Las placas generadas por esta familia de referencia son
 ejemplos (`isSampleData: true`); sus mediciones vienen de motores reales.
+
+## Agente de diseño
+
+`/api/agente/diseno` mantiene sesiones y snapshots en `stateDir/disenos/`.
+El servidor recupera extractos de conocimiento y la skill de diseño; el hueco 5
+prepara el único paquete que recibe el modelo. Las fuentes conservan sus hashes.
+
+Se usa VibeProxy local mediante Responses, fijado a `gpt-6.1-sol` y esfuerzo
+`high`, sin sustitución de modelo. Lee el puerto y la clave del cliente desde
+`~/.cli-proxy-api/merged-config.yaml`; la clave no se entrega al navegador ni a
+los motores. Se pueden configurar `PCBQA_DISENO_URL` y `PCBQA_DISENO_TOKEN` en
+el entorno del servidor. El endpoint debe ser HTTP sobre loopback.
+
+Una fuente o un servicio ausentes quedan explícitos. Cada turno guarda contexto,
+salida validada, ID de respuesta, modelo, esfuerzo y uso informado por el proxy;
+no guarda la cadena de razonamiento. No se ejecutan comandos recuperados de las
+skills. Las recomendaciones necesitan aceptación explícita y los planes no
+construibles permanecen bloqueados, con pruebas no ejecutadas.
+
+Los nuevos CAD guardan manifiesto, referencias, valores, huellas y redes de pads
+contrastados con la ficha de la familia fija. La fase técnica comprueba netlist y
+paridad con KiCad. Los registros anteriores no se migran ni se reinterpretan
+como productos diseñados; la interfaz advierte sobre su procedencia.
 
 ## Fases
 

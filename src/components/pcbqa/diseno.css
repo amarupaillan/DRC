@@ -1,0 +1,28 @@
+.design-mode { display:flex; flex-wrap:wrap; gap:.6rem; padding:1rem 1.4rem 0; }
+.design-page { max-width:118rem; }
+.design-start { max-width:65rem; }
+.design-start textarea,.design-answer textarea { min-height:7rem; resize:vertical; }
+.design-history { display:flex; align-items:end; gap:.6rem; }
+.design-history select { max-width:22rem; }
+.design-status { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; font-size:.75rem; color:var(--t2); }
+.design-workspace { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(19rem,1fr); gap:1rem; align-items:start; }
+.design-conversation { min-width:0; }
+.design-messages { list-style:none; margin:0; padding:0; }
+.design-message { border-bottom:1px solid var(--line); padding:1rem; }
+.design-message--usuario { background:var(--s1); }
+.design-message-role { display:flex; align-items:center; gap:.6rem; color:var(--accent); font-size:.75rem; }
+.design-message-role small { color:var(--t3); font-size:.65rem; }
+.design-message p { margin:.5rem 0 0; white-space:pre-wrap; font-size:.9rem; line-height:1.65; overflow-wrap:anywhere; }
+.design-context { display:grid; gap:1rem; min-width:0; }
+.design-context td { font-size:.8rem; padding:.55rem; vertical-align:top; }
+.design-context details,.design-plan details,.design-sources details { border-top:1px solid var(--line); padding:.7rem 0; }
+.design-context summary,.design-plan summary,.design-sources summary { color:var(--accent); cursor:pointer; font-size:.8rem; }
+.design-context p,.design-plan p { line-height:1.6; }
+.design-edit { display:block; background:none; border:0; padding:.3rem 0 0; color:var(--accent); cursor:pointer; font-size:.7rem; }
+.design-plan,.design-sources { grid-column:1/-1; min-width:0; }
+.design-plan li { line-height:1.7; }
+.design-plan .mono,.design-sources .mono { overflow-wrap:anywhere; font-size:.7rem; }
+.design-suggestions { display:flex; flex-wrap:wrap; gap:.45rem; }
+.design-suggestions .pq-btn { white-space:normal; text-align:left; }
+.design-wait { margin:0; padding:1rem; font-size:.8rem; color:var(--accent); }
+@media(max-width:800px){ .design-workspace{grid-template-columns:minmax(0,1fr);} .design-history{width:100%;} .design-history label{flex:1;min-width:0;} .design-history select{max-width:100%;} .design-mode{padding-inline:1rem;} }
