@@ -135,12 +135,26 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     cargarFuente()
       .then((fuente) => {
         setEstado({ tipo: 'listo', fuente });
-        if (fuente.origen === 'servidor') fetch('/api/pcbqa/comparisons', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).then(setComparacionesServidor).catch(() => {});
         setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual : fuente.runs[0]?.runId ?? null);
       })
       .catch((e: unknown) => setEstado({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }));
   }, []);
   useEffect(leer, [leer]);
+
+  // Comparaciones del servidor: se vuelven a pedir cuando aparece una revisión nueva (Editar, chat,
+  // acciones rápidas, agente autónomo, subida) y cada vez que se abre Comparar. Así la sección abierta
+  // muestra la comparación que el servidor ya guardó, sin recargar la página (#34).
+  const revisionesServidor = estado.tipo === 'listo' && estado.fuente.origen === 'servidor' ? estado.fuente.runs.length : -1;
+  const comparando = hoja === 'comparar';
+  useEffect(() => {
+    if (revisionesServidor < 0) return;
+    let vivo = true;
+    fetch('/api/pcbqa/comparisons', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => { if (vivo && Array.isArray(d)) setComparacionesServidor(d as PcbQaComparison[]); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [revisionesServidor, comparando]);
 
   // El foco vuelve al control que abrió el panel cuando se cierra (Escape, X o el mismo botón).
   const hojaAbierta = useRef<Hoja | null>(null);
