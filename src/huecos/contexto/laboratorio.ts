@@ -60,6 +60,11 @@ export function varianteDeAceptacion(revisiones: Pick<RevisionLab, 'id' | 'padre
     .sort((a, b) => a.creada.localeCompare(b.creada))[0] ?? null;
 }
 
+/** Una propuesta que deja la ficha igual crearía una variante idéntica a la base (#41). */
+export function propuestaSinCambios(r: Pick<RevisionLab, 'ficha'>, propuesta: Pick<PropuestaLab, 'ficha'>) {
+  return JSON.stringify(r.ficha) === JSON.stringify(propuesta.ficha);
+}
+
 /** Hueco 5: solo requisitos, resultados normalizados y una opción revisable. Sin CAD ni reportes crudos. */
 export function prepararContextoDiseno(r: RevisionLab) {
   const opciones: { id: string; ficha: FichaDivisor; motivo: string }[] = [];
