@@ -31,6 +31,8 @@ export const CambioHuella = z.object({
     z.object({ tipo: z.literal('girar'), grados: z.number().min(-359).max(359) }),
     z.object({ tipo: z.literal('valor'), valor: z.string().trim().min(1).max(120).regex(/^[^\p{Cc}]+$/u) }),
     z.object({ tipo: z.literal('quitar') }),
+    // Decisión humana explícita, en su propia revisión: el agente no la propone ni la encadena.
+    z.object({ tipo: z.literal('desbloquear') }),
   ]),
 });
 export type CambioHuella = z.infer<typeof CambioHuella>;
@@ -119,6 +121,18 @@ export function aplicarCambioHuella(placa: string, cambio: CambioHuella): Result
   const operacion = cambio.operacion;
   const referencia = base.referencia ?? base.huella;
   const redesBase = [...new Set(base.pads.flatMap(({ red }) => red === null ? [] : [red]))].sort();
+  if (operacion.tipo === 'desbloquear') {
+    const sinCandado = huella.filter((n) => !(esLista(n) && n[0] && !esLista(n[0]) && n[0].a === 'locked') && !(!esLista(n) && n.a === 'locked'));
+    if (sinCandado.length === huella.length) throw new EdicionImposible(`La huella ${referencia} no está bloqueada.`);
+    const texto = reemplazar(placa, bloque, escribir(sinCandado));
+    const resultante = construirInventario(texto).componentes[indice];
+    if (!resultante || resultante.id !== base.id) throw new EdicionImposible('El cambio no conserva la identidad de la huella.');
+    return {
+      texto,
+      descripcion: `${referencia}. Bloqueo quitado por decisión de la persona. La pieza no se movió; ahora se puede mover o quitar en otra revisión.`,
+      vistaPrevia: { referencia: base.referencia, antes: estadoHuella(base), despues: estadoHuella(resultante), redes: redesBase, paridadPendiente: false },
+    };
+  }
   if (operacion.tipo === 'quitar') {
     const q = quitarHuellaBloque(placa, bloque, redesBase, referencia);
     return { ...q, vistaPrevia: { referencia: base.referencia, antes: estadoHuella(base), despues: null, redes: redesBase, paridadPendiente: true, poda: q.poda } };

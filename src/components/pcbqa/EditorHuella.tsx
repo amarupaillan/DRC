@@ -73,7 +73,7 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
   function previsualizar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPreview(null);
-    const operacion: Operacion = tipo === 'quitar' ? { tipo }
+    const operacion: Operacion = tipo === 'quitar' || tipo === 'desbloquear' ? { tipo }
       : tipo === 'valor' ? { tipo, valor }
       : tipo === 'girar' ? { tipo, grados: Number(giro) }
       : { tipo, dxMm: Number(dx), dyMm: Number(dy) };
@@ -94,6 +94,7 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
               <option value="girar">Girar</option>
               <option value="valor">Cambiar valor</option>
               <option value="quitar">Quitar pieza</option>
+              <option value="desbloquear">Quitar el bloqueo</option>
             </select>
           </label>
           {tipo === 'mover' && <>
@@ -102,6 +103,7 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
           </>}
           {tipo === 'girar' && <label className="pq-field"><span>Giro relativo (°)</span><input className="pq-input mono" type="number" required min={-359} max={359} step="any" value={giro} onChange={(e) => setGiro(e.target.value)} /></label>}
           {tipo === 'quitar' && <p className="pq-hint">Quita la pieza y el cobre de sus redes que quede suelto. Las demás redes no cambian. El DRC dice si algo quedó sin unir. La función eléctrica no se mide aquí.</p>}
+          {tipo === 'desbloquear' && <p className="pq-hint">Quita el candado de KiCad en una revisión nueva. La pieza no se mueve. Después puedes moverla o quitarla en otra revisión. El agente nunca quita bloqueos.</p>}
           {tipo === 'valor' && <label className="pq-field"><span>Nuevo valor</span><input className="pq-input mono" required maxLength={120} value={valor} onChange={(e) => setValor(e.target.value)} /></label>}
         </fieldset>
         <button type="submit" className="pq-btn" disabled={pendiente !== null}>{pendiente === 'previsualizar' ? 'Preparando vista previa…' : 'Previsualizar cambio'}</button>

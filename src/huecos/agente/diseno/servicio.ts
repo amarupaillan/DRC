@@ -63,6 +63,32 @@ function validarSalida(s:SesionDiseno,output:SalidaDiseno,paquete:ReturnType<typ
   if (/\b(placa|pcb)\s+(?:est[aá]\s+)?(?:aprobada|certificada|lista para fabricar)/i.test(output.mensaje)) throw Error('El agente declaró un resultado de ingeniería sin medición.');
 }
 
+/** Texto de la idea y de los requisitos, sin lo que la persona negó («sin cámara ni display»). */
+function pedidoAfirmado(s:SesionDiseno){
+  return [s.idea,...s.requisitos.map(r=>r.valor??'')].join(' . ').replace(/\b(?:sin|no\s+(?:quiero|necesita|lleva|incluye))\s+[^.,;]*/gi,' ');
+}
+/** Agujeros de montaje solo si el requisito de montaje los pide (tornillos o métrica). */
+export function agujerosPedidos(s:SesionDiseno):{diametroMm:number;margenMm:number}|null{
+  const montaje=s.requisitos.find(r=>r.campo==='montaje')?.valor??'';
+  if(!/tornillo|agujero|separador|\bM\s?(?:2[.,]5|3)\b/i.test(montaje))return null;
+  return /\bM\s?3\b/i.test(montaje)&&!/\bM\s?2[.,]5\b/i.test(montaje)?{diametroMm:3.2,margenMm:3.5}:{diametroMm:2.7,margenMm:3.5};
+}
+/** Bloques de la CM4 IO para «Preparar primer diseño»: base de energía y lo que el pedido nombra sin negarlo. */
+export function bloquesRaspberryPedidos(s:SesionDiseno){
+  const t=pedidoAfirmado(s),ids=new Set(['modulo','entrada-dc','entrada-12v','fuente']);
+  if(/ethernet|\bred\b|\brj-?45\b/i.test(t))ids.add('ethernet');
+  if(/\busb\b/i.test(t))ids.add('usb-hub');
+  if(/hdmi|monitor/i.test(t))ids.add('hdmi');
+  if(/gpio/i.test(t))ids.add('gpio40');
+  // U18 (RT9742, bloque ic-rt9742ggj5) conmuta SD_PWR: va con la ranura microSD (knowledge/diseno/referencias/cm4io/bloques.json).
+  if(/micro\s?sd|tarjeta\s+sd/i.test(t)){ids.add('microsd');ids.add('ic-rt9742ggj5');}
+  if(/pcie|nvme|m\.2/i.test(t)){ids.add('pcie');ids.add('pasivos-pcie');}
+  if(/c[aá]mara|\bcsi\b|\bdsi\b|mipi|display/i.test(t))ids.add('mipi');
+  if(/\brtc\b|reloj/i.test(t))ids.add('rtc');
+  if(/ventilador/i.test(t)){ids.add('ventilador');ids.add('ic-emc2301-1-aczl-tr');}
+  return ids;
+}
+
 async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> {
   const fuentes=await recuperarConocimientoDiseno(s);
   const permitidos=bloquesParaFamilia(s,fuentes);
@@ -106,8 +132,13 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
     if(s.requisitos.some(r=>r.valor===null))limitaciones.push('Los datos desconocidos siguen pendientes; las hipótesis del prototipo se muestran antes de construir.');
   }else if(s.familia==='raspberry'){
     if(!bloques.some(b=>b.id==='modulo'))bloqueos.push('Una portadora de Compute Module requiere el bloque modulo.');
-    construccion={tipo:'referencia',fuente:/cm5/i.test(s.idea)?'cm5io':'cm4io',bloques:bloques.map(b=>b.id),anchoMm:140,altoMm:90};
+    // El conector J19 (jack) vive en entrada-dc; entrada-12v y fuente no lo traen.
+    const energia=s.requisitos.find(r=>r.campo==='energia')?.valor??'';
+    if(/jack|12\s*v/i.test(energia)&&!bloques.some(b=>b.id==='entrada-dc'))bloqueos.push('Pediste 12 V por jack, pero el plan no incluye el bloque entrada-dc, que trae el jack J19. Agrégalo antes de construir.');
+    const agujerosMontaje=agujerosPedidos(s);
+    construccion={tipo:'referencia',fuente:/cm5/i.test(s.idea)?'cm5io':'cm4io',bloques:bloques.map(b=>b.id),anchoMm:140,altoMm:90,...(agujerosMontaje?{agujerosMontaje}:{})};
     limitaciones.push(...LIMITES_PRODUCTO,'Portadora preliminar de 140 × 90 mm. El compositor conserva bloques de una sola referencia.','Sin esquema por composición ni ruteo garantizado entre bloques. Las interfaces rápidas requieren revisión específica.');
+    if(agujerosMontaje)limitaciones.push(`4 agujeros de montaje sin metalizar de ${agujerosMontaje.diametroMm} mm a ${agujerosMontaje.margenMm} mm de cada borde, tomados de tu requisito de montaje. Si un conector los pisa, el compositor lo desplaza y lo avisa.`);
   }else{
     if(camposPendientes(s).length)bloqueos.push('Faltan decisiones de la entrevista antes de construir.');
     if(s.requisitos.some(r=>r.valor===null))bloqueos.push('Hay decisiones desconocidas: falta una recomendación técnica respaldada.');
@@ -128,7 +159,7 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
 async function prepararPlanActual(s:SesionDiseno){
   const fuentes=await recuperarConocimientoDiseno(s);
   let seleccion=bloquesParaFamilia(s,fuentes).map(b=>b.id);
-  if(s.familia==='raspberry')seleccion=seleccion.filter(id=>id==='modulo'||id==='entrada-dc'||id==='ethernet'&&/ethernet/i.test(s.idea)||id==='usb'&&/usb/i.test(s.idea));
+  if(s.familia==='raspberry'){const pedidos=bloquesRaspberryPedidos(s);seleccion=seleccion.filter(id=>pedidos.has(id));}
   return crearPlan(s,seleccion);
 }
 
@@ -301,6 +332,14 @@ export async function actuarDiseno(raw:unknown):Promise<SesionDiseno> {
           }
           if(!s.error)await inspeccionarProducto(s.productoId!);
           if(!s.error&&plan.automatizacion===VERSION_CICLO){const actual=await detalleProducto(s.productoId!);await ciclar(actual.revision.boardHash!,s.aprobacion.fecha);}
+        }else if(r.boardHash&&!r.error&&plan.construccion.tipo==='referencia'){
+          // La composición Raspberry no tiene esquema ni ruteo automático: se mide con DRC y las demás fases
+          // registran por qué no se ejecutaron. Sin inspección ni ciclo, que requieren esquema.
+          for(const fase of ['drc','erc','paridad','electrica'] as const){
+            const resultado=await ejecutarProducto(s.productoId!,fase);s.productoId=resultado.id;s.evidenciaProductoId=resultado.id;
+            mensaje(s,'sistema',`${fase}: ${resultado.fases[fase].detalle}`,'secuencia local · plan aprobado');await guardar(s);
+            if(resultado.fases[fase].estado==='tool_error'){s.error=resultado.error??`La fase ${fase} no terminó.`;break;}
+          }
         }
       }else{
         const r=await construirRevisionDiseno(s.idea,plan.ficha!,plan.cargaEsfuerzo!,{sesionId:s.id,planId:plan.id,planHash:plan.hash,requisitosHash:plan.requisitosHash,aprobacion:s.aprobacion.fecha});

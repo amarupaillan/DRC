@@ -16,6 +16,11 @@ if accion == 'exportar':
         raise RuntimeError('KiCad no pudo exportar DSN.')
 elif accion == 'normalizar':
     pcbnew.SaveBoard(str(base / 'cad/board.kicad_pcb'), board)
+elif accion == 'normalizar-relleno':
+    # Placas compuestas desde una referencia: rellena las zonas con el rellenador de KiCad antes de
+    # congelar hashes, como hace 'importar' después del ruteo. No cambia reglas ni mueve piezas.
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    pcbnew.SaveBoard(str(base / 'cad/board.kicad_pcb'), board)
 elif accion == 'importar':
     if not pcbnew.ImportSpecctraSES(board, str(base / 'board.ses')):
         raise RuntimeError('KiCad no pudo importar SES.')

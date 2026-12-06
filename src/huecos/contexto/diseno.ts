@@ -77,6 +77,51 @@ export const PREGUNTAS_DISENO: Record<CampoDiseno, PreguntaDiseno> = {
   dimensiones: { campo: 'dimensiones', texto: '¿Qué tamaño aproximado puede ocupar? Puedes compararlo con un objeto.', opciones: ['El tamaño todavía es flexible', 'Debe entrar en una carcasa existente'], motivo: 'No fijaremos dimensiones numéricas sin una medida o una propuesta revisable.' },
 };
 
+const RECOMIENDAME = 'No sé, recomiéndame';
+/**
+ * Preguntas propias de una familia. Reemplazan a la genérica del mismo campo.
+ * En Raspberry solo se ofrecen opciones con bloque en la referencia CM4 IO
+ * (`knowledge/diseno/referencias/cm4io/bloques.json`): entrada-dc (jack de 12 V), ethernet, usb-hub, hdmi y gpio40.
+ * Esa referencia no tiene entrada de 5 V por USB-C ni etapa de alimentación PoE (solo las tomas PoE del Ethernet).
+ */
+export const PREGUNTAS_FAMILIA: Partial<Record<FamiliaDiseno, Partial<Record<CampoDiseno, PreguntaDiseno>>>> = {
+  gps: {
+    funcion: { ...PREGUNTAS_DISENO.funcion, texto: '¿Quieres guardar recorridos o consultar la ubicación a distancia?', opciones: ['Guardar recorridos y descargarlos después', 'Consultar la ubicación a distancia', 'Las dos cosas', RECOMIENDAME] },
+  },
+  temperatura: {
+    funcion: { ...PREGUNTAS_DISENO.funcion, texto: '¿Quieres medir la temperatura o también controlar un equipo?', opciones: ['Solo medir y mostrar', 'Medir y controlar un equipo', RECOMIENDAME] },
+  },
+  raspberry: {
+    montaje: { campo: 'montaje', texto: '¿Dónde irá la placa? ¿Dentro de una caja?', opciones: ['En una caja de escritorio', 'En un rack o panel', 'Placa abierta sobre separadores', RECOMIENDAME], motivo: 'El montaje condiciona el espacio y los conectores que deben quedar en el borde.' },
+    energia: { campo: 'energia', texto: '¿Cómo quieres alimentar la placa?', opciones: ['12 V por jack DC (como la CM4 IO)', RECOMIENDAME], motivo: 'El compositor solo tiene la entrada de 12 V por jack DC de la CM4 IO. No hay bloque para 5 V por USB-C ni para alimentar por PoE: la referencia solo lleva las tomas PoE del Ethernet.' },
+    conectores: { campo: 'conectores', texto: '¿Qué conectores deben quedar accesibles?', opciones: ['Ethernet y USB', 'HDMI para un monitor', 'Cabezal GPIO de 40 pines', RECOMIENDAME], motivo: 'Solo se ofrecen conectores con bloque en la referencia CM4 IO. Puedes escribir varios.' },
+    interfaz: { campo: 'interfaz', texto: '¿Cómo vas a usar la placa: con monitor o por red?', opciones: ['Con monitor por HDMI', 'Por red, sin pantalla', RECOMIENDAME], motivo: 'Esto define si la placa necesita HDMI o basta con Ethernet.' },
+  },
+};
+
+/** Pregunta que corresponde a un campo en una familia. */
+export function preguntaDiseno(familia: FamiliaDiseno, campo: CampoDiseno): PreguntaDiseno {
+  return PREGUNTAS_FAMILIA[familia]?.[campo] ?? PREGUNTAS_DISENO[campo];
+}
+
+/** Nombre de una decisión en una familia, cuando el genérico no se entiende. */
+const ETIQUETAS_FAMILIA: Partial<Record<FamiliaDiseno, Partial<Record<CampoDiseno, string>>>> = {
+  raspberry: { interfaz: 'Cómo usarás la placa' },
+};
+export function etiquetaCampo(familia: FamiliaDiseno, campo: CampoDiseno): string {
+  return ETIQUETAS_FAMILIA[familia]?.[campo] ?? CAMPOS_DISENO[campo];
+}
+
+const SIN_USO: Partial<Record<FamiliaDiseno, CampoDiseno[]>> = { raspberry: ['autonomia', 'antena', 'control'] };
+/**
+ * Decisiones que no aplican a la familia. Nunca incluye un campo que `camposPendientes`
+ * exige ni uno que ya tenga dato: la persona siempre puede responder lo que el servidor pide.
+ */
+export function camposNoAplican(s: SesionDiseno): CampoDiseno[] {
+  const pendientes = camposPendientes(s);
+  return (SIN_USO[s.familia] ?? []).filter(c => !pendientes.includes(c) && !s.requisitos.some(r => r.campo === c));
+}
+
 export function detectarFamilia(idea: string): FamiliaDiseno {
   const t = idea.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const candidatas: FamiliaDiseno[] = [];

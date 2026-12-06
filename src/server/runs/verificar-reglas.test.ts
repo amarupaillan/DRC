@@ -24,6 +24,12 @@ describe('bloquesDru y pistasDru', () => {
     expect(pistasDru(DRU_OK)).toEqual([]);
     expect(pistasDru('(rule "sep" (constraint clearance (min 1mm)))')).toEqual(['Falta la línea «(version 1)» al inicio.']);
   });
+  it('avisa del comentario tras «)» que hace a KiCad 10 descartar el archivo', () => {
+    expect(pistasDru('(version 1)\n(rule "sep"\n  (constraint clearance (min 1mm)))   # fuente §3.1')).toEqual([
+      '1 línea tiene un comentario «#» después de «)». KiCad 10 no lo acepta: pon el comentario en su propia línea.',
+    ]);
+    expect(pistasDru('(version 1)\n# fuente §3.1\n(rule "a#b" (condition "A.NetClass == \'x)#\'") (constraint clearance (min 1mm)))')).toEqual([]);
+  });
 });
 
 const estado = await kicadCliStatus();
