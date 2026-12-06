@@ -8,6 +8,7 @@
 .lab-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
 .lab-idea-form details { border-top: 1px solid var(--line); padding-top: .75rem; }
 .lab-idea-form details summary { cursor: pointer; color: var(--accent); margin-bottom: .75rem; }
+.lab-advanced h3 { margin: 1rem 0 .7rem; font-size: .8rem; font-weight: 500; }
 .lab-confirm { display: flex; align-items: center; gap: .5rem; font-size: .8rem; }
 .lab-confirm input { accent-color: var(--accent); }
 .lab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; font-size: .7rem; }

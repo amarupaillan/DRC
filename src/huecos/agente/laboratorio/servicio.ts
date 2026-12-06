@@ -81,20 +81,29 @@ function contextoMemoria(r: RevisionLab) {
   return sha(JSON.stringify([r.boardHash, r.ficha, r.cargaEsfuerzo, r.fases.tecnica.datos.rulesHash, r.fases.tecnica.datos.version, r.fases.esfuerzo.datos.motor]));
 }
 
-async function crear(idea: string, ficha: FichaDivisor, cargaEsfuerzo: [number, number], padre: RevisionLab | null = null) {
+async function crear(idea: string, ficha: FichaDivisor, cargaEsfuerzo: [number, number], padre: RevisionLab | null = null, diseno?: RevisionLab['diseno']) {
   const id = randomUUID(), creada = new Date().toISOString();
   await mkdir(dir(id));
   const r: RevisionLab = { version: 'pcbqa.laboratorio.v1', id, creada, padre: padre?.id ?? null, idea, ficha, cargaEsfuerzo,
-    boardHash: null, isSampleData: true, propuesta: null, actividad: [], aprobacion: null,
+    boardHash: null, isSampleData: true, propuesta: null, actividad: [], aprobacion: null, ...(diseno ? {diseno} : padre?.diseno ? {diseno:padre.diseno} : {}),
     fases: Object.fromEntries(FASES_LAB.map((id) => [id, { estado: 'not_executed', detalle: 'No ejecutada.', datos: {}, fecha: null }])) as RevisionLab['fases'] };
   await writeFile(path.join(dir(id), 'ficha.json'), JSON.stringify(ficha));
   await guardar(r);
   try {
-    const result = z.object({ boardHash: z.string(), runtime: z.string(), adaptadorSha256: z.string() }).parse(await ejecutar(r, 'crear'));
+    const result = z.object({ boardHash: z.string(), runtime: z.string(), adaptadorSha256: z.string(), consistencia:z.unknown(),manifiesto:z.unknown() }).parse(await ejecutar(r, 'crear'));
     r.boardHash = result.boardHash;
-    fase(r, 'requisitos', 'completed', 'Esquema y PCB ruteada generados desde la ficha confirmada.', { familia: 'Divisor DC', dimensionesMm: [60, 8], fuente: 'plataforma/src/pcb/divisor.ts', runtime: result.runtime, adaptadorSha256: result.adaptadorSha256, traduccionTextoLibre: 'sin_conectar' });
+    fase(r, 'requisitos', 'completed', 'Archivos del divisor DC generados; esto no declara que un producto funcione.', { familia: 'Divisor DC', dimensionesMm: [60, 8], fuente: 'plataforma/src/pcb/divisor.ts', runtime: result.runtime, adaptadorSha256: result.adaptadorSha256, consistencia:result.consistencia,manifiesto:result.manifiesto,origen: diseno ? 'plan_aprobado' : padre?.diseno ? 'variante_de_plan' : 'ejemplo_explicito' });
   } catch (e) { fase(r, 'requisitos', 'tool_error', (e as Error).message); }
   await guardar(r); return r;
+}
+
+/** Entrada interna: el servicio de diseño ya comprobó plan, capacidad y aprobación. No se expone como acción HTTP. */
+export async function construirRevisionDiseno(idea: string, ficha: FichaDivisor, carga: [number, number], origen: NonNullable<RevisionLab['diseno']>) {
+  await mkdir(root(), {recursive:true});
+  const lockPath = path.join(root(), '.operacion.lock');
+  const lock = await open(lockPath,'wx').catch(()=>{throw Error('Hay otra herramienta local en ejecución.');});
+  try { return await crear(idea,ficha,carga,null,origen); }
+  finally { await lock.close(); await unlink(lockPath); }
 }
 
 export async function listarLaboratorio() {
@@ -196,6 +205,7 @@ export async function actuarLaboratorio(raw: unknown, aprobacionOrigen: 'usuario
 }
 
 const archivos = {
+  consistencia:'consistencia.json',manifiesto:'manifiesto.json',
   placa: 'cad/board.kicad_pcb', esquema: 'cad/board.kicad_sch', ficha: 'ficha.json',
   erc: 'tecnica/erc.json', drc: 'tecnica/drc.json', dc: 'electrica/evidencia/spice.json',
   esfuerzo: 'esfuerzo/resumen.json', comparacion: 'comparacion/comparacion.json', feedback: 'comparacion/retroalimentacion.json',

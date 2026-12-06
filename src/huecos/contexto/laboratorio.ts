@@ -14,6 +14,7 @@ export type FichaDivisor = z.infer<typeof FichaDivisor>;
 
 /** Supuestos del generador existente, visibles y confirmados antes de crear. */
 export const EJEMPLO_LAB = {
+  modo: 'ejemplo_divisor' as const,
   idea: 'Adaptar una señal de 3,3 V a aproximadamente 1,6 V con una placa de divisor resistivo para estudiar el efecto de la carga.',
   ficha: { superiores_ohm: [1000, 1000, 2000], inferior_ohm: 4000,
     valores_permitidos_ohm: [100, 200, 400, 1000, 2000, 4000],
@@ -40,10 +41,11 @@ export interface RevisionLab {
   propuesta: PropuestaLab | null;
   actividad: { fecha: string; origen: string; texto: string; estado: EstadoLab }[];
   aprobacion: { propuestaId: string; fecha: string; boardHash: string; origen: 'usuario' | 'test_integracion' } | null;
+  diseno?: { sesionId: string; planId: string; planHash: string; requisitosHash: string; aprobacion: string };
 }
 
 export const PeticionLab = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('crear'), idea: z.string().trim().min(10).max(1200), ficha: FichaDivisor,
+  z.object({ accion: z.literal('crear'), modo: z.literal('ejemplo_divisor'), idea: z.literal(EJEMPLO_LAB.idea), ficha: FichaDivisor,
     cargaEsfuerzo: intervalo, confirmarSupuestos: z.literal(true) }).strict(),
   z.object({ accion: z.enum(['tecnica', 'electrica', 'esfuerzo', 'propuesta', 'comparacion']), id: z.string().uuid() }).strict(),
   z.object({ accion: z.literal('aplicar'), id: z.string().uuid(), propuestaId: z.string().uuid(), aprobada: z.literal(true) }).strict(),

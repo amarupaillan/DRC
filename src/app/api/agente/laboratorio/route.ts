@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
 import { actuarLaboratorio, archivoLaboratorio, detalleLaboratorio, listarLaboratorio } from '@/huecos/agente/laboratorio/servicio';
+import { EJEMPLO_LAB } from '@/huecos/contexto/laboratorio';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -27,7 +28,9 @@ export async function POST(request: Request) {
   const body = await request.text();
   if (Buffer.byteLength(body) > 16 * 1024) return Response.json({ error: 'La petición supera 16 KiB.' }, { status: 413 });
   try {
-    const r = await actuarLaboratorio(JSON.parse(body));
+    const raw=JSON.parse(body);
+    if(raw?.accion==='crear'&&(raw.modo!==EJEMPLO_LAB.modo||raw.idea!==EJEMPLO_LAB.idea))return Response.json({error:'Este generador solo crea el divisor de ejemplo. Para otro producto inicia «Diseñar desde una idea»; no se creará una placa sustituta.'},{status:400});
+    const r = await actuarLaboratorio(raw);
     return Response.json(await detalleLaboratorio(r.id), { status: 200, headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return Response.json({ error: e instanceof ZodError ? e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') : e instanceof SyntaxError ? 'JSON inválido.' : (e as Error).message }, { status: 400 });
