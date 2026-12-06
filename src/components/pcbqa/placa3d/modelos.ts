@@ -74,11 +74,13 @@ export async function cargarModelosKiCad(archivo: File, componentes: Componente[
 
   const grupo = new THREE.Group();
   const porId = new Map<string, THREE.Object3D>();
+  const estimados = new Set<string>();
   const porMalla = new Map<THREE.Object3D, Componente>();
   for (const [comp, nodo] of candidatos) {
     if (!nodo) continue;
     grupo.attach(nodo);
     porId.set(comp.id, nodo);
+    if (nodo.userData.fuenteModelo === 'Innerscene') estimados.add(comp.id);
     nodo.traverse((n) => { if (n instanceof THREE.Mesh) porMalla.set(n, comp); });
   }
   if (!porId.size) {
@@ -91,7 +93,7 @@ export async function cargarModelosKiCad(archivo: File, componentes: Componente[
   const usados = recursos(grupo);
   liberar(usados);
   return {
-    grupo, porId, porMalla, fuente: `${version} · ${archivo.name}`,
+    grupo, porId, porMalla, estimados, fuente: `${version} · ${archivo.name}`,
     destruir() {
       grupo.removeFromParent();
       for (const g of usados.geometrias) g.dispose();
