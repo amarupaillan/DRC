@@ -10,7 +10,8 @@ import { error, mismoOrigen } from '@/server/runs/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const maxDuration = 900;
+// 300 s es el máximo que acepta Vercel (plan hobby); en local `next dev` no aplica límite.
+export const maxDuration = 300;
 
 const Cuerpo = z.object({
   runId: z.string(),
