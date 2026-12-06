@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import type { PcbQaFinding } from '@/contracts/pcbqa';
 
@@ -18,6 +18,7 @@ export function VisorPlaca({ board, findings, selectedId, onSelect }: {
 }) {
   const [capasVisibles, setCapasVisibles] = useState<string[] | null>(null);
   const [zoom, setZoom] = useState(1);
+  useEffect(() => setZoom(selectedId ? 4 : 1), [selectedId]);
   if (!board) return (
     <div className="workbench__no-board">
       <span className="workbench__no-board-mark" aria-hidden="true">PCB</span>
