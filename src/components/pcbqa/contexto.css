@@ -1,0 +1,136 @@
+/* ==========================================================================
+   DRC · Estudio · Contexto
+   Entrevista de la ficha de producto con el lenguaje del chat del dock
+   (estudio.css): el sistema pregunta (.msg--sistema) y la persona responde
+   (.msg--persona). No agrega superficies de vidrio nuevas: usa .dx-card.
+   El color solo marca estado; los valores desconocidos (null) van en gris.
+   ========================================================================== */
+
+.dx .cx-hilo { grid-column: span 7; display: flex; flex-direction: column; }
+.dx .cx-ficha { grid-column: span 5; display: grid; align-content: start; }
+
+/* Progreso: la misma regla de 1 px que las fases; el avance se llena en blanco. */
+.cx-progreso { position: relative; height: 1px; background: var(--line); }
+.cx-progreso i { position: absolute; left: 0; right: 0; top: -0.5px; height: 2px; background: var(--g-12); transform-origin: left; transition: transform var(--d-3) var(--ease-out); }
+
+/* ---- Hilo ---------------------------------------------------------------- */
+.cx-mensajes {
+  display: grid; align-content: start; gap: 1.15rem; margin: 0; padding: 1.15rem 1.15rem 1.35rem;
+  max-height: clamp(26rem, 62vh, 48rem); overflow-y: auto; list-style: none;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+.cx-par { display: grid; gap: 0.55rem; }
+.cx-par > .msg--sistema:not(.cx-pregunta) .msg__texto { font-size: 0.8rem; }
+.cx-par > .msg--persona { gap: 0.15rem; }
+.cx-cambiar {
+  min-height: 1.75rem; padding: 0 0.15rem; border: 0; background: none; cursor: pointer;
+  color: var(--t3); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+  transition: color var(--d-2) var(--ease-out);
+}
+.cx-cambiar:hover { color: var(--t1); text-decoration: underline; text-underline-offset: 3px; }
+
+.cx-pregunta { gap: 0.45rem; }
+.cx-pregunta__texto {
+  margin: 0.1rem 0 0; color: var(--t1);
+  font: 600 clamp(1.2rem, 0.9vw + 0.85rem, 1.65rem)/1.12 var(--f-display); letter-spacing: -0.03em; text-wrap: balance;
+}
+.cx-pregunta .msg__detalle { max-width: 56ch; }
+
+/* Opciones: filas de vidrio tenue con su tecla. La marca hoy / parcial / aún no va a la derecha. */
+.cx-opciones { display: grid; gap: 0.4rem; margin-top: 0.6rem; }
+.cx-opcion-caja { animation: dx-entra var(--d-3) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger) + 120ms); }
+.cx-opcion {
+  --press: 1;
+  display: grid; grid-template-columns: 1.65rem minmax(0, 1fr) auto; align-items: center; gap: 0.85rem;
+  width: 100%; min-height: 3.25rem; padding: 0.7rem 0.95rem 0.7rem 0.7rem;
+  border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.035); color: var(--t1);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  font: 500 0.88rem/1.3 var(--f-text); letter-spacing: -0.006em; text-align: left; cursor: pointer;
+  transform: scale(var(--press));
+  transition: background var(--d-2) var(--ease-out), box-shadow var(--d-2) var(--ease-out), transform var(--d-2) var(--ease-spring);
+}
+.cx-opcion:hover { background: rgba(255, 255, 255, 0.075); box-shadow: inset 0 0 0 1px var(--glass-border-hover); }
+.cx-opcion:active { --press: 0.985; transition-duration: var(--d-1); }
+.cx-opcion.is-active { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42); }
+.cx-opcion kbd {
+  display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06); color: var(--t2); font-size: 0.72rem;
+  transition: background var(--d-2) var(--ease-out), color var(--d-2) var(--ease-out);
+}
+.cx-opcion:hover kbd, .cx-opcion.is-active kbd { background: var(--g-11); color: var(--g-0); }
+.cx-opcion__texto { min-width: 0; }
+.cx-opcion small { display: block; margin-top: 0.15rem; color: var(--t3); font-size: 0.74rem; font-weight: 400; line-height: 1.4; }
+.cx-opcion[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
+.cx-opcion[aria-disabled='true']:hover { background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px var(--glass-border); }
+.cx-opcion[aria-disabled='true']:hover kbd { background: rgba(255, 255, 255, 0.06); color: var(--t2); }
+.cx-opcion[aria-disabled='true']:active { --press: 1; }
+
+.cx-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0.25rem 2.5rem; animation: dx-entra var(--d-3) var(--ease-out) both; }
+.cx-extra .pq-input { width: 6.5rem; }
+.cx-extra__ancho { flex: 1; min-width: 12rem; }
+.cx-extra__ancho .pq-input { width: 100%; }
+.cx-extra__x { color: var(--t3); font-size: 0.75rem; }
+.cx-extra .dx-chip-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.cx-fin .msg__texto { color: var(--t1); }
+
+.cx-error {
+  margin: 0 1.15rem 1rem; padding: 0.7rem 0.9rem; border-radius: 12px;
+  background: color-mix(in oklch, var(--bad) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--bad) 45%, transparent);
+  color: var(--t1); font-size: 0.8rem; line-height: 1.45;
+}
+
+/* Pie: con opciones muestra el teclado; con la pregunta de texto, el composer del chat. */
+.cx-composer { margin-top: auto; }
+.cx-pie { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: auto; padding: 0.85rem 1.15rem; border-top: 1px solid var(--line); color: var(--t3); font-size: 0.72rem; }
+.cx-pie kbd { margin-right: 0.3rem; padding: 0.15rem 0.4rem; border-radius: 6px; background: rgba(255, 255, 255, 0.06); color: var(--t2); font-size: 0.66rem; }
+
+/* ---- Ficha ---------------------------------------------------------------- */
+.cx-escena {
+  position: relative; margin: 1rem 1.15rem 0; padding: 2.1rem 1rem 0.9rem; border-radius: 16px;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.35) 70%);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cx-escena__lbl { position: absolute; top: 0.85rem; left: 1rem; color: var(--t3); font-size: 0.64rem; letter-spacing: 0.08em; }
+.cx-escena svg { display: block; width: 100%; height: auto; }
+.cx-svg-fantasma { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+.cx-svg-actual { fill: none; stroke: var(--g-7); stroke-width: 1; stroke-dasharray: 2 3; }
+.cx-svg-piezas rect { fill: var(--cu-f); opacity: 0.5; }
+.cx-svg-piezas .cx-svg-pad { fill: none; stroke: var(--cu-pad); opacity: 0.85; }
+.cx-svg-piezas .cx-svg-fija { fill: none; stroke: var(--g-12); stroke-width: 1.4; opacity: 1; }
+.cx-svg-objetivo {
+  fill: rgba(255, 255, 255, 0.03); stroke: var(--g-12); stroke-width: 1.4; stroke-dasharray: 6 4;
+  transition: x var(--d-3) var(--ease-out), width var(--d-3) var(--ease-out), height var(--d-3) var(--ease-out), rx var(--d-3) var(--ease-out);
+}
+
+.cx-yaml {
+  max-height: 19rem; margin: 1rem 1.15rem 0; padding: 0.9rem 1rem; overflow: auto; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px var(--line);
+  font: 0.72rem/1.65 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+.cx-yaml__k { color: var(--t3); }
+.cx-yaml__v { color: var(--t1); }
+.cx-yaml__nulo { color: var(--g-7); }
+.cx-yaml__nota { color: var(--g-7); }
+
+.cx-avisos { display: grid; gap: 0.5rem; margin: 1rem 1.15rem 0; padding: 0 0 0 0.8rem; border-left: 2px solid var(--warn); list-style: none; color: var(--t2); font-size: 0.78rem; line-height: 1.45; }
+
+.cx-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.1rem 1.15rem 1.15rem; }
+.cx-acciones .dx-btn--ghost:disabled { opacity: 0.35; }
+.cx-guardada { margin: 0; padding: 0.8rem 1.15rem 1.1rem; border-top: 1px solid var(--line); color: var(--t2); font-size: 0.78rem; line-height: 1.45; animation: dx-entra var(--d-3) var(--ease-out) both; }
+
+/* La ficha también aparece en el chat del dock como adjunto fijo. */
+.chip__pip--ficha { border: 1px solid var(--g-11); border-radius: 2px; }
+
+/* ---- Adaptación ----------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .dx .cx-hilo, .dx .cx-ficha { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .cx-mensajes { max-height: none; }
+  .cx-extra { margin-left: 0; }
+  .cx-opcion { grid-template-columns: 1.65rem minmax(0, 1fr); }
+  .cx-opcion .status-mark { grid-column: 2; justify-self: start; }
+}

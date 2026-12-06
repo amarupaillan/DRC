@@ -1,6 +1,6 @@
 # Propuesta · Entrevista para llenar la ficha de producto
 
-Escrito el 2026-12-06 sobre `main` 253ecfd. **Estado: implementado** en `/pcbqa/entrevista` (ver «Implementación» al final). Es una propuesta para el carril UX/UI (paso 9 de [`ROADMAP-DISENO.md`](../ROADMAP-DISENO.md): «Entrevista y ficha en la interfaz»). No reemplaza el diseño de quien tiene ese carril. Maqueta interactiva: [`entrevista-mockup.html`](entrevista-mockup.html).
+Escrito el 2026-12-06 sobre `main` 253ecfd. **Estado: implementado** como vista «01 · Contexto» del panel `/pcbqa#contexto`, con el diseño Estudio (ver «Implementación» al final). Es una propuesta para el carril UX/UI (paso 9 de [`ROADMAP-DISENO.md`](../ROADMAP-DISENO.md): «Entrevista y ficha en la interfaz»). No reemplaza el diseño de quien tiene ese carril. Maqueta interactiva: [`entrevista-mockup.html`](entrevista-mockup.html).
 
 ## Qué resuelve
 
@@ -13,7 +13,7 @@ La etapa 1 de [`OBJETIVO-DISENO.md`](../OBJETIVO-DISENO.md) (§3, «Entender») 
 3. **Dos entradas.** «Tengo una idea» lleva a las etapas 1 a 6 (diseñar desde cero). «Tengo una placa» lleva a las etapas 9 y 10 (mejorar una existente). Esta segunda rama cubre achicar, cambiar la forma o hacer más eficiente una placa que ya existe.
 4. **Lo que no se puede, se ve.** Cada opción lleva una marca **hoy / parcial / aún no**. Lo imposible queda deshabilitado y dice por qué (C2 nivel C, paso 8 sin construir, sin autorruteador). No se esconde.
 5. **La envolvente primero.** Es el orden de A9. La forma y las medidas se dibujan al instante como contorno objetivo.
-6. **Postura visual: denso de datos**, la misma del panel. Filas numeradas, sin burbujas de mensajería ni avatares. Se maneja con teclado: `1–4` elige y `⌫` vuelve.
+6. **Postura visual: la del panel.** Se diseñó en «denso de datos» y el 2026-12-06 se rehízo en «Estudio» (issue 14, `BRIEF.md`): el sistema pregunta como en el chat del dock y la persona responde en burbuja. Se maneja con teclado: `1–4` elige y `⌫` vuelve.
 
 ## Preguntas
 
@@ -80,7 +80,8 @@ La entrevista no lo reemplaza: va **antes**, a nivel de proyecto o de revisión.
 | Árbol de preguntas, validación y ficha | `src/huecos/contexto/entrevista.ts` |
 | Guardado (`stateDir/pcbqa/fichas/`) | `src/huecos/contexto/almacenFicha.ts` |
 | API | `GET/POST /api/contexto/ficha` |
-| Pantalla | `/pcbqa/entrevista` (`src/components/pcbqa/Entrevista.tsx`) |
+| Pantalla | vista «01 · Contexto» de `/pcbqa` (`src/components/pcbqa/Entrevista.tsx`, `contexto.css`); `/pcbqa/entrevista` redirige ahí |
+| Dock de chat | la ficha aparece como adjunto fijo y como documento en el hilo, con enlace a la vista |
 | Paquete del agente | campo opcional `ficha` en `pcbqa.contexto.v1`; `FlujoAgente` la muestra y la adjunta |
 
 Las marcas hoy / parcial / aún no siguen fijas en el árbol, sacadas de los documentos. Que salgan de las capacidades reales del servidor queda pendiente (paso 3 de «Para construirla»).
