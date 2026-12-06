@@ -47,10 +47,14 @@ for (const [run, expected] of [[a, ['clearance', 'track_dangling', 'track_dangli
   const { board } = JSON.parse(await request(boardPath, 200));
   assert.equal(board.tracks.length, 2);
   assert.equal(digest(await request(`${boardPath}&formato=kicad`, 200)), run.boardHash);
+  const snapshot = JSON.parse(await request(`/api/pcbqa/inventario?runId=${encodeURIComponent(run.runId)}`, 200));
+  assert.equal(snapshot.boardHash, run.boardHash);
+  assert.deepEqual(Object.keys(snapshot.inventario.clasificacion).sort(), snapshot.inventario.componentes.map(({ id }) => id).sort());
 }
 assert.equal(invalid.result, 'tool_error');
 assert.equal(invalid.engine.exitCode, 3);
 assert.equal(invalid.toolError.kind, 'input_invalid');
+await request(`/api/pcbqa/inventario?runId=${encodeURIComponent(invalid.runId)}`, 422);
 
 const comparison = JSON.parse(await request('/api/pcbqa/comparisons', 201, {
   method: 'POST',
@@ -70,7 +74,17 @@ const cm4 = JSON.parse(await request('/pcbqa/board', 200)).board;
 const scene = JSON.parse(await request('/pcbqa/escena3d?ref=cm4io', 200)).escena;
 assert.ok(cm4.tracks.length > 0);
 assert.ok(scene.componentes.length > 0);
+const { inventario } = JSON.parse(await request('/api/pcbqa/inventario?ref=cm4io', 200));
+assert.equal(inventario.componentes.length, 151);
+assert.equal(inventario.capas.length, 22);
+assert.ok(inventario.componentes.every(({ id }) => Object.hasOwn(inventario.clasificacion, id)));
+const fichas = Object.values(inventario.clasificacion);
+for (const rol of ['alimentacion', 'desacoplo', 'interfaz', 'proteccion', 'test', 'mecanica']) {
+  assert.ok(fichas.some((ficha) => ficha.primaria?.rol === rol && ficha.evidencia.length), `CM4 IO: falta ${rol} con evidencia`);
+}
+assert.ok(fichas.some(({ estado, requiereRevision }) => estado === 'desconocido' && requiereRevision));
 
 console.log(`KiCad ${health.kicadCli.version} | proyecto ${projectId}`);
 console.log(`A ${a.runId} → B ${b.runId} | clearance resuelto, dos avisos conservados | ${comparison.comparisonId}`);
 console.log(`Entrada inválida ${invalid.runId} | tool_error`);
+console.log(`CM4 IO | ${fichas.length} fichas | ${fichas.filter((f) => f.requiereRevision).length} por revisar`);

@@ -16,6 +16,7 @@ Para una referencia del repositorio, usar `GET /api/pcbqa/inventario?ref=cm4io`.
 | `componentes[].pads` | ID y UUID del pad, número, capas, posición y nombre de red. `red: null` indica que el archivo no aporta una red. |
 | `redes` | Identificador, nombre y lista de IDs de pads de la red. |
 | `pistas`, `vias`, `zonas` | Elementos geométricos de la placa con capas y red cuando está declarada. |
+| `clasificacion` | Fichas por ID de huella en la respuesta HTTP. Cada ficha trae función primaria, secundarias, bloque, estado, evidencia y la marca `requiereRevision`. |
 
 Las posiciones están en milímetros y los giros en grados de KiCad. El identificador usa el UUID de origen cuando está disponible. En archivos antiguos, la clave de respaldo suele mantenerse al mover la pieza y editar su valor. Si el archivo declara huellas o pads indistinguibles, se conserva cada registro y el ID de respaldo se desambigua mediante el orden del archivo. Renombrar o reordenar elementos indistinguibles de un archivo antiguo puede cambiar ese ID.
 
@@ -34,7 +35,12 @@ El inventario también se puede usar sin servidor mediante `construirInventario(
 
 1. En `/pcbqa`, elegir **Raspberry Pi CM4 IO** o una corrida con placa.
 2. En **Capas y componentes**, aislar una capa de cobre o cambiar su opacidad y comprobarlo en 2D. La lista incluye capas técnicas declaradas, aunque el visor solo controla la geometría 2D que representa.
-3. Abrir **Grafo**, entrar a una hoja y elegir un componente. Expandir una red para ver los miembros conectados y sus pads. Los vínculos del grafo proceden de la placa.
-4. Cerrar el grafo y comprobar la selección en 2D y en el inspector. Cambiar a 3D para identificar la misma huella cuando la escena tenga geometría para esa pieza. En 3D el selector de cara orienta la cámara, y el visor mantiene controles propios para su textura.
+3. Abrir **Grafo**, entrar a un bloque y elegir un componente. Expandir una red para ver los miembros conectados y sus pads. Las líneas punteadas indican pertenencia inferida al bloque. En placas sin bloques catalogados se muestran las hojas que KiCad declara.
+4. Cerrar el grafo y comprobar la selección en 2D y en el inspector. En **Componentes**, buscar por referencia, red, función, confianza o «por revisar». Abrir **Evidencia de clasificación** para ver las reglas y fuentes, y cambiar a 3D para identificar la misma huella cuando esté en la escena.
+5. Para corregir un rol, abrir **Revisar función**, elegir la función e indicar el motivo. La corrección se guarda en el navegador para la referencia o proyecto. Si cambia la evidencia de la pieza, el inspector devuelve la corrección a revisión. La API conserva la clasificación automática.
 
-Las capas e IDs se toman del inventario. La clasificación funcional y su confianza se incorporan en #21, y los cambios CAD por componente se desarrollan en #19.
+## Fuentes y verificación
+
+La clasificación usa una corrección vigente primero. Para las versiones exactas de CM4 IO y CM5 IO, consulta los roles documentados en el esquema y adjunta el BOM y el bloque extraído cuando existe una coincidencia. En cualquier placa, usa indicios de la biblioteca de huellas y la topología de pads. Una huella sin evidencia suficiente conserva una ficha desconocida y revisable.
+
+Con la app y KiCad 10.0.8 en marcha, ejecutar `node pcbqa/scripts/demo-smoke.mjs http://localhost:3000`. El guion comprueba las 151 fichas de CM4 IO, ejemplos con evidencia para los seis roles del issue #21, los hashes de las corridas A y B y el resultado de una entrada inválida. Los cambios CAD por componente se desarrollan en #19.
