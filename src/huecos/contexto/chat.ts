@@ -8,7 +8,7 @@
  * También valida las acciones que vuelven del agente contra este mismo paquete y la placa.
  */
 import type { PcbQaRun } from '@/contracts/pcbqa';
-import { Cambio, describirCambio } from '@/huecos/edicion/cambios';
+import { aplicarCambio, Cambio, describirCambio } from '@/huecos/edicion/cambios';
 import { fichasParaHallazgo } from '@/huecos/conocimiento/fichas';
 import type { Metricas } from '@/huecos/metricas/medir';
 import type { FichaGuardada } from './entrevista';
@@ -96,7 +96,8 @@ export interface AccionPropuesta { cambio: Cambio; motivo: string; descripcion: 
 
 /**
  * Una acción solo pasa si cumple el catálogo y nombra algo que está en el paquete y existe en la placa:
- * una pista (segmento o arco) de `pistasImplicadas`, o una huella de `huellas`.
+ * una pista (segmento o arco) de `pistasImplicadas`, o una huella de `huellas`. Además se prueba en seco
+ * sobre la placa: lo que la persona acepta en el chat es lo que después se puede aplicar en una copia.
  */
 export function validarAcciones(crudas: unknown, placa: string, contexto: Pick<ContextoChat, 'pistasImplicadas' | 'huellas'>): { acciones: AccionPropuesta[]; descartadas: string[] } {
   const acciones: AccionPropuesta[] = [], descartadas: string[] = [];
@@ -113,6 +114,10 @@ export function validarAcciones(crudas: unknown, placa: string, contexto: Pick<C
       if (!pistasDelPaquete.has(c.uuid)) { descartadas.push(`La pista ${c.uuid} no está entre las pistas del contexto.`); continue; }
     }
     if ((c.tipo === 'mover_huella' || c.tipo === 'quitar_huella') && !huellasDelPaquete.has(c.referencia)) { descartadas.push(`La huella ${c.referencia} no está en esta revisión.`); continue; }
+    try { aplicarCambio(placa, c); } catch (e) {
+      descartadas.push(`${describirCambio(c)}: no se puede aplicar a esta revisión (${e instanceof Error ? e.message : String(e)}).`);
+      continue;
+    }
     acciones.push({ cambio: c, motivo, descripcion: describirCambio(c) });
   }
   return { acciones, descartadas };
