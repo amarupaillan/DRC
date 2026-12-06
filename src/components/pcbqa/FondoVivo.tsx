@@ -3,13 +3,11 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Fondo vivo monocromo en WebGL. Ruido fbm con deformación de dominio, una malla suiza que
- * aparece cerca del puntero y una onda que responde a los eventos del panel (`pulsar`).
- * Se dibuja a baja resolución, se pausa fuera de foco y queda quieto con reduced-motion.
- * Es decoración: aria-hidden y sin datos.
+ * Fondo vivo tipo blueprint: gris plano con una cuadrícula pareja de líneas de 1 px de
+ * pantalla, todas con el mismo contraste. Las líneas se iluminan cerca del
+ * puntero y con la onda de los eventos del panel (`pulsar`). Se dibuja a resolución
+ * completa y solo cuando algo cambia. Es decoración: aria-hidden y sin datos.
  */
-
-export type VarianteFondo = 'niebla' | 'malla' | 'pulso';
 
 const EVENTO = 'dx:pulso';
 
@@ -24,61 +22,42 @@ const VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'
 const FRAG = `
 precision mediump float;
 uniform vec2 uRes;
-uniform float uTime;
+uniform float uDpr;
 uniform vec2 uMouse;
 uniform float uIntensity;
-uniform float uGrid;
 uniform vec2 uPulsePos;
 uniform float uPulseAge;
 
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p){
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-float fbm(vec2 p){
-  float v = 0.0, a = 0.5;
-  mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
-  for (int i = 0; i < 5; i++){ v += a * noise(p); p = r * p * 2.02; a *= 0.5; }
-  return v;
-}
+const float CELDA = 24.0;   // px CSS entre líneas
+
 void main(){
-  vec2 uv = gl_FragCoord.xy / uRes.xy;
+  vec2 frag = gl_FragCoord.xy;
   float s = min(uRes.x, uRes.y);
-  vec2 p = (gl_FragCoord.xy - 0.5 * uRes.xy) / s;
-  float t = uTime * 0.04;
+  vec2 p = (frag - 0.5 * uRes) / s;
 
-  vec2 q = vec2(fbm(p * 1.3 + t), fbm(p * 1.3 - t + 3.1));
-  vec2 r = vec2(fbm(p * 1.7 + 2.0 * q + vec2(1.7, 9.2) + t * 1.3),
-                fbm(p * 1.7 + 2.0 * q + vec2(8.3, 2.8) - t));
-  float f = fbm(p * 1.1 + 2.4 * r);
+  // Líneas de 1 px de pantalla: el píxel cuyo inicio cae en la grilla.
+  vec2 g = mod(frag, CELDA * uDpr);
+  float linea = (g.x < 1.0 || g.y < 1.0) ? 1.0 : 0.0;
 
-  vec2 m = (uMouse - 0.5) * uRes.xy / s;
-  float dm = length(p - m);
-  float glow = exp(-3.0 * dm);
+  vec2 m = (uMouse - 0.5) * uRes / s;
+  float cerca = exp(-3.2 * length(p - m));
 
-  float v = pow(f, 2.5) * 0.5 + glow * 0.08 + pow(r.x, 3.0) * 0.1;
-  v *= smoothstep(1.35, 0.1, length((uv - vec2(0.55, 0.6)) * vec2(1.0, 1.25)));
-
-  // Malla suiza: líneas finas cada 48 px de pantalla (21,6 px internos a escala 0,45),
-  // visibles solo cerca del puntero.
-  vec2 g = abs(fract(gl_FragCoord.xy / 21.6) - 0.5);
-  float line = smoothstep(0.43, 0.5, max(g.x, g.y));
-  v += line * uGrid * 0.07 * exp(-2.4 * dm);
-
-  // Onda de un evento del panel: un anillo que se abre y se apaga en ~1,6 s.
-  vec2 pp = (uPulsePos - 0.5) * uRes.xy / s;
+  vec2 pp = (uPulsePos - 0.5) * uRes / s;
   float dp = length(p - pp);
-  float ring = exp(-pow((dp - uPulseAge * 0.9) * 14.0, 2.0)) * exp(-uPulseAge * 2.2);
-  v += ring * 0.16;
+  float onda = exp(-pow((dp - uPulseAge * 0.9) * 12.0, 2.0)) * exp(-uPulseAge * 2.0);
 
-  v *= uIntensity;
-  gl_FragColor = vec4(vec3(v), 1.0);
+  float fondo = 0.118 + cerca * 0.018;
+  float vig = smoothstep(1.4, 0.2, length(p * vec2(0.8, 1.0)));
+  fondo *= mix(0.82, 1.0, vig);
+
+  float brillo = 1.0 + cerca * 1.4 + onda * 4.0;
+  float v = fondo;
+  v += linea * 0.045 * brillo * uIntensity;
+  v += onda * 0.012;
+  gl_FragColor = vec4(vec3(min(v, 1.0)), 1.0);
 }`;
 
-export function FondoVivo({ variante = 'malla', intensidad = 1 }: { variante?: VarianteFondo; intensidad?: number }) {
+export function FondoVivo({ intensidad = 1 }: { intensidad?: number }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -116,69 +95,67 @@ export function FondoVivo({ variante = 'malla', intensidad = 1 }: { variante?: V
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const u = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = u('uRes'), uTime = u('uTime'), uMouse = u('uMouse'), uInt = u('uIntensity');
-    const uGrid = u('uGrid'), uPulsePos = u('uPulsePos'), uPulseAge = u('uPulseAge');
+    const uRes = u('uRes'), uDpr = u('uDpr'), uMouse = u('uMouse'), uInt = u('uIntensity');
+    const uPulsePos = u('uPulsePos'), uPulseAge = u('uPulseAge');
 
-    const ESCALA = 0.45;
+    // Resolución completa: las líneas son de 1 px de pantalla y no admiten escalado.
     const resize = () => {
-      const w = Math.max(1, Math.round(innerWidth * ESCALA));
-      const h = Math.max(1, Math.round(innerHeight * ESCALA));
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(innerWidth * dpr));
+      const h = Math.max(1, Math.round(innerHeight * dpr));
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(uRes, w, h);
+      gl.uniform1f(uDpr, dpr);
+      pedir();
     };
-    resize();
 
     const mouse = { x: 0.62, y: 0.58, tx: 0.62, ty: 0.58 };
-    const onMove = (e: PointerEvent) => { mouse.tx = e.clientX / innerWidth; mouse.ty = 1 - e.clientY / innerHeight; };
-    const pulse = { x: 0.5, y: 0.5, start: -10 };
+    const pulse = { x: 0.5, y: 0.5, start: -1e5 };
+    let raf = 0;
+    const pedir = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+    const onMove = (e: PointerEvent) => { mouse.tx = e.clientX / innerWidth; mouse.ty = 1 - e.clientY / innerHeight; if (reduce) { mouse.x = mouse.tx; mouse.y = mouse.ty; } pedir(); };
     const onPulse = (e: Event) => {
+      if (reduce) return;
       const d = (e as CustomEvent<{ x: number; y: number }>).detail;
       pulse.x = d?.x ?? 0.5; pulse.y = 1 - (d?.y ?? 0.5); pulse.start = performance.now();
-      if (reduce) requestAnimationFrame(frame);
+      pedir();
     };
+
+    // Dibuja solo mientras el puntero se acomoda o la onda sigue viva; después queda quieto.
+    function frame(now: number) {
+      raf = 0;
+      mouse.x += (mouse.tx - mouse.x) * 0.12;
+      mouse.y += (mouse.ty - mouse.y) * 0.12;
+      const age = (now - pulse.start) / 1000;
+      gl!.uniform2f(uMouse, mouse.x, mouse.y);
+      gl!.uniform1f(uInt, intensidad);
+      gl!.uniform2f(uPulsePos, pulse.x, pulse.y);
+      gl!.uniform1f(uPulseAge, Math.min(age, 10));
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+      const moviendo = Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.0005;
+      if (moviendo || age < 2.2) pedir();
+    }
+
     addEventListener('resize', resize, { passive: true });
     addEventListener('pointermove', onMove, { passive: true });
     addEventListener(EVENTO, onPulse);
-
-    const grid = variante === 'niebla' ? 0 : 1;
-    const pulseOn = variante !== 'niebla';
-    let running = !document.hidden;
-    let raf = 0;
-    const start = performance.now();
-    function frame(now: number) {
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
-      const age = pulseOn ? (now - pulse.start) / 1000 : 10;
-      gl!.uniform1f(uTime, reduce ? 12 : (now - start) / 1000);
-      gl!.uniform2f(uMouse, mouse.x, mouse.y);
-      gl!.uniform1f(uInt, intensidad);
-      gl!.uniform1f(uGrid, grid);
-      gl!.uniform2f(uPulsePos, pulse.x, pulse.y);
-      gl!.uniform1f(uPulseAge, reduce ? 10 : age);
-      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-      if (running && !reduce) raf = requestAnimationFrame(frame);
-    }
-    const onVis = () => {
-      running = !document.hidden;
-      cancelAnimationFrame(raf);
-      if (running && !reduce) raf = requestAnimationFrame(frame);
-    };
-    document.addEventListener('visibilitychange', onVis);
-    raf = requestAnimationFrame((t) => { frame(t); el.classList.add('is-ready'); });
+    document.addEventListener('visibilitychange', pedir);
+    resize();
+    requestAnimationFrame(() => el.classList.add('is-ready'));
 
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener('resize', resize);
       removeEventListener('pointermove', onMove);
       removeEventListener(EVENTO, onPulse);
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', pedir);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
       el.classList.remove('is-ready');
     };
-  }, [variante, intensidad]);
+  }, [intensidad]);
 
-  return <div ref={host} className="dx-fondo" aria-hidden="true"><span className="dx-fondo__grano" /></div>;
+  return <div ref={host} className="dx-fondo" aria-hidden="true" />;
 }

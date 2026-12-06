@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import type { PcbQaFinding } from '@/contracts/pcbqa';
 
@@ -17,8 +17,11 @@ export function VisorPlaca({ board, findings, selectedId, onSelect }: {
   onSelect: (id: string) => void;
 }) {
   const [capasVisibles, setCapasVisibles] = useState<string[] | null>(null);
-  const [zoom, setZoom] = useState(1);
-  useEffect(() => setZoom(selectedId ? 4 : 1), [selectedId]);
+  // El zoom vuelve a su valor inicial cuando cambia el hallazgo elegido (patrón de prop previa, sin efecto).
+  const ZOOM_HALLAZGO = 2.5;
+  const [zoomPor, setZoomPor] = useState<{ id: string | null; z: number }>({ id: selectedId, z: selectedId ? ZOOM_HALLAZGO : 1 });
+  const zoom = zoomPor.id === selectedId ? zoomPor.z : selectedId ? ZOOM_HALLAZGO : 1;
+  const setZoom = (f: number | ((z: number) => number)) => setZoomPor({ id: selectedId, z: typeof f === 'function' ? f(zoom) : f });
   if (!board) return (
     <div className="workbench__no-board">
       <span className="workbench__no-board-mark" aria-hidden="true">PCB</span>

@@ -95,7 +95,11 @@ export function FormSubida({ onCreada, servidorConectado }: { onCreada: (run: Pc
   const archivo = (campo: 'board' | 'project' | 'rules', ext: string, titulo: string) => (
     <label className="pq-field">
       <span>{titulo}</span>
-      <input className="pq-input" type="file" accept={ext} onChange={(e) => set({ [campo]: e.target.files?.[0] ?? null })} />
+      <span className={`pq-archivo${c[campo] ? ' is-lleno' : ''}`}>
+        <input className="pq-archivo__input" type="file" accept={ext} onChange={(e) => set({ [campo]: e.target.files?.[0] ?? null })} />
+        <span className="pq-archivo__boton" aria-hidden="true">Elegir archivo</span>
+        <span className="pq-archivo__nombre mono">{c[campo]?.name ?? 'Ningún archivo'}</span>
+      </span>
       <small className="mono">{ext} · hasta {MB(PCBQA_UPLOAD_LIMITS[campo])}</small>
     </label>
   );
@@ -114,19 +118,19 @@ export function FormSubida({ onCreada, servidorConectado }: { onCreada: (run: Pc
         </div>
         <div className="pq-row2">
           <label className="pq-field">
-            <span>projectId</span>
+            <span>Proyecto</span>
             <input className="pq-input mono" value={c.projectId} onChange={(e) => set({ projectId: e.target.value.trim() })} placeholder="placa-demo" spellCheck={false} />
           </label>
           <label className="pq-field">
-            <span>revisionId</span>
+            <span>Revisión</span>
             <input className="pq-input mono" value={c.revisionId} onChange={(e) => set({ revisionId: e.target.value.trim() })} placeholder="A" spellCheck={false} />
           </label>
         </div>
         <label className="pq-field">
           <span>Etiqueta de la revisión</span>
-          <input className="pq-input" value={c.revisionLabel} onChange={(e) => set({ revisionLabel: e.target.value })} placeholder="Si queda vacía, se usa revisionId" />
+          <input className="pq-input" value={c.revisionLabel} onChange={(e) => set({ revisionLabel: e.target.value })} placeholder="Si queda vacía, se usa la revisión" />
         </label>
-        <p className="pq-hint">Solo se comparan corridas con el mismo projectId. El archivo se copia en el servidor con un nombre fijo; el original no se modifica.</p>
+        <p className="pq-hint">Solo se comparan revisiones del mismo proyecto. El archivo se copia en el servidor con un nombre fijo; el original no se modifica.</p>
         {errores.length > 0 && (
           <ul className="pq-errors" role="alert">
             {errores.map((x) => <li key={x}>{x}</li>)}
