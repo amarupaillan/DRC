@@ -262,7 +262,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
   const real = run && !run.isSampleData ? run.runId : null;
   const refInventario = referenciaRaspberry
     ?? (run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null);
-  const explorador = useExploradorPlaca(real, refInventario);
+  const explorador = useExploradorPlaca(real, refInventario, run?.projectId, run?.boardHash);
   const { placa, controles } = explorador;
   const pieza = placa?.componentes.find((componente) => componente.id === controles.seleccionado);
   const seleccionarHallazgo = (id: string | null) => {
@@ -423,7 +423,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
                 </button>}
               </div>
               <PanelCapas key={explorador.clave} inventario={placa}
-                claveRevision={run?.boardHash ?? explorador.clave ?? undefined}
+                clasificacion={explorador.clasificacion} correcciones={explorador.correcciones} corregir={explorador.corregir}
                 niveles={controles.niveles} onNivel={explorador.ponerNivel} capaSolo={controles.capaSolo} onSolo={explorador.ponerSolo}
                 cara={controles.cara} onCara={explorador.ponerCara}
                 seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />

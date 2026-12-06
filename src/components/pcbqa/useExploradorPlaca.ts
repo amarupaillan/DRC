@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import type { FichasHuellas } from '../../../plataforma/src/diseno/clasificar-huellas';
 import type { InventarioPlaca } from '../../../plataforma/src/kicad/inventario';
+import { useCorreccionesHuellas } from './useCorreccionesHuellas';
 
 type Cara = 'todas' | 'frente' | 'reverso';
 type Preferencias = {
@@ -14,24 +16,26 @@ const INICIO: Preferencias = { niveles: {}, capaSolo: null, cara: 'todas', selec
 
 type Carga = {
   clave: string;
-  inventario: InventarioPlaca | null;
+  inventario: (InventarioPlaca & { clasificacion?: FichasHuellas }) | null;
   error?: string;
 };
 
-export function useExploradorPlaca(runId: string | null, ref: string | null) {
+export function useExploradorPlaca(runId: string | null, ref: string | null, projectId?: string, boardHash?: string) {
   const clave = runId ? `runId=${encodeURIComponent(runId)}` : ref ? `ref=${encodeURIComponent(ref)}` : null;
   const [carga, setCarga] = useState<Carga | null>(null);
   const [preferencias, setPreferencias] = useState<Record<string, Preferencias>>({});
   const activa = clave && carga?.clave === clave ? carga : null;
   const placa = activa?.inventario ?? null;
   const controles = (clave && preferencias[clave]) || INICIO;
+  const clasificador = useCorreccionesHuellas(runId && projectId ? `proyecto:${projectId}` : clave,
+    placa?.clasificacion, boardHash ?? clave);
 
   useEffect(() => {
     if (!clave) return;
     const controller = new AbortController();
     fetch(`/api/pcbqa/inventario?${clave}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (respuesta) => {
-        const datos = await respuesta.json() as { inventario?: InventarioPlaca; error?: string };
+        const datos = await respuesta.json() as { inventario?: Carga['inventario']; error?: string };
         if (!respuesta.ok || !datos.inventario) throw new Error(datos.error ?? 'El inventario no está disponible.');
         if (!controller.signal.aborted) setCarga({ clave, inventario: datos.inventario });
       })
@@ -58,7 +62,7 @@ export function useExploradorPlaca(runId: string | null, ref: string | null) {
   }
 
   return {
-    clave, placa, error: activa?.error, cargando: !!clave && !activa, controles, nivelesEfectivos,
+    clave, placa, error: activa?.error, cargando: !!clave && !activa, controles, nivelesEfectivos, ...clasificador,
     ponerNivel: (capa: string, nivel: number) => modificar((actual) => ({
       ...actual, niveles: { ...actual.niveles, [capa]: nivel },
     })),
