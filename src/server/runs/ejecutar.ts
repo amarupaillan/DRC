@@ -18,6 +18,7 @@ import { kicadCliStatus, kicadEnv, locateKicadCli } from '@/server/kicad/locate'
 import { stateDir } from '@/server/state';
 import { normalizarDrc, ReporteInvalido } from './normalizar';
 import { bloquesPlaca } from './sexpr-texto';
+import { verificarReglas, type VerificacionReglas } from './verificar-reglas';
 
 export const DRC_TIMEOUT_MS = 60_000;
 const DRC_MAX_SALIDA = 1024 * 1024;
@@ -128,10 +129,18 @@ export async function crearCorrida(e: EntradaCorrida): Promise<ResultadoCorrida>
   const bin = await locateKicadCli();
   const motor = { name: 'kicad-cli' as const, version: estado.version ?? 'desconocida', argv: [...PCBQA_DRC_ARGV] };
   let run: Run;
+  let verificacion: VerificacionReglas | null = null;
   if (!bin || !estado.available) {
     run = { ...base, ...vacio, result: 'tool_error', engine: { ...motor, exitCode: null, timedOut: false, durationMs: null },
       toolError: { kind: 'engine_not_found', message: estado.error ?? 'No se encontró kicad-cli.' }, notExecutedReason: null, finishedAt: new Date().toISOString() };
+  } else if (e.rules && (verificacion = await verificarReglas(bin, motor.version, e.rules.datos)).estado !== 'cargadas') {
+    // #29: KiCad descarta en silencio un .kicad_dru que no entiende. Sin esta guarda, la corrida saldría «sin hallazgos».
+    await writeFile(path.join(dir, 'reglas-verificacion.json'), JSON.stringify(verificacion, null, 2));
+    const kind = verificacion.estado === 'no_cargadas' ? 'input_invalid' as const : 'unexpected_exit_code' as const;
+    run = { ...base, ...vacio, result: 'tool_error', engine: { ...motor, exitCode: null, timedOut: false, durationMs: null },
+      toolError: { kind, message: verificacion.mensaje }, notExecutedReason: null, finishedAt: new Date().toISOString() };
   } else {
+    if (verificacion) await writeFile(path.join(dir, 'reglas-verificacion.json'), JSON.stringify(verificacion, null, 2));
     const x = await ejecutar(bin, dir);
     const engine = { ...motor, exitCode: x.exitCode, timedOut: x.timedOut, durationMs: x.durationMs };
     const fin = new Date().toISOString();
