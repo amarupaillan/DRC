@@ -4,6 +4,7 @@
  */
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
+import { CABECERAS_MARCO } from '@/marco/cabeceras';
 
 function igual(a: string, b: string): boolean {
   const x = Buffer.from(a, 'utf8');
@@ -24,7 +25,11 @@ export function proxy(request: NextRequest) {
   }
   return new NextResponse('Acceso restringido. Pide acceso en la web de DRC.', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Panel DRC", charset="UTF-8"', 'Cache-Control': 'no-store' },
+    headers: {
+      'WWW-Authenticate': 'Basic realm="Panel DRC", charset="UTF-8"',
+      'Cache-Control': 'no-store',
+      ...Object.fromEntries(CABECERAS_MARCO.map((c) => [c.key, c.value])),
+    },
   });
 }
 
