@@ -82,7 +82,7 @@ function Yaml({ texto }: { texto: string }) {
           <span key={i} className="cx-yaml__l">
             <span className={cuerpo.trimStart().startsWith('#') ? 'cx-yaml__nota' : 'cx-yaml__k'}>{clave}</span>
             {valor && <span className={valor.trim() === 'null' ? 'cx-yaml__nulo' : 'cx-yaml__v'}>{valor}</span>}
-            {nota && <span className="cx-yaml__nota">{nota}</span>}
+            {nota && nota.trim() !== '# usuario' && <span className="cx-yaml__nota">{nota}</span>}
             {'\n'}
           </span>
         );
@@ -128,6 +128,10 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [guardadaId, setGuardadaId] = useState<string | null>(null);
+  const [nota, setNota] = useState<string | null>(null);
+  const [respaldo, setRespaldo] = useState<Respuestas | null>(null);
+  const [confirmarReinicio, setConfirmarReinicio] = useState(false);
+  const guardarBtn = useRef<HTMLButtonElement>(null);
   const actual = useRef<HTMLLIElement>(null);
   const hilo = useRef<HTMLOListElement>(null);
   const montada = useRef(false);
@@ -140,50 +144,53 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
   const responder = (p: Pregunta, resp: Respuesta) => {
     const motivo = revisarRespuesta(p, resp);
     if (motivo) { setError(motivo); return; }
-    // Cambiar una respuesta descarta las que venían después: pueden haber dejado de aplicar.
-    const i = preguntas.findIndex((x) => x.id === p.id);
-    const previas = Object.fromEntries(preguntas.slice(0, i).filter((x) => r[x.id]).map((x) => [x.id, r[x.id]]));
-    setR(podar({ ...previas, [p.id]: resp }));
-    setExtra(null); setTexto(''); setError(null); setGuardadaId(null);
+    // Cambiar una respuesta conserva las siguientes que siguen aplicando. podar quita las que no
+    // (otra rama, o la meta de otro objetivo): «Cambiar» no borra trabajo de más.
+    setR(podar({ ...(respaldo ?? r), [p.id]: resp }));
+    setRespaldo(null); setExtra(null); setTexto(''); setError(null); setNota(null); setGuardadaId(null); setConfirmarReinicio(false);
     pulsar(0.32, 0.55);
   };
 
   const volverA = (i: number) => {
     const conservar = Object.fromEntries(preguntas.slice(0, i).filter((x) => r[x.id]).map((x) => [x.id, r[x.id]]));
-    setR(conservar); setExtra(null); setError(null); setGuardadaId(null);
+    // Las respuestas de después quedan de respaldo: al responder vuelven las que sigan aplicando.
+    setRespaldo((x) => x ?? r);
+    setR(conservar); setExtra(null); setError(null); setNota(null); setGuardadaId(null);
     const p = preguntas[i];
     setTexto(p.tipo === 'texto' ? (r[p.id]?.texto ?? '') : '');
   };
 
   const elegir = (p: Pregunta, o: Opcion) => {
-    if (o.bloqueada) { setError(o.bloqueada); return; }
+    if (o.bloqueada) { setNota(o.bloqueada); return; }
     if (o.pide) { setExtra(o.id); setError(null); return; }
     responder(p, { opcionId: o.id });
   };
 
-  // Teclado: 1–4 elige en la pregunta actual; Retroceso vuelve a la anterior. Nunca dentro de un campo.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (pregunta?.tipo === 'opciones' && /^[1-4]$/.test(e.key)) {
-        const o = pregunta.opciones[Number(e.key) - 1];
-        if (o) { e.preventDefault(); elegir(pregunta, o); }
-      }
-      if (e.key === 'Backspace' && idxActual > 0) { e.preventDefault(); volverA(idxActual - 1); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  // Teclado: 1–4 elige y Retroceso vuelve, solo con el foco dentro del hilo y fuera de un campo
+  // (WCAG 2.1.4). Mantener una tecla apretada no contesta varias preguntas.
+  const teclas = (e: TeclaReact<HTMLElement>) => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement;
+    if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return;
+    if (pregunta?.tipo === 'opciones' && /^[1-4]$/.test(e.key)) {
+      const o = pregunta.opciones[Number(e.key) - 1];
+      if (o) { e.preventDefault(); elegir(pregunta, o); }
+    }
+    if (e.key === 'Backspace' && idxActual > 0 && t.closest('.cx-opciones')) { e.preventDefault(); volverA(idxActual - 1); }
+  };
 
-  // Al avanzar: el hilo baja al final y el foco pasa a la primera opción. Al abrir la vista no se roba el foco.
+  // Al avanzar, el hilo baja al final y el foco va a la primera opción disponible, al campo de texto
+  // (vive en el composer) o a Guardar si la ficha está completa. Al abrir la vista no se roba el foco.
+  const destinoFoco = estado.completa ? 'guardar' : pregunta?.tipo === 'texto' ? 'texto' : 'opcion';
   useEffect(() => {
     const el = hilo.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (!montada.current) { montada.current = true; return; }
-    actual.current?.querySelector<HTMLElement>('button:not([aria-disabled="true"]), input, textarea')?.focus({ preventScroll: true });
-  }, [idxActual, extra]);
+    const destino = destinoFoco === 'guardar' ? guardarBtn.current
+      : destinoFoco === 'texto' ? document.getElementById('cx-texto')
+      : actual.current?.querySelector<HTMLElement>('.cx-extra input, .cx-opcion:not([aria-disabled="true"])');
+    destino?.focus({ preventScroll: true });
+  }, [idxActual, extra, destinoFoco]);
 
   const guardar = async () => {
     setGuardando(true); setError(null);
@@ -225,14 +232,14 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
       </div>
 
       <div className="dx-grid">
-        <section className="dx-card cx-hilo" aria-labelledby="cx-titulo">
+        <section className="dx-card cx-hilo" aria-labelledby="cx-titulo" onKeyDown={teclas}>
           <div className="dx-card__head">
             <div><span className="eyebrow">Entrevista · {etapa}</span><h2 id="cx-titulo">Entender</h2></div>
-            {r.modo && <span className="dx-contador mono" aria-label={`${respondidas} de ${preguntas.length} respondidas`}>{respondidas}/{preguntas.length}</span>}
+            {r.modo && <span className="dx-contador mono"><span aria-hidden="true">{respondidas}/{preguntas.length}</span><span className="sr-only">{respondidas} de {preguntas.length} respondidas</span></span>}
           </div>
           <div className="cx-progreso" aria-hidden="true"><i style={{ transform: `scaleX(${progreso})` }} /></div>
 
-          <ol className="cx-mensajes" ref={hilo} aria-live="polite">
+          <ol className="cx-mensajes" ref={hilo}>
             {anterior && !r.modo && (
               <li className="msg msg--sistema">
                 <span className="msg__autor mono">SISTEMA · FICHA GUARDADA</span>
@@ -270,9 +277,9 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
                         {p.opciones.map((o, j) => (
                           <div key={o.id} style={{ ['--i' as string]: j }} className="cx-opcion-caja">
                             <button type="button" className={`cx-opcion${extra === o.id ? ' is-active' : ''}`} aria-disabled={o.bloqueada ? 'true' : undefined}
-                              aria-expanded={o.pide ? extra === o.id : undefined} title={o.bloqueada} onClick={() => elegir(p, o)}>
+                              aria-expanded={o.pide ? extra === o.id : undefined} aria-describedby={o.bloqueada ? `cx-b-${p.id}-${o.id}` : undefined} onClick={() => elegir(p, o)}>
                               <kbd className="mono">{j + 1}</kbd>
-                              <span className="cx-opcion__texto">{o.texto}{o.detalle && <small>{o.detalle}</small>}</span>
+                              <span className="cx-opcion__texto">{o.texto}{o.detalle && <small>{o.detalle}</small>}{o.bloqueada && <small className="cx-opcion__motivo" id={`cx-b-${p.id}-${o.id}`}>{o.bloqueada}</small>}</span>
                               {o.disponibilidad && <span className={`status-mark status-mark--${MARCA[o.disponibilidad].clase}`}><i />{MARCA[o.disponibilidad].texto}</span>}
                             </button>
                             {extra === o.id && <DatoExtra opcion={o} onListo={(x) => responder(p, { opcionId: o.id, ...x })} />}
@@ -294,7 +301,9 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
             )}
           </ol>
 
+          {nota && <p className="cx-nota" role="status">{nota}</p>}
           {error && <p className="cx-error" role="alert">{error}</p>}
+          <p className="sr-only" role="status">{estado.completa ? 'Ficha completa: revísala y guárdala.' : ''}</p>
 
           {pregunta?.tipo === 'texto' ? (
             <form className="chat__composer cx-composer" onSubmit={(e) => { e.preventDefault(); enviarTexto(pregunta); }}>
@@ -303,13 +312,13 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
               <button type="submit" className="chat__enviar" disabled={!texto.trim()} aria-label="Responder"><IconoEnviar /></button>
               <p className="chat__pie">Enter responde · <span className="mono">{texto.length}/280</span> · queda textual en la ficha</p>
             </form>
-          ) : (
+          ) : pregunta ? (
             <footer className="cx-pie">
               <span><kbd className="mono">1–4</kbd> elige</span>
               <span><kbd className="mono">⌫</kbd> vuelve</span>
-              <span>«No sé» siempre vale: queda como pregunta abierta.</span>
+              {pregunta.opciones.some((o) => o.id === 'no_se') && <span>«No sé» deja el campo abierto para la etapa 2.</span>}
             </footer>
-          )}
+          ) : null}
         </section>
 
         <aside className="dx-card cx-ficha" aria-labelledby="cx-ficha-titulo" data-spotlight>
@@ -333,17 +342,27 @@ export function Entrevista({ respuestas: r, onRespuestas: setR, anterior, onGuar
             </svg>
           </div>
 
-          <pre className="cx-yaml" aria-label="Ficha en YAML">{yaml ? <Yaml texto={yaml} /> : <span className="cx-yaml__nota"># Elige cómo empiezas para ver la ficha.</span>}</pre>
+          <pre className="cx-yaml">{yaml ? <Yaml texto={yaml} /> : <span className="cx-yaml__nota"># Elige cómo empiezas para ver la ficha.</span>}</pre>
+          {yaml && <p className="cx-leyenda">Cada valor es lo que respondiste. <span className="mono">null</span> = no sabes: queda abierto para la etapa 2.</p>}
 
           {lista.length > 0 && <ul className="cx-avisos" aria-label="Lo que no se va a poder comprobar">{lista.map((t) => <li key={t}>{t}</li>)}</ul>}
 
           <div className="cx-acciones">
-            <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" disabled={!estado.completa || guardando} aria-busy={guardando} onClick={guardar}>
+            <button type="button" ref={guardarBtn} className="dx-btn dx-btn--primary dx-btn--sm" disabled={!estado.completa || guardando} aria-busy={guardando} onClick={guardar}>
               <span className="dx-btn__label">{guardando ? 'Guardando…' : 'Guardar ficha'}</span>
             </button>
-            <button type="button" className="dx-btn dx-btn--ghost" disabled={!r.modo} onClick={() => { setR({}); setGuardadaId(null); setError(null); setExtra(null); setTexto(''); }}>
-              <span className="dx-btn__label">Empezar de nuevo</span>
-            </button>
+            {confirmarReinicio ? (
+              <span className="cx-confirmar" role="group" aria-label="¿Borrar todas las respuestas?">
+                <button type="button" className="dx-btn dx-btn--ghost cx-confirmar__si" onClick={() => { setR({}); setRespaldo(null); setGuardadaId(null); setError(null); setNota(null); setExtra(null); setTexto(''); setConfirmarReinicio(false); }}>
+                  <span className="dx-btn__label">Borrar las respuestas</span>
+                </button>
+                <button type="button" className="dx-btn dx-btn--ghost" autoFocus onClick={() => setConfirmarReinicio(false)}><span className="dx-btn__label">Cancelar</span></button>
+              </span>
+            ) : (
+              <button type="button" className="dx-btn dx-btn--ghost" disabled={!r.modo} onClick={() => setConfirmarReinicio(true)}>
+                <span className="dx-btn__label">Empezar de nuevo</span>
+              </button>
+            )}
           </div>
           {guardadaId && (
             <p className="cx-guardada" role="status">
