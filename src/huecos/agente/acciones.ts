@@ -8,7 +8,7 @@
  */
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
 import { bloquesPlaca } from '@/server/runs/sexpr-texto';
-import { Cambio, describirCambio } from '@/huecos/edicion/cambios';
+import { aplicarCambio, Cambio, describirCambio } from '@/huecos/edicion/cambios';
 
 export type Confianza = 'alta' | 'media' | 'baja';
 
@@ -133,7 +133,24 @@ function accion(f: PcbQaFinding | null, cambio: Cambio, titulo: string, detalle:
 }
 
 /** Acciones del catálogo para un hallazgo. Ordenadas de más a menos confianza. */
-export function planearHallazgo(f: PcbQaFinding, placa: string, pistas = pistasPorUuid(placa)): PlanHallazgo {
+/**
+ * Prueba en seco, con memoria: dice por qué un cambio no se puede aplicar a la placa, o `null` si se puede.
+ * Las pistas salen de la propia placa; lo que puede fallar es el contorno (sin cobre, borde dentro de una
+ * huella) o una huella sin posición. Se prueba una vez por tipo y huella, no por hallazgo.
+ */
+export function comprobador(placa: string): (c: Cambio) => string | null {
+  const memoria = new Map<string, string | null>();
+  return (c) => {
+    const clave = c.tipo === 'mover_huella' || c.tipo === 'quitar_huella' ? `${c.tipo}:${c.referencia}` : c.tipo === 'recortar_contorno' ? 'recortar' : null;
+    if (clave === null) return null;
+    if (!memoria.has(clave)) {
+      try { aplicarCambio(placa, c); memoria.set(clave, null); } catch (e) { memoria.set(clave, e instanceof Error ? e.message : String(e)); }
+    }
+    return memoria.get(clave) ?? null;
+  };
+}
+
+export function planearHallazgo(f: PcbQaFinding, placa: string, pistas = pistasPorUuid(placa), aplicable = comprobador(placa)): PlanHallazgo {
   const acciones: (AccionRapida | null)[] = [];
   const add = (c: Cambio, t: string, d: string, r: string, conf: Confianza) => acciones.push(accion(f, c, t, d, r, conf, acciones.length));
   const medida = exigidoYReal(f.message);
@@ -212,8 +229,15 @@ export function planearHallazgo(f: PcbQaFinding, placa: string, pistas = pistasP
         'Intento genérico: aleja la pista del punto del hallazgo.', 'Sin cifra de la regla en el mensaje: puede no alcanzar o crear otro hallazgo.', 'baja', real.length)!);
     }
   }
+  // Solo se ofrece lo que se puede aplicar: aceptar una acción que después falla no sirve (#30).
+  const motivosNoAplica: string[] = [];
+  for (let i = real.length - 1; i >= 0; i--) {
+    const motivo = aplicable(real[i].cambio);
+    if (motivo) { motivosNoAplica.push(motivo); real.splice(i, 1); }
+  }
   real.sort((x, y) => ORDEN[x.confianza] - ORDEN[y.confianza]);
   const sinArreglo = real.length ? null
+    : motivosNoAplica.length ? `El cambio del catálogo no se puede aplicar a esta placa: ${[...new Set(motivosNoAplica)].join(' ')}`
     : SIN_ARREGLO[f.ruleCode]
       ?? (f.ruleCode === 'clearance' && !conPista.length ? 'Los ítems no son pistas (pads, zonas o textos): el catálogo solo mueve pistas y huellas. Se corrige en KiCad.'
       : medida === null && ['clearance', 'track_width', 'copper_edge_clearance'].includes(f.ruleCode) ? 'El mensaje del motor no trae las cifras de la regla: no se puede calcular el cambio.'
@@ -236,7 +260,8 @@ export const nombreRegla = (code: string) => NOMBRES[code] ?? code.replace(/_/g,
 /** Plan de todos los hallazgos y problemas generales agrupados por regla. */
 export function planearCorrida(run: PcbQaRun, placa: string): { planes: PlanHallazgo[]; generales: ProblemaGeneral[] } {
   const pistas = pistasPorUuid(placa);
-  const planes = run.findings.map((f) => planearHallazgo(f, placa, pistas));
+  const aplicable = comprobador(placa);
+  const planes = run.findings.map((f) => planearHallazgo(f, placa, pistas, aplicable));
   const porRegla = new Map<string, PlanHallazgo[]>();
   for (const p of planes) porRegla.set(p.ruleCode, [...(porRegla.get(p.ruleCode) ?? []), p]);
   const generales = [...porRegla.entries()].map(([ruleCode, ps]): ProblemaGeneral => {

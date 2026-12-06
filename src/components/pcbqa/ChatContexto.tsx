@@ -375,7 +375,10 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
                   {a.estado === 'propuesta' && <button type="button" className="dx-chip-btn dx-chip-btn--fuerte" onClick={() => aplicar(m, i)}>Aplicar en una copia<IconoFlecha /></button>}
                   {a.estado === 'aplicando' && <span className="accion__estado" aria-busy="true">Editando la copia y corriendo el DRC…</span>}
                   {a.estado === 'aplicada' && <span className="accion__estado is-ok">Aplicado · {a.detalle}</span>}
-                  {a.estado === 'error' && <span className="accion__estado is-bad" role="alert">No se aplicó: {a.detalle}</span>}
+                  {a.estado === 'error' && <>
+                    <span className="accion__estado is-bad" role="alert">No se aplicó: {a.detalle} La propuesta sigue pendiente.</span>
+                    <button type="button" className="dx-chip-btn" onClick={() => aplicar(m, i)}>Volver a intentar<IconoFlecha /></button>
+                  </>}
                 </article>)}
                 {m.descartadas.length > 0 && <p className="msg__detalle">Descartadas por el servidor: {m.descartadas.join(' ')}</p>}
               </>}

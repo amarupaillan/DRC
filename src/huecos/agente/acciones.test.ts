@@ -87,8 +87,13 @@ describe('planearHallazgo', () => {
       { description: 'Footprint U1', uuid: null, position: { x: 10, y: 10, units: 'mm' } },
       { description: 'Footprint R2', uuid: null, position: { x: 12, y: 10, units: 'mm' } },
     ] };
-    const p = planearHallazgo(f, placaA);
+    // La geometría se prueba sin la comprobación en seco: U1 y R2 no existen en la placa A.
+    const p = planearHallazgo(f, placaA, undefined, () => null);
     expect(p.acciones.map((a) => a.cambio)).toContainEqual({ tipo: 'mover_huella', referencia: 'R2', dxMm: 1, dyMm: 0 });
+    // Con la comprobación real, mover una huella que no está en la placa no se ofrece (#30).
+    const real = planearHallazgo(f, placaA);
+    expect(real.acciones).toHaveLength(0);
+    expect(real.sinArreglo).toMatch(/no se puede aplicar.*R2/);
   });
 });
 
