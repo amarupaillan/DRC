@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import type { PcbQaComparison, PcbQaRun } from '@/contracts/pcbqa';
+import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
-import { ChatContexto, MIME_HALLAZGO } from './ChatContexto';
+import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
+import type { Cambio } from '@/huecos/edicion/cambios';
 import { Comparacion } from './Comparacion';
 import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
@@ -111,7 +112,16 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   }, []);
   useEffect(leer, [leer]);
 
+  // El foco vuelve al control que abrió el panel cuando se cierra (Escape, X o el mismo botón).
+  const hojaAbierta = useRef<Hoja | null>(null);
+  const disparador = useRef<HTMLElement | null>(null);
   const abrir = useCallback((h: Hoja | null) => {
+    if (h && !hojaAbierta.current) disparador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!h && hojaAbierta.current) {
+      const el = disparador.current;
+      requestAnimationFrame(() => { if (el?.isConnected) el.focus({ preventScroll: true }); });
+    }
+    hojaAbierta.current = h;
     setHoja(h);
     const hash = h ? HOJAS[h].hash : '';
     if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
@@ -120,7 +130,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
 
   // El panel abierto vive en el hash: un enlace a #comparacion lo abre.
   useEffect(() => {
-    const leerHash = () => setHoja(hojaDeHash(location.hash));
+    const leerHash = () => { const h = hojaDeHash(location.hash); hojaAbierta.current = h; setHoja(h); };
     const raf = requestAnimationFrame(leerHash);
     addEventListener('hashchange', leerHash);
     return () => { cancelAnimationFrame(raf); removeEventListener('hashchange', leerHash); };
@@ -145,6 +155,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     return () => { vivo = false; };
   }, [runReal]);
 
+  const runActual = useRef<string | null>(null);
+  useEffect(() => { runActual.current = vistaRaspberry ? null : runId; }, [runId, vistaRaspberry]);
+
   const reintentar = () => { setEstado({ tipo: 'cargando' }); leer(); };
   const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
   const agregar = (run: PcbQaRun) => {
@@ -153,11 +166,28 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     elegirCorrida(run.runId);
     abrir(null);
   };
-  /** Una revisión nueva creada por una edición: se agrega y se elige, sin cerrar el panel que muestra el resultado. */
-  const agregarEditada = (run: PcbQaRun) => {
+  /**
+   * Una revisión nueva creada por una edición: se agrega a la lista sin cerrar el panel que muestra el resultado.
+   * Se elige solo si la persona sigue en la revisión base; si ya eligió otra, no se le cambia.
+   */
+  const agregarEditada = (run: PcbQaRun, baseRunId?: string) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
-    elegirCorrida(run.runId);
-    pulsar(0.6, 0.5);
+    if (!baseRunId || runActual.current === baseRunId) { elegirCorrida(run.runId); pulsar(0.6, 0.5); }
+  };
+  /** Aplica un cambio aprobado en el chat: copia, DRC y comparación con la revisión base. Elige la revisión nueva. */
+  const aplicarCambio = async (baseRunId: string, cambio: Cambio): Promise<ResultadoAplicar> => {
+    const res = await fetch('/api/pcbqa/edicion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ baseRunId, cambio }) });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d?.run) throw new Error(d?.error ?? `El servidor respondió ${res.status}.`);
+    const nuevo = PcbQaRun.parse(d.run);
+    agregarEditada(nuevo, baseRunId);
+    const items = (d.comparacion?.items ?? []) as { status: string }[];
+    return {
+      revision: `${nuevo.projectId}/${nuevo.revisionId}`, descripcion: String(d.descripcion ?? ''),
+      areaAntes: d.metricas?.antes?.areaMm2 ?? null, areaDespues: d.metricas?.despues?.areaMm2 ?? null,
+      nuevos: items.filter((i) => i.status === 'new').length, resueltos: items.filter((i) => i.status === 'resolved').length,
+      comparable: !!d.comparacion?.comparable,
+    };
   };
   const seleccionar = (id: string) => { setFindingId((actual) => actual === id ? null : id); pulsar(0.6, 0.5); };
   const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
@@ -248,8 +278,14 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
                 {run.findings.map((f, i) => {
                   const activo = findingId === f.findingId;
                   return <div key={f.findingId} className={`dx-hallazgo${activo ? ' is-selected' : ''}`} style={{ ['--i' as string]: i }}>
-                    <div role="option" aria-selected={activo} tabIndex={0} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
-                      onClick={() => seleccionar(f.findingId)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(f.findingId); } }}
+                    <div role="option" aria-selected={activo} tabIndex={activo || (!selected && i === 0) ? 0 : -1} draggable className="dx-hallazgo__fila" title="Arrastra al chat para adjuntarlo"
+                      onClick={() => seleccionar(f.findingId)} onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(f.findingId); return; }
+                        const ops = [...(e.currentTarget.closest('[role="listbox"]')?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
+                        const k = ops.indexOf(e.currentTarget);
+                        const destino = e.key === 'ArrowDown' ? ops[k + 1] : e.key === 'ArrowUp' ? ops[k - 1] : e.key === 'Home' ? ops[0] : e.key === 'End' ? ops[ops.length - 1] : undefined;
+                        if (destino) { e.preventDefault(); destino.focus(); }
+                      }}
                       onDragStart={(e) => { e.dataTransfer.setData(MIME_HALLAZGO, f.findingId); e.dataTransfer.effectAllowed = 'copy'; abrir('chat'); }}>
                       <span className="dx-hallazgo__top"><Severidad f={f} /><span className="mono dx-hallazgo__regla">{f.ruleCode}</span><span className="mono dx-hallazgo__pos">{f.location ? `${f.location.x.toFixed(1)}, ${f.location.y.toFixed(1)}` : 'sin posición'}</span></span>
                       <span className="dx-hallazgo__msg">{f.message}</span>
@@ -305,9 +341,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
       <div className="dx-hoja" ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
-          <ChatContexto key={run?.runId ?? 'sin-corrida'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
+          <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
             onVerEnPlaca={(id) => { setFindingId(id); abrir(null); }} onIrPropuesta={(id) => { setFindingId(id); abrir('propuesta'); }}
-            onCerrar={() => abrir(null)} />
+            onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
         </div>
         {PANELES.map((h) => <div key={h} className={`dx-hoja__panel${hoja === h ? ' is-on' : ''}`}>
           <header className="dx-hoja__head">
@@ -330,7 +366,10 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
                 {run.coverage.ignoredChecks.length > 0 && <ul className="dx-reglas">{run.coverage.ignoredChecks.map((x) => <li key={x.key}><span className="mono">{x.key}</span> · {x.description}</li>)}</ul>}</section>
               <section><h3>Registro de la corrida</h3><ol className="dx-timeline">
                 <li className="is-done"><span className="dx-timeline__n mono">01</span><div><b>Corrida registrada</b><p><span className="mono">{run.runId}</span> · revisión {run.revisionId}</p><time className="mono">{new Date(run.startedAt).toLocaleString('es-CL')}</time></div><span className="mono dx-timeline__origen">SISTEMA</span></li>
-                <li className="is-done"><span className="dx-timeline__n mono">02</span><div><b>DRC ejecutado por {run.engine.name} {run.engine.version}</b><p>{run.engine.durationMs === null ? 'Duración no medida' : `${run.engine.durationMs} ms`} · salida {run.engine.exitCode ?? 'no disponible'}</p></div><span className="mono dx-timeline__origen">MOTOR</span></li>
+                <li className={run.result === 'findings' || run.result === 'no_findings' ? 'is-done' : 'is-fallo'}><span className="dx-timeline__n mono">02</span><div>
+                  <b>{run.result === 'tool_error' ? `Error del motor (${run.toolError?.kind ?? 'sin detalle'})` : run.result === 'not_executed' ? 'DRC no ejecutado' : `DRC ejecutado por ${run.engine.name} ${run.engine.version}`}</b>
+                  <p>{run.result === 'tool_error' ? run.toolError?.message ?? 'Sin mensaje del motor.' : run.result === 'not_executed' ? run.notExecutedReason ?? 'Sin motivo registrado.' : `${run.engine.durationMs === null ? 'Duración no medida' : `${run.engine.durationMs} ms`} · salida ${run.engine.exitCode ?? 'no disponible'}`}</p>
+                </div><span className="mono dx-timeline__origen">MOTOR</span></li>
                 <li><span className="dx-timeline__n mono">03</span><div><b>Propuesta del agente</b><p>Requiere revisión humana. Ningún cambio se aplica solo.</p></div><span className="mono dx-timeline__origen">PENDIENTE</span></li>
               </ol></section>
               <section><h3>Archivo</h3><dl className="dx-ficha">

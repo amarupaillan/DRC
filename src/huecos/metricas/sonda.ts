@@ -7,5 +7,5 @@ export const sonda: Sonda = async () => {
   const medidas = (await Promise.all(runs.map(async (r) => ({ r, m: await leerMetricas(r.runId) })))).filter((x) => x.m && x.m.fuente.boardHash === x.r.boardHash);
   if (!medidas.length) return { tipo: 'sin_conectar', detalle: 'Ninguna corrida real medida todavía.' };
   const u = medidas[0];
-  return { tipo: 'conectado', detalle: `${medidas.length} revisiones medidas. La última: ${u.m!.areaMm2 ?? 'sin contorno'} mm², ${u.m!.capasCobre} capas, ${u.m!.pistas} pistas, ${u.m!.vias} vías; fuente: sha256 de su placa.`, ruta: '/pcbqa#detalles' };
+  return { tipo: 'conectado', detalle: `${medidas.length} revisiones medidas. La última: ${u.m!.areaMm2 ?? 'sin contorno'} mm², ${u.m!.capasCobre ?? 'sin dato de'} capas, ${u.m!.pistas} pistas, ${u.m!.vias} vías; fuente: sha256 de su placa.`, ruta: '/pcbqa#detalles' };
 };

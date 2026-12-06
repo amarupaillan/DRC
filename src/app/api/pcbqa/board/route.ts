@@ -21,6 +21,7 @@ export async function GET(req: Request) {
   try {
     return Response.json({ board: parseBoard(texto, `${runId}/${PCBQA_RUN_FILES.board}`) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    return error(422, e instanceof Error ? e.message : 'No se pudo leer la placa.');
+    // El archivo existe pero no es una placa (por ejemplo, una corrida con error del motor): no hay geometría que dibujar.
+    return Response.json({ board: null, motivo: e instanceof Error ? e.message : 'No se pudo leer la placa.' }, { headers: { 'Cache-Control': 'no-store' } });
   }
 }

@@ -33,7 +33,7 @@ export function FichaMetricas({ info }: { info: Info | null }) {
     <dl className="dx-ficha dx-ficha--grilla">
       <div><dt>Área del contorno</dt><dd className="mono">{fmt(m.areaMm2, ' mm²')}{m.metodoArea === 'caja' ? ' (caja: el contorno no cierra)' : ''}</dd></div>
       <div><dt>Tamaño</dt><dd className="mono">{m.anchoMm === null ? 'no medido' : `${m.anchoMm} × ${m.altoMm} mm`}</dd></div>
-      <div><dt>Capas de cobre</dt><dd className="mono">{m.capasCobre}</dd></div>
+      <div><dt>Capas de cobre</dt><dd className="mono">{m.capasCobre ?? 'no medido (el archivo no declara sus capas)'}</dd></div>
       <div><dt>Pistas</dt><dd className="mono">{m.pistas} · {m.largoPistasMm} mm</dd></div>
       <div><dt>Vías</dt><dd className="mono">{m.vias}</dd></div>
       <div><dt>Pads · huellas</dt><dd className="mono">{m.pads} · {m.huellas}</dd></div>

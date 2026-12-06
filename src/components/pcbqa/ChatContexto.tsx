@@ -2,23 +2,37 @@
 
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
+import type { Cambio } from '@/huecos/edicion/cambios';
 import { pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoCerrar, IconoEnviar, IconoFijar, IconoFlecha, IconoPlaca } from './iconos';
+import { IconoAdjuntar, IconoCerrar, IconoEnviar, IconoFijar, IconoFlecha, IconoMas, IconoPlaca } from './iconos';
 
 /**
- * Chat de contexto. Hilo local de la sesión: registra lo que pasa en el panel (corrida cargada,
- * hallazgo abierto) y las notas de la persona. No llama a ningún modelo: el agente solo recibe
- * el paquete revisado del hueco 5 (vista Propuesta). Cada mensaje lo dice.
+ * Chat de la revisión, con una sesión persistente del agente por proyecto (CLI de Claude). Cada mensaje
+ * invoca la skill knowledge-drc y retoma la sesión; el avance llega en vivo. El hilo se recupera del
+ * servidor al abrir el panel. El agente solo propone cambios del catálogo; cada uno se aplica en una
+ * copia cuando la persona lo aprueba, y el DRC decide el resultado.
  */
 
 export const MIME_HALLAZGO = 'application/x-drc-hallazgo';
 
 type Reaccion = 'visto' | 'revisar' | 'fijado';
+interface Accion { cambio: Cambio; motivo: string; descripcion: string; estado: 'propuesta' | 'aplicando' | 'aplicada' | 'error'; detalle?: string }
 type Mensaje =
-  | { id: string; tipo: 'sistema'; texto: string; detalle?: string; hora: number; reacciones: Reaccion[] }
-  | { id: string; tipo: 'documento'; findingId: string; reacciones: Reaccion[] }
-  | { id: string; tipo: 'persona'; texto: string; hora: number; reacciones: Reaccion[] };
+  | { id: string; tipo: 'sistema'; texto: string; detalle?: string; reacciones: Reaccion[] }
+  | { id: string; tipo: 'documento'; runId: string; revision: string; hallazgo: PcbQaFinding; reacciones: Reaccion[] }
+  | { id: string; tipo: 'persona'; texto: string; reacciones: Reaccion[] }
+  | { id: string; tipo: 'agente'; texto: string; fuentes: string[]; acciones: Accion[]; descartadas: string[]; modelo: string; ms: number; runId: string; pasos: string[]; reacciones: Reaccion[] };
+
+interface SesionVista { id: string; mensajes: number }
+interface RespuestaServidor { texto: string; fuentes?: string[]; acciones?: Omit<Accion, 'estado'>[]; descartadas?: string[]; modelo: string; ms: number; pasos?: string[]; sesion?: { id: string; nueva: boolean; mensajes: number } }
+
+const aMensajeAgente = (d: RespuestaServidor, runId: string, id: string): Mensaje => ({
+  id, tipo: 'agente', texto: d.texto, fuentes: d.fuentes ?? [], descartadas: d.descartadas ?? [], modelo: d.modelo, ms: d.ms, runId, reacciones: [], pasos: d.pasos ?? [],
+  acciones: (d.acciones ?? []).map((a) => ({ ...a, estado: 'propuesta' as const })),
+});
+
+export interface ResultadoAplicar { revision: string; descripcion: string; areaAntes: number | null; areaDespues: number | null; nuevos: number; resueltos: number; comparable: boolean }
 
 const REACCIONES: { id: Reaccion; marca: string; nombre: string }[] = [
   { id: 'visto', marca: '✓', nombre: 'Visto' },
@@ -27,16 +41,16 @@ const REACCIONES: { id: Reaccion; marca: string; nombre: string }[] = [
 ];
 
 let secuencia = 0;
-const nuevoId = () => `m${Date.now().toString(36)}${(secuencia++).toString(36)}`;
-/** Primer mensaje del hilo: lo que el motor dejó registrado. El hilo se reinicia por corrida (key). */
-function inicio(run: PcbQaRun): Mensaje {
+const nuevoId = () => `m${(secuencia++).toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+/** Mensaje de sistema cuando cambia la revisión activa. Determinista: se arma durante el render. */
+function avisoRevision(run: PcbQaRun): Mensaje {
   const errores = run.findings.filter((f) => f.severity === 'error').length;
   const avisos = run.findings.length - errores;
-  return { id: nuevoId(), tipo: 'sistema', hora: Date.now(), reacciones: [], texto: `Corrida ${run.runId} cargada`, detalle: `${run.engine.name} ${run.engine.version} · ${errores} ${errores === 1 ? 'error' : 'errores'} · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}${run.isSampleData ? ' · datos de ejemplo' : ''}` };
+  return { id: `rev-${run.runId}`, tipo: 'sistema', reacciones: [], texto: `Revisión ${run.projectId}/${run.revisionId} activa`, detalle: `${run.engine.name} ${run.engine.version} · ${errores} ${errores === 1 ? 'error' : 'errores'} · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}${run.isSampleData ? ' · datos de ejemplo' : ''}` };
 }
-const hora = (t: number) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 
-export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onCerrar }: {
+export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onAplicar, onCerrar }: {
   run: PcbQaRun | null;
   seleccionado: PcbQaFinding | null;
   adjuntos: string[];
@@ -44,43 +58,140 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
   onQuitar: (findingId: string) => void;
   onVerEnPlaca: (findingId: string) => void;
   onIrPropuesta: (findingId: string) => void;
+  onAplicar: (baseRunId: string, cambio: Cambio) => Promise<ResultadoAplicar>;
   onCerrar: () => void;
 }) {
-  const [mensajes, setMensajes] = useState<Mensaje[]>(() => run ? [inicio(run)] : []);
+  const [mensajes, setMensajes] = useState<Mensaje[]>(() => (run ? [avisoRevision(run)] : []));
   const [texto, setTexto] = useState('');
   const [sobre, setSobre] = useState(false);
+  const [pensando, setPensando] = useState(false);
+  const [pasosVivos, setPasosVivos] = useState<string[]>([]);
+  const [sesion, setSesion] = useState<SesionVista | null>(null);
+  const proyecto = run?.projectId ?? null;
   const [ultimo, setUltimo] = useState<string | null>(null);
+  const [ultimaRev, setUltimaRev] = useState<string | null>(run?.runId ?? null);
   const hilo = useRef<HTMLOListElement>(null);
 
-  // Abrir un hallazgo lo deja en el hilo como documento, con sus acciones.
-  // Se ajusta durante el render (patrón de prop previa), no en un efecto.
+  // Cambios de revisión y de hallazgo abierto: se anotan en el hilo durante el render (patrón de prop previa).
+  const runId = run?.runId ?? null;
+  if (runId !== ultimaRev) {
+    setUltimaRev(runId);
+    if (run && !mensajes.some((m) => m.id === `rev-${run.runId}`)) setMensajes((ms) => [...ms, avisoRevision(run)]);
+  }
   const actual = seleccionado?.findingId ?? null;
   if (actual !== ultimo) {
     setUltimo(actual);
-    if (actual && !mensajes.some((m) => m.tipo === 'documento' && m.findingId === actual))
-      setMensajes([...mensajes, { id: `doc-${actual}`, tipo: 'documento', findingId: actual, reacciones: [] }]);
+    // El documento guarda su revisión y una copia del hallazgo: no se reasigna al cambiar de revisión.
+    if (actual && run && seleccionado && !mensajes.some((m) => m.tipo === 'documento' && m.runId === run.runId && m.hallazgo.findingId === actual))
+      setMensajes((ms) => [...ms, { id: `doc-${run.runId}-${actual}`, tipo: 'documento', runId: run.runId, revision: `${run.projectId}/${run.revisionId}`, hallazgo: seleccionado, reacciones: [] }]);
   }
+
+  // Al abrir el chat de un proyecto, recupera del servidor la conversación vigente y su sesión.
+  useEffect(() => {
+    if (!proyecto) return;
+    let vivo = true;
+    fetch(`/api/chat?projectId=${encodeURIComponent(proyecto)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { sesion: { sessionId: string; mensajes: number } | null; intercambios: { fecha: string; runId: string; mensaje: string; respuesta: RespuestaServidor }[] } | null) => {
+        if (!vivo || !d) return;
+        if (d.sesion) setSesion({ id: d.sesion.sessionId, mensajes: d.sesion.mensajes });
+        if (!d.intercambios.length) return;
+        const previos: Mensaje[] = [{ id: 'hist-aviso', tipo: 'sistema', reacciones: [], texto: `Conversación recuperada · ${d.intercambios.length} ${d.intercambios.length === 1 ? 'intercambio' : 'intercambios'}`, detalle: 'Las acciones anteriores se pueden volver a aplicar sobre la revisión en que se propusieron.' }];
+        for (const [i, x] of d.intercambios.entries()) {
+          previos.push({ id: `hist-p-${i}`, tipo: 'persona', texto: x.mensaje, reacciones: [] });
+          previos.push(aMensajeAgente(x.respuesta, x.runId, `hist-a-${i}`));
+        }
+        setMensajes((ms) => [...previos, ...ms.filter((m) => !m.id.startsWith('hist-'))]);
+      })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [proyecto]);
 
   useEffect(() => {
     const el = hilo.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [mensajes.length]);
+  }, [mensajes.length, pensando, pasosVivos.length]);
 
   const hallazgo = (id: string) => run?.findings.find((f) => f.findingId === id) ?? null;
+  const disponible = !!run && !run.isSampleData;
 
-  const enviar = (e?: FormEvent) => {
+  const enviar = async (e?: FormEvent) => {
     e?.preventDefault();
     const t = texto.trim();
-    if (!t) return;
-    setMensajes((ms) => [...ms,
-      { id: nuevoId(), tipo: 'persona', texto: t, hora: Date.now(), reacciones: [] },
-      { id: nuevoId(), tipo: 'sistema', hora: Date.now(), reacciones: [], texto: 'Nota guardada en esta sesión', detalle: 'No se envió a ningún modelo. El agente solo recibe el paquete que revisas en Propuesta.' },
-    ]);
+    if (!t || !run || pensando) return;
+    const historial = mensajes.filter((m): m is Extract<Mensaje, { tipo: 'persona' | 'agente' }> => m.tipo === 'persona' || m.tipo === 'agente')
+      .slice(-8).map((m) => ({ rol: m.tipo, texto: m.texto }));
+    setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'persona', texto: t, reacciones: [] }]);
     setTexto('');
+    setPensando(true);
+    setPasosVivos([]);
     pulsar(0.86, 0.85);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ runId: run.runId, mensaje: t, historial, adjuntos, seleccionado: seleccionado?.findingId ?? null }),
+      });
+      if (!res.ok || !res.body) {
+        const d = await res.json().catch(() => null);
+        throw new Error(d?.error ?? `El agente respondió ${res.status}.`);
+      }
+      // Server-Sent Events: `paso` mientras trabaja, `fin` con la respuesta, `error` si falla.
+      const lector = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '', final: RespuestaServidor | null = null, fallo: string | null = null;
+      for (;;) {
+        const { value, done } = await lector.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let corte;
+        while ((corte = buf.indexOf('\n\n')) >= 0) {
+          const bloque = buf.slice(0, corte); buf = buf.slice(corte + 2);
+          const evento = /^event: (.+)$/m.exec(bloque)?.[1];
+          const datos = /^data: (.+)$/m.exec(bloque)?.[1];
+          if (!evento || !datos) continue;
+          const d = JSON.parse(datos);
+          if (evento === 'paso') setPasosVivos((ps) => [...ps, String(d.texto)]);
+          else if (evento === 'fin') final = d as RespuestaServidor;
+          else if (evento === 'error') fallo = String(d.error);
+        }
+      }
+      if (fallo) throw new Error(fallo);
+      if (!final) throw new Error('La conexión con el agente se cortó antes de la respuesta.');
+      const r = final;
+      if (r.sesion) setSesion({ id: r.sesion.id, mensajes: r.sesion.mensajes });
+      setMensajes((ms) => [...ms, aMensajeAgente(r, run.runId, nuevoId())]);
+    } catch (err) {
+      setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'El agente no respondió', detalle: err instanceof Error ? err.message : String(err) }]);
+    } finally {
+      setPensando(false);
+    }
   };
   const teclas = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); enviar(); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void enviar(); }
+  };
+
+  const actualizarAccion = (mid: string, i: number, cambio: Partial<Accion>) => setMensajes((ms) => ms.map((m) => m.id !== mid || m.tipo !== 'agente' ? m
+    : { ...m, acciones: m.acciones.map((a, k) => (k === i ? { ...a, ...cambio } : a)) }));
+  const aplicar = async (m: Extract<Mensaje, { tipo: 'agente' }>, i: number) => {
+    actualizarAccion(m.id, i, { estado: 'aplicando' });
+    try {
+      const r = await onAplicar(m.runId, m.acciones[i].cambio);
+      const area = r.areaAntes !== null && r.areaDespues !== null && r.areaAntes !== r.areaDespues ? ` · área ${r.areaAntes} → ${r.areaDespues} mm²` : '';
+      actualizarAccion(m.id, i, { estado: 'aplicada', detalle: `Revisión ${r.revision}` });
+      setMensajes((ms) => [...ms, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: `Cambio aplicado en una copia: revisión ${r.revision}`,
+        detalle: `${r.descripcion} DRC: ${r.nuevos ? `${r.nuevos} hallazgos nuevos` : 'ningún hallazgo nuevo'}, ${r.resueltos} resueltos${area}${r.comparable ? '' : ' · no comparable con la base'}. El original no cambió.` }]);
+      pulsar(0.6, 0.5);
+    } catch (err) {
+      actualizarAccion(m.id, i, { estado: 'error', detalle: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  const nuevaConversacion = async () => {
+    if (!proyecto || pensando) return;
+    const res = await fetch(`/api/chat?projectId=${encodeURIComponent(proyecto)}`, { method: 'DELETE' }).catch(() => null);
+    if (!res?.ok) return;
+    setSesion(null);
+    setMensajes(run ? [{ ...avisoRevision(run), id: nuevoId() }, { id: nuevoId(), tipo: 'sistema', reacciones: [], texto: 'Conversación nueva', detalle: 'El agente abrirá otra sesión con el próximo mensaje.' }] : []);
   };
   const reaccionar = (id: string, r: Reaccion) => setMensajes((ms) => ms.map((m) => m.id !== id ? m
     : { ...m, reacciones: m.reacciones.includes(r) ? m.reacciones.filter((x) => x !== r) : [...m.reacciones, r] }));
@@ -103,14 +214,15 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
           <span className="eyebrow">Contexto</span>
           <h2 id="chat-titulo">Chat de la revisión</h2>
         </div>
-        <span className="chat__estado" title="El agente real se configura con PCBQA_AGENTE_URL"><i />Local</span>
+        <span className={`chat__estado${disponible ? ' is-on' : ''}`} title={sesion ? `Sesión ${sesion.id} · ${sesion.mensajes} mensajes · cada mensaje invoca /knowledge-drc` : 'Cada mensaje invoca /knowledge-drc en una sesión persistente'}><i />knowledge-drc{sesion ? ` · ${sesion.id.slice(0, 8)}` : ''}</span>
+        <button type="button" className="dx-icon-btn chat__nueva" onClick={nuevaConversacion} disabled={!proyecto || pensando || !sesion} aria-label="Nueva conversación" title="Nueva conversación"><IconoMas /></button>
         <button type="button" className="dx-icon-btn chat__cerrar" onClick={onCerrar} aria-label="Cerrar chat"><IconoCerrar /></button>
       </header>
 
       <div className="chat__paquete" aria-label="Contexto adjunto">
         <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length}</span></div>
         {adjuntos.length === 0
-          ? <p className="chat__vacio">Arrastra un hallazgo aquí o usa <IconoAdjuntar /> para sumarlo al contexto.</p>
+          ? <p className="chat__vacio">Arrastra un hallazgo aquí o usa <IconoAdjuntar /> para que el agente lo priorice.</p>
           : <ul className="chat__chips">{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
             <span className={`chip__pip chip__pip--${f.severity === 'error' ? 'bad' : 'warn'}`} />
             <span className="mono">{f.ruleCode}</span>
@@ -122,23 +234,40 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
 
       <ol className="chat__hilo" ref={hilo} aria-live="polite">
         {mensajes.length === 0 && <li className="chat__vacio chat__vacio--hilo">Elige una revisión para empezar el hilo.</li>}
-        {mensajes.map((m, i) => {
-          const f = m.tipo === 'documento' ? hallazgo(m.findingId) : null;
+        {mensajes.map((m) => {
+          const f = m.tipo === 'documento' ? m.hallazgo : null;
+          const deEstaRevision = m.tipo === 'documento' && m.runId === run?.runId;
           return (
-            <li key={m.id} className={`msg msg--${m.tipo}${m.reacciones.includes('fijado') ? ' is-pinned' : ''}`} style={{ ['--i' as string]: i }}>
-              {m.tipo === 'sistema' && <><span className="msg__autor mono">SISTEMA · {hora(m.hora)}</span><p className="msg__texto">{m.texto}</p>{m.detalle && <p className="msg__detalle">{m.detalle}</p>}</>}
-              {m.tipo === 'persona' && <><span className="msg__autor mono">TÚ · {hora(m.hora)}</span><p className="msg__texto">{m.texto}</p></>}
+            <li key={m.id} className={`msg msg--${m.tipo}${m.reacciones.includes('fijado') ? ' is-pinned' : ''}`}>
+              {m.tipo === 'sistema' && <><span className="msg__autor mono">SISTEMA</span><p className="msg__texto">{m.texto}</p>{m.detalle && <p className="msg__detalle">{m.detalle}</p>}</>}
+              {m.tipo === 'persona' && <><span className="msg__autor mono">TÚ</span><p className="msg__texto">{m.texto}</p></>}
+              {m.tipo === 'agente' && <>
+                <span className="msg__autor mono">AGENTE · {m.modelo} · knowledge-drc · {(m.ms / 1000).toFixed(1)} s</span>
+                {m.pasos.length > 0 && <details className="msg__pasos"><summary>{m.pasos.length} pasos</summary><ol>{m.pasos.map((x, k) => <li key={k}>{x}</li>)}</ol></details>}
+                <p className="msg__texto">{m.texto}</p>
+                {m.fuentes.length > 0 && <ul className="msg__fuentes" aria-label="Fuentes">{m.fuentes.map((s) => <li key={s} className="mono">{s}</li>)}</ul>}
+                {m.acciones.map((a, i) => <article key={i} className={`accion accion--${a.estado}`}>
+                  <span className="eyebrow">Cambio propuesto</span>
+                  <b>{a.descripcion}</b>
+                  {a.motivo && <p>{a.motivo}</p>}
+                  {a.estado === 'propuesta' && <button type="button" className="dx-chip-btn dx-chip-btn--fuerte" onClick={() => aplicar(m, i)}>Aplicar en una copia<IconoFlecha /></button>}
+                  {a.estado === 'aplicando' && <span className="accion__estado" aria-busy="true">Editando la copia y corriendo el DRC…</span>}
+                  {a.estado === 'aplicada' && <span className="accion__estado is-ok">Aplicado · {a.detalle}</span>}
+                  {a.estado === 'error' && <span className="accion__estado is-bad" role="alert">No se aplicó: {a.detalle}</span>}
+                </article>)}
+                {m.descartadas.length > 0 && <p className="msg__detalle">Descartadas por el servidor: {m.descartadas.join(' ')}</p>}
+              </>}
               {m.tipo === 'documento' && f && <>
-                <span className="msg__autor mono">HALLAZGO ABIERTO</span>
+                <span className="msg__autor mono">HALLAZGO ABIERTO · {m.revision}</span>
                 <article className="doc" data-spotlight>
                   <div className="doc__top"><Severidad f={f} /><span className="mono doc__regla">{f.ruleCode}</span><span className="mono doc__pos">{f.location ? `${f.location.x.toFixed(2)}, ${f.location.y.toFixed(2)}` : 'sin posición'}</span></div>
                   <p className="doc__texto">{f.message}</p>
                   <p className="doc__evidencia mono">{f.evidence.jsonPointer}</p>
-                  <div className="doc__acciones">
+                  {deEstaRevision ? <div className="doc__acciones">
                     {f.location && <button type="button" className="dx-chip-btn" onClick={() => onVerEnPlaca(f.findingId)}><IconoPlaca />Ver en placa</button>}
                     <button type="button" className="dx-chip-btn" onClick={() => adjuntos.includes(f.findingId) ? onQuitar(f.findingId) : onAdjuntar(f.findingId)} aria-pressed={adjuntos.includes(f.findingId)}><IconoAdjuntar />{adjuntos.includes(f.findingId) ? 'Adjunto' : 'Adjuntar'}</button>
                     <button type="button" className="dx-chip-btn dx-chip-btn--fuerte" onClick={() => onIrPropuesta(f.findingId)}>Preparar propuesta<IconoFlecha /></button>
-                  </div>
+                  </div> : <p className="doc__evidencia">De la revisión {m.revision}. Elígela para abrirlo en la placa.</p>}
                 </article>
               </>}
               <div className="msg__reacciones" role="group" aria-label="Reacciones">
@@ -149,13 +278,16 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
             </li>
           );
         })}
+        {pensando && <li className="msg msg--pensando" aria-busy="true"><span className="msg__autor mono">AGENTE</span><p className="msg__texto"><span className="chat__puntos"><i /><i /><i /></span>{pasosVivos[pasosVivos.length - 1] ?? 'Conectando con el agente…'}</p>
+          {pasosVivos.length > 1 && <ol className="msg__pasos-vivos">{pasosVivos.slice(0, -1).map((x, k) => <li key={k}>{x}</li>)}</ol>}</li>}
       </ol>
 
       <form className="chat__composer" onSubmit={enviar}>
-        <label className="sr-only" htmlFor="chat-texto">Nota para el hilo</label>
-        <textarea id="chat-texto" rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclas} placeholder={run ? 'Anota una pregunta o una decisión…' : 'Sin revisión activa'} disabled={!run} />
-        <button type="submit" className="chat__enviar" disabled={!texto.trim()} aria-label="Guardar nota"><IconoEnviar /></button>
-        <p className="chat__pie">Enter guarda · Shift+Enter salto de línea · no se envía a un modelo</p>
+        <label className="sr-only" htmlFor="chat-texto">Mensaje para el agente</label>
+        <textarea id="chat-texto" rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclas}
+          placeholder={!run ? 'Sin revisión activa' : run.isSampleData ? 'Elige una revisión real para hablar con el agente' : 'Pide un análisis o un cambio en la placa…'} disabled={!disponible || pensando} />
+        <button type="submit" className="chat__enviar" disabled={!texto.trim() || !disponible || pensando} aria-label="Enviar al agente"><IconoEnviar /></button>
+        <p className="chat__pie">Enter envía · cada mensaje invoca /knowledge-drc en la sesión del proyecto · los cambios solo se aplican si los apruebas, en una copia</p>
       </form>
     </section>
   );
