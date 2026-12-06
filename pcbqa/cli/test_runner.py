@@ -4,6 +4,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,6 @@ from .runner import DRC_ARGV, Runner, execute, file_record, fixed_environment
 SONDA = Path(__file__).resolve().parents[1] / "examples" / "kicad-10.0.8-sonda"
 
 
-@unittest.skipIf(os.name == "nt", "Executable Python stubs use POSIX shebangs; Windows not yet verified.")
 class TransportTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="pcbqa-cli-test-")
@@ -26,6 +26,18 @@ class TransportTests(unittest.TestCase):
         self.report = json.loads((SONDA / "A" / "drc.json").read_bytes())
         self.report.update(source="board.kicad_pcb", included_severities=["error", "warning", "exclusion"])
         self.sequence = 0
+        self.stub_paths = set()
+        if os.name == "nt":
+            popen = subprocess.Popen
+
+            def launch(args, **kwargs):
+                if args[0] in self.stub_paths:
+                    args = [sys.executable, *args]
+                return popen(args, **kwargs)
+
+            launcher = patch.object(subprocess, "Popen", launch)
+            launcher.start()
+            self.addCleanup(launcher.stop)
 
     def engine(self, body, version="10.0.8"):
         self.sequence += 1
@@ -36,6 +48,7 @@ class TransportTests(unittest.TestCase):
             encoding="utf-8",
         )
         path.chmod(0o755)
+        self.stub_paths.add(str(path))
         return str(path)
 
     def reported(self, report, code):

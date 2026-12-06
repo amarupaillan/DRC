@@ -134,18 +134,19 @@ export async function crearCorrida(e: EntradaCorrida): Promise<ResultadoCorrida>
       ({ ...base, ...vacio, result: 'tool_error', engine, toolError: { kind, message }, notExecutedReason: null, finishedAt: fin });
     if (x.error) run = falla('engine_failed_to_start', x.error.message);
     else if (x.timedOut) run = falla('timeout', `kicad-cli no terminó dentro del límite de ${DRC_TIMEOUT_MS / 1000} s.`);
-    else if (x.exitCode !== 0 && x.exitCode !== 5) run = falla('unexpected_exit_code', `kicad-cli salió con código ${x.exitCode}. ${x.stderr.trim()}`.trim());
+    else if (x.exitCode !== 0 && x.exitCode !== 5) run = falla(x.exitCode === 3 ? 'input_invalid' : 'unexpected_exit_code', `kicad-cli salió con código ${x.exitCode}. ${x.stderr.trim()}`.trim());
     else {
       let crudo: Buffer | null = null;
       try { crudo = await readFile(path.join(dir, PCBQA_RUN_FILES.drcReport)); } catch { /* sin reporte */ }
       if (!crudo) run = falla('report_missing', 'kicad-cli terminó sin escribir drc.json.');
       else {
+        const reports = [{ kind: 'drc', file: archivo(PCBQA_RUN_FILES.drcReport, crudo) }];
         try {
-          const n = normalizarDrc(JSON.parse(crudo.toString('utf8')), PCBQA_RUN_FILES.drcReport);
-          run = { ...base, findings: n.findings, coverage: n.coverage, reports: [{ kind: 'drc', file: archivo(PCBQA_RUN_FILES.drcReport, crudo) }],
+          const n = normalizarDrc(JSON.parse(crudo.toString('utf8')), PCBQA_RUN_FILES.drcReport, x.exitCode);
+          run = { ...base, findings: n.findings, coverage: n.coverage, reports,
             result: n.findings.length ? 'findings' : 'no_findings', engine, toolError: null, notExecutedReason: null, finishedAt: fin };
         } catch (err) {
-          run = falla('report_invalid', err instanceof ReporteInvalido || err instanceof SyntaxError ? err.message : String(err));
+          run = { ...falla('report_invalid', err instanceof ReporteInvalido || err instanceof SyntaxError ? err.message : String(err)), reports };
         }
       }
     }

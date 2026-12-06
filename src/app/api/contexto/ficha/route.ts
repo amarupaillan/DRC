@@ -4,6 +4,7 @@
  * El servidor reconstruye la ficha desde las respuestas con el mismo árbol que ve la persona.
  */
 import { guardarFicha, leerUltimaFicha } from '@/huecos/contexto/almacenFicha';
+import { error, mismoOrigen } from '@/server/runs/http';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -15,6 +16,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!mismoOrigen(request)) return error(403, 'Origen no permitido.');
   const cuerpo = await request.text();
   if (Buffer.byteLength(cuerpo, 'utf8') > MAX_CUERPO) return Response.json({ error: `El cuerpo supera ${MAX_CUERPO} bytes.` }, { status: 413 });
   let datos: unknown;

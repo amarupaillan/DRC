@@ -14,6 +14,13 @@
   --r-tecla: 8px;
 }
 
+.dx .dx-hoja--contexto { width: min(72rem, calc(100vw - 2 * var(--gap))); }
+.dx-hoja--contexto .dx-hoja__cuerpo { padding: var(--gap); }
+.dx-hoja--contexto .dx-head { margin-bottom: var(--gap); }
+.dx-hoja--contexto .dx-head__id { display: block; color: var(--t2); overflow-wrap: anywhere; }
+.dx-hoja--contexto .dx-head h1 { margin: 0.5rem 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+.dx-hoja--contexto .dx-head p { max-width: 70ch; color: var(--t2); }
+.dx-hoja--contexto .dx-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .dx .cx-hilo { grid-column: span 7; display: flex; flex-direction: column; }
 .dx .cx-ficha { grid-column: span 5; display: grid; align-content: start; }
 
@@ -148,6 +155,7 @@
   .dx .cx-hilo, .dx .cx-ficha { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
+  .dx .dx-hoja--contexto { width: 100vw; }
   .cx-mensajes { max-height: none; }
   .cx-extra { margin-left: 0; }
   .cx-opcion { grid-template-columns: 1.65rem minmax(0, 1fr); }

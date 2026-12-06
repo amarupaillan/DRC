@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default function PaginaPanel() {
-  // Solo estas placas de fixture pueden dibujarse aquí. Las corridas reales no
-  // exponen su archivo al visor y se muestran sin geometría, sin estimarla.
+  // Las fixtures se dibujan desde el repositorio. Las corridas reales cargan
+  // la geometría de su copia archivada a través de /api/pcbqa/board.
   const root = path.join(process.cwd(), 'pcbqa/examples/kicad-10.0.8-sonda');
   const boards: Record<string, Board> = {};
   for (const revision of ['A', 'B']) {

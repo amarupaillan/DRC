@@ -48,3 +48,9 @@ Desde la raíz, `./pcbqa/pcb multiestacion ENTRADA SALIDA [PLAN.json]` analiza u
 ## Banco de pruebas de KiCad CLI
 
 Con Python 3.10+ y KiCad 10.0.8, ejecuta `python3 -m pcbqa.cli verify` desde la raíz. Los reportes y hashes se guardan en una carpeta nueva de `.pcbqa-cli/`. Consulta los [comandos y el alcance](pcbqa/cli/README.md).
+
+En Windows, si KiCad no está en el PATH, pasa la ruta de `kicad-cli.exe` antes del subcomando, con `python -m pcbqa.cli --kicad-cli RUTA verify`.
+
+## Demo de revisión
+
+Con Node 24 y KiCad 10.0.8, ejecuta `npm ci`, `npm run build` y `npm start`. Desde otra terminal, ejecuta `node pcbqa/scripts/demo-smoke.mjs http://localhost:3000` y abre `/pcbqa` para inspeccionar las corridas. El [guion de la fixture A/B](pcbqa/fixtures/demo-separacion/README.md) identifica la regla resuelta y los avisos que quedan.

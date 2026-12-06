@@ -4,8 +4,9 @@ Este banco de pruebas funciona en este repositorio, sin servidor, interfaz ni
 dependencias de Python externas. Pertenece al **hueco 3 · Motores** del issue #3.
 El estado vacío se escribe como `not_executed` con su motivo antes de conectar.
 
-Requiere Python 3.10+ y **KiCad 10.0.8**. Verificado en macOS arm64.
-Windows y Linux aún no están verificados. No instala ni actualiza KiCad.
+Requiere Python 3.10+ y **KiCad 10.0.8**. Las sondas reales y las 16 pruebas de
+transporte pasaron en macOS arm64 y Windows. Linux queda por verificar.
+El banco usa la instalación existente de KiCad.
 
 ## Un comando para comprobar todo
 
