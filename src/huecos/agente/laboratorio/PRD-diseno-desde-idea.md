@@ -317,8 +317,11 @@ DRC y ERC conservaron cuatro avisos de bibliotecas. Los datos de esta corrida
 están marcados como ejemplo y no registran aprobación de producto. También se
 generaron una placa de temperatura y una portadora CM4 seleccionada.
 
-**Pendiente:** suite de aplicación solicitada explícitamente; revisión manual
-de la interacción; resolver el transporte/habilitación de bibliotecas del
+**Verificación:** los cuatro controles exigidos por AGENTS.md terminaron con
+código 0: tests (79 pasaron, uno optativo omitido), typecheck, lint y build.
+La app y la API de producto respondieron HTTP 200. Logs en la evidencia local.
+
+**Pendiente:** revisión manual de la interacción; resolver el transporte/habilitación de bibliotecas del
 adaptador DRC; firmware, aplicación, medición de alimentación, antena/RF,
 encaje y ensayos ambientales; componentes pasivos con MPN de compra; baterías,
 pantallas, almacenamiento y celular; nuevos constructores fuera del catálogo.

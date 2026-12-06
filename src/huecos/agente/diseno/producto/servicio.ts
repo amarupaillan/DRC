@@ -7,7 +7,7 @@ import { stateDir } from '@/server/state';
 import { kicadEnv, locateKicadCli } from '@/server/kicad/locate';
 import { crearCorrida, congelarReglas } from '@/server/runs/ejecutar';
 import { parseBoard } from '../../../../../prototipo-vite/src/lib/kicad';
-import { ejecutarFijo } from '../../../../../plataforma/src/util/proceso';
+import { ejecutarFijo } from './proceso';
 import { PcbQaRun, PCBQA_DRC_ARGV } from '@/contracts/pcbqa';
 import { normalizarDrc } from '@/server/runs/normalizar';
 import { ConstruccionDiseno, RevisionProducto, FASES_PRODUCTO, LIMITES_PRODUCTO, type FaseProductoId } from '@/huecos/contexto/construccion';

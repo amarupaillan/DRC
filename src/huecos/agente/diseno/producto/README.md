@@ -48,7 +48,7 @@ El ZIP contiene PCB, esquema cuando existe, proyecto, tablas, bibliotecas locale
 
 La corrida local de desarrollo está en `.pcbqa-state/desarrollo-producto/resultado-servicio.json`. Sus datos están rotulados `isSampleData: true`. Produjo el proyecto GPS, su hija ruteada y resultados reales de KiCad; no registra aprobación de producto. DRC y ERC conservaron avisos de bibliotecas. KiCad 10 tiene un reporte upstream sobre este comportamiento: https://gitlab.com/kicad/code/kicad/-/issues/23222 . No se excluyeron esas comprobaciones.
 
-No se ejecutó la suite de tests, lint, typecheck ni build para este cambio: la instrucción de esta sesión exige que se soliciten explícitamente. La evidencia operacional no reemplaza esa verificación pendiente.
+Se ejecutaron los cuatro controles exigidos por AGENTS.md: `npm test` (79 tests pasaron, uno de integración optativa omitido), `npm run typecheck`, `npm run lint` y `npm run build`, todos con código 0. Los logs están en `.pcbqa-state/desarrollo-producto/`. La ruta y la API del producto respondieron HTTP 200 con la app local. La revisión manual de la interacción en navegador continúa pendiente; no se afirma que se haya realizado.
 
 ## Cómo extender
 
