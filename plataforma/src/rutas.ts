@@ -36,10 +36,17 @@ const CANDIDATOS_KICAD = [
   "C:\\Program Files\\KiCad\\9.0\\bin\\kicad-cli.exe",
 ];
 
-/** Ruta de `kicad-cli`, o `null` si no está instalado. `KICAD_CLI` manda. */
+/**
+ * Ruta absoluta de `kicad-cli`, o `null` si no está instalado. `KICAD_CLI` manda.
+ * Una ruta relativa se resuelve aquí, contra el directorio del proceso: las corridas ejecutan el motor
+ * con `cwd` en su carpeta, y la misma ruta relativa apuntaría a otro sitio (#46).
+ */
 export function rutaKicadCli(): string | null {
   const env = process.env.KICAD_CLI;
-  if (env) return existsSync(env) ? env : null;
+  if (env) {
+    const ruta = resolve(env);
+    return existsSync(ruta) ? ruta : null;
+  }
   for (const c of CANDIDATOS_KICAD) if (existsSync(c)) return c;
   return null;
 }

@@ -20,7 +20,8 @@ export function kicadEnv(): NodeJS.ProcessEnv {
 function candidates(): string[] {
   const exe = process.platform === 'win32' ? 'kicad-cli.exe' : 'kicad-cli';
   const list: string[] = [];
-  if (process.env.PCBQA_KICAD_CLI) list.push(process.env.PCBQA_KICAD_CLI);
+  // Ruta absoluta: las corridas lanzan el motor con `cwd` en su carpeta, donde una ruta relativa no existe (#46).
+  if (process.env.PCBQA_KICAD_CLI) list.push(path.resolve(process.env.PCBQA_KICAD_CLI));
   if (process.platform === 'win32') {
     // winget instala KiCad por usuario, no en Program Files.
     for (const root of [process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'), process.env.ProgramFiles]) {
