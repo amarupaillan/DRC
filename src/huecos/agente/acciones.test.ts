@@ -71,6 +71,29 @@ describe('planearHallazgo', () => {
     expect(p.sinArreglo).toMatch(/KiCad/);
   });
 
+  it('una biblioteca ausente no se convierte en una huella diferente ni se recomienda actualizarla', () => {
+    const f = { ...clearance, ruleCode: 'lib_footprint_issues', message: "La configuración actual no incluye la biblioteca de huellas 'XIAO ESP32S3_v1.2_230725'" };
+    const p = planearHallazgo(f, placaA);
+    expect(p.acciones).toEqual([]);
+    expect(p.sinArreglo).toContain('recupera la biblioteca de origen');
+    expect(p.sinArreglo).not.toContain('La huella no coincide');
+    expect(p.sinArreglo).not.toContain('se actualiza');
+    expect(f.message).toContain('no incluye');
+    const mismatch = planearHallazgo({ ...f, ruleCode: 'lib_footprint_mismatch' }, placaA);
+    expect(mismatch.sinArreglo).toContain('difiere de su copia');
+  });
+
+  it.each([
+    ['polígono de huella sin red', 'Polígono [<no net>] de USB0 en In1.Cu', 'Pad PTH S2 [GND] de USB0'],
+    ['contacto entre redes distintas', 'Pista [VBUS] en F.Cu', 'Pista [GND] en F.Cu'],
+  ])('shorting_items conserva la causa pendiente para %s', (_, a, b) => {
+    const f = { ...clearance, ruleCode: 'shorting_items', message: 'Elementos conectando dos redes', items: [{ description: a, uuid: null, position: null }, { description: b, uuid: null, position: null }] };
+    const p = planearHallazgo(f, placaA);
+    expect(p.acciones).toEqual([]);
+    expect(p.sinArreglo).toContain('el catálogo no decide la causa');
+    expect(p.sinArreglo).not.toMatch(/hay que re.?rutear|falso positivo|sin riesgo|funciona/i);
+  });
+
   it('nunca propone tocar reglas: solo tipos del catálogo', () => {
     const tipos = new Set(planearCorrida(run, placaA).planes.flatMap((p) => p.acciones.map((a) => a.cambio.tipo)));
     for (const t of tipos) expect(['recortar_contorno', 'mover_pista', 'ancho_pista', 'mover_huella']).toContain(t);

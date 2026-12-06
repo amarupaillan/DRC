@@ -117,7 +117,7 @@ async function respuestaClaude<T extends z.ZodType>(paquete:unknown,contrato:T,i
   void _omitido;
   const args = ['-p','--output-format','json','--json-schema',JSON.stringify(schema),'--model',estado.modelo,'--effort',estado.esfuerzo,
     '--system-prompt',`${instrucciones} Respondes solo con el objeto JSON del esquema pedido.`,'--tools','','--strict-mcp-config','--safe-mode',
-    '--disable-slash-commands','--permission-prompts','none','--no-session-persistence'];
+    '--disable-slash-commands','--permission-mode','dontAsk','--no-session-persistence'];
   const cwd = path.join(os.tmpdir(), 'pcbqa-diseno-claude');
   await mkdir(cwd, { recursive:true, mode:0o700 });
   const inicio = Date.now();

@@ -3,10 +3,12 @@ import { armarPaquete, type PaqueteContexto } from '../contexto/paquete';
 import { corridaDeEjemplo } from '../panel/prueba-datos';
 import {
   CLAUDE_TIMEOUT_MS,
+  PROMPT_SISTEMA,
   ErrorClaude,
   argumentosClaude,
   extraerRespuesta,
   lanzarProceso,
+  promptUsuario,
   responderConClaude,
   type Lanzador,
   type OpcionesLanzar,
@@ -64,6 +66,8 @@ describe('hueco 6 · CLI de Claude: lanzamiento', () => {
     expect(args).toContain('-p');
     expect(valor('--output-format')).toBe('json');
     expect(valor('--tools')).toBe('');
+    expect(valor('--permission-mode')).toBe('dontAsk');
+    expect(args).not.toContain('--permission-prompts');
     expect(valor('--model')).toBe('sonnet');
     expect(args).toEqual(expect.arrayContaining(['--strict-mcp-config', '--no-session-persistence', '--safe-mode', '--disable-slash-commands']));
     expect(args).not.toContain('--mcp-config');
@@ -118,6 +122,25 @@ describe('hueco 6 · CLI de Claude: lanzamiento', () => {
 });
 
 describe('hueco 6 · CLI de Claude: respuesta', () => {
+  it('una biblioteca ausente permite recuperar evidencia sin exigir una edición CAD ni cambiar el contrato', async () => {
+    const original = await paquete();
+    const p: PaqueteContexto = { ...original, hallazgo: { ...original.hallazgo, ruleCode: 'lib_footprint_issues', severity: 'warning', engineSeverity: 'warning', message: 'El motor no encontró la biblioteca de origen.' } };
+    expect(PROMPT_SISTEMA).toContain('recuperar bibliotecas');
+    expect(PROMPT_SISTEMA).toContain('sólo propone editar el diseño si la evidencia lo justifica');
+    expect(PROMPT_SISTEMA).not.toContain('la propuesta cambia el diseño');
+    expect(PROMPT_SISTEMA).not.toContain('el cambio de diseño concreto');
+    expect(promptUsuario(p)).not.toContain('propone un cambio de diseño');
+    const cuerpo = {
+      cita: { ruleCode: p.hallazgo.ruleCode, message: p.hallazgo.message, jsonPointer: p.hallazgo.evidence.jsonPointer },
+      explicacion: 'El motor informa que falta la biblioteca de origen. No se comprobó la correspondencia con esa referencia.',
+      propuesta: { texto: 'Recuperar la biblioteca de origen y repetir la comprobación para contrastar la huella.', requiresHumanApproval: true },
+    };
+    const { lanzar } = simulado(envoltorio({ structured_output: cuerpo }));
+    const respuesta = await responderConClaude(p, { lanzar, env: ENV_SERVIDOR, cwd: '/tmp/x' });
+    expect(validarRespuesta(p, respuesta)).toMatchObject({ estado: 'aceptada', motivos: [] });
+    expect(validarRespuesta(p, { ...respuesta, propuesta: { ...cuerpo.propuesta, requiresHumanApproval: false } }).estado).toBe('rechazada');
+  });
+
   it('toma structured_output, identifica el modelo real y pasa la validación', async () => {
     const p = await paquete();
     const { lanzar } = simulado(envoltorio({ structured_output: await cuerpoBueno(p), modelUsage: { 'claude-sonnet-5-5': {} } }));
@@ -156,6 +179,13 @@ describe('hueco 6 · CLI de Claude: respuesta', () => {
     expect(v.estado).toBe('rechazada');
     expect(v.motivos.join(' ')).toMatch(/RU-22/);
     expect(v.motivos.join(' ')).toMatch(/relajar/);
+  });
+
+  it('acepta un único resultado en un array de eventos y rechaza resultados ambiguos', () => {
+    const resultado = { type: 'result', subtype: 'success', is_error: false, structured_output: { estado: 'disponible' }, modelUsage: { 'claude-sonnet-5': {} } };
+    expect(extraerRespuesta(JSON.stringify([{ type: 'system', subtype: 'init' }, resultado]))).toEqual({ cuerpo: { estado: 'disponible' }, modeloReal: 'claude-sonnet-5' });
+    expect(() => extraerRespuesta(JSON.stringify([resultado, resultado]))).toThrow(/único resultado/);
+    expect(() => extraerRespuesta(JSON.stringify([{ type: 'system' }]))).toThrow(/único resultado/);
   });
 
   it('extraerRespuesta rechaza salidas que no son un resultado JSON', () => {

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { SeleccionAsistentePCB as Seleccion, type ContextoAsistentePCB } from '@/huecos/contexto/asistente-pcb';
 import { argumentosClaude, CLAUDE_BIN_POR_DEFECTO, CLAUDE_MAX_SALIDA, CLAUDE_TIMEOUT_MS, entornoClaude, ErrorClaude, extraerRespuesta, lanzarProceso, type OpcionesClaude } from './claude';
-import { responderAsistenteRevisionPCB, estadoModeloDiseno, comprobarConexionModeloDiseno, ErrorModeloDiseno } from './diseno/modelo';
+import { responderAsistenteRevisionPCB, estadoModeloDiseno, comprobarConexionModeloDiseno, proveedorDiseno, ErrorModeloDiseno } from './diseno/modelo';
 
 export const ESQUEMA_ASISTENTE_PCB = {
   type: 'object', additionalProperties: false, required: ['estado', 'hallazgoIds', 'accionId', 'ensayo'],
@@ -20,6 +20,8 @@ export const PROMPT_ASISTENTE_PCB = [
   'Si eliges una propuesta de contorno con findingId null y fuente objetivo_usuario, usa estado propuesta_usuario; hallazgoIds puede estar vacío. Sus medidas son un requisito, no un resultado del motor.',
   'Los operadores del paquete son candidatos deterministas, no mejoras demostradas. Nunca inventes operadores ni cambies reglas. La persona aprueba una propuesta concreta antes de crear una revisión hija.',
   'Copia los IDs exactos del paquete. Sin hallazgos no equivale a aprobación ni funcionamiento. tool_error y not_executed son herramienta_fallida. No uses conocimiento supuesto para resolver lo no medido.',
+  'Distingue errores, avisos, exclusiones y severidad desconocida usando resumenMotor y severidadMotor. Un aviso de biblioteca no es un fallo eléctrico ni prueba que la pieza física sea incorrecta. Una colisión sin red requiere revisar su representación e intención; no presupongas reruteo ni ausencia de riesgo.',
+  'Una evaluación derivada organiza evidencia, no decide funcionamiento. Los parámetros declarados son criterios del proyecto, no mediciones efectivas. Una exportación de netlist no es un ensayo; las dimensiones medidas sin requisito no demuestran encaje. Mantén no medido y no ejecutado como tales.',
   'Responde únicamente el objeto del esquema. La explicación mostrará literalmente los mensajes y punteros de evidencia seleccionados; no escribas mediciones ni conclusiones nuevas.',
 ].join('\n');
 
@@ -96,12 +98,12 @@ export async function conexionAsistentePCB(probar = false, env: NodeJS.ProcessEn
   const proveedor = env.PCBQA_ASISTENTE_PROVEEDOR ?? 'diseno';
   if (proveedor === 'diseno') {
     const r = probar ? await comprobarConexionModeloDiseno() : await estadoModeloDiseno();
-    return { ...r, proveedor: 'diseno' as const, comprobacion: r.disponible ? (probar ? 'respuesta_verificada' : 'modelo_anunciado') : 'no_disponible', fecha: new Date().toISOString() };
+    return { ...r, proveedor: 'diseno' as const, comprobacion: r.disponible ? (probar ? 'respuesta_verificada' : proveedorDiseno(env) === 'claude' ? 'configuracion_detectada' : 'modelo_anunciado') : 'no_disponible', fecha: new Date().toISOString() };
   }
   if (proveedor !== 'claude') throw new ErrorClaude('proceso', 'Proveedor de asistente desconocido. Configura diseno o claude; no se cambió automáticamente.');
   await resolverClaudeAsistente(env);
   if (!probar) return { disponible: true, proveedor: 'claude' as const, modelo: 'claude-cli:sonnet', esfuerzo: 'low', comprobacion: 'configuracion_detectada', fecha: new Date().toISOString(), detalle: 'Claude CLI detectado por configuración explícita. Aún no se ha comprobado una respuesta del agente.' };
-  const paquete: ContextoAsistentePCB = { version: 'pcbqa.asistente.v1', modo: 'testear', objetivo: 'Diagnóstico de conexión. Informa herramienta_fallida porque ninguna PCB ni motor se ejecutaron.', revision: { runId: 'diagnostico-conexion', projectId: 'diagnostico-conexion', revisionId: 'diagnostico', boardHash: '0'.repeat(64), rulesHash: null, result: 'not_executed', isSampleData: true }, motor: 'No ejecutado: diagnóstico de conexión sin PCB', errorMotor: 'No se ejecutó ningún motor.', hallazgos: [], hallazgosOmitidos: 0, propuestas: [], noComprobado: ['No se recibió ni comprobó una PCB.'], limites: ['Solo diagnóstico de conexión; no es evidencia sobre una placa.'] };
+  const paquete: ContextoAsistentePCB = { version: 'pcbqa.asistente.v1', modo: 'testear', objetivo: 'Diagnóstico de conexión. Informa herramienta_fallida porque ninguna PCB ni motor se ejecutaron.', revision: { runId: 'diagnostico-conexion', projectId: 'diagnostico-conexion', revisionId: 'diagnostico', boardHash: '0'.repeat(64), rulesHash: null, result: 'not_executed', isSampleData: true }, motor: 'No ejecutado: diagnóstico de conexión sin PCB', errorMotor: 'No se ejecutó ningún motor.', evaluacion: null, resumenMotor: { totalEntradas: 0, erroresActivos: 0, avisosActivos: 0, excluidos: 0, severidadDesconocida: 0 }, hallazgos: [], hallazgosOmitidos: 0, propuestas: [], noComprobado: ['No se recibió ni comprobó una PCB.'], limites: ['Solo diagnóstico de conexión; no es evidencia sobre una placa.'] };
   const r = await consultarAsistentePCB(paquete, { proveedor: 'claude', env });
   return { disponible: true, proveedor: 'claude' as const, modelo: r.modelo, esfuerzo: r.registro.esfuerzo, registro: r.registro, comprobacion: 'respuesta_verificada', fecha: new Date().toISOString(), detalle: 'Claude respondió al diagnóstico sin archivos CAD ni herramientas.' };
 }

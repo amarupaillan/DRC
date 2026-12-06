@@ -61,8 +61,8 @@ const SIN_ARREGLO: Record<string, string> = {
   via_dangling: 'La vía no conecta nada: hay que borrarla o conectarla en KiCad. El catálogo no borra.',
   isolated_copper: 'Cobre aislado: se corrige en la zona (relleno) en KiCad. El catálogo no edita zonas.',
   starved_thermal: 'Alivio térmico con pocos rayos: se ajusta en la zona o el pad en KiCad.',
-  lib_footprint_issues: 'La huella no coincide con la biblioteca: se actualiza desde la biblioteca en KiCad.',
-  lib_footprint_mismatch: 'La huella no coincide con la biblioteca: se actualiza desde la biblioteca en KiCad.',
+  lib_footprint_issues: 'El motor informa un problema al localizar o cargar la biblioteca de la huella. Conserva el mensaje del reporte y recupera la biblioteca de origen para contrastarla. No demuestra una huella física incorrecta ni autoriza actualizarla.',
+  lib_footprint_mismatch: 'La huella difiere de su copia en la biblioteca. Compara ambas versiones y su procedencia antes de proponer una actualización; ninguna se sustituye automáticamente.',
   silk_overlap: 'Serigrafía superpuesta: se mueve el texto en KiCad. El catálogo no mueve textos.',
   silk_over_copper: 'Serigrafía sobre cobre: se mueve o recorta el texto en KiCad.',
   silk_edge_clearance: 'Serigrafía cerca del borde: se mueve el texto en KiCad.',
@@ -74,7 +74,7 @@ const SIN_ARREGLO: Record<string, string> = {
   extra_footprint: 'Huella sin símbolo: se resuelve sincronizando con el esquemático.',
   missing_footprint: 'Falta una huella del esquemático: se actualiza la placa desde el esquemático.',
   net_conflict: 'Conflicto de red con el esquemático: se actualiza la placa desde el esquemático.',
-  shorting_items: 'Cortocircuito entre redes: hay que re-rutear en KiCad; mover a ciegas puede romper otra conexión.',
+  shorting_items: 'KiCad detectó contacto entre objetos declarados con redes distintas o sin red. Revisa los objetos, sus redes y la intención de esa unión antes de proponer un cambio. Puede requerir corregir una representación de huella o el circuito; el catálogo no decide la causa ni rerutea automáticamente.',
 };
 
 /** Cifras del mensaje del motor, en orden: en «margen 0.2000 mm; real 0.1000 mm» → [0.2, 0.1]. */

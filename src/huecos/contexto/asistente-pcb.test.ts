@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { propuestaContornoObjetivo, empaquetarAsistentePCB } from './asistente-pcb';
+import { propuestaContornoObjetivo, empaquetarAsistentePCB, resumirSeveridadesAsistente } from './asistente-pcb';
 import { editarTextoExistente } from '@/huecos/panel/editar-existente';
 import { construirEscena } from '../../../plataforma/src/kicad/escena3d';
 import { corridaDeLaSonda } from '@/huecos/panel/prueba-datos';
 import { validarSeleccionAsistente } from '@/huecos/agente/asistente-pcb';
+import { derivarEvaluacion } from '@/server/evaluacion-pcb/servicio';
 const placa = readFileSync('pcbqa/examples/kicad-10.0.8-sonda/A/placa.kicad_pcb', 'utf8');
 const hash = 'a'.repeat(64);
 describe('intención geométrica: requisito con fuente, nunca resultado del motor', () => {
@@ -34,5 +35,45 @@ describe('intención geométrica: requisito con fuente, nunca resultado del moto
     expect(p.hallazgos).toHaveLength(40); expect(p.hallazgosOmitidos).toBe(3);
     expect(p.propuestas.some(a => a.findingId === accionable.findingId)).toBe(true);
     expect(p.motivosSinOperacion?.some(m => m.motivo.includes('rutear'))).toBe(true);
+  });
+
+  it('el resumen usa todas las entradas, separa exclusiones y no transforma severidad desconocida en aviso', async () => {
+    const run = await corridaDeLaSonda(), f = run.findings[0];
+    run.findings = [
+      ...Array.from({ length: 41 }, (_, i) => ({ ...f, findingId: `aviso-${i}`, severity: 'warning' as const, engineSeverity: 'warning' })),
+      { ...f, findingId: 'error', severity: 'error', engineSeverity: 'error' },
+      { ...f, findingId: 'excluido-error', severity: 'error', engineSeverity: 'error', excluded: true },
+      { ...f, findingId: 'excluido-motor', severity: 'warning', engineSeverity: 'exclusion', excluded: false },
+      { ...f, findingId: 'desconocida', severity: 'warning', engineSeverity: 'otra-severidad' },
+    ];
+    const p = empaquetarAsistentePCB(run, 'testear', 'Revisa cobertura');
+    expect(resumirSeveridadesAsistente(run)).toEqual({ totalEntradas: 45, erroresActivos: 1, avisosActivos: 41, excluidos: 2, severidadDesconocida: 1 });
+    expect(p.resumenMotor).toEqual(resumirSeveridadesAsistente(run));
+    expect(p.hallazgos).toHaveLength(40); expect(p.hallazgosOmitidos).toBe(5);
+    expect(p.hallazgos[0]).toMatchObject({ severidadMotor: 'warning', seccion: f.section });
+  });
+
+  it('proyecta evaluación sin CAD/reportes, conserva criterio no determinado y separa parámetros declarados', async () => {
+    const run = await corridaDeLaSonda();
+    run.inputs = { ...run.inputs, project: null, customRules: null };
+    const fuente = { archivo: run.inputs.board.name, sha256: run.boardHash, jsonPointer: null };
+    const e = derivarEvaluacion(run, { run: { ...fuente, archivo: 'run.json' }, archivos: [fuente, { ...fuente, archivo: 'drc.json' }], contenidos: new Map([[run.inputs.board.name, Buffer.from(placa)]]) });
+    e.parametros.push(
+      { clave: 'setup', valor: '(setup (dato_cad_secreto 123))', unidad: null, origen: 'setup', fuente, estado: 'declarado' },
+      { clave: 'reglas', valor: '(rule "no enviar" (constraint clearance (min 0.8mm)))', unidad: null, origen: 'dru', fuente, estado: 'declarado' },
+      { clave: 'board.design_settings.rules.min_clearance', valor: 0.1, unidad: null, origen: 'project', fuente: { ...fuente, archivo: 'board.kicad_pro' }, estado: 'declarado' },
+    );
+    for (let i = 0; i < 60; i++) e.parametros.push({ clave: `board.design_settings.rules.parametro_${i}`, valor: i, unidad: null, origen: 'project', fuente, estado: 'declarado' });
+    const p = empaquetarAsistentePCB(run, 'testear', 'Explica criterios y mediciones', placa, e), texto = JSON.stringify(p);
+    expect(p.evaluacion?.decisionFuncional).toBe('no_evaluada');
+    expect(p.evaluacion?.medicionesYCriterios.every(h => h.medicion.valor === null && h.criterio.comparacion === 'no_determinado')).toBe(true);
+    expect(p.evaluacion?.parametrosDeclarados).toContainEqual(expect.objectContaining({ clave: 'board.design_settings.rules.min_clearance', valor: 0.1, estado: 'declarado' }));
+    expect(p.evaluacion?.parametrosDeclarados).toHaveLength(24);
+    expect(p.evaluacion?.parametrosOmitidos).toBe(e.parametros.length - 24);
+    expect(p.evaluacion?.fuente).toEqual(e.evidencia.run);
+    expect(p.evaluacion?.registroCompleto).toContain(encodeURIComponent(run.runId));
+    expect(texto).not.toMatch(/kicad_pcb\s*\(|dato_cad_secreto|no enviar|"raw"/);
+    expect(() => empaquetarAsistentePCB(run, 'testear', 'Revisa', undefined, { ...e, boardHash: 'otra' })).toThrow(/no corresponde/);
+    expect(() => empaquetarAsistentePCB(run, 'testear', 'Revisa', undefined, { ...e, resumen: { ...e.resumen, errores: 99 } })).toThrow(/severidades/);
   });
 });

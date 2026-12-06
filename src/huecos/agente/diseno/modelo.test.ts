@@ -3,6 +3,7 @@ import { PeticionDiseno } from '@/huecos/contexto/diseno';
 import type { Lanzador } from '../claude';
 import { DecisionCiclo } from '@/huecos/contexto/ciclo-producto';
 import { comprobarConexionModeloDiseno, decidirReparacionProducto, estadoModeloDiseno, etiquetaModeloDiseno, MODELO_DISENO, proveedorDiseno, usarLanzadorClaudeDiseno } from './modelo';
+import { conexionAsistentePCB } from '../asistente-pcb';
 
 const ENV = { ...process.env };
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); process.env = { ...ENV }; usarLanzadorClaudeDiseno(null); });
@@ -50,6 +51,9 @@ describe('respuesta estructurada con Claude Code', () => {
     expect(r.registro).toMatchObject({ modelo: 'claude-sonnet-5-5', proveedor: 'claude-code' });
     const [, args, opciones] = lanzar.mock.calls[0];
     expect(args).toEqual(expect.arrayContaining(['-p', '--tools', '', '--no-session-persistence', '--model', 'sonnet']));
+    expect(args[args.indexOf('--permission-mode') + 1]).toBe('dontAsk');
+    expect(args).not.toContain('--permission-prompts');
+    expect(args).not.toContain('--dangerously-skip-permissions');
     expect(args.join(' ')).not.toContain('nombre-de-archivo');
     expect(opciones.input).toContain('nombre-de-archivo');
     expect(Object.keys(opciones.env).sort()).toEqual(['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', 'DISABLE_AUTOUPDATER', 'HOME', 'LOGNAME', 'PATH', 'USER']);
@@ -66,6 +70,13 @@ describe('respuesta estructurada con Claude Code', () => {
     const r = await comprobarConexionModeloDiseno();
     expect(r).toMatchObject({ disponible: true, modelo: 'claude-sonnet-5-5', esfuerzo: 'low', registro: { proveedor: 'claude-code' } });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('un CLI detectado no se anuncia como modelo conectado o respuesta verificada', async () => {
+    const lanzar = vi.fn<Lanzador>(); conCli(lanzar);
+    const r = await conexionAsistentePCB(false);
+    expect(r).toMatchObject({ disponible: true, comprobacion: 'configuracion_detectada' });
+    expect(lanzar).not.toHaveBeenCalled();
   });
 
   it('informa el corte por tiempo sin usar un sustituto', async () => {
