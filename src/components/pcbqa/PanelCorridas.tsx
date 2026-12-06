@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
 import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
+import { AccionesHallazgo, AgenteAutonomo, IconoAgente, ProblemasGenerales, usePlanes, type Pedido } from './AccionesRapidas';
+import type { Alcance } from '@/huecos/agente/acciones';
 import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
 import type { Cambio } from '@/huecos/edicion/cambios';
 import { Comparacion } from './Comparacion';
@@ -32,7 +34,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
+type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -42,6 +44,7 @@ const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> =
 };
 
 const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: ReactNode }> = {
+  agente: { nombre: 'Agente', ayuda: 'Resuelve hallazgos solo: prueba cambios en copias y el DRC decide qué sirve.', hash: '#agente', icono: <IconoAgente /> },
   contexto: { nombre: 'Contexto', ayuda: 'Completa la ficha de producto para orientar al agente.', hash: '#contexto', icono: <IconoContexto /> },
   propuesta: { nombre: 'Proponer', ayuda: 'Arma el paquete de un hallazgo, pide una propuesta y decide.', hash: '#propuesta', icono: <IconoPropuesta /> },
   editar: { nombre: 'Editar', ayuda: 'Aplica un cambio a una copia de la placa, vuelve a medir y compara.', hash: '#editar', icono: <IconoEditar /> },
@@ -51,7 +54,7 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
   detalles: { nombre: 'Detalles', ayuda: 'Métricas, reglas congeladas, qué no se comprobó y controles del motor.', hash: '#detalles', icono: <IconoDetalles /> },
   chat: { nombre: 'Chat', ayuda: 'Conversación con el agente (knowledge-drc) sobre esta revisión; los cambios se aplican solo si los apruebas.', hash: '#chat', icono: <IconoChat /> },
 };
-const DOCK: Hoja[] = ['subir', 'contexto', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
+const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
 const PANELES = DOCK;
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
@@ -105,6 +108,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const [comparacionesServidor, setComparacionesServidor] = useState<PcbQaComparison[]>([]);
   const [ficha, setFicha] = useState<FichaGuardada | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
+  const [pedidoAgente, setPedidoAgente] = useState<Pedido | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -206,6 +210,13 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     };
   };
   const seleccionar = (id: string) => { setFindingId((actual) => actual === id ? null : id); pulsar(0.6, 0.5); };
+  /** Una revisión creada por una acción rápida o el agente: entra a la lista sin cambiar la vista. */
+  const agregarSinElegir = useCallback((run: PcbQaRun) => {
+    setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
+    pulsar(0.6, 0.5);
+  }, []);
+  const abrirRevision = useCallback((r: PcbQaRun) => { setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null); }, [abrir]);
+  const lanzarAgente = (alcance: Alcance) => { setPedidoAgente((p) => ({ alcance, n: (p?.n ?? 0) + 1 })); abrir('agente'); };
   const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
   const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
 
@@ -217,6 +228,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const real = run && !run.isSampleData ? run.runId : null;
   const board = run?.isSampleData ? boards[run.revisionId] ?? null : geometria && geometria.runId === real ? geometria.board : null;
   const info = useInfoCorrida(run);
+  const { planes } = usePlanes(run);
+  const arreglables = planes?.generales.reduce((s, g) => s + g.arreglables, 0) ?? 0;
   const modo3d = modoPlaca === '3d' && !!board;
   const drc = run ? RESULTADO[run.result] : null;
 
@@ -285,10 +298,18 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
                 <div className="dx-progreso__barra" aria-hidden="true">{PASOS.map((p, i) => <i key={p} className={i < paso - 1 ? 'is-hecho' : i === paso - 1 ? 'is-ahora' : ''} />)}</div>
                 <span>Paso {paso} de 4 · <b>{PASOS[paso - 1]}</b></span>
               </div>
+              {run.findings.length > 0 && !run.isSampleData && <div className="dx-resumen__acciones">
+                {(!planes || arreglables > 0) && <button type="button" className="dx-btn dx-btn--primary dx-btn--sm" onClick={() => lanzarAgente({ tipo: 'todos' })} disabled={!planes}
+                  title="El agente prueba cambios en copias y el DRC decide qué sirve">
+                  <span className="dx-btn__label">Resolver con el agente</span><span className="dx-btn__icon"><IconoAgente /></span>
+                </button>}
+                <small>{!planes ? 'Buscando arreglos…' : arreglables ? `${arreglables} de ${run.findings.length} con arreglo automático` : 'Sin arreglo automático: se corrigen en KiCad'}</small>
+              </div>}
             </section>
 
             <section className="dx-card dx-hallazgos" aria-labelledby="hallazgos-titulo">
               <div className="dx-card__head"><h2 id="hallazgos-titulo">Hallazgos</h2><span className="dx-contador mono">{run.findings.length}</span></div>
+              <ProblemasGenerales planes={planes} run={run} onAgente={lanzarAgente} compacto={!!selected} />
               {run.findings.length === 0 ? <p className="dx-hallazgos__vacio">El reporte no trae entradas. No confirma el comportamiento funcional de la placa.</p>
               : <div className="dx-lista" role="listbox" aria-label="Hallazgos del DRC">
                 {run.findings.map((f, i) => {
@@ -307,6 +328,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
                       <span className="dx-hallazgo__msg">{f.message}</span>
                     </div>
                     {activo && <div className="dx-detalle">
+                      <AccionesHallazgo run={run} plan={planes?.porHallazgo.get(f.findingId)} onCreada={agregarSinElegir} onAbrir={abrirRevision} onAgente={lanzarAgente} />
                       <dl>
                         <div><dt>Regla</dt><dd className="mono">{f.ruleCode}</dd></div>
                         <div><dt>Coordenadas</dt><dd className="mono">{f.location ? `${f.location.x}, ${f.location.y} mm` : 'sin coordenadas'}</dd></div>
@@ -368,6 +390,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           </header>
           <div className="dx-hoja__cuerpo">
             {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
+            {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
             {h === 'propuesta' && (run && selected
               ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
               : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
