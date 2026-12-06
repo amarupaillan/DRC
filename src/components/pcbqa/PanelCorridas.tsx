@@ -23,7 +23,8 @@ import { FlujoAgente } from './FlujoAgente';
 import { mensajeDescartar } from './borradores';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
+import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDeshacer, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoRehacer, IconoSubir, IconoSimplificar } from './iconos';
+import { atajo, depurar, deshacer, destinoDeshacer, destinoRehacer, esCampoEditable, HISTORIAL_VACIO, registrar, rehacer, type Historial, type Paso } from './historial';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
@@ -120,14 +121,25 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'pi4' | 'archivo'>(abrirPi4 ? 'pi4' : null);
   // Revisión de la Pi 4 a la vista: llega en la URL y cambia cuando el chat aplica un cambio aprobado en una copia.
   const [pi4Rev, setPi4Rev] = useState<string | undefined>(pi4Revision);
-  const verRevisionPi4 = useCallback((revision: string) => {
+  const pi4RevRef = useRef(pi4Revision);
+  /** Muestra una revisión de la Pi 4 (sin revisión = la original) y la deja en la URL. */
+  const mostrarPi4 = useCallback((revision: string | undefined) => {
+    pi4RevRef.current = revision;
     setPi4Rev(revision);
     const url = new URL(location.href);
     url.searchParams.set('placa', 'pi4');
-    url.searchParams.set('pi4Revision', revision);
+    if (revision) url.searchParams.set('pi4Revision', revision); else url.searchParams.delete('pi4Revision');
     url.searchParams.delete('revision');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }, []);
+  // Deshacer y rehacer: cada cambio crea una revisión nueva, así que deshacer es volver a la de origen.
+  const [historial, setHistorial] = useState<Historial>(HISTORIAL_VACIO);
+  const [anuncioHistorial, setAnuncioHistorial] = useState('');
+  const verRevisionPi4 = useCallback((revision: string) => {
+    const desde: Paso = { tipo: 'pi4', id: pi4RevRef.current ?? '' };
+    setHistorial((h) => registrar(h, desde, { tipo: 'pi4', id: revision }));
+    mostrarPi4(revision);
+  }, [mostrarPi4]);
   const vistaRaspberry = vistaLibre !== null;
   const referenciaRaspberry = vistaLibre === 'pi4' ? 'pi4' : vistaLibre === 'raspberry' ? 'cm4io' : null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
@@ -277,12 +289,23 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
     return () => removeEventListener('beforeunload', salir);
   }, []);
   useEffect(() => { runActual.current = vistaRaspberry ? null : runId; }, [runId, vistaRaspberry]);
+  /** Placa activa como paso del historial. Solo la Pi 4 y las corridas se editan; las demás vistas no cuentan. */
+  const pasoActual: Paso | null = vistaLibre === 'pi4' ? { tipo: 'pi4', id: pi4Rev ?? '' } : !vistaLibre && runId ? { tipo: 'corrida', id: runId } : null;
+  const pasoRef = useRef(pasoActual);
+  useEffect(() => { pasoRef.current = pasoActual; });
+  /** Un cambio o una acción abrió `hacia`: deshacer volverá a la placa que estaba activa. */
+  const registrarPaso = (hacia: Paso) => { const desde = pasoRef.current; setHistorial((h) => registrar(h, desde, hacia)); };
+  const irA = (p: Paso) => {
+    if (p.tipo === 'pi4') { setVistaLibre('pi4'); mostrarPi4(p.id || undefined); }
+    else { setVistaLibre(null); elegirCorrida(p.id); }
+  };
 
   const reintentar = () => { setEstado({ tipo: 'cargando' }); leer(); };
   const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
   const agregar = (run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
     if (!puedeDescartar()) return;
+    registrarPaso({ tipo: 'corrida', id: run.runId });
     setVistaLibre(null);
     elegirCorrida(run.runId);
     abrir(null);
@@ -294,7 +317,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const agregarEditada = (run: PcbQaRun, baseRunId?: string) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
     // Con un borrador abierto no se cambia de revisión sola: queda en la lista para abrirla después.
-    if ((!baseRunId || runActual.current === baseRunId) && !hayBorrador()) { elegirCorrida(run.runId); pulsar(0.6, 0.5); }
+    if ((!baseRunId || runActual.current === baseRunId) && !hayBorrador()) { registrarPaso({ tipo: 'corrida', id: run.runId }); elegirCorrida(run.runId); pulsar(0.6, 0.5); }
   };
   /** Aplica un cambio aprobado en el chat: copia, DRC y comparación con la revisión base. Elige la revisión nueva. */
   const aplicarCambio = async (baseRunId: string, cambio: Cambio): Promise<ResultadoAplicar> => {
@@ -318,6 +341,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   }, []);
   const abrirRevision = useCallback((r: PcbQaRun) => {
     if (!puedeDescartar()) return;
+    const desde = pasoRef.current;
+    setHistorial((h) => registrar(h, desde, { tipo: 'corrida', id: r.runId }));
     setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null);
   }, [abrir, puedeDescartar]);
   /**
@@ -391,6 +416,43 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
   const modo3d = modoPlaca === '3d' && !!board;
   const drc = run ? RESULTADO[run.result] : null;
 
+  // Deshacer / rehacer. Un paso a una corrida que ya no está en la lista se descarta.
+  const existePaso = (p: Paso) => p.tipo === 'pi4' || !!fuente?.runs.some((r) => r.runId === p.id);
+  const historialVivo = fuente ? depurar(historial, existePaso) : historial;
+  const padreRunId = info?.origen?.padreRunId;
+  const padre: Paso | null = run && padreRunId && fuente?.runs.some((r) => r.runId === padreRunId) ? { tipo: 'corrida', id: padreRunId } : null;
+  const nombrePaso = (p: Paso) => {
+    if (p.tipo === 'pi4') return `Raspberry Pi 4 · ${p.id ? `copia ${p.id.slice(0, 8)}` : 'original'}`;
+    const r = fuente?.runs.find((x) => x.runId === p.id);
+    return r ? `${r.projectId} / ${r.revisionId}` : p.id;
+  };
+  const destinoAtras = destinoDeshacer(historialVivo, pasoActual, padre);
+  const destinoAdelante = destinoRehacer(historialVivo, pasoActual);
+  const moverHistorial = (accion: 'deshacer' | 'rehacer') => {
+    if (!pasoActual) return;
+    const r = accion === 'deshacer' ? deshacer(historialVivo, pasoActual, padre) : rehacer(historialVivo, pasoActual);
+    if (!r || !puedeDescartar()) return;
+    setHistorial(r.historial);
+    irA(r.destino);
+    setAnuncioHistorial(`${accion === 'deshacer' ? 'Deshecho' : 'Rehecho'}: activa ${nombrePaso(r.destino)}. ${accion === 'deshacer' ? 'La revisión que dejaste sigue guardada.' : ''}`.trim());
+    pulsar(0.6, 0.5);
+  };
+  const moverRef = useRef(moverHistorial);
+  useEffect(() => { moverRef.current = moverHistorial; });
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      const accion = atajo(e, esCampoEditable(document.activeElement));
+      if (!accion) return;
+      e.preventDefault();
+      moverRef.current(accion);
+    };
+    addEventListener('keydown', tecla);
+    return () => removeEventListener('keydown', tecla);
+  }, []);
+  const mac = useSyncExternalStore(() => () => {}, () => /Mac|iPhone|iPad/.test(navigator.platform), () => true);
+  const tecla = mac ? '⌘' : 'Ctrl+';
+
   // Una frase que responde «¿qué pasó y qué hago ahora?» sin conocer el sistema.
   const frase = !run ? '' : selected
     ? 'Revisa dónde está en la placa y prepara una propuesta.'
@@ -415,6 +477,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
             onChange={(e) => {
               const v = e.target.value;
               if (!puedeDescartar()) return;
+              // Elegir otra placa a mano empieza un historial nuevo. Deshacer aún vuelve a la revisión padre.
+              setHistorial(HISTORIAL_VACIO);
               if (v === PI4) setVistaLibre('pi4');
               else if (v === RASPBERRY) setVistaLibre('raspberry');
               else if (v === ARCHIVO) setVistaLibre('archivo');
@@ -427,6 +491,18 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
             {fuente?.runs.map((r) => <option key={r.runId} value={r.runId} title={`${r.projectId} / ${r.revisionId}`}>{etiquetaCorridaUuid(r) ?? `${r.projectId} / ${r.revisionId} · ${r.isSampleData ? 'EJEMPLO' : fechaCorrida(r.startedAt)}`}</option>)}
           </select>
         </label>
+        <div className="dx-historial" role="group" aria-label="Deshacer y rehacer cambios">
+          <button type="button" className="dx-icon-btn dx-icon-btn--sm" aria-disabled={!destinoAtras} onClick={() => moverHistorial('deshacer')}
+            aria-label={destinoAtras ? `Deshacer: volver a ${nombrePaso(destinoAtras)}` : 'Deshacer: no hay un cambio que deshacer'} aria-keyshortcuts="Meta+Z Control+Z"
+            title={destinoAtras ? `Deshacer (${tecla}Z): vuelve a ${nombrePaso(destinoAtras)}. La revisión actual sigue guardada.` : 'Nada que deshacer en esta placa'}>
+            <IconoDeshacer />
+          </button>
+          <button type="button" className="dx-icon-btn dx-icon-btn--sm" aria-disabled={!destinoAdelante} onClick={() => moverHistorial('rehacer')}
+            aria-label={destinoAdelante ? `Rehacer: ir a ${nombrePaso(destinoAdelante)}` : 'Rehacer: no hay un cambio que rehacer'} aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z Control+Y"
+            title={destinoAdelante ? `Rehacer (${tecla}${mac ? '⇧Z' : 'Shift+Z'}): vuelve a ${nombrePaso(destinoAdelante)}.` : 'Nada que rehacer'}>
+            <IconoRehacer />
+          </button>
+        </div>
         {fuente?.origen === 'ejemplo' && !vistaRaspberry && <span className="dx-muestra" role="status" title="La corrida proviene de datos de muestra; el motor no la produjo en esta sesión."><i />Ejemplo</span>}
       </header>
 
@@ -447,7 +523,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
               {copiaCm4.ocupado && <p className="dx-resumen__frase" role="status">Puede tardar decenas de segundos.</p>}
               {copiaCm4.error && <div className="pq-alert pq-alert--bad" role="alert"><p>{copiaCm4.error}</p></div>}
             </>}
-            <button type="button" className="dx-btn dx-btn--ghost" onClick={() => setVistaLibre(null)}><span className="dx-btn__label">Volver a la revisión</span></button>
+            <button type="button" className="dx-btn dx-btn--ghost" onClick={() => { setHistorial(HISTORIAL_VACIO); setVistaLibre(null); }}><span className="dx-btn__label">Volver a la revisión</span></button>
           </section>}
 
           {fuente && !vistaRaspberry && !run && <section className="dx-card dx-resumen">
@@ -578,6 +654,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false, pi4Revision 
       </nav>
       {/* Fuera del dock y de la hoja: con la hoja modal ambos pueden quedar inertes y no se anunciarían. */}
       <p className="sr-only" role="status" aria-live="polite">{avisoCrear.anuncio}</p>
+      <p className="sr-only" role="status" aria-live="polite">{anuncioHistorial}</p>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
       <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} id="dx-hoja" tabIndex={-1} role="dialog" aria-modal={modal} aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>

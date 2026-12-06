@@ -122,6 +122,11 @@
 .dx-picker::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 0.4rem; height: 0.4rem; border-right: 1.5px solid var(--t2); border-bottom: 1.5px solid var(--t2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .dx-picker select:hover { border-color: var(--border-strong); }
 .dx-picker option { background: var(--surface-2); }
+/* Deshacer / rehacer: vuelven a la revisión de origen o a la copia; nada se borra. */
+.dx-historial { display: flex; flex: none; gap: 0.3rem; }
+.dx-historial .dx-icon-btn[aria-disabled='true'] { color: var(--t3); opacity: 0.45; cursor: not-allowed; }
+.dx-historial .dx-icon-btn[aria-disabled='true']:hover { background: var(--surface-2); }
+.dx-historial .dx-icon-btn[aria-disabled='true']:active { transform: none; }
 .dx-muestra {
   display: inline-flex; align-items: center; gap: 0.45rem; flex: none; height: 2.5rem; padding: 0 0.9rem;
   border: 1px solid color-mix(in oklch, var(--warn) 45%, transparent); border-radius: var(--r-pill);
