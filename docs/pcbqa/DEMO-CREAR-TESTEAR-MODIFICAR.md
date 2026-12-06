@@ -58,11 +58,15 @@ Las pruebas del primer incremento comprueban que `16 × 10 cm` produce un plan d
 
 Elegir una referencia CM4 o CM5 y un módulo de cámara exacto. Conectar la selección de cámaras a los bloques CSI disponibles, comprobar mapa de pines y alimentación y generar el esquema por composición. Antes de ampliar el catálogo, cerrar un caso con ruteo, ERC/DRC/paridad, medidas del CAD y límites declarados. Las interfaces rápidas conservan su bloque probado; cualquier adaptación requiere sus comprobaciones.
 
+Implementación del siguiente recorrido: Camera Module 3 Standard, CSI CAM0 y cable Standard-Mini sobre CM4/CM5, con configuración explícita en Crear, plan revisable, esquema nativo por subconjunto y verificación real. Ambos contornos miden 160 × 100 mm y conservan las seis señales CSI; CM5 no tiene diferencias de paridad. Continúan abiertos hallazgos DRC/ERC y la paridad de CM4. El alcance de generación y comprobación está integrado; el criterio de una portadora terminada no se declara satisfecho. Detalle y evidencia en [Cámaras, encaje y aprendizaje](CAMARAS-ENCAJE-APRENDIZAJE.md).
+
 ### Tercer incremento: encaje y aprendizaje
 
 Conectar las mediciones del CAD con una envolvente rectangular, alturas de componentes, conectores y tolerancias con fuente. Registrar los resultados de variantes comparables. Una regresión puede estimar el orden de los intentos cuando supere una referencia heurística sobre diseños separados del entrenamiento. Las hijas de un mismo diseño pertenecen al mismo grupo de evaluación. La predicción no sustituye los verificadores geométricos, eléctricos ni el laboratorio.
 
-No se promete ahorro, capacidad de diseño universal ni funcionamiento físico sin las mediciones correspondientes. Los siguientes incrementos permanecen pendientes hasta satisfacer su criterio de aceptación.
+Implementado en `/pcbqa/encaje` por revisión/hash: intervalos y fuentes, contorno KiCad, alturas declaradas, cables/conectores, márgenes e historial exacto. La priorización admite CAD nuevos sin DRC con una referencia explícita del mismo proyecto y reglas. La regresión se mantiene desactivada con `insuficiente_datos`; los ejemplos no entrenan. Hay comprobaciones positivas, límites incumplidos y datos faltantes, sin afirmar encaje de cuerpos XY ni montaje físico completo.
+
+No se promete ahorro, capacidad de diseño universal ni funcionamiento físico sin las mediciones correspondientes. Los criterios pendientes de cámaras y de validación de la regresión permanecen abiertos; la interfaz muestra esas limitaciones.
 
 ## Evidencia de esta intervención
 

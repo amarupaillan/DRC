@@ -30,6 +30,8 @@ Usa [`$automejora-drc`](.agents/skills/automejora-drc/SKILL.md) para consultar l
 
 Los optimizadores de resistores y pistas aprenden el orden de ensayo con un modelo de Markov local. Cada variante incluye la acción probada, sus antecedentes y un identificador de observación cuando la medición fue comparable. Si indicas que prefieres una fusión, el agente puede registrarla con `./pcbqa/pcb preferencia ID priorizar`. También admite `postergar` y `neutral`. El historial se guarda en `DRC_STATE_DIR` (por defecto, `plataforma/.estado/`).
 
+La demo web incorpora [cámaras CM4/CM5, encaje y priorización por regresión](docs/pcbqa/CAMARAS-ENCAJE-APRENDIZAJE.md). Crear ofrece un caso de Camera Module 3 Standard con bloques CSI conservados y esquema nativo; continúa con hallazgos eléctricos abiertos. Encaje compara contorno KiCad y alturas declaradas con intervalos y fuentes, conservando historial por revisión. La regresión registra evidencia y sólo puede ordenar intentos tras superar sus referencias en proyectos separados; actualmente informa datos insuficientes.
+
 Desde la raíz, con Node 24+, Python 3 y KiCad 10 con sus bibliotecas, este ejemplo crea esquema, PCB ruteada y variantes. La simulación del divisor utiliza libngspice, incluida en KiCad para Mac. En otras instalaciones puedes indicar `KICAD_CLI`, `KICAD10_SYMBOL_DIR`, `KICAD10_FOOTPRINT_DIR` y `NGSPICE_LIBRARY`.
 
 ```sh
