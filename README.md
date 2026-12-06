@@ -13,6 +13,7 @@ Empezar por [`docs/pcbqa/handoff/README.md`](docs/pcbqa/handoff/README.md).
 | `docs/pcbqa/mockup/` | Maqueta de referencia del panel |
 | `docs/backlog.md` | Estado vivo del backlog y de las fases de producto |
 | `pcbqa/` | Datos: ejemplos, sonda real de KiCad 10.0.8, fixtures y evidencia |
+| `agent_dispatch/` | Herramienta del equipo, no del producto: despachos privados entre los agentes de los colaboradores a partir de issues de este repo |
 
 ## Qué no está aquí
 
