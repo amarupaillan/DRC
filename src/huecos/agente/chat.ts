@@ -32,7 +32,7 @@ export const ESQUEMA_CHAT = {
       items: {
         type: 'object', additionalProperties: false, required: ['tipo', 'motivo'],
         properties: {
-          tipo: { type: 'string', enum: ['recortar_contorno', 'mover_pista', 'ancho_pista', 'mover_huella'] },
+          tipo: { type: 'string', enum: ['recortar_contorno', 'mover_pista', 'ancho_pista', 'mover_huella', 'quitar_huella'] },
           motivo: { type: 'string' },
           margenMm: { type: 'number' }, uuid: { type: 'string' }, referencia: { type: 'string' },
           dxMm: { type: 'number' }, dyMm: { type: 'number' }, anchoMm: { type: 'number' },
@@ -52,7 +52,8 @@ export const REGLAS_CHAT = [
   '3. Nunca propongas relajar, excluir, ignorar ni cambiar una regla, una clase de red ni el archivo de reglas.',
   '4. Para cambiar la placa solo puedes PROPONER acciones del catálogo del CONTEXTO, con uuids o referencias que aparezcan en él. Una persona las aprueba y se aplican en una copia; el original no cambia. Explica en «motivo» qué hallazgo resuelve y qué podría empeorar.',
   '5. Si el pedido necesita algo fuera del catálogo (re-rutear, cambiar componentes, mover muchas piezas), dilo, explica qué haría falta según la skill y no propongas acciones a medias.',
-  '6. Cita en «fuentes» los IDs de fichas, las rutas que leíste o los findingId usados.',
+  '6. Para simplificar la placa completa sigue la skill aplicar-algoritmo-drc: ayuda a fijar qué debe sobrevivir (rol, riesgoDeQuitar y redes de huellas) y envía a la persona a la hoja «Simplificar», que quita piezas por generaciones con el DRC como juez. Una pieza suelta se puede proponer con quitar_huella. Nunca digas que la versión simplificada funciona: el DRC no mide la función.',
+  '7. Cita en «fuentes» los IDs de fichas, las rutas que leíste o los findingId usados.',
   'Responde con el objeto JSON del esquema. «respuesta» en pocas frases (máximo unas 150 palabras), sin repetir el contexto.',
 ].join('\n');
 

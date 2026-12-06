@@ -19,7 +19,8 @@ type Preview = {
 };
 
 const numero = new Intl.NumberFormat('es', { maximumFractionDigits: 6 });
-const mostrarEstado = ({ x, y, giro, valor }: VistaPreviaHuella['antes']) =>
+const mostrarEstado = (e: VistaPreviaHuella['despues']) => !e ? 'Quitada de la placa' : mostrarPosicion(e);
+const mostrarPosicion = ({ x, y, giro, valor }: VistaPreviaHuella['antes']) =>
   `X ${numero.format(x)} mm · Y ${numero.format(y)} mm · ${numero.format(giro)}° · ${valor ?? 'sin valor'}`;
 
 export function EditorHuella(props: Props) {
@@ -72,7 +73,8 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
   function previsualizar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPreview(null);
-    const operacion: Operacion = tipo === 'valor' ? { tipo, valor }
+    const operacion: Operacion = tipo === 'quitar' ? { tipo }
+      : tipo === 'valor' ? { tipo, valor }
       : tipo === 'girar' ? { tipo, grados: Number(giro) }
       : { tipo, dxMm: Number(dx), dyMm: Number(dy) };
     void enviar({ tipo: 'editar_huella', componenteId: componente.id, operacion });
@@ -91,6 +93,7 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
               <option value="mover">Mover</option>
               <option value="girar">Girar</option>
               <option value="valor">Cambiar valor</option>
+              <option value="quitar">Quitar pieza</option>
             </select>
           </label>
           {tipo === 'mover' && <>
@@ -98,6 +101,7 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
             <label className="pq-field"><span>Desplazamiento Y (mm)</span><input className="pq-input mono" type="number" required min={-50} max={50} step="any" value={dy} onChange={(e) => setDy(e.target.value)} /></label>
           </>}
           {tipo === 'girar' && <label className="pq-field"><span>Giro relativo (°)</span><input className="pq-input mono" type="number" required min={-359} max={359} step="any" value={giro} onChange={(e) => setGiro(e.target.value)} /></label>}
+          {tipo === 'quitar' && <p className="pq-hint">Quita la pieza y el cobre de sus redes que quede suelto. Las demás redes no cambian. El DRC dice si algo quedó sin unir. La función eléctrica no se mide aquí.</p>}
           {tipo === 'valor' && <label className="pq-field"><span>Nuevo valor</span><input className="pq-input mono" required maxLength={120} value={valor} onChange={(e) => setValor(e.target.value)} /></label>}
         </fieldset>
         <button type="submit" className="pq-btn" disabled={pendiente !== null}>{pendiente === 'previsualizar' ? 'Preparando vista previa…' : 'Previsualizar cambio'}</button>
@@ -110,8 +114,9 @@ function FormularioHuella({ run, componente, onCreada }: Props) {
           <dl>
             <dt>Antes</dt><dd>{mostrarEstado(preview.vistaPrevia.antes)}</dd>
             <dt>Después</dt><dd>{mostrarEstado(preview.vistaPrevia.despues)}</dd>
+            {preview.vistaPrevia.poda && <><dt>Cobre podado</dt><dd>{preview.vistaPrevia.poda.tramos} tramos · {preview.vistaPrevia.poda.vias} vías · {preview.vistaPrevia.poda.zonas} zonas{preview.vistaPrevia.poda.redesSinCobre.length ? ` · redes que quedan sin cobre: ${preview.vistaPrevia.poda.redesSinCobre.join(', ')}` : ''}</dd></>}
             <dt>Redes de la huella</dt><dd>{preview.vistaPrevia.redes.join(', ') || 'Sin redes declaradas'}</dd>
-            <dt>Paridad con esquema</dt><dd>{preview.vistaPrevia.paridadPendiente ? 'Pendiente de contrastar el valor con el esquema' : 'El cambio conserva valor, pads y redes'}</dd>
+            <dt>Paridad con esquema</dt><dd>{preview.vistaPrevia.despues === null ? 'Pendiente: el esquema todavía tiene esta pieza' : preview.vistaPrevia.paridadPendiente ? 'Pendiente de contrastar el valor con el esquema' : 'El cambio conserva valor, pads y redes'}</dd>
           </dl>
           <div className="pq-row2">
             <button type="button" className="pq-btn" disabled={pendiente !== null} onClick={() => setPreview(null)}>Cancelar vista previa</button>

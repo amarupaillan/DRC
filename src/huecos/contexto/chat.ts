@@ -13,6 +13,7 @@ import { fichasParaHallazgo } from '@/huecos/conocimiento/fichas';
 import type { Metricas } from '@/huecos/metricas/medir';
 import type { FichaGuardada } from './entrevista';
 import { bloquesPlaca } from '@/server/runs/sexpr-texto';
+import { leerAnatomia } from '@/huecos/edicion/anatomia';
 
 const num = (s: string | undefined) => (s === undefined ? null : Number(s));
 
@@ -35,8 +36,20 @@ function pistasImplicadas(placa: string, uuids: Set<string>) {
     });
 }
 
-/** Huellas de la placa: referencia, posición y cara. */
+/**
+ * Huellas de la placa: referencia, posición y cara, y con la anatomía, valor, rol, riesgo de
+ * quitarla y redes. Rol y riesgo son hipótesis (anatomía del hueco 4), no una medición.
+ */
 function huellas(placa: string) {
+  try {
+    return leerAnatomia(placa).piezas.slice(0, 250).map((p) => ({
+      referencia: p.referencia, x: p.x, y: p.y, rot: p.giro, cara: p.capa?.startsWith('B') ? 'B' : 'F',
+      valor: p.valor, rol: p.nombreRol, riesgoDeQuitar: p.riesgo, redes: p.redes.slice(0, 8),
+    }));
+  } catch { return huellasSimples(placa); }
+}
+
+function huellasSimples(placa: string) {
   return bloquesPlaca(placa).hijos.filter((b) => b.cabeza === 'footprint').slice(0, 250).map((b) => {
     const at = /\(at\s+(-?[\d.]+)\s+(-?[\d.]+)(?:\s+(-?[\d.]+))?\)/.exec(b.texto);
     return {
@@ -72,7 +85,9 @@ export function armarContextoChat(run: PcbQaRun, placa: string, metricas: Metric
       mover_pista: 'uuid de una pista de pistasImplicadas; dxMm y dyMm entre −50 y 50.',
       ancho_pista: 'uuid de una pista de pistasImplicadas; anchoMm entre 0,05 y 5.',
       mover_huella: 'referencia de huellas; dxMm y dyMm entre −50 y 50. Las pistas conectadas no la siguen.',
+      quitar_huella: 'referencia de huellas. Quita la pieza y el cobre de sus redes que quede suelto; el DRC dice si algo quedó sin unir. No mide la función eléctrica: di en «motivo» qué se pierde según su rol.',
     },
+    simplificacion: 'Para simplificar la placa completa (quitar todo lo que no haga falta, por generaciones, con KiCad como juez) la persona usa la hoja «Simplificar» del panel. Ahí marca qué debe sobrevivir; puedes recomendarle qué proteger y por qué, usando rol, riesgoDeQuitar y redes de huellas.',
   };
 }
 
@@ -97,7 +112,7 @@ export function validarAcciones(crudas: unknown, placa: string, contexto: Pick<C
       if (!pistasEnPlaca.has(c.uuid)) { descartadas.push(`${c.uuid} no es una pista de esta revisión.`); continue; }
       if (!pistasDelPaquete.has(c.uuid)) { descartadas.push(`La pista ${c.uuid} no está entre las pistas del contexto.`); continue; }
     }
-    if (c.tipo === 'mover_huella' && !huellasDelPaquete.has(c.referencia)) { descartadas.push(`La huella ${c.referencia} no está en esta revisión.`); continue; }
+    if ((c.tipo === 'mover_huella' || c.tipo === 'quitar_huella') && !huellasDelPaquete.has(c.referencia)) { descartadas.push(`La huella ${c.referencia} no está en esta revisión.`); continue; }
     acciones.push({ cambio: c, motivo, descripcion: describirCambio(c) });
   }
   return { acciones, descartadas };

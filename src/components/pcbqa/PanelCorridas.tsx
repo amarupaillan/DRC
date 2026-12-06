@@ -16,12 +16,13 @@ import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
 import { EditarPlaca } from './EditarPlaca';
 import { EditorHuella } from './EditorHuella';
+import { Simplificar } from './Simplificar';
 import { Entrevista } from './Entrevista';
 import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
 import { FlujoAgente } from './FlujoAgente';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir } from './iconos';
+import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
@@ -39,7 +40,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo';
+type Hoja = 'simplificar' | 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -49,6 +50,7 @@ const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> =
 };
 
 const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: ReactNode }> = {
+  simplificar: { nombre: 'Simplificar', ayuda: 'Algoritmo de cinco pasos: quita piezas en copias, KiCad decide y cada generación queda como revisión.', hash: '#simplificar', icono: <IconoSimplificar /> },
   agente: { nombre: 'Agente', ayuda: 'Resuelve hallazgos solo: prueba cambios en copias y el DRC decide qué sirve.', hash: '#agente', icono: <IconoAgente /> },
   contexto: { nombre: 'Contexto', ayuda: 'Completa la ficha de producto para orientar al agente.', hash: '#contexto', icono: <IconoContexto /> },
   propuesta: { nombre: 'Proponer', ayuda: 'Arma el paquete de un hallazgo, pide una propuesta y decide.', hash: '#propuesta', icono: <IconoPropuesta /> },
@@ -64,7 +66,7 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
     </svg>
   ) },
 };
-const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
+const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'simplificar', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
 const PANELES: Hoja[] = [...DOCK, 'grafo'];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
@@ -466,6 +468,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
               ? <GrafoInventario key={explorador.clave} inventario={placa} seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
               : <p className="dx-hoja__vacio">Elige una revisión o una placa de referencia con inventario.</p>)}
             {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
+            {h === 'simplificar' && <Simplificar activo={hoja === 'simplificar'} run={run} onCreada={agregarSinElegir} onAbrir={abrirRevision} onSeleccionar={placa ? (id) => { seleccionarComponente(id); abrir(null); } : undefined} />}
             {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
             {h === 'propuesta' && (run && selected
               ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />

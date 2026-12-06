@@ -75,7 +75,7 @@ describe('editar huella desde el inventario', () => {
     const r = aplicarCambioHuella(ejemplo, { tipo: 'editar_huella', componenteId: moderna.id, operacion: { tipo: 'valor', valor: '47k "1%"' } });
     const cortar = (t: string) => bloquesPlaca(t).hijos.filter((h) => h.cabeza !== 'footprint').map((h) => h.texto);
     expect(cortar(r.texto)).toEqual(cortar(ejemplo));
-    expect(r.vistaPrevia.despues.valor).toBe('47k "1%"');
+    expect(r.vistaPrevia.despues?.valor).toBe('47k "1%"');
     expect(r.vistaPrevia.paridadPendiente).toBe(true);
   });
 

@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const SUFIJO: Record<CambioEdicion['tipo'], string> = {
-  recortar_contorno: 'recorte', mover_pista: 'pista', ancho_pista: 'ancho', mover_huella: 'huella', editar_huella: 'huella',
+  recortar_contorno: 'recorte', mover_pista: 'pista', ancho_pista: 'ancho', mover_huella: 'huella', quitar_huella: 'sin-pieza', editar_huella: 'huella',
 };
 const sha = (contenido: Buffer | string) => createHash('sha256').update(contenido).digest('hex');
 const SHA256 = /^[a-f0-9]{64}$/;

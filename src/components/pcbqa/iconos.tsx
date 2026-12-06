@@ -23,3 +23,5 @@ export const IconoDetalles = () => <Svg><circle cx="10" cy="10" r="7" /><path d=
 export const IconoEditar = () => <Svg><path d="M3.5 6.5h13M3.5 13.5h13" /><circle cx="7" cy="6.5" r="1.8" /><circle cx="13" cy="13.5" r="1.8" /></Svg>;
 export const IconoMas = () => <Svg size={18}><path d="M10 4.5v11M4.5 10h11" /></Svg>;
 export const IconoContexto = () => <Svg><rect x="4" y="2.5" width="12" height="15" rx="2" /><path d="M7.5 7h5M7.5 10h5M7.5 13h2.5" /><path d="M8 2.5v1.5h4V2.5" /></Svg>;
+/** Menos piezas: tres bloques que se reducen a uno. */
+export const IconoSimplificar = () => <Svg><rect x="2.5" y="4" width="4" height="4" rx="1" /><rect x="2.5" y="12" width="4" height="4" rx="1" /><path d="M6.5 6h2.5a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 9 14H6.5M10.5 10h2" /><rect x="12.5" y="7.5" width="5" height="5" rx="1.2" /></Svg>;
