@@ -101,6 +101,10 @@ test("rechaza campos ausentes, tipos incorrectos, valores no finitos, dimensione
   for (const diametro_mm of [p.taladro_mm, p.taladro_mm / 2]) {
     assert.throws(() => disenar({ ...p, diametro_mm }), /taladro_mm/);
   }
+  // #42: valores bajo la resolución de KiCad (1 nm) se exportarían como 0.
+  assert.throws(() => validarParametros({ ...p, taladro_mm: 0.0000001, diametro_mm: 0.0000002 }), /taladro_mm.*1 nm/);
+  assert.throws(() => validarParametros({ ...p, diametro_mm: 0.6500004 }), /diametro_mm.*1 nm/);
+  assert.doesNotThrow(() => validarParametros({ ...p, taladro_mm: 0.301, diametro_mm: 0.000001 + 0.301 }));
   for (const material of ["", "   ", "material-inexistente", null, 1]) {
     assert.throws(() => validarParametros({ ...p, material }), /material/);
   }
@@ -130,6 +134,15 @@ test("el ancho y la posición producen hallazgos de encaje distintos y el cambio
     assert.equal(run.valores.find((m) => m.id === "expansion_libre_z_um")?.valor, incrementoUm);
     assert.ok(run.fuentes[0].fuente?.url);
   }
+});
+
+test("un margen de 0,4999998 mm frente a 0,50 mm sigue siendo hallazgo: se compara sin redondear (#43)", (t) => {
+  const d = structuredClone(disenar(ejemplo().parametros));
+  const h = d.envolvente.holgura_min_mm;
+  d.placa.largo_mm = d.envolvente.interior.largo_mm - 2 * h + 4e-7;
+  const run = probarEncaje(d, reglas, contexto(t, d));
+  assert.deepEqual(run.findings.map((f) => f.ruleCode), ["placa_excede_largo"]);
+  assert.match(run.findings[0].message, /quedan 0[.,]4999998 mm por lado y se exigen 0[.,]5000000 mm/);
 });
 
 test("la unión usa los 132 mA a 3,3 V y los 37,7 °C/W publicados para el UFBGA169", (t) => {

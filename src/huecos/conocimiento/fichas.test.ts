@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { corridaDeLaSonda } from '../panel/prueba-datos';
-import { estadoBiblioteca, fichasParaHallazgo, LIMITE_FICHAS, MAPA_REGLAS, recargarBiblioteca, tieneFuente, type Ficha } from './fichas';
+import { buscarFichas, estadoBiblioteca, fichasParaHallazgo, LIMITE_FICHAS, MAPA_REGLAS, recargarBiblioteca, tieneFuente, type Ficha } from './fichas';
 import { sonda } from './sonda';
 
 /** Estas pruebas leen la biblioteca real del repo (`knowledge/`), no una copia. */
@@ -109,5 +109,18 @@ describe('sonda del hueco 10', () => {
     const e = await sonda();
     expect(e.tipo).toBe('error');
     expect(e.detalle).toContain('No carga la biblioteca');
+  });
+});
+
+describe('total de coincidencias (#45)', () => {
+  // El mensaje real de KiCad para clearance suma una ficha por texto libre a las 5 de la tabla.
+  const h = { ruleCode: 'clearance', message: 'Clearance violation separación pistas fabricación margen cobre placa' };
+  it('dice cuántas fichas coinciden aunque entregue menos', () => {
+    const r = buscarFichas(h);
+    expect(r.fichas).toHaveLength(LIMITE_FICHAS);
+    expect(r.total).toBeGreaterThan(r.fichas.length);
+  });
+  it('fichasParaHallazgo sigue entregando las mismas fichas', () => {
+    expect(fichasParaHallazgo(h).map((f) => f.id)).toEqual(buscarFichas(h).fichas.map((f) => f.id));
   });
 });

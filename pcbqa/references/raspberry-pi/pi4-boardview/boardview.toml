@@ -1,0 +1,12 @@
+# Boardview settings for dpetzel/kicad-boardview. The boards are the revision folders (1.4/, 1.5/, ...), one
+# .kicad_pcb each; the site lists them and <site>/<rev>/ opens that revision's viewer.
+title = "Raspberry Pi 4 Model B"
+repo = "https://github.com/dpetzel/pi4-boardview"
+intro = """A KiCad reconstruction of the Raspberry Pi 4 Model B board (part placement, part identification, nets traced
+from real boards), one per board revision. To find your board's revision, run <code>grep Revision /proc/cpuinfo</code>:
+the last digit of the code is the revision (<code>c03114</code> = rev 1.4, <code>c03115</code> = rev 1.5)."""
+
+# Disclaimer shown in the viewer (and on the landing page)
+[notice]
+maker = "Raspberry Pi Ltd"
+trademark = "Raspberry Pi"

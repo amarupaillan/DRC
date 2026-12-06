@@ -28,7 +28,6 @@ import { VistaRaspberry } from './VistaRaspberry';
 import { Visor3D } from './placa3d/Visor3D';
 import { Visor3DCorrida } from './Visor3DCorrida';
 import { PanelCapas } from './PanelCapas';
-import { GrafoInventario } from './GrafoInventario';
 import { useExploradorPlaca } from './useExploradorPlaca';
 import './panel.css';
 import './estudio.css';
@@ -39,7 +38,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat' | 'grafo';
+type Hoja = 'agente' | 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -58,14 +57,9 @@ const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: 
   subir: { nombre: 'Subir placa', ayuda: 'Crea una revisión desde un archivo KiCad. El original no cambia.', hash: '#subir-revision', icono: <IconoSubir /> },
   detalles: { nombre: 'Detalles', ayuda: 'Métricas, reglas congeladas, qué no se comprobó y controles del motor.', hash: '#detalles', icono: <IconoDetalles /> },
   chat: { nombre: 'Chat', ayuda: 'Conversación con el agente (knowledge-drc) sobre esta revisión; los cambios se aplican solo si los apruebas.', hash: '#chat', icono: <IconoChat /> },
-  grafo: { nombre: 'Grafo', ayuda: 'Recorre las hojas, componentes y redes de esta placa.', hash: '#grafo', icono: (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <path d="M5.5 14 9 6m2 0 3.5 8M7 15h6" /><circle cx="10" cy="4" r="2" /><circle cx="5" cy="15" r="2" /><circle cx="15" cy="15" r="2" />
-    </svg>
-  ) },
 };
 const DOCK: Hoja[] = ['subir', 'contexto', 'agente', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
-const PANELES: Hoja[] = [...DOCK, 'grafo'];
+const PANELES: Hoja[] = [...DOCK];
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
 const ARCHIVO = '__archivo__';
@@ -135,12 +129,39 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
     cargarFuente()
       .then((fuente) => {
         setEstado({ tipo: 'listo', fuente });
-        if (fuente.origen === 'servidor') fetch('/api/pcbqa/comparisons', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])).then(setComparacionesServidor).catch(() => {});
-        setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual : fuente.runs[0]?.runId ?? null);
+        // Enlace profundo: /pcbqa?revision=<runId> abre esa revisión si existe (#40).
+        const pedida = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('revision') : null;
+        setRunId((actual) => actual && fuente.runs.some((r) => r.runId === actual) ? actual
+          : pedida && fuente.runs.some((r) => r.runId === pedida) ? pedida
+          : fuente.runs[0]?.runId ?? null);
       })
       .catch((e: unknown) => setEstado({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }));
   }, []);
   useEffect(leer, [leer]);
+
+  // Comparaciones del servidor: se vuelven a pedir cuando aparece una revisión nueva (Editar, chat,
+  // acciones rápidas, agente autónomo, subida) y cada vez que se abre Comparar. Así la sección abierta
+  // muestra la comparación que el servidor ya guardó, sin recargar la página (#34).
+  const revisionesServidor = estado.tipo === 'listo' && estado.fuente.origen === 'servidor' ? estado.fuente.runs.length : -1;
+  const comparando = hoja === 'comparar';
+  useEffect(() => {
+    if (revisionesServidor < 0) return;
+    let vivo = true;
+    fetch('/api/pcbqa/comparisons', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: unknown) => { if (vivo && Array.isArray(d)) setComparacionesServidor(d as PcbQaComparison[]); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [revisionesServidor, comparando]);
+  // La revisión activa vive en la consulta (?revision=<runId>) para que el enlace se pueda copiar y
+  // recargar sin perderla. El hash (#comparacion, #chat…) se conserva. Las vistas libres no la escriben.
+  useEffect(() => {
+    if (estado.tipo !== 'listo' || vistaLibre || !runId) return;
+    const url = new URL(location.href);
+    if (url.searchParams.get('revision') === runId) return;
+    url.searchParams.set('revision', runId);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }, [estado.tipo, runId, vistaLibre]);
 
   // El foco vuelve al control que abrió el panel cuando se cierra (Escape, X o el mismo botón).
   const hojaAbierta = useRef<Hoja | null>(null);
@@ -237,7 +258,8 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const errors = run?.findings.filter((f) => f.severity === 'error') ?? [];
   const warnings = run?.findings.filter((f) => f.severity === 'warning') ?? [];
   const real = run && !run.isSampleData ? run.runId : null;
-  const refInventario = vistaLibre === 'raspberry' ? 'cm4io'
+  const [modeloRaspberry, setModeloRaspberry] = useState<'cm4io' | 'pi4'>('cm4io');
+  const refInventario = vistaLibre === 'raspberry' ? modeloRaspberry
     : run?.isSampleData && ['A', 'B'].includes(run.revisionId) ? `fixture-${run.revisionId}` : null;
   const explorador = useExploradorPlaca(real, refInventario);
   const { placa, controles } = explorador;
@@ -388,10 +410,6 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
           {explorador.clave && <div className="dx-explorador">
             {placa && <>
               <div className="dx-explorador__acciones">
-                <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" aria-expanded={hoja === 'grafo'}
-                  onClick={() => abrir(hoja === 'grafo' ? null : 'grafo')}>
-                  <span className="dx-btn__icon">{HOJAS.grafo.icono}</span><span className="dx-btn__label">Abrir grafo</span>
-                </button>
                 {real && pieza && <button type="button" className="dx-btn dx-btn--glass dx-btn--sm" onClick={() => abrir('editar')}>
                   <span className="dx-btn__label">Editar {pieza.referencia ?? 'pieza'}</span>
                 </button>}
@@ -408,7 +426,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
         </div>
 
         <section className="dx-escenario" aria-label="Placa" data-spotlight>
-          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry {...vista2D} {...vista3D} /></div>
+          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><label>Referencia <select value={modeloRaspberry} onChange={(event) => setModeloRaspberry(event.target.value as 'cm4io' | 'pi4')}><option value="cm4io">CM4 IO</option><option value="pi4">Pi 4 Model B</option></select></label><VistaRaspberry key={modeloRaspberry} modelo={modeloRaspberry} {...vista2D} {...vista3D} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} {...vista3D} /> : <Visor3DCorrida runId={run.runId} {...vista3D} />)
@@ -436,7 +454,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       </nav>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
-      <div className={hoja === 'contexto' || hoja === 'grafo' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
+      <div className={hoja === 'contexto' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
           <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
             onVerEnPlaca={(id) => { seleccionarHallazgo(id); abrir(null); }} onIrPropuesta={(id) => { seleccionarHallazgo(id); abrir('propuesta'); }}
@@ -448,9 +466,6 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
             <button type="button" className="dx-icon-btn" onClick={() => abrir(null)} aria-label={`Cerrar ${HOJAS[h].nombre}`}><IconoCerrar /></button>
           </header>
           <div className="dx-hoja__cuerpo">
-            {h === 'grafo' && (placa
-              ? <GrafoInventario key={explorador.clave} inventario={placa} seleccionado={controles.seleccionado} onSeleccion={seleccionarComponente} />
-              : <p className="dx-hoja__vacio">Elige una revisión o una placa de referencia con inventario.</p>)}
             {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
             {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
             {h === 'propuesta' && (run && selected

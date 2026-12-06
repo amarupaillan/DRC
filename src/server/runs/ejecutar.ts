@@ -18,6 +18,7 @@ import { kicadCliStatus, kicadEnv, locateKicadCli } from '@/server/kicad/locate'
 import { stateDir } from '@/server/state';
 import { normalizarDrc, ReporteInvalido } from './normalizar';
 import { bloquesPlaca } from './sexpr-texto';
+import { verificarReglas, type VerificacionReglas } from './verificar-reglas';
 
 export const DRC_TIMEOUT_MS = 60_000;
 const DRC_MAX_SALIDA = 1024 * 1024;
@@ -67,6 +68,12 @@ export function congelarReglas(board: string, project: Buffer | null, rules: Buf
   partes.setup = setup;
   fuentes.push({ tipo: 'kicad_pcb.setup', sha256: sha(setup) });
   return { rulesHash: sha(JSON.stringify(partes)), reglasPorDefectoDelMotor: !rules && !project, fuentes };
+}
+
+/** `kicad_version` del `drc.json`, si viene. */
+export function versionDelReporte(reporte: unknown): string | null {
+  const v = reporte && typeof reporte === 'object' ? (reporte as Record<string, unknown>).kicad_version : null;
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
 }
 
 const nuevoRunId = () => `run-${new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}-${randomBytes(3).toString('hex')}`;
@@ -128,10 +135,18 @@ export async function crearCorrida(e: EntradaCorrida): Promise<ResultadoCorrida>
   const bin = await locateKicadCli();
   const motor = { name: 'kicad-cli' as const, version: estado.version ?? 'desconocida', argv: [...PCBQA_DRC_ARGV] };
   let run: Run;
+  let verificacion: VerificacionReglas | null = null;
   if (!bin || !estado.available) {
     run = { ...base, ...vacio, result: 'tool_error', engine: { ...motor, exitCode: null, timedOut: false, durationMs: null },
       toolError: { kind: 'engine_not_found', message: estado.error ?? 'No se encontró kicad-cli.' }, notExecutedReason: null, finishedAt: new Date().toISOString() };
+  } else if (e.rules && (verificacion = await verificarReglas(bin, motor.version, e.rules.datos)).estado !== 'cargadas') {
+    // #29: KiCad descarta en silencio un .kicad_dru que no entiende. Sin esta guarda, la corrida saldría «sin hallazgos».
+    await writeFile(path.join(dir, 'reglas-verificacion.json'), JSON.stringify(verificacion, null, 2));
+    const kind = verificacion.estado === 'no_cargadas' ? 'input_invalid' as const : 'unexpected_exit_code' as const;
+    run = { ...base, ...vacio, result: 'tool_error', engine: { ...motor, exitCode: null, timedOut: false, durationMs: null },
+      toolError: { kind, message: verificacion.mensaje }, notExecutedReason: null, finishedAt: new Date().toISOString() };
   } else {
+    if (verificacion) await writeFile(path.join(dir, 'reglas-verificacion.json'), JSON.stringify(verificacion, null, 2));
     const x = await ejecutar(bin, dir);
     const engine = { ...motor, exitCode: x.exitCode, timedOut: x.timedOut, durationMs: x.durationMs };
     const fin = new Date().toISOString();
@@ -147,9 +162,13 @@ export async function crearCorrida(e: EntradaCorrida): Promise<ResultadoCorrida>
       else {
         const reports = [{ kind: 'drc', file: archivo(PCBQA_RUN_FILES.drcReport, crudo) }];
         try {
-          const n = normalizarDrc(JSON.parse(crudo.toString('utf8')), PCBQA_RUN_FILES.drcReport, x.exitCode);
+          const reporte = JSON.parse(crudo.toString('utf8')) as unknown;
+          const n = normalizarDrc(reporte, PCBQA_RUN_FILES.drcReport, x.exitCode);
+          // #36: la versión que importa es la del binario que produjo el reporte, no la consultada antes.
+          const delReporte = versionDelReporte(reporte);
           run = { ...base, findings: n.findings, coverage: n.coverage, reports,
-            result: n.findings.length ? 'findings' : 'no_findings', engine, toolError: null, notExecutedReason: null, finishedAt: fin };
+            result: n.findings.length ? 'findings' : 'no_findings', engine: delReporte ? { ...engine, version: delReporte } : engine,
+            toolError: null, notExecutedReason: null, finishedAt: fin };
         } catch (err) {
           run = { ...falla('report_invalid', err instanceof ReporteInvalido || err instanceof SyntaxError ? err.message : String(err)), reports };
         }

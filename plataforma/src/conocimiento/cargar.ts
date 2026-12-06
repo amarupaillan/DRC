@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 import { dirConocimiento } from "../rutas.ts";
 import type { Citado, Fuente, Nivel } from "../modelo/tipos.ts";
@@ -248,24 +249,29 @@ function parsearArticulo(ruta: string, raiz: string): Articulo {
 
 let cache: { clave: string; valor: Conocimiento } | null = null;
 
+/**
+ * Huella de la biblioteca para la caché: la identidad de cada archivo (ruta, tamaño, fecha de modificación,
+ * ctime e inode). Contar archivos y tomar la fecha máxima no basta: reemplazar un artículo conservando su
+ * fecha dejaba la caché vieja (#44). El ctime cambia con cualquier escritura y no se puede fijar a mano.
+ */
 function huellaDir(dir: string): string {
+  const h = createHash("sha256");
   let n = 0;
-  let ultimo = 0;
   const walk = (d: string) => {
     if (!existsSync(d)) return;
-    for (const nombre of readdirSync(d)) {
+    for (const nombre of readdirSync(d).sort()) {
       if (nombre.startsWith(".") || nombre === "__pycache__") continue;
       const p = join(d, nombre);
       const st = statSync(p);
       if (st.isDirectory()) walk(p);
       else if (/\.(md|json)$/.test(nombre)) {
         n++;
-        if (st.mtimeMs > ultimo) ultimo = st.mtimeMs;
+        h.update(`${relative(dir, p)}|${st.size}|${st.mtimeMs}|${st.ctimeMs}|${st.ino}\n`);
       }
     }
   };
   walk(dir);
-  return `${dir}|${n}|${ultimo}`;
+  return `${dir}|${n}|${h.digest("hex")}`;
 }
 
 export function cargarConocimiento(dir: string = dirConocimiento()): Conocimiento {
