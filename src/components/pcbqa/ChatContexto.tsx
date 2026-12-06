@@ -127,7 +127,7 @@ export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, o
           : <ul className="chat__chips">{ficha && <li className="chip">
             <span className="chip__pip chip__pip--ficha" />
             <span className="mono">FICHA · {ficha.modo === 'placa' ? 'PLACA' : 'IDEA'}</span>
-            <button type="button" onClick={onIrContexto} aria-label="Ver la ficha de producto"><IconoFlecha /></button>
+            <button type="button" className="chip__ir" onClick={onIrContexto} aria-label="Ver la ficha de producto"><IconoFlecha /></button>
           </li>}{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
             <span className={`chip__pip chip__pip--${f.severity === 'error' ? 'bad' : 'warn'}`} />
             <span className="mono">{f.ruleCode}</span>
