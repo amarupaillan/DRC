@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Confianza · DRC</title>
+  <meta name="description" content="Las reglas que DRC no rompe, qué pruebas corren hoy, cuáles están en el roadmap y cuáles necesitan laboratorio. Y lo que no prometemos.">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/confianza">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Medido, no prometido">
+  <meta property="og:description" content="El motor decide, tu original no cambia y tú apruebas. Qué medimos, qué no y lo que no prometemos.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/confianza">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DRC",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Linux",
+    "description": "Plataforma que revisa placas de KiCad con motores reales, prueba mejoras en copias con un agente de IA y mide cada cambio con evidencia.",
+    "url": "https://drc-landing-nine.vercel.app/",
+    "inLanguage": "es"
+  }
+  </script>
+  <style>
+    /* Solo esta página. Todo sale de tokens. */
+    .rules .step__title { font-size: clamp(1.6rem, 2.4vw + 0.4rem, 2.75rem); line-height: 1.05; }
+    .tests { padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1rem, 2.5vw, 2rem); }
+    .tests .matrix { min-width: 680px; }
+    .tests .matrix td .chip + .chip { margin-left: var(--s-2); }
+    .legend { gap: var(--s-3) var(--s-6); margin-bottom: var(--s-6); }
+    .legend li { display: flex; align-items: center; gap: var(--s-3); }
+    .when--now { color: var(--fg); }
+    @media (max-width: 640px) {
+      /* En móvil cada fila es una ficha: prueba y cuándo arriba, estado y método debajo. */
+      .tests .matrix { min-width: 0; }
+      .tests .matrix, .tests .matrix tbody { display: block; }
+      .tests .matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .tests .matrix tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-3); padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+      .tests .matrix tbody tr:last-child { border-bottom: 0; }
+      .tests .matrix td { display: block; padding: 0; border: 0; }
+      .tests .matrix td:nth-child(1) { grid-area: 1 / 1; }
+      .tests .matrix td:nth-child(4) { grid-area: 1 / 2; font-size: var(--t-small); }
+      .tests .matrix td:nth-child(3) { grid-area: 2 / 1 / 3 / -1; }
+      .tests .matrix td:nth-child(2) { grid-area: 3 / 1 / 4 / -1; font-size: var(--t-small); }
+    }
+    .limits { gap: var(--s-7) var(--gutter); }
+    .limit { display: grid; gap: var(--s-3); align-content: start; padding-top: var(--s-5); border-top: 1px solid var(--line-strong); }
+    .limit p { color: var(--fg-2); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="/agentes">Agentes</a>
+        <a class="nav__link" href="/confianza" aria-current="page">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/agentes">Agentes</a>
+      <a href="/confianza" aria-current="page">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- HÉROE · propósito: confianza. Afirmar el método, no el resultado. -->
+    <section class="hero hero--page section--flush" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow" data-reveal="fade">Confianza</span>
+          <h1 id="hero-title" class="display" data-split><span class="accent-text">Medido,</span> no prometido.</h1>
+          <p class="lead" data-reveal="up" style="--i:3">Cada resultado cita el motor que lo midió. Lo que no se midió, lo decimos igual.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGLAS · propósito: autoridad. Seis reglas, una frase cada una. -->
+    <section class="section section--flush" aria-labelledby="reglas-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Reglas</span>
+          <div class="section-head__body">
+            <h2 id="reglas-title" data-split>Seis reglas que nadie rompe.</h2>
+          </div>
+        </div>
+        <ol class="steps rules">
+          <li class="step"><span class="step__num">01</span><h3 class="step__title">El motor decide.</h3><p class="step__text">La IA explica y propone. Nunca declara que una placa pasa.</p></li>
+          <li class="step"><span class="step__num">02</span><h3 class="step__title">Tu original no cambia.</h3><p class="step__text">Cada variante es una revisión nueva, con su propio hash.</p></li>
+          <li class="step"><span class="step__num">03</span><h3 class="step__title">Las reglas no se relajan.</h3><p class="step__text">Si cambian las reglas, la comparación lo marca. Eso nunca cuenta como mejora.</p></li>
+          <li class="step"><span class="step__num">04</span><h3 class="step__title">Una mejora se mide.</h3><p class="step__text">Cada métrica cita su fuente. Sin fuente, sale como «no medido».</p></li>
+          <li class="step"><span class="step__num">05</span><h3 class="step__title">No es certificación.</h3><p class="step__text">Pre-compliance orienta. Lo que pide laboratorio queda pendiente y no se simula.</p></li>
+          <li class="step"><span class="step__num">06</span><h3 class="step__title">Tú apruebas.</h3><p class="step__text">Nada toca tu archivo ni sale a un proveedor sin tu visto bueno.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MAPA DE PRUEBAS · propósito: confianza por transparencia. Hoy, roadmap y laboratorio, separados. -->
+    <section class="section" aria-labelledby="mapa-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Mapa de pruebas</span>
+          <div class="section-head__body">
+            <h2 id="mapa-title" data-split>Qué medimos y qué no.</h2>
+            <p class="lead" data-reveal="up" style="--i:3">Hoy corren DRC, ERC y ngspice. El resto son hitos del roadmap.</p>
+          </div>
+        </div>
+
+        <ul class="row legend" aria-label="Leyenda" data-reveal="fade">
+          <li><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span><span class="small">Con motor o cálculo.</span></li>
+          <li><span class="chip"><span class="chip__dot chip__dot--half"></span>Pre-compliance</span><span class="small">Orienta. No certifica.</span></li>
+          <li><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span><span class="small">Se lista como pendiente.</span></li>
+        </ul>
+
+        <div class="glass tests" data-reveal="up">
+          <div class="matrix-wrap" tabindex="0" role="region" aria-label="Mapa de pruebas, desplazable">
+            <table class="matrix">
+              <caption class="sr-only">Pruebas, cómo se comprueban, su tipo y cuándo están disponibles</caption>
+              <thead>
+                <tr><th scope="col">Prueba</th><th scope="col">Método</th><th scope="col">Estado</th><th scope="col">Cuándo</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>DRC</td><td class="mono">kicad-cli pcb drc</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td class="when--now">Hoy</td></tr>
+                <tr><td>ERC</td><td class="mono">kicad-cli sch erc</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td class="when--now">Hoy</td></tr>
+                <tr><td>SPICE</td><td>ngspice con modelos declarados</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td class="when--now">Hoy</td></tr>
+                <tr><td>DFM</td><td>Reglas del fabricante, por definir</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Si hay regla fija</span></td><td>En roadmap</td></tr>
+                <tr><td>Ancho de pista (IPC-2221 / 2152)</td><td>Cálculo con corriente, temperatura y capa</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td>En roadmap</td></tr>
+                <tr><td>Aislamiento (IEC 62368-1)</td><td>Tabla de la norma</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td>En roadmap</td></tr>
+                <tr><td>Térmico (Tj y derating)</td><td>Cálculo con datasheet citado</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td>En roadmap</td></tr>
+                <tr><td>MTBF</td><td>Modelo con supuestos visibles</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td>En roadmap</td></tr>
+                <tr><td>RoHS / REACH</td><td>Sustancias contra el BOM</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Simulable</span></td><td>En roadmap</td></tr>
+                <tr><td>Integridad de señal y potencia</td><td>Simulación especializada</td><td><span class="chip"><span class="chip__dot chip__dot--half"></span>Pre-compliance</span></td><td>En roadmap</td></tr>
+                <tr><td>EMC (CISPR 32, FCC 15, IEC 61000-4)</td><td>Heurísticas de layout</td><td><span class="chip"><span class="chip__dot chip__dot--half"></span>Pre-compliance</span><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span></td><td>En roadmap</td></tr>
+                <tr><td>ASHRAE (servidores)</td><td>Clasificación térmica</td><td><span class="chip"><span class="chip__dot chip__dot--half"></span>Pre-compliance</span></td><td>En roadmap</td></tr>
+                <tr><td>Hipot y UL 94</td><td>Ensayo físico</td><td><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span></td><td>Solo se lista</td></tr>
+                <tr><td>Ambiental y mecánico (IEC 60068-2)</td><td>Ensayo físico</td><td><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span></td><td>Solo se lista</td></tr>
+                <tr><td>Fatiga de soldaduras</td><td>Ensayo físico o modelo especializado</td><td><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span></td><td>Solo se lista</td></tr>
+                <tr><td>CE, FCC, SEC, SUBTEL</td><td>Laboratorio y registro</td><td><span class="chip"><span class="chip__dot chip__dot--empty"></span>Laboratorio</span></td><td>Solo se lista</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="micro mt-6" data-reveal="fade">Una prueba pasa a «Hoy» cuando corre sobre una placa y deja evidencia.</p>
+      </div>
+    </section>
+
+    <!-- LÍMITES · propósito: confianza por imperfección admitida. Decirlo antes de que pregunten. -->
+    <section class="section section--inverse" aria-labelledby="limites-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal="fade">Sin letra chica</span>
+          <div class="section-head__body">
+            <h2 id="limites-title" data-split>Lo que no prometemos.</h2>
+          </div>
+        </div>
+        <div class="grid limits" data-stagger>
+          <div class="col-4 limit" data-reveal="up">
+            <h3>No certificamos.</h3>
+            <p>EMC, ambiente, hipot y UL 94 requieren laboratorio. Las listamos como pendientes.</p>
+          </div>
+          <div class="col-4 limit" data-reveal="up">
+            <h3>No validamos que funcione.</h3>
+            <p>Un DRC aprobado no es un circuito funcional.</p>
+          </div>
+          <div class="col-4 limit" data-reveal="up">
+            <h3>No reemplazamos a tu ingeniero.</h3>
+            <p>En seguridad decide una persona. Aprueba cada cambio antes de tocar el original.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE · propósito: acción. Una sola acción, fricción mínima. -->
+    <section class="section section--flush" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band glass" data-reveal="scale">
+          <div class="aurora" aria-hidden="true"></div>
+          <span class="eyebrow">Acceso anticipado</span>
+          <h2 id="cta-title" class="h1">Pon tu placa a prueba.</h2>
+          <p class="lead">Con motores reales. Con la evidencia al lado.</p>
+          <a class="btn btn--primary btn--lg" href="/empezar" data-magnetic>
+            <span class="btn__label">Pedir acceso</span>
+            <svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <p class="micro">Sin tarjeta. Sin compromiso.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+</body>
+</html>

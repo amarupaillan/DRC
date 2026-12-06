@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sistema visual · DRC</title>
+  <meta name="description" content="Catálogo vivo del sistema visual de DRC: color, tipografía, espacio, botones, vidrio, movimiento, fondos, patrones y textos.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://drc-landing-nine.vercel.app/recursos">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="DRC">
+  <meta property="og:title" content="Sistema visual · DRC">
+  <meta property="og:description" content="Todo lo que existe en la landing, vivo y con su código.">
+  <meta property="og:url" content="https://drc-landing-nine.vercel.app/recursos">
+  <meta property="og:image" content="https://drc-landing-nine.vercel.app/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/base.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/components.css?v=627fb1ed">
+  <link rel="stylesheet" href="/assets/css/motion.css?v=627fb1ed">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    /* ==== Solo para esta página (catálogo). Únicamente tokens. ==== */
+    .sv-layout {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      gap: 0 var(--gutter);
+      align-items: start;
+    }
+    .sv-index { grid-column: 1 / span 3; position: sticky; top: var(--s-9); padding-block: var(--s-9); min-width: 0; }
+    .sv-content { grid-column: 4 / span 9; min-width: 0; }
+    .sv-index__title { display: block; margin-bottom: var(--s-4); }
+    .sv-index ol { display: grid; gap: var(--s-1); counter-reset: sv; }
+    .sv-index a {
+      display: flex; align-items: baseline; gap: var(--s-3);
+      padding: var(--s-2) var(--s-3);
+      border-radius: var(--r-xs);
+      font-size: var(--t-small);
+      color: var(--fg-3);
+      transition: color var(--d-2) var(--ease-out), background var(--d-2) var(--ease-out);
+    }
+    .sv-index a span { font-family: var(--font-mono); font-size: var(--t-micro); letter-spacing: 0; }
+    .sv-index a:hover { color: var(--fg); background: var(--glass-bg); }
+    .sv-index a[aria-current] { color: var(--fg); background: var(--glass-bg-hover); }
+
+    .sv-sec { padding-block: var(--s-9); border-top: 1px solid var(--line); min-width: 0; }
+    .sv-sec:first-child { border-top: 0; }
+    .sv-head { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
+    .sv-head .lead { max-width: 46ch; }
+    .sv-num { font-family: var(--font-mono); font-size: var(--t-small); color: var(--fg-3); letter-spacing: 0; }
+
+    .sv-block { display: grid; gap: var(--s-4); min-width: 0; }
+    .sv-block + .sv-block { margin-top: var(--s-8); }
+    .sv-block__title { font-size: var(--t-h3); }
+    .sv-note { color: var(--fg-2); font-size: var(--t-small); max-width: 62ch; }
+    .sv-demo {
+      position: relative;
+      min-width: 0;
+      padding: clamp(1.25rem, 3vw, 2.5rem);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+    }
+    .sv-tag { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg-3); letter-spacing: 0; }
+
+    .sv-code {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: var(--s-4) var(--s-5);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--g-1);
+      font-family: var(--font-mono);
+      font-size: var(--t-micro);
+      line-height: 1.7;
+      letter-spacing: 0;
+      color: var(--fg-2);
+      tab-size: 2;
+    }
+    .sv-code code { font: inherit; white-space: pre; }
+
+    /* 01 · Principios */
+    .sv-rules { border-top: 1px solid var(--line); counter-reset: r; }
+    .sv-rules li {
+      display: grid; grid-template-columns: var(--s-8) minmax(0, 1fr); gap: var(--s-4);
+      padding-block: var(--s-4); border-bottom: 1px solid var(--line); color: var(--fg-2);
+    }
+    .sv-rules li::before { counter-increment: r; content: "0" counter(r); font-family: var(--font-mono); font-size: var(--t-small); color: var(--fg-3); }
+    .sv-rules strong { color: var(--fg); font-weight: var(--w-semibold); }
+
+    /* 02 · Color */
+    .sv-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4); }
+    .sv-sw { display: grid; gap: var(--s-2); min-width: 0; }
+    .sv-sw__chip {
+      height: var(--s-9);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(var(--c), var(--c)), linear-gradient(90deg, var(--g-0) 50%, var(--g-6) 50%);
+    }
+    .sv-sw__name { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg); letter-spacing: 0; overflow-wrap: anywhere; }
+    .sv-sw__val { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg-3); letter-spacing: 0; overflow-wrap: anywhere; }
+    .sv-sw__use { font-size: var(--t-micro); color: var(--fg-2); }
+
+    /* 03 · Tipografía */
+    .sv-type { border-top: 1px solid var(--line); }
+    .sv-type__row {
+      display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--s-4) var(--gutter);
+      align-items: baseline; padding-block: var(--s-5); border-bottom: 1px solid var(--line);
+    }
+    .sv-type__meta { display: grid; gap: var(--s-1); }
+    .sv-type__sample { min-width: 0; overflow-wrap: anywhere; }
+
+    /* 04 · Espacio, radios, grilla */
+    .sv-space { display: grid; gap: var(--s-2); }
+    .sv-space__row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--gutter); align-items: center; }
+    .sv-space__bar { height: var(--s-3); border-radius: var(--r-pill); background: var(--fg); }
+    .sv-radii { display: flex; flex-wrap: wrap; gap: var(--s-5); }
+    .sv-radius { display: grid; gap: var(--s-2); justify-items: start; }
+    .sv-radius__box { width: var(--s-9); height: var(--s-8); background: var(--glass-bg-hover); border: 1px solid var(--line-strong); }
+    .sv-gridwrap { position: relative; }
+    .sv-cols {
+      position: absolute; inset: 0;
+      display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 var(--gutter);
+      pointer-events: none;
+    }
+    .sv-cols i { background: var(--glass-bg-hover); border-inline: 1px solid var(--line); }
+    .sv-gridwrap .grid { position: relative; }
+    .sv-cell {
+      display: grid; place-items: center; min-height: var(--s-8);
+      border: 1px solid var(--line-strong); border-radius: var(--r-xs);
+      background: var(--glass-bg-strong);
+      font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg-2); letter-spacing: 0;
+    }
+
+    /* 05 · Botones */
+    .sv-btns { border-top: 1px solid var(--line); }
+    .sv-btns__row {
+      display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-4) var(--gutter);
+      align-items: center; padding-block: var(--s-5); border-bottom: 1px solid var(--line);
+    }
+    .sv-btns__meta { display: grid; gap: var(--s-1); }
+    .sv-inverse { border-radius: var(--r-lg); padding: clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: var(--s-4); }
+
+    /* 06 · Vidrio */
+    .sv-stage { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); }
+    .sv-stage > :not(.aurora) { position: relative; }
+    .sv-glassgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+
+    /* 07 · Movimiento */
+    .sv-reveals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+    .sv-box {
+      display: grid; place-items: center; min-height: var(--s-10);
+      border-radius: var(--r-md);
+      font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg-2); letter-spacing: 0;
+    }
+    .sv-toolbar { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; }
+    .sv-tilt { min-height: calc(var(--s-10) * 1.5); display: grid; place-items: center; text-align: center; }
+    .sv-par { position: relative; overflow: hidden; height: calc(var(--s-10) * 1.6); }
+    .sv-par__item { position: absolute; top: 50%; margin-top: calc(var(--s-6) * -1); }
+    .sv-par__item:nth-child(1) { left: 8%; }
+    .sv-par__item:nth-child(2) { left: 42%; }
+    .sv-par__item:nth-child(3) { left: 74%; }
+    .sv-par__dot { width: var(--s-7); height: var(--s-7); border-radius: 50%; border: 1px solid var(--line-strong); background: var(--glass-bg-hover); }
+    .sv-cycle { display: grid; place-items: center; min-height: var(--s-9); }
+    .sv-cycle .device__chips { position: static; transform: none; width: auto; max-width: 100%; }
+
+    .sv-eases { display: grid; gap: var(--s-3); }
+    .sv-ease {
+      display: grid; grid-template-columns: var(--s-9) minmax(0, 1fr); gap: var(--s-4); align-items: center;
+      width: 100%; padding: var(--s-4); text-align: left;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      transition: border-color var(--d-2) var(--ease-out);
+    }
+    .sv-ease:hover { border-color: var(--line-strong); }
+    .sv-ease__curve { width: var(--s-9); height: var(--s-8); overflow: visible; }
+    .sv-ease__curve path { fill: none; stroke: var(--fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+    .sv-ease__curve line { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .sv-ease__body { display: grid; gap: var(--s-2); min-width: 0; }
+    .sv-ease__track { position: relative; height: var(--s-4); border-radius: var(--r-pill); background: var(--glass-bg); }
+    .sv-ease__run { position: absolute; top: 0; bottom: 0; left: 0; right: var(--s-4); transition: transform var(--d-4) var(--e); }
+    .sv-ease__run::before { content: ""; position: absolute; left: 0; top: 0; width: var(--s-4); height: var(--s-4); border-radius: 50%; background: var(--fg); }
+    .sv-ease.is-on .sv-ease__run { transform: translateX(100%); }
+
+    .sv-durs { display: grid; gap: var(--s-3); }
+    .sv-dur { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gutter); align-items: center; }
+    .sv-dur__track { height: var(--s-2); border-radius: var(--r-pill); background: var(--glass-bg); overflow: hidden; }
+    .sv-dur__bar { height: 100%; background: var(--fg); transform: scaleX(0.02); transform-origin: 0 50%; transition: transform var(--d) var(--ease-in-out); }
+    .sv-durs.is-on .sv-dur__bar { transform: scaleX(1); }
+
+    /* 08 · Fondos */
+    .sv-bgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+    .sv-bg { position: relative; overflow: hidden; min-height: calc(var(--s-10) * 1.5); border-radius: var(--r-lg); border: 1px solid var(--line); padding: var(--s-5); display: grid; align-content: end; gap: var(--s-1); }
+    .sv-bg--solid { background: var(--g-3); }
+    .sv-bg--deep { background: var(--g-1); }
+    .sv-bg--grain { transform: translateZ(0); }       /* contiene el .grain fijo dentro del panel */
+    .sv-bg--grain .grain { opacity: 0.3; }            /* aumentado para verlo; en la página es 0.06 */
+    .sv-bg > :not(.aurora):not(.grain) { position: relative; z-index: var(--z-top); }
+
+    /* 09 · Patrones */
+    .sv-flat { background: var(--g-1); }
+    .sv-mini-steps .step { padding-block: var(--s-5); }
+    .sv-mini-steps .step__title { font-size: var(--t-h3); }
+    .sv-mini-cta { padding: var(--s-8) var(--s-5); }
+
+    /* 10 · Textos */
+    .sv-pairs { display: grid; gap: var(--s-4); }
+    .sv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+    .sv-pair > div { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-5); border-radius: var(--r-md); border: 1px solid var(--line); }
+    .sv-before { color: var(--fg-3); text-decoration: line-through; text-decoration-color: var(--g-6); }
+    .sv-after { font-size: var(--t-h3); font-weight: var(--w-semibold); letter-spacing: -0.02em; color: var(--fg); }
+    .sv-wide { min-width: calc(var(--s-10) * 5); }
+    .sv-checks { counter-reset: c; display: grid; gap: var(--s-2); color: var(--fg-2); }
+    .sv-checks li::before { counter-increment: c; content: counter(c) ". "; font-family: var(--font-mono); color: var(--fg-3); }
+
+    @media (max-width: 900px) {
+      .sv-index { grid-column: 1 / -1; position: static; padding-block: var(--s-5) 0; }
+      .sv-content { grid-column: 1 / -1; }
+      .sv-index ol { display: flex; gap: var(--s-2); overflow-x: auto; padding-bottom: var(--s-2); -webkit-overflow-scrolling: touch; }
+      .sv-index a { white-space: nowrap; border: 1px solid var(--line); border-radius: var(--r-pill); }
+      .sv-index__title { margin-bottom: var(--s-3); }
+      .sv-reveals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sv-bgs { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .sv-type__row, .sv-btns__row, .sv-space__row, .sv-dur { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+      .sv-glassgrid, .sv-pair { grid-template-columns: minmax(0, 1fr); }
+      .sv-swatches { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s-3); }
+      .sv-sw__chip { height: var(--s-8); }
+      .sv-ease { grid-template-columns: var(--s-8) minmax(0, 1fr); }
+      .sv-ease__curve { width: var(--s-8); height: var(--s-7); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sv-ease__run, .sv-dur__bar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav__bar">
+      <a class="brand" href="/" aria-label="DRC, inicio">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+        DRC
+      </a>
+      <nav class="nav__links" aria-label="Principal">
+        <a class="nav__link" href="/como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="/agentes">Agentes</a>
+        <a class="nav__link" href="/confianza">Confianza</a>
+        <a class="nav__link" href="/panel">Entrar</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" href="/empezar" data-magnetic="0.2"><span class="btn__label">Pedir acceso</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú"><span></span></button>
+    </div>
+    <div class="nav__sheet" id="menu-movil">
+      <a href="/como-funciona">Cómo funciona</a>
+      <a href="/agentes">Agentes</a>
+      <a href="/confianza">Confianza</a>
+      <a href="/panel">Entrar al panel</a>
+      <a class="btn btn--primary" href="/empezar"><span class="btn__label">Pedir acceso</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <section class="hero hero--page section--flush" aria-labelledby="sv-title">
+      <div class="container">
+        <div class="hero__inner">
+          <span class="eyebrow" data-reveal="fade">Recursos del equipo</span>
+          <h1 id="sv-title" class="display" data-split>Sistema <span class="accent-text">visual.</span></h1>
+          <p class="lead" data-reveal="up" style="--i:3">Todo lo que existe en la landing, vivo y con su código. Ábrelo antes de inventar algo nuevo.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container sv-layout">
+      <aside class="sv-index" aria-label="Índice del sistema visual">
+        <span class="eyebrow sv-index__title">Índice</span>
+        <ol>
+          <li><a href="#principios"><span>01</span>Principios</a></li>
+          <li><a href="#color"><span>02</span>Color</a></li>
+          <li><a href="#tipografia"><span>03</span>Tipografía</a></li>
+          <li><a href="#espacio"><span>04</span>Espacio y grilla</a></li>
+          <li><a href="#botones"><span>05</span>Botones</a></li>
+          <li><a href="#vidrio"><span>06</span>Vidrio</a></li>
+          <li><a href="#movimiento"><span>07</span>Movimiento</a></li>
+          <li><a href="#fondos"><span>08</span>Fondos</a></li>
+          <li><a href="#patrones"><span>09</span>Patrones</a></li>
+          <li><a href="#textos"><span>10</span>Textos</a></li>
+        </ol>
+      </aside>
+
+      <div class="sv-content">
+
+        <!-- 01 · PRINCIPIOS -->
+        <section class="sv-sec" id="principios" aria-labelledby="t-principios">
+          <header class="sv-head">
+            <span class="sv-num">01</span>
+            <h2 id="t-principios">Principios.</h2>
+            <p class="lead">Cinco reglas. Si dudas, vuelve aquí.</p>
+          </header>
+          <div class="sv-block">
+            <ol class="sv-rules">
+              <li><p><strong>Negro manda.</strong> Escala <span class="mono">--g-0</span> a <span class="mono">--g-12</span>; una sección inversa por página como máximo.</p></li>
+              <li><p><strong>Acento escaso.</strong> <span class="accent-text">Morado → azul eléctrico</span> solo en la palabra clave y en detalles pequeños.</p></li>
+              <li><p><strong>Vidrio sobre algo vivo.</strong> <span class="mono">.glass</span> necesita <span class="mono">.live-bg</span> o <span class="mono">.aurora</span> detrás.</p></li>
+              <li><p><strong>Grilla suiza.</strong> Etiqueta en 3 columnas, titular en 9, reglas de 1 px en vez de cajas.</p></li>
+              <li><p><strong>Apple en el ritmo.</strong> Un mensaje por pantalla, titulares grandes y mucho aire.</p></li>
+              <li><p><strong>Movimiento con propósito.</strong> Solo <span class="mono">transform</span>, <span class="mono">opacity</span> y <span class="mono">filter</span>; todo se apaga con reduced-motion.</p></li>
+            </ol>
+            <pre class="sv-code"><code>&lt;div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"&gt;&lt;/div&gt;
+&lt;div class="grain" aria-hidden="true"&gt;&lt;/div&gt;
+&lt;div class="progress" aria-hidden="true"&gt;&lt;/div&gt;
+&lt;header class="nav"&gt;…&lt;/header&gt;
+&lt;main id="contenido"&gt;…secciones…&lt;/main&gt;
+&lt;footer class="footer"&gt;…&lt;/footer&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 02 · COLOR -->
+        <section class="sv-sec" id="color" aria-labelledby="t-color">
+          <header class="sv-head">
+            <span class="sv-num">02</span>
+            <h2 id="t-color">Color.</h2>
+            <p class="lead">Trece grises y nada más. Los valores se leen en vivo de <span class="mono">tokens.css</span>.</p>
+          </header>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Escala</h3>
+            <div class="sv-swatches">
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-0)"></div><span class="sv-sw__name">--g-0</span><span class="sv-sw__val" data-var="--g-0">#000000</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-1)"></div><span class="sv-sw__name">--g-1</span><span class="sv-sw__val" data-var="--g-1">#050506</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-2)"></div><span class="sv-sw__name">--g-2</span><span class="sv-sw__val" data-var="--g-2">#0b0b0d</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-3)"></div><span class="sv-sw__name">--g-3</span><span class="sv-sw__val" data-var="--g-3">#121214</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-4)"></div><span class="sv-sw__name">--g-4</span><span class="sv-sw__val" data-var="--g-4">#1c1c1f</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-5)"></div><span class="sv-sw__name">--g-5</span><span class="sv-sw__val" data-var="--g-5">#2a2a2e</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-6)"></div><span class="sv-sw__name">--g-6</span><span class="sv-sw__val" data-var="--g-6">#3a3a3f</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-7)"></div><span class="sv-sw__name">--g-7</span><span class="sv-sw__val" data-var="--g-7">#6e6e73</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-8)"></div><span class="sv-sw__name">--g-8</span><span class="sv-sw__val" data-var="--g-8">#8e8e93</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-9)"></div><span class="sv-sw__name">--g-9</span><span class="sv-sw__val" data-var="--g-9">#a1a1a6</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-10)"></div><span class="sv-sw__name">--g-10</span><span class="sv-sw__val" data-var="--g-10">#d2d2d7</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-11)"></div><span class="sv-sw__name">--g-11</span><span class="sv-sw__val" data-var="--g-11">#f5f5f7</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--g-12)"></div><span class="sv-sw__name">--g-12</span><span class="sv-sw__val" data-var="--g-12">#ffffff</span></div>
+            </div>
+            <h3 class="sv-block__title" style="margin-top:var(--s-6)">Acento</h3>
+            <div class="sv-swatches">
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--accent-1)"></div><span class="sv-sw__name">--accent-1</span><span class="sv-sw__val" data-var="--accent-1">#c4b0ff</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--accent-2)"></div><span class="sv-sw__name">--accent-2</span><span class="sv-sw__val" data-var="--accent-2">#8f72ff</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--accent-3)"></div><span class="sv-sw__name">--accent-3</span><span class="sv-sw__val" data-var="--accent-3">#3d7dff</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--accent-4)"></div><span class="sv-sw__name">--accent-4</span><span class="sv-sw__val" data-var="--accent-4">#2fa8ff</span></div>
+            </div>
+            <p class="h2" style="margin-top:var(--s-5)">Palabra <span class="accent-text">clave.</span></p>
+            <p class="sv-note">.accent-text con --accent: iridiscente, se desplaza en 9 s. Una por pantalla.</p>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Roles</h3>
+            <p class="sv-note">Usa siempre el rol, no el gris. <span class="mono">--fg-2</span> es el gris más oscuro permitido para texto de lectura.</p>
+            <div class="sv-swatches">
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--bg)"></div><span class="sv-sw__name">--bg</span><span class="sv-sw__val" data-var="--bg">#000000</span><span class="sv-sw__use">Fondo de página</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--bg-raised)"></div><span class="sv-sw__name">--bg-raised</span><span class="sv-sw__val" data-var="--bg-raised">#0b0b0d</span><span class="sv-sw__use">Superficie sin vidrio</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--fg)"></div><span class="sv-sw__name">--fg</span><span class="sv-sw__val" data-var="--fg">#f5f5f7</span><span class="sv-sw__use">Titulares y texto fuerte</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--fg-2)"></div><span class="sv-sw__name">--fg-2</span><span class="sv-sw__val" data-var="--fg-2">#a1a1a6</span><span class="sv-sw__use">Texto de lectura (AA)</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--fg-3)"></div><span class="sv-sw__name">--fg-3</span><span class="sv-sw__val" data-var="--fg-3">#8e8e93</span><span class="sv-sw__use">Metadatos y pies</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--line)"></div><span class="sv-sw__name">--line</span><span class="sv-sw__val" data-var="--line">rgba(255, 255, 255, 0.08)</span><span class="sv-sw__use">Reglas de 1 px</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--line-strong)"></div><span class="sv-sw__name">--line-strong</span><span class="sv-sw__val" data-var="--line-strong">rgba(255, 255, 255, 0.16)</span><span class="sv-sw__use">Bordes con énfasis</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--glass-bg)"></div><span class="sv-sw__name">--glass-bg</span><span class="sv-sw__val" data-var="--glass-bg">rgba(255, 255, 255, 0.045)</span><span class="sv-sw__use">Relleno de vidrio</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--glass-bg-hover)"></div><span class="sv-sw__name">--glass-bg-hover</span><span class="sv-sw__val" data-var="--glass-bg-hover">rgba(255, 255, 255, 0.075)</span><span class="sv-sw__use">Vidrio en hover</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--glass-bg-strong)"></div><span class="sv-sw__name">--glass-bg-strong</span><span class="sv-sw__val" data-var="--glass-bg-strong">rgba(18, 18, 20, 0.62)</span><span class="sv-sw__use">Panel sobre contenido</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--glass-border)"></div><span class="sv-sw__name">--glass-border</span><span class="sv-sw__val" data-var="--glass-border">rgba(255, 255, 255, 0.10)</span><span class="sv-sw__use">Borde de vidrio</span></div>
+              <div class="sv-sw"><div class="sv-sw__chip" style="--c:var(--glass-border-hover)"></div><span class="sv-sw__name">--glass-border-hover</span><span class="sv-sw__val" data-var="--glass-border-hover">rgba(255, 255, 255, 0.22)</span><span class="sv-sw__use">Borde en hover</span></div>
+            </div>
+            <pre class="sv-code"><code>.panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+.panel p { color: var(--fg-2); }   /* nunca más oscuro para lectura */</code></pre>
+          </div>
+        </section>
+
+        <!-- 03 · TIPOGRAFÍA -->
+        <section class="sv-sec" id="tipografia" aria-labelledby="t-tipo">
+          <header class="sv-head">
+            <span class="sv-num">03</span>
+            <h2 id="t-tipo">Tipografía.</h2>
+            <p class="lead">SF Pro primero, Inter de respaldo. Tracking negativo en todo lo grande.</p>
+          </header>
+          <div class="sv-block">
+            <div class="sv-type">
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.display</span><span class="sv-tag">--t-hero · --tr-hero</span></div><p class="sv-type__sample display">Diseña.</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">h1 / .h1</span><span class="sv-tag">--t-h1 · --tr-head</span></div><p class="sv-type__sample h1">Titular de página.</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">h2 / .h2</span><span class="sv-tag">--t-h2 · --tr-head</span></div><p class="sv-type__sample h2">Titular de sección.</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">h3 / .h3</span><span class="sv-tag">--t-h3</span></div><p class="sv-type__sample h3">Título de tarjeta</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.lead</span><span class="sv-tag">--t-lead · --fg-2</span></div><p class="sv-type__sample lead">Una bajada corta que explica el titular.</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.body</span><span class="sv-tag">--t-body · --lh-body</span></div><p class="sv-type__sample body">Texto de lectura. Máximo 60 caracteres por línea y gris --fg-2.</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.eyebrow</span><span class="sv-tag">--t-micro · --tr-eyebrow</span></div><p class="sv-type__sample"><span class="eyebrow">Etiqueta de sección</span></p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.mono</span><span class="sv-tag">--font-mono</span></div><p class="sv-type__sample mono">./pcbqa/pcb verificar placa.kicad_pro</p></div>
+              <div class="sv-type__row"><div class="sv-type__meta"><span class="sv-tag">.ink-fade</span><span class="sv-tag">--g-12 → --g-8</span></div><p class="sv-type__sample h2 ink-fade">Titular destacado.</p></div>
+            </div>
+            <pre class="sv-code"><code>&lt;span class="eyebrow"&gt;Etiqueta&lt;/span&gt;
+&lt;h1 class="display"&gt;Diseña hardware con IA.&lt;/h1&gt;
+&lt;p class="lead"&gt;Una bajada corta.&lt;/p&gt;
+&lt;h2 class="ink-fade"&gt;Titular destacado.&lt;/h2&gt;
+&lt;p class="body"&gt;Texto de lectura.&lt;/p&gt;  &lt;!-- también .small, .micro, .muted --&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 04 · ESPACIO, RADIOS Y GRILLA -->
+        <section class="sv-sec" id="espacio" aria-labelledby="t-espacio">
+          <header class="sv-head">
+            <span class="sv-num">04</span>
+            <h2 id="t-espacio">Espacio, radios y grilla.</h2>
+            <p class="lead">Base de 4 px, doce columnas y aire de sobra.</p>
+          </header>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Espacio</h3>
+            <div class="sv-space">
+              <div class="sv-space__row"><span class="sv-tag">--s-1 · 4 px</span><div class="sv-space__bar" style="width:var(--s-1)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-2 · 8 px</span><div class="sv-space__bar" style="width:var(--s-2)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-3 · 12 px</span><div class="sv-space__bar" style="width:var(--s-3)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-4 · 16 px</span><div class="sv-space__bar" style="width:var(--s-4)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-5 · 24 px</span><div class="sv-space__bar" style="width:var(--s-5)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-6 · 32 px</span><div class="sv-space__bar" style="width:var(--s-6)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-7 · 48 px</span><div class="sv-space__bar" style="width:var(--s-7)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-8 · 64 px</span><div class="sv-space__bar" style="width:var(--s-8)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-9 · 96 px</span><div class="sv-space__bar" style="width:var(--s-9)"></div></div>
+              <div class="sv-space__row"><span class="sv-tag">--s-10 · 128 px</span><div class="sv-space__bar" style="width:var(--s-10)"></div></div>
+            </div>
+            <p class="sv-note">Entre secciones usa <span class="mono">--section-y</span> (de 96 a 176 px según el ancho).</p>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Radios</h3>
+            <div class="sv-radii">
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-xs)"></div><span class="sv-tag">--r-xs · 8</span></div>
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-sm)"></div><span class="sv-tag">--r-sm · 12</span></div>
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-md)"></div><span class="sv-tag">--r-md · 20</span></div>
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-lg)"></div><span class="sv-tag">--r-lg · 28</span></div>
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-xl)"></div><span class="sv-tag">--r-xl · 40</span></div>
+              <div class="sv-radius"><div class="sv-radius__box" style="border-radius:var(--r-pill)"></div><span class="sv-tag">--r-pill</span></div>
+            </div>
+            <p class="sv-note">Inputs <span class="mono">--r-sm</span>, tarjetas <span class="mono">--r-lg</span>, banda CTA y marco <span class="mono">--r-xl</span>, botones y chips <span class="mono">--r-pill</span>.</p>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Grilla de 12 columnas</h3>
+            <p class="sv-note">Columnas de fondo = <span class="mono">--cols</span> con <span class="mono">--gutter</span>; bajo 900 px todo pasa a 12 salvo <span class="mono">.col-3</span> (6), que llega a 12 bajo 520 px.</p>
+            <div class="sv-demo">
+              <div class="sv-gridwrap">
+                <div class="sv-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="grid">
+                  <div class="col-3 sv-cell">.col-3</div>
+                  <div class="col-3 sv-cell">.col-3</div>
+                  <div class="col-6 sv-cell">.col-6</div>
+                  <div class="col-8 sv-cell">.col-8</div>
+                  <div class="col-4 sv-cell">.col-4</div>
+                  <div class="col-5 sv-cell">.col-5</div>
+                  <div class="col-7 sv-cell">.col-7</div>
+                  <div class="col-12 sv-cell">.col-12</div>
+                </div>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="grid"&gt;
+  &lt;article class="col-4 glass card"&gt;…&lt;/article&gt;
+  &lt;article class="col-4 glass card"&gt;…&lt;/article&gt;
+  &lt;article class="col-4 glass card"&gt;…&lt;/article&gt;
+&lt;/div&gt;
+&lt;!-- disponibles: col-12, 8, 7, 6, 5, 4, 3 · start-6, start-7 --&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 05 · BOTONES -->
+        <section class="sv-sec" id="botones" aria-labelledby="t-botones">
+          <header class="sv-head">
+            <span class="sv-num">05</span>
+            <h2 id="t-botones">Botones.</h2>
+            <p class="lead">Un solo primario por pantalla. Pasa el puntero: cada variante se mueve distinto.</p>
+          </header>
+          <div class="sv-block">
+            <div class="sv-btns">
+              <div class="sv-btns__row">
+                <div class="sv-btns__meta"><span class="sv-tag">.btn--primary · data-magnetic</span><span class="sv-note">Brillo que cruza, sombra blanca, flecha que avanza y escala 0,96 al presionar.</span></div>
+                <div class="row">
+                  <button class="btn btn--primary btn--sm" type="button" data-magnetic><span class="btn__label">Pedir acceso</span></button>
+                  <button class="btn btn--primary" type="button" data-magnetic><span class="btn__label">Pedir acceso</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="btn btn--primary btn--lg" type="button" data-magnetic><span class="btn__label">Pedir acceso</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+              <div class="sv-btns__row">
+                <div class="sv-btns__meta"><span class="sv-tag">.btn--glass · data-magnetic</span><span class="sv-note">Borde cónico que gira en hover, sobre vidrio.</span></div>
+                <div class="row">
+                  <button class="btn btn--glass btn--sm" type="button" data-magnetic><span class="btn__label">Ver cómo funciona</span></button>
+                  <button class="btn btn--glass" type="button" data-magnetic><span class="btn__label">Ver cómo funciona</span></button>
+                  <button class="btn btn--glass btn--lg" type="button" data-magnetic><span class="btn__label">Ver cómo funciona</span></button>
+                </div>
+              </div>
+              <div class="sv-btns__row">
+                <div class="sv-btns__meta"><span class="sv-tag">.btn--ghost</span><span class="sv-note">Subrayado que crece desde la izquierda; la altura no cambia con el tamaño.</span></div>
+                <div class="row">
+                  <button class="btn btn--ghost btn--sm" type="button"><span class="btn__label">Lo que medimos</span></button>
+                  <button class="btn btn--ghost" type="button"><span class="btn__label">Lo que medimos</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="btn btn--ghost btn--lg" type="button"><span class="btn__label">Lo que medimos</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+              <div class="sv-btns__row">
+                <div class="sv-btns__meta"><span class="sv-tag">.btn-icon</span><span class="sv-note">Gira 90° con rebote (<span class="mono">--ease-spring</span>). Un solo tamaño: 44 px.</span></div>
+                <div class="row">
+                  <button class="btn-icon" type="button" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+                  <button class="btn-icon" type="button" aria-label="Siguiente"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;a class="btn btn--primary btn--lg" href="/empezar" data-magnetic&gt;
+  &lt;span class="btn__label"&gt;Pedir acceso&lt;/span&gt;
+  &lt;svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"&gt;…&lt;/svg&gt;
+&lt;/a&gt;
+&lt;a class="btn btn--glass" href="/como-funciona" data-magnetic&gt;&lt;span class="btn__label"&gt;Ver cómo funciona&lt;/span&gt;&lt;/a&gt;
+&lt;a class="btn btn--ghost" href="/confianza"&gt;&lt;span class="btn__label"&gt;Lo que medimos&lt;/span&gt;…&lt;/a&gt;
+&lt;!-- tamaños: btn--sm 40 px · base 48 px · btn--lg 56 px · data-magnetic="0.25" ajusta la fuerza --&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">En sección inversa</h3>
+            <p class="sv-note">Dentro de <span class="mono">.section--inverse</span> los tres botones se espejan solos.</p>
+            <div class="section--inverse sv-inverse">
+              <span class="eyebrow">Sección inversa</span>
+              <div class="row">
+                <button class="btn btn--primary" type="button" data-magnetic><span class="btn__label">Pedir acceso</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="btn btn--glass" type="button" data-magnetic><span class="btn__label">Ver cómo funciona</span></button>
+                <button class="btn btn--ghost" type="button"><span class="btn__label">Lo que medimos</span></button>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;section class="section section--inverse"&gt;
+  &lt;a class="btn btn--primary" href="/empezar"&gt;…&lt;/a&gt;   &lt;!-- negro sobre blanco --&gt;
+&lt;/section&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 06 · VIDRIO -->
+        <section class="sv-sec" id="vidrio" aria-labelledby="t-vidrio">
+          <header class="sv-head">
+            <span class="sv-num">06</span>
+            <h2 id="t-vidrio">Vidrio.</h2>
+            <p class="lead">Solo sobre algo que se mueve. Aquí detrás hay una <span class="mono">.aurora</span>.</p>
+          </header>
+
+          <div class="sv-block">
+            <div class="sv-stage">
+              <div class="aurora" aria-hidden="true"></div>
+              <div class="sv-glassgrid">
+                <article class="glass card" data-spotlight>
+                  <span class="card__index">.glass · data-spotlight</span>
+                  <h3 class="card__title">Tarjeta de vidrio</h3>
+                  <p class="card__text">Mueve el puntero encima: la luz y el borde te siguen.</p>
+                  <div class="card__foot row">
+                    <span class="chip"><span class="chip__dot chip__dot--full"></span>Comprobado</span>
+                    <span class="chip"><span class="chip__dot chip__dot--half"></span>Parcial</span>
+                  </div>
+                </article>
+                <article class="glass glass--strong card" data-spotlight>
+                  <span class="card__index">.glass--strong</span>
+                  <h3 class="card__title">Panel sobre contenido</h3>
+                  <p class="card__text">Más opacidad y blur. Para paneles y formularios.</p>
+                  <div class="card__foot row">
+                    <span class="chip"><span class="chip__dot chip__dot--empty"></span>Pendiente</span>
+                    <span class="chip"><span class="chip__dot chip__dot--live"></span>En curso</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;article class="glass card" data-reveal="up" data-spotlight&gt;
+  &lt;span class="card__index"&gt;01&lt;/span&gt;
+  &lt;h3 class="card__title"&gt;Título&lt;/h3&gt;
+  &lt;p class="card__text"&gt;Una frase.&lt;/p&gt;
+  &lt;div class="card__foot"&gt;…chips o botón…&lt;/div&gt;
+&lt;/article&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Chips de estado</h3>
+            <div class="row">
+              <span class="chip"><span class="chip__dot chip__dot--full"></span>--full · comprobado</span>
+              <span class="chip"><span class="chip__dot chip__dot--half"></span>--half · parcial</span>
+              <span class="chip"><span class="chip__dot chip__dot--empty"></span>--empty · pendiente</span>
+              <span class="chip"><span class="chip__dot chip__dot--live"></span>--live · en curso</span>
+            </div>
+            <pre class="sv-code"><code>&lt;span class="chip"&gt;&lt;span class="chip__dot chip__dot--live"&gt;&lt;/span&gt;DRC · KiCad 10&lt;/span&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Marco de producto</h3>
+            <p class="sv-note"><span class="mono">.device</span> + <span class="mono">.device__screen</span> enmarcan la ilustración de la placa.</p>
+            <div class="device glass" data-spotlight>
+              <div class="device__screen">
+                <div class="device__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ejemplo.kicad_pcb</span></div>
+                <svg class="pcb" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración de una placa">
+                  <path class="trace trace--draw" style="--i:0" pathLength="1" d="M420 222H340L300 182H120"/>
+                  <path class="trace trace--draw" style="--i:1" pathLength="1" d="M420 282H360L330 312V440H90"/>
+                  <path class="trace trace--draw" style="--i:2" pathLength="1" d="M580 252H700L740 212V110H860"/>
+                  <path class="trace trace--draw" style="--i:3" pathLength="1" d="M580 312H660L700 352V450H820"/>
+                  <path class="pulse" style="--i:0" pathLength="1" d="M420 222H340L300 182H120"/>
+                  <path class="pulse" style="--i:3" pathLength="1" d="M580 312H660L700 352V450H820"/>
+                  <rect class="chip-body" x="420" y="200" width="160" height="140" rx="10"/>
+                  <text class="label" x="500" y="275" text-anchor="middle">U1</text>
+                  <circle class="pad" cx="120" cy="182" r="8"/><circle class="pad" cx="90" cy="440" r="8"/>
+                  <circle class="pad" cx="860" cy="110" r="8"/><circle class="pad" cx="820" cy="450" r="8"/>
+                </svg>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="device glass" data-tilt="3" data-spotlight&gt;
+  &lt;div class="device__screen"&gt;
+    &lt;div class="device__bar" aria-hidden="true"&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span class="mono"&gt;placa.kicad_pcb&lt;/span&gt;&lt;/div&gt;
+    &lt;svg class="pcb" …&gt;&lt;path class="trace trace--draw" pathLength="1" …/&gt;&lt;path class="pulse" …/&gt;&lt;/svg&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 07 · MOVIMIENTO -->
+        <section class="sv-sec" id="movimiento" aria-labelledby="t-mov">
+          <header class="sv-head">
+            <span class="sv-num">07</span>
+            <h2 id="t-mov">Movimiento.</h2>
+            <p class="lead">Todo se activa con un atributo. Con reduced-motion, nada se mueve.</p>
+          </header>
+
+          <div class="sv-block">
+            <div class="sv-toolbar">
+              <h3 class="sv-block__title">data-reveal</h3>
+              <button class="btn btn--glass btn--sm" type="button" data-replay="#demo-reveal"><span class="btn__label">Repetir</span></button>
+            </div>
+            <p class="sv-note">Aparece al entrar en pantalla. <span class="mono">style="--i:N"</span> lo retrasa N × 70 ms; <span class="mono">data-stagger</span> en el padre lo numera solo.</p>
+            <div class="sv-reveals" id="demo-reveal" data-stagger>
+              <div class="sv-box glass" data-reveal="up">up</div>
+              <div class="sv-box glass" data-reveal="fade">fade</div>
+              <div class="sv-box glass" data-reveal="scale">scale</div>
+              <div class="sv-box glass" data-reveal="blur">blur</div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="grid" data-stagger&gt;
+  &lt;article class="col-4 glass card" data-reveal="up"&gt;…&lt;/article&gt;
+&lt;/div&gt;
+&lt;p class="lead" data-reveal="blur" style="--i:3"&gt;…&lt;/p&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <div class="sv-toolbar">
+              <h3 class="sv-block__title">data-split</h3>
+              <button class="btn btn--glass btn--sm" type="button" data-replay="#demo-split"><span class="btn__label">Repetir</span></button>
+            </div>
+            <p class="sv-note">El titular sube palabra por palabra. Uno por sección como máximo.</p>
+            <div class="sv-demo" id="demo-split">
+              <p class="h2" data-split>La IA propone. Tú apruebas.</p>
+            </div>
+            <pre class="sv-code"><code>&lt;h2 data-split&gt;Titular de 3 a 7 palabras.&lt;/h2&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">data-tilt y data-parallax</h3>
+            <p class="sv-note">Inclinación 3D al puntero (una pieza por página) y capas que van más lento que el scroll.</p>
+            <div class="sv-glassgrid">
+              <div class="glass sv-demo sv-tilt" data-tilt="8" data-spotlight>
+                <div class="stack-sm"><span class="sv-tag">data-tilt="8"</span><p class="sv-note">Mueve el puntero encima.</p></div>
+              </div>
+              <div class="sv-demo sv-par">
+                <div class="sv-par__item" data-parallax="0.06"><div class="sv-par__dot"></div><span class="sv-tag">0.06</span></div>
+                <div class="sv-par__item" data-parallax="0.14"><div class="sv-par__dot"></div><span class="sv-tag">0.14</span></div>
+                <div class="sv-par__item" data-parallax="0.24"><div class="sv-par__dot"></div><span class="sv-tag">0.24</span></div>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="device glass" data-tilt="3"&gt;…&lt;/div&gt;
+&lt;div class="decoracion" data-parallax="0.1" aria-hidden="true"&gt;&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">data-cycle</h3>
+            <p class="sv-note">Recorre los hijos <span class="mono">[data-cycle-item]</span> marcando <span class="mono">.is-active</span>. El estilo activo vive en <span class="mono">.device__chips</span>.</p>
+            <div class="sv-demo sv-cycle">
+              <div class="device__chips" data-cycle="1200">
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Revisar</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Proponer</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Medir</span>
+                <span class="chip" data-cycle-item><span class="chip__dot chip__dot--full"></span>Decidir</span>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="device__chips" data-cycle="2000"&gt;
+  &lt;span class="chip" data-cycle-item&gt;&lt;span class="chip__dot chip__dot--full"&gt;&lt;/span&gt;Revisar&lt;/span&gt;
+  …
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Curvas</h3>
+            <p class="sv-note">Pasa el puntero o toca cada curva para ver el punto recorrerla en <span class="mono">--d-4</span>.</p>
+            <div class="sv-eases">
+              <button class="sv-ease" type="button" style="--e:var(--ease-out)" data-ease aria-pressed="false">
+                <svg class="sv-ease__curve" viewBox="0 -60 100 170" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="100" x2="100" y2="100"/><path d="M0 100 C16 0 30 0 100 0"/></svg>
+                <span class="sv-ease__body"><span class="sv-tag">--ease-out · cubic-bezier(0.16, 1, 0.3, 1) · entradas</span><span class="sv-ease__track"><span class="sv-ease__run"></span></span></span>
+              </button>
+              <button class="sv-ease" type="button" style="--e:var(--ease-in-out)" data-ease aria-pressed="false">
+                <svg class="sv-ease__curve" viewBox="0 -60 100 170" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="100" x2="100" y2="100"/><path d="M0 100 C65 100 35 0 100 0"/></svg>
+                <span class="sv-ease__body"><span class="sv-tag">--ease-in-out · cubic-bezier(0.65, 0, 0.35, 1) · cambios de estado</span><span class="sv-ease__track"><span class="sv-ease__run"></span></span></span>
+              </button>
+              <button class="sv-ease" type="button" style="--e:var(--ease-spring)" data-ease aria-pressed="false">
+                <svg class="sv-ease__curve" viewBox="0 -60 100 170" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="100" x2="100" y2="100"/><path d="M0 100 C34 -56 64 0 100 0"/></svg>
+                <span class="sv-ease__body"><span class="sv-tag">--ease-spring · cubic-bezier(0.34, 1.56, 0.64, 1) · solo micro</span><span class="sv-ease__track"><span class="sv-ease__run"></span></span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sv-block">
+            <div class="sv-toolbar">
+              <h3 class="sv-block__title">Duraciones</h3>
+              <button class="btn btn--glass btn--sm" type="button" data-sv-toggle="#demo-durs" aria-pressed="false"><span class="btn__label">Reproducir</span></button>
+            </div>
+            <div class="sv-durs" id="demo-durs">
+              <div class="sv-dur"><span class="sv-tag">--d-1 · 120 ms · presión, foco</span><div class="sv-dur__track"><div class="sv-dur__bar" style="--d:var(--d-1)"></div></div></div>
+              <div class="sv-dur"><span class="sv-tag">--d-2 · 240 ms · hover</span><div class="sv-dur__track"><div class="sv-dur__bar" style="--d:var(--d-2)"></div></div></div>
+              <div class="sv-dur"><span class="sv-tag">--d-3 · 480 ms · paneles</span><div class="sv-dur__track"><div class="sv-dur__bar" style="--d:var(--d-3)"></div></div></div>
+              <div class="sv-dur"><span class="sv-tag">--d-4 · 800 ms · revelados</span><div class="sv-dur__track"><div class="sv-dur__bar" style="--d:var(--d-4)"></div></div></div>
+              <div class="sv-dur"><span class="sv-tag">--d-5 · 1400 ms · titulares, trazos</span><div class="sv-dur__track"><div class="sv-dur__bar" style="--d:var(--d-5)"></div></div></div>
+            </div>
+            <pre class="sv-code"><code>.panel { transition: transform var(--d-3) var(--ease-out), opacity var(--d-2) var(--ease-out); }
+.btn-icon:hover { transform: rotate(90deg); }   /* var(--ease-spring): solo micro */</code></pre>
+          </div>
+        </section>
+
+        <!-- 08 · FONDOS -->
+        <section class="sv-sec" id="fondos" aria-labelledby="t-fondos">
+          <header class="sv-head">
+            <span class="sv-num">08</span>
+            <h2 id="t-fondos">Fondos.</h2>
+            <p class="lead">El vidrio necesita algo vivo detrás. Hay tres capas.</p>
+          </header>
+          <div class="sv-block">
+            <div class="sv-bgs">
+              <div class="sv-bg">
+                <span class="sv-tag">.live-bg[data-live-gradient]</span>
+                <p class="sv-note">Ventana al fondo de esta página. Mueve el puntero: el brillo te sigue.</p>
+              </div>
+              <div class="sv-bg sv-bg--deep">
+                <div class="aurora" aria-hidden="true"></div>
+                <span class="sv-tag">.aurora</span>
+                <p class="sv-note">Degradado local solo en CSS, para bandas y tarjetas.</p>
+              </div>
+              <div class="sv-bg sv-bg--solid sv-bg--grain">
+                <div class="grain" aria-hidden="true"></div>
+                <span class="sv-tag">.grain</span>
+                <p class="sv-note">Ruido animado. Aquí a 0,3; en la página va a 0,06.</p>
+              </div>
+            </div>
+            <p class="sv-note">Mapa cartográfico en WebGL: curvas de nivel que fluyen y píxel nítido. El puntero repele las líneas en un radio pequeño, las aprieta en el borde y las tiñe con el acento; el mapa no se mueve. <span class="mono">data-intensity</span> (0 a 1,5), <span class="mono">data-pixel</span> (2 por defecto) <span class="mono">data-contours</span> (16) y <span class="mono">data-radius</span> (70 px). Sin WebGL queda el respaldo CSS.</p>
+            <pre class="sv-code"><code>&lt;!-- una vez por página, antes de la navegación --&gt;
+&lt;div class="live-bg" data-live-gradient data-intensity="1" aria-hidden="true"&gt;&lt;/div&gt;
+&lt;div class="grain" aria-hidden="true"&gt;&lt;/div&gt;
+
+&lt;!-- local, dentro de un contenedor con position y overflow hidden --&gt;
+&lt;div class="cta-band glass"&gt;&lt;div class="aurora" aria-hidden="true"&gt;&lt;/div&gt;…&lt;/div&gt;
+
+&lt;script src="/assets/js/live-gradient.js?v=627fb1ed" defer&gt;&lt;/script&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 09 · PATRONES -->
+        <section class="sv-sec" id="patrones" aria-labelledby="t-patrones">
+          <header class="sv-head">
+            <span class="sv-num">09</span>
+            <h2 id="t-patrones">Patrones de sección.</h2>
+            <p class="lead">Piezas completas, listas para copiar. Versión compacta.</p>
+          </header>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Cabecera suiza · .section-head</h3>
+            <div class="sv-demo">
+              <div class="section-head" style="margin-bottom:0">
+                <span class="eyebrow">Etiqueta</span>
+                <div class="section-head__body">
+                  <p class="h2">Titular de 3 a 7 palabras.</p>
+                  <p class="lead">Una bajada corta.</p>
+                </div>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="section-head"&gt;
+  &lt;span class="eyebrow" data-reveal="fade"&gt;Etiqueta&lt;/span&gt;
+  &lt;div class="section-head__body"&gt;
+    &lt;h2 data-split&gt;Titular de 3 a 7 palabras.&lt;/h2&gt;
+    &lt;p class="lead" data-reveal="up" style="--i:3"&gt;Una bajada corta.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Pasos · .steps</h3>
+            <p class="sv-note">El título se enciende al entrar o en hover.</p>
+            <ol class="steps sv-mini-steps">
+              <li class="step"><span class="step__num">01</span><h4 class="step__title">Sube</h4><p class="step__text">Tu proyecto de KiCad, tal como está.</p></li>
+              <li class="step"><span class="step__num">02</span><h4 class="step__title">Revisa</h4><p class="step__text">Los motores encuentran qué falla y dónde.</p></li>
+              <li class="step"><span class="step__num">03</span><h4 class="step__title">Decide</h4><p class="step__text">Ves la evidencia. Eliges tú.</p></li>
+            </ol>
+            <pre class="sv-code"><code>&lt;ol class="steps"&gt;
+  &lt;li class="step"&gt;&lt;span class="step__num"&gt;01&lt;/span&gt;&lt;h3 class="step__title"&gt;Sube&lt;/h3&gt;&lt;p class="step__text"&gt;…&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Comparación · .compare</h3>
+            <div class="compare">
+              <div class="compare__col glass">
+                <h4 class="h3">Hoy</h4>
+                <ul class="compare__list"><li>Revisas a mano.</li><li>Esperas el prototipo.</li></ul>
+              </div>
+              <div class="compare__col compare__col--on glass">
+                <h4 class="h3">Con DRC</h4>
+                <ul class="compare__list"><li>Los motores revisan.</li><li>Mides antes de fabricar.</li></ul>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="compare"&gt;
+  &lt;div class="compare__col glass"&gt;&lt;h3&gt;Hoy&lt;/h3&gt;&lt;ul class="compare__list"&gt;&lt;li&gt;…&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;
+  &lt;div class="compare__col compare__col--on glass"&gt;&lt;h3&gt;Con DRC&lt;/h3&gt;…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Tabla · .matrix</h3>
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead><tr><th scope="col">Prueba</th><th scope="col">Motor</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                  <tr><td>DRC</td><td>KiCad 10</td><td><span class="chip"><span class="chip__dot chip__dot--full"></span>Comprobado</span></td></tr>
+                  <tr><td>ERC</td><td>KiCad 10</td><td><span class="chip"><span class="chip__dot chip__dot--half"></span>Parcial</span></td></tr>
+                  <tr><td>Monte Carlo</td><td>ngspice</td><td><span class="chip"><span class="chip__dot chip__dot--empty"></span>Pendiente</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="matrix-wrap"&gt;
+  &lt;table class="matrix"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Prueba&lt;/th&gt;…&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;…&lt;/tbody&gt;&lt;/table&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Terminal · .terminal[data-terminal]</h3>
+            <p class="sv-note">Escribe los comandos al entrar en pantalla. La línea con <span class="mono">class="c"</span> es el comando.</p>
+            <div class="terminal glass" data-terminal>
+              <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
+              <div class="terminal__body" role="img" aria-label="Ejemplo de comando y salida"></div>
+              <template>
+<span class="p">$</span> <span class="c">./pcbqa/pcb verificar placa.kicad_pro evidencia-01</span>
+<span class="ok">✓</span> DRC   KiCad 10 · informe guardado
+<span class="ok">✓</span> ERC   KiCad 10 · informe guardado
+<span class="p">→</span> evidencia-01/
+              </template>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="terminal glass" data-terminal&gt;
+  &lt;div class="terminal__bar" aria-hidden="true"&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;zsh&lt;/span&gt;&lt;/div&gt;
+  &lt;div class="terminal__body" role="img" aria-label="Ejemplo de comando y salida"&gt;&lt;/div&gt;
+  &lt;template&gt;
+&lt;span class="p"&gt;$&lt;/span&gt; &lt;span class="c"&gt;./pcbqa/pcb verificar placa.kicad_pro evidencia-01&lt;/span&gt;
+&lt;span class="ok"&gt;✓&lt;/span&gt; DRC   KiCad 10 · informe guardado
+  &lt;/template&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Preguntas · .faq</h3>
+            <div class="faq">
+              <details><summary>¿Tocan mi diseño original?</summary><div class="faq__body">No. Cada cambio se prueba en una copia.</div></details>
+              <details><summary>¿Certifican la placa?</summary><div class="faq__body">No. Decimos qué medimos y qué no.</div></details>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="faq"&gt;
+  &lt;details&gt;&lt;summary&gt;Pregunta&lt;/summary&gt;&lt;div class="faq__body"&gt;Respuesta corta.&lt;/div&gt;&lt;/details&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Franja · .marquee</h3>
+            <p class="sv-note">Duplica los ítems con <span class="mono">aria-hidden</span>; se pausa en hover.</p>
+            <div class="marquee">
+              <div class="marquee__track">
+                <span class="marquee__item">KiCad 10</span><span class="marquee__item">DRC</span><span class="marquee__item">ERC</span><span class="marquee__item">ngspice</span><span class="marquee__item">Monte Carlo</span><span class="marquee__item">MCP</span>
+                <span class="marquee__item" aria-hidden="true">KiCad 10</span><span class="marquee__item" aria-hidden="true">DRC</span><span class="marquee__item" aria-hidden="true">ERC</span><span class="marquee__item" aria-hidden="true">ngspice</span><span class="marquee__item" aria-hidden="true">Monte Carlo</span><span class="marquee__item" aria-hidden="true">MCP</span>
+              </div>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="marquee"&gt;&lt;div class="marquee__track"&gt;
+  &lt;span class="marquee__item"&gt;KiCad 10&lt;/span&gt;…
+  &lt;span class="marquee__item" aria-hidden="true"&gt;KiCad 10&lt;/span&gt;…
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Banda de cierre · .cta-band</h3>
+            <div class="cta-band glass sv-mini-cta">
+              <div class="aurora" aria-hidden="true"></div>
+              <span class="eyebrow">Acceso anticipado</span>
+              <p class="h2">Tu próxima placa empieza aquí.</p>
+              <button class="btn btn--primary btn--lg" type="button" data-magnetic><span class="btn__label">Pedir acceso</span><svg class="btn__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <p class="micro">Sin tarjeta. Sin compromiso.</p>
+            </div>
+            <pre class="sv-code"><code>&lt;div class="cta-band glass" data-reveal="scale"&gt;
+  &lt;div class="aurora" aria-hidden="true"&gt;&lt;/div&gt;
+  &lt;span class="eyebrow"&gt;Acceso anticipado&lt;/span&gt;
+  &lt;h2 class="h1"&gt;Tu próxima placa empieza aquí.&lt;/h2&gt;
+  &lt;a class="btn btn--primary btn--lg" href="/empezar" data-magnetic&gt;…&lt;/a&gt;
+  &lt;p class="micro"&gt;Sin tarjeta. Sin compromiso.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Formulario · .form + .segmented</h3>
+            <p class="sv-note">Sin <span class="mono">data-endpoint</span> avisa que aún no está conectado.</p>
+            <form class="form glass glass--strong card" data-form data-endpoint="" novalidate>
+              <div class="field">
+                <label for="d-correo">Correo</label>
+                <input class="input" id="d-correo" name="correo" type="email" autocomplete="off" required placeholder="tu@equipo.com">
+              </div>
+              <fieldset class="field" style="border:0;padding:0;margin:0">
+                <legend class="small" style="margin-bottom:var(--s-2)">Qué construyes</legend>
+                <div class="segmented">
+                  <input type="radio" id="d-proto" name="d-tipo" value="prototipo" checked><label for="d-proto">Prototipo</label>
+                  <input type="radio" id="d-prod" name="d-tipo" value="producto"><label for="d-prod">Producto</label>
+                  <input type="radio" id="d-lab" name="d-tipo" value="laboratorio"><label for="d-lab">Laboratorio</label>
+                </div>
+              </fieldset>
+              <div><button class="btn btn--primary" type="submit"><span class="btn__label">Probar envío</span></button></div>
+              <p class="form__note" role="status" aria-live="polite">Sin tarjeta. Sin compromiso.</p>
+            </form>
+            <pre class="sv-code"><code>&lt;form class="form glass glass--strong card" data-form data-endpoint="" novalidate&gt;
+  &lt;div class="field"&gt;&lt;label for="f-correo"&gt;Correo&lt;/label&gt;&lt;input class="input" id="f-correo" type="email" required&gt;&lt;/div&gt;
+  &lt;div class="segmented"&gt;
+    &lt;input type="radio" id="t-a" name="tipo"&gt;&lt;label for="t-a"&gt;Prototipo&lt;/label&gt;…
+  &lt;/div&gt;
+  &lt;button class="btn btn--primary btn--lg" type="submit"&gt;…&lt;/button&gt;
+  &lt;p class="form__note" role="status" aria-live="polite"&gt;&lt;/p&gt;
+&lt;/form&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- 10 · TEXTOS -->
+        <section class="sv-sec" id="textos" aria-labelledby="t-textos">
+          <header class="sv-head">
+            <span class="sv-num">10</span>
+            <h2 id="t-textos">Textos.</h2>
+            <p class="lead">Menos es más. Primero el propósito, después la palanca.</p>
+          </header>
+
+          <div class="sv-block">
+            <div class="matrix-wrap">
+              <table class="matrix sv-wide">
+                <thead><tr><th scope="col">Propósito</th><th scope="col">Palanca</th><th scope="col">Forma</th><th scope="col">Ejemplo</th></tr></thead>
+                <tbody>
+                  <tr><td>Vender</td><td>Promesa concreta + reducción de riesgo</td><td>Verbo + resultado, máx. 6 palabras. Debajo, una garantía.</td><td>«Diseña hardware con IA.»</td></tr>
+                  <tr><td>Conectar</td><td>Empatía: el lector se reconoce</td><td>Segunda persona, frases cortas, sus palabras.</td><td>«Revisas a mano. Esperas el prototipo.»</td></tr>
+                  <tr><td>Informar</td><td>Fluidez cognitiva y agrupación</td><td>Un verbo por tarjeta, una frase por verbo.</td><td>«Mejora. En una copia.»</td></tr>
+                  <tr><td>Dar confianza</td><td>Autoridad + imperfección admitida</td><td>Nombres conocidos. Decir el límite primero.</td><td>«Lo que no comprobamos, también lo decimos.»</td></tr>
+                  <tr><td>Identidad</td><td>Pertenencia</td><td>«Para …» + un rasgo del lector.</td><td>«Para equipos sin un ingeniero por disciplina.»</td></tr>
+                  <tr><td>Acción</td><td>Fricción mínima + escasez real</td><td>Verbo en infinitivo. Debajo, qué no cuesta.</td><td>«Pedir acceso» / «Sin tarjeta. Sin compromiso.»</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Antes / Después</h3>
+            <div class="sv-pairs">
+              <div class="sv-pair">
+                <div><span class="sv-tag">Antes</span><p class="sv-before">Nuestra solución de última generación revoluciona el diseño de hardware.</p></div>
+                <div><span class="sv-tag">Después</span><p class="sv-after">Diseña hardware con IA.</p></div>
+              </div>
+              <div class="sv-pair">
+                <div><span class="sv-tag">Antes</span><p class="sv-before">Un ecosistema potente que te ahorra hasta un 80 % del tiempo de revisión.</p></div>
+                <div><span class="sv-tag">Después</span><p class="sv-after">Un agente revisa tu placa y mide cada cambio.</p></div>
+              </div>
+              <div class="sv-pair">
+                <div><span class="sv-tag">Antes</span><p class="sv-before">Haz click aquí para saber más.</p></div>
+                <div><span class="sv-tag">Después</span><p class="sv-after">Ver cómo funciona</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sv-block">
+            <h3 class="sv-block__title">Antes de publicar</h3>
+            <ol class="sv-checks">
+              <li>¿Cuál es el propósito del bloque y la palanca corresponde?</li>
+              <li>¿Se entiende en 3 segundos leyendo solo el titular?</li>
+              <li>¿Hay alguna afirmación que no podamos demostrar hoy?</li>
+              <li>¿Sobra alguna palabra?</li>
+            </ol>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="/" aria-label="DRC, inicio">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 18V6M32 58V46M18 32H6M58 32H46" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+            DRC
+          </a>
+          <p class="footer__tag small">Hardware revisado por motores reales. Mejorado con IA.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Producto</h4>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/agentes">Agentes</a>
+          <a href="/confianza">Confianza</a>
+        </div>
+        <div class="footer__col">
+          <h4>Empezar</h4>
+          <a href="/empezar">Pedir acceso</a>
+          <a href="/panel">Entrar al panel</a>
+          <a href="/como-funciona#preguntas">Preguntas</a>
+        </div>
+        <div class="footer__col">
+          <h4>Diseño</h4>
+          <a href="/recursos" aria-current="page">Sistema visual</a>
+        </div>
+      </div>
+      <div class="footer__base micro">
+        <span>© <span data-year>2026</span> DRC</span>
+        <span>Hecho en Chile</span>
+      </div>
+      <div class="footer__word" aria-hidden="true">DRC</div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/live-gradient.js?v=627fb1ed" defer></script>
+  <script src="/assets/js/site.js?v=627fb1ed" defer></script>
+  <script>
+    /* Solo para el catálogo: valores en vivo, índice activo y demos repetibles. */
+    (() => {
+      const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+      const cs = getComputedStyle(document.documentElement);
+      $$("[data-var]").forEach((el) => {
+        const v = cs.getPropertyValue(el.dataset.var).trim();
+        if (v) el.textContent = v;
+      });
+
+      // Índice: marca la sección visible
+      const links = $$(".sv-index a");
+      const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          byId.get(e.target.id)?.setAttribute("aria-current", "location");
+        }), { rootMargin: "-35% 0px -60% 0px" });
+        $$(".sv-sec[id]").forEach((s) => io.observe(s));
+      }
+
+      // Repetir revelados: quita .is-in sin transición y lo vuelve a poner un frame después
+      $$("[data-replay]").forEach((btn) => btn.addEventListener("click", () => {
+        const box = document.querySelector(btn.dataset.replay);
+        if (!box) return;
+        const els = $$("[data-reveal], [data-split]", box);
+        const all = els.flatMap((el) => [el, ...$$(".split-i", el)]);
+        all.forEach((n) => { n.style.transition = "none"; });
+        els.forEach((el) => el.classList.remove("is-in"));
+        void box.offsetWidth;
+        all.forEach((n) => { n.style.transition = ""; });
+        requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((el) => el.classList.add("is-in"))));
+      }));
+
+      // Interruptores (duraciones)
+      $$("[data-sv-toggle]").forEach((btn) => btn.addEventListener("click", () => {
+        const on = document.querySelector(btn.dataset.svToggle).classList.toggle("is-on");
+        btn.setAttribute("aria-pressed", String(on));
+      }));
+
+      // Curvas: hover con puntero fino, toque en pantallas táctiles
+      const fine = matchMedia("(pointer: fine)").matches;
+      $$("[data-ease]").forEach((b) => {
+        const set = (on) => { b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); };
+        if (fine) {
+          b.addEventListener("pointerenter", () => set(true));
+          b.addEventListener("pointerleave", () => set(false));
+        }
+        b.addEventListener("click", () => {
+          if (!fine) return set(!b.classList.contains("is-on"));
+          set(false); void b.offsetWidth;           // con puntero fino, clic = repetir
+          requestAnimationFrame(() => set(true));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

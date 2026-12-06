@@ -1,0 +1,52 @@
+/* ==========================================================================
+   DRC · Movimiento
+   Solo transform, opacity y filter (GPU). Todo se apaga con
+   prefers-reduced-motion. JS añade .js al <html> y .is-in al entrar.
+   ========================================================================== */
+
+/* Revelado al entrar en pantalla: data-reveal="up | fade | scale | blur" */
+.js [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--d-4) var(--ease-out),
+    transform var(--d-4) var(--ease-out),
+    filter var(--d-4) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.js [data-reveal="up"], .js [data-reveal=""] { transform: translate3d(0, 28px, 0); }
+.js [data-reveal="scale"] { transform: scale(0.96); }
+.js [data-reveal="blur"] { filter: blur(12px); transform: translate3d(0, 12px, 0); }
+.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+
+/* Titular por palabras: data-split. Cada palabra sube desde una máscara */
+[data-split] .split-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+[data-split] .split-i {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform var(--d-5) var(--ease-out);
+  transition-delay: calc(var(--wi, 0) * 60ms + var(--delay, 0ms));
+}
+[data-split].is-in .split-i { transform: none; }
+
+/* Paralaje suave: data-parallax="0.15" (JS escribe --py) */
+[data-parallax] { transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
+
+/* Inclinación 3D al puntero: data-tilt (JS escribe --rx/--ry) */
+[data-tilt] {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--d-4) var(--ease-out);
+  transform-style: preserve-3d;
+}
+
+/* Flotación lenta para elementos decorativos */
+.float { animation: float 7s var(--ease-in-out) infinite alternate; }
+@keyframes float { to { transform: translate3d(0, -10px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal], [data-split] .split-i { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  [data-parallax], [data-tilt] { transform: none !important; }
+  .grain, .aurora::before, .aurora::after, .float, .pcb .pulse, .pcb .scan, .scroll-cue::after, .chip__dot--live, .btn--glass::before, .terminal__caret, .marquee__track, .accent-text, .footer__word { animation: none !important; }
+  .pcb .trace--draw { animation: none; stroke-dashoffset: 0; }
+  .manifesto .w { --wo: 1; }
+  .split-i.accent-text, .w.accent-text { animation: none !important; }
+}
