@@ -11,6 +11,7 @@ import { crearRevision, evaluar, obtenerRevision } from "../revisiones.ts";
 import { compararCorridas } from "../comparar.ts";
 import { dirConocimiento } from "../rutas.ts";
 import { construirEscena } from "../kicad/escena3d.ts";
+import { disenarCmd, evaluarDisenoCmd, extraerReferenciaCmd, verificarDisenoCmd } from "../diseno/comandos.ts";
 
 const ayuda = `pcb — diseño y ensayo local, salida JSON
   multiestacion ENTRADA DIR [PLAN]   Interpretar un lote, combinar señales y reconstruir circuitos
@@ -27,6 +28,10 @@ const ayuda = `pcb — diseño y ensayo local, salida JSON
   preferencia ID VALOR               Priorizar, postergar o neutral (observación de una variante)
   catalogo [DISCIPLINA]              Consultar ensayos y límites de knowledge/
   escena3d PCB SALIDA.json           Convertir cualquier .kicad_pcb en la escena 3D del panel
+  extraer-referencia FUENTE DIR      Piezas, pines del módulo, mecánica, clases y bloques (cm4io, cm5io o ruta)
+  disenar FICHA.json DIR             Componer una placa con bloques probados, verificar y listar lo que falta rutear
+  verificar-diseno PCB               Verificadores de pares rápidos (V-VIAS, V-REF, V-CURVA, V-STUB, V-ESD…)
+  evaluar-diseno FUENTE PCB          Comparar conexiones, ubicación, contorno y ruteo contra la referencia
   modulo-ejemplo                     Parámetros del módulo STM32 del panel
   modulo-crear FICHA.json            Crear revisión visible en el panel (padre opcional)
   modulo-evaluar ID                  Ejecutar motores del panel sobre la revisión
@@ -130,6 +135,18 @@ async function main([cmd, ...args]: string[]) {
         avisos: e.avisos,
       };
     }
+    case "extraer-referencia":
+      aridad(2);
+      return extraerReferenciaCmd(args[0], args[1]);
+    case "disenar":
+      aridad(2);
+      return disenarCmd(args[0], args[1]);
+    case "verificar-diseno":
+      aridad(1);
+      return verificarDisenoCmd(args[0]);
+    case "evaluar-diseno":
+      aridad(2);
+      return evaluarDisenoCmd(args[0], args[1]);
     case "catalogo": {
       aridad(0, 1);
       const tests = leer(join(dirConocimiento(), "tests/catalog.json")).tests;

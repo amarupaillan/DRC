@@ -1,0 +1,9 @@
+{
+  "nombre": "cm4-mini",
+  "fuente": "cm4io",
+  "contorno": { "ancho": 140, "alto": 90, "radio": 3, "agujeros": [{"x":3.5,"y":3.5},{"x":136.5,"y":3.5},{"x":3.5,"y":86.5},{"x":136.5,"y":86.5}] },
+  "bloques": [
+    {"id":"modulo"}, {"id":"ethernet"}, {"id":"hdmi"}, {"id":"entrada-dc","borde":"E"}, {"id":"fuente"}, {"id":"pasivos-psus"}, {"id":"pasivos-psus-2"},
+    {"id":"microsd","borde":"E"}, {"id":"ic-rt9742ggj5"}, {"id":"gpio40"}, {"id":"ic-74lvc1g07se-7"}, {"id":"usb-hub"}
+  ]
+}

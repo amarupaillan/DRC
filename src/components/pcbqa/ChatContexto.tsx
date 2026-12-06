@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
+import type { FichaGuardada } from '@/huecos/contexto/entrevista';
 import type { Cambio } from '@/huecos/edicion/cambios';
 import { pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
@@ -22,6 +23,7 @@ type Mensaje =
   | { id: string; tipo: 'sistema'; texto: string; detalle?: string; reacciones: Reaccion[] }
   | { id: string; tipo: 'documento'; runId: string; revision: string; hallazgo: PcbQaFinding; reacciones: Reaccion[] }
   | { id: string; tipo: 'persona'; texto: string; reacciones: Reaccion[] }
+  | { id: string; tipo: 'ficha'; ficha: FichaGuardada; reacciones: Reaccion[] }
   | { id: string; tipo: 'agente'; texto: string; fuentes: string[]; acciones: Accion[]; descartadas: string[]; modelo: string; ms: number; runId: string; pasos: string[]; reacciones: Reaccion[] };
 
 interface SesionVista { id: string; mensajes: number }
@@ -50,14 +52,17 @@ function avisoRevision(run: PcbQaRun): Mensaje {
   return { id: `rev-${run.runId}`, tipo: 'sistema', reacciones: [], texto: `Revisión ${run.projectId}/${run.revisionId} activa`, detalle: `${run.engine.name} ${run.engine.version} · ${errores} ${errores === 1 ? 'error' : 'errores'} · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}${run.isSampleData ? ' · datos de ejemplo' : ''}` };
 }
 
-export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onAplicar, onCerrar }: {
+export function ChatContexto({ run, seleccionado, adjuntos, ficha, onAdjuntar, onQuitar, onVerEnPlaca, onIrPropuesta, onIrContexto, onAplicar, onCerrar }: {
   run: PcbQaRun | null;
   seleccionado: PcbQaFinding | null;
   adjuntos: string[];
+  /** Ficha de producto vigente. Viaja con el paquete del agente; aquí se muestra como adjunto fijo. */
+  ficha: FichaGuardada | null;
   onAdjuntar: (findingId: string) => void;
   onQuitar: (findingId: string) => void;
   onVerEnPlaca: (findingId: string) => void;
   onIrPropuesta: (findingId: string) => void;
+  onIrContexto: () => void;
   onAplicar: (baseRunId: string, cambio: Cambio) => Promise<ResultadoAplicar>;
   onCerrar: () => void;
 }) {
@@ -106,6 +111,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
       .catch(() => {});
     return () => { vivo = false; };
   }, [proyecto]);
+
+  // Una ficha nueva (o la que llega al abrir el panel) queda en el hilo con su enlace a la vista Contexto.
+  const fichaId = ficha?.id ?? null;
+  const [fichaVista, setFichaVista] = useState<string | null>(null);
+  if (fichaId !== fichaVista) {
+    setFichaVista(fichaId);
+    if (ficha && !mensajes.some((m) => m.id === `ficha-${ficha.id}`)) setMensajes((ms) => [...ms, { id: `ficha-${ficha.id}`, tipo: 'ficha', ficha, reacciones: [] }]);
+  }
 
   useEffect(() => {
     const el = hilo.current;
@@ -220,10 +233,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
       </header>
 
       <div className="chat__paquete" aria-label="Contexto adjunto">
-        <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length}</span></div>
-        {adjuntos.length === 0
+        <div className="chat__paquete-top"><span className="eyebrow">Adjuntos</span><span className="mono">{adjuntos.length + (ficha ? 1 : 0)}</span></div>
+        {adjuntos.length === 0 && !ficha
           ? <p className="chat__vacio">Arrastra un hallazgo aquí o usa <IconoAdjuntar /> para que el agente lo priorice.</p>
-          : <ul className="chat__chips">{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
+          : <ul className="chat__chips">{ficha && <li className="chip">
+            <span className="chip__pip chip__pip--ficha" />
+            <span className="mono">FICHA · {ficha.modo === 'placa' ? 'PLACA' : 'IDEA'}</span>
+            <button type="button" className="chip__ir" onClick={onIrContexto} aria-label="Ver la ficha de producto"><IconoFlecha /></button>
+          </li>}{adjuntos.map((id) => { const f = hallazgo(id); return f && <li key={id} className="chip">
             <span className={`chip__pip chip__pip--${f.severity === 'error' ? 'bad' : 'warn'}`} />
             <span className="mono">{f.ruleCode}</span>
             <button type="button" onClick={() => onQuitar(id)} aria-label={`Quitar ${f.ruleCode} del contexto`}><IconoCerrar /></button>
@@ -240,6 +257,14 @@ export function ChatContexto({ run, seleccionado, adjuntos, onAdjuntar, onQuitar
           return (
             <li key={m.id} className={`msg msg--${m.tipo}${m.reacciones.includes('fijado') ? ' is-pinned' : ''}`}>
               {m.tipo === 'sistema' && <><span className="msg__autor mono">SISTEMA</span><p className="msg__texto">{m.texto}</p>{m.detalle && <p className="msg__detalle">{m.detalle}</p>}</>}
+              {m.tipo === 'ficha' && <>
+                <span className="msg__autor mono">FICHA DE PRODUCTO</span>
+                <article className="doc">
+                  <div className="doc__top"><span className="status-mark status-mark--ok"><i />guardada</span><span className="mono doc__regla">{m.ficha.modo === 'placa' ? 'placa existente' : 'idea'}</span><span className="mono doc__pos">{m.ficha.id.slice(0, 15)}</span></div>
+                  <p className="doc__texto">{m.ficha.campos.filter((c) => c.origen === 'usuario').length} datos de la persona · {m.ficha.abiertas.length} preguntas abiertas. Viaja con el paquete del agente.</p>
+                  <div className="doc__acciones"><button type="button" className="dx-chip-btn" onClick={onIrContexto}>Ver ficha<IconoFlecha /></button></div>
+                </article>
+              </>}
               {m.tipo === 'persona' && <><span className="msg__autor mono">TÚ</span><p className="msg__texto">{m.texto}</p></>}
               {m.tipo === 'agente' && <>
                 <span className="msg__autor mono">AGENTE · {m.modelo} · knowledge-drc · {(m.ms / 1000).toFixed(1)} s</span>

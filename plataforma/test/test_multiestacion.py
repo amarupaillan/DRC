@@ -10,7 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = ROOT / "pcbqa/pcb"
+ESTACIONES_CLI = ROOT / "plataforma/src/estaciones/multiestacion.py"
+PCB_CLI = ROOT / "plataforma/src/pcb/cli.ts"
 sys.path.insert(0, str(ROOT / "plataforma/src/estaciones"))
 from inversa import ficha_divisor, patrones, subhojas
 from senales import touchstone, tabla_con_cobertura
@@ -26,8 +27,12 @@ class Estaciones(unittest.TestCase):
         self.env = {**os.environ, "DRC_STATE_DIR": str(self.w / "estado")}
 
     def cmd(self, rc, *args, env=None):
+        if args[0] in {"multiestacion", "tareas", "aprender-perfil"}:
+            command = [sys.executable, "-B", str(ESTACIONES_CLI)]
+        else:
+            command = ["node", str(PCB_CLI)]
         r = subprocess.run(
-            [str(CLI), *map(str, args)],
+            [*command, *map(str, args)],
             env=env or self.env,
             capture_output=True,
             text=True,

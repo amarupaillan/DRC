@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { PCBQA_ID_PATTERN, PCBQA_RUN_FILES } from '@/contracts/pcbqa';
 import { ErrorClaude } from '@/huecos/agente/claude';
 import { responderChat } from '@/huecos/agente/chat';
+import { leerUltimaFicha } from '@/huecos/contexto/almacenFicha';
 import { armarContextoChat, validarAcciones } from '@/huecos/contexto/chat';
 import { leerSesion, olvidarSesion, soltarTurno, tomarTurno } from '@/huecos/agente/sesiones';
 import { dirCorrida, leerCorrida, leerMetricas, runIdValido } from '@/server/runs/almacen';
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
     async start(c) {
       const enviar = (evento: string, datos: unknown) => c.enqueue(codificar.encode(`event: ${evento}\ndata: ${JSON.stringify(datos)}\n\n`));
       try {
-        const contexto = armarContextoChat(run, placa, await leerMetricas(run.runId), p.data);
+        const contexto = armarContextoChat(run, placa, await leerMetricas(run.runId), p.data, await leerUltimaFicha().catch(() => null));
         const r = await responderChat(run, contexto, p.data, (crudas) => validarAcciones(crudas, placa, contexto), { alPaso: (texto) => enviar('paso', { texto }) });
         await anotar(run.projectId, { fecha: new Date().toISOString(), runId: run.runId, mensaje: p.data.mensaje, respuesta: r });
         enviar('fin', r);

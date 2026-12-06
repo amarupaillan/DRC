@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
 import { armarPaquete, TIPOS_PLACA, type DatosPersona, type ResultadoPaquete, type TipoPlaca } from '@/huecos/contexto/paquete';
+import { paraAgente, type FichaGuardada } from '@/huecos/contexto/entrevista';
 import { EstadoDecision, EstadoValidacion } from './etiquetas';
 
 interface ModeloDisponible { id: string; nombre: string; disponible: boolean }
@@ -31,6 +32,7 @@ async function postJson(ruta: string, cuerpo: unknown): Promise<{ status: number
  */
 export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; finding: PcbQaFinding; onGuardada: () => void }) {
   const [persona, setPersona] = useState<DatosPersona>(PERSONA_VACIA);
+  const [ficha, setFicha] = useState<FichaGuardada | null | undefined>(undefined);
   const [paquete, setPaquete] = useState<ResultadoPaquete | null>(null);
   const [modelos, setModelos] = useState<ModeloDisponible[] | null>(null);
   const [capacidades, setCapacidades] = useState<CapacidadesAgente | null>(null);
@@ -55,6 +57,10 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
         if (vivo) { setModelos(d.modelos); setCapacidades(d.capacidades ?? null); if (d.modelos.some((m) => m.id === 'servicio' && m.disponible)) setModelo('servicio'); }
       })
       .catch(() => { if (vivo) setModelos([{ id: 'falso', nombre: 'Modelo falso (local, determinista)', disponible: true }]); });
+    fetch('/api/contexto/ficha', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { ficha: null }))
+      .then((d: { ficha: FichaGuardada | null }) => { if (vivo) setFicha(d.ficha); })
+      .catch(() => { if (vivo) setFicha(null); });
     return () => { vivo = false; };
   }, []);
 
@@ -125,6 +131,12 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
         <div className="pq-step">
           <div className="pq-step__head"><span className="pq-step__n">1</span><h3 className="pq-step__t">Contexto</h3></div>
           <div className="pq-form">
+            <div className="pq-field">
+              <span>Ficha de producto</span>
+              {ficha === undefined ? <small aria-busy="true">Buscando la ficha…</small>
+                : ficha ? <small><span className="mono">{ficha.id.slice(0, 15)}</span> · {ficha.modo === 'placa' ? 'placa existente' : 'idea'} · {ficha.campos.filter((c) => c.origen === 'usuario').length} datos · {ficha.abiertas.length} abiertos · viaja con el paquete. <a href="#contexto">Editar</a></small>
+                : <small>Sin ficha: el agente no sabe qué quieres lograr. <a href="#contexto">Hacer la entrevista</a> (1 minuto).</small>}
+            </div>
             <label className="pq-field">
               <span>Tipo de placa</span>
               <select className="pq-input" disabled={enviando || guardando} value={persona.tipoPlaca} onChange={(e) => editar({ tipoPlaca: e.target.value as TipoPlaca })}>
@@ -141,7 +153,7 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
               <small>Sin claves ni contraseñas: si aparece una, el paquete no se arma.</small>
             </label>
             <div className="pq-actions">
-              <button type="button" className="pq-btn" disabled={enviando || guardando} onClick={() => setPaquete(armarPaquete(run, finding, persona))}>
+              <button type="button" className="pq-btn" disabled={enviando || guardando} onClick={() => setPaquete(armarPaquete(run, finding, persona, ficha ? paraAgente(ficha) : null))}>
                 {paquete ? 'Volver a armar' : 'Armar paquete'}
               </button>
               {paquete?.ok && <span className="mono dim">{paquete.bytes} B</span>}

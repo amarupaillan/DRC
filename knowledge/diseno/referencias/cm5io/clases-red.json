@@ -1,0 +1,118 @@
+{
+  "clases": [
+    {
+      "nombre": "Default",
+      "pista_mm": 0.13,
+      "separacion_mm": 0.125,
+      "par_ancho_mm": 0.13,
+      "par_separacion_mm": 0.25,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": []
+    },
+    {
+      "nombre": "100R",
+      "pista_mm": 0.127,
+      "separacion_mm": 0.13,
+      "par_ancho_mm": 0.127,
+      "par_separacion_mm": 0.253,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": [
+        "/CM5_HighSpeed/DPHY*",
+        "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TRD*"
+      ]
+    },
+    {
+      "nombre": "50R",
+      "pista_mm": 0.13,
+      "separacion_mm": 0.13,
+      "par_ancho_mm": 0.178,
+      "par_separacion_mm": 0.25,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": []
+    },
+    {
+      "nombre": "75R",
+      "pista_mm": 0.13,
+      "separacion_mm": 0.13,
+      "par_ancho_mm": 0.13,
+      "par_separacion_mm": 0.25,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": []
+    },
+    {
+      "nombre": "90R",
+      "pista_mm": 0.147,
+      "separacion_mm": 0.13,
+      "par_ancho_mm": 0.147,
+      "par_separacion_mm": 0.253,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": [
+        "/CM5_HighSpeed/USB3*",
+        "/CM5_HighSpeed/PCIE_*X_*",
+        "/CM5_HighSpeed/PCIE_*CLK_*",
+        "/USB2*"
+      ]
+    },
+    {
+      "nombre": "HDMI",
+      "pista_mm": 0.127,
+      "separacion_mm": 0.13,
+      "par_ancho_mm": 0.127,
+      "par_separacion_mm": 0.253,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": [
+        "/CM5_HighSpeed/HDMI*_D*",
+        "/CM5_HighSpeed/HDMI*_CK*"
+      ]
+    },
+    {
+      "nombre": "POE TAPS",
+      "pista_mm": 0.3,
+      "separacion_mm": 1,
+      "par_ancho_mm": 0.13,
+      "par_separacion_mm": 0.25,
+      "via_mm": 0.45,
+      "taladro_mm": 0.2,
+      "redes": [],
+      "patrones": [
+        "/CM5_GPIO ( Ethernet, GPIO, SDCARD)/TR*_TAP"
+      ]
+    }
+  ],
+  "reglas": {
+    "allow_blind_buried_vias": false,
+    "allow_microvias": false,
+    "max_error": 0.005,
+    "min_clearance": 0.125,
+    "min_connection": 0,
+    "min_copper_edge_clearance": 0.01,
+    "min_groove_width": 0,
+    "min_hole_clearance": 0.19,
+    "min_hole_to_hole": 0.24,
+    "min_microvia_diameter": 0.2,
+    "min_microvia_drill": 0.1,
+    "min_resolved_spokes": 2,
+    "min_silk_clearance": 0,
+    "min_text_height": 0.8,
+    "min_text_thickness": 0.08,
+    "min_through_hole_diameter": 0.2,
+    "min_track_width": 0.1,
+    "min_via_annular_width": 0.1,
+    "min_via_annulus": 0.049999999999999996,
+    "min_via_diameter": 0.45,
+    "solder_mask_to_copper_clearance": 0,
+    "use_height_for_length_calcs": true
+  }
+}

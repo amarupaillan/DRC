@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "engineVersion": "10.0.8",
+  "transport": {
+    "passed": true,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "transport-tests.txt"
+  },
+  "real": {
+    "passed": true,
+    "summary": "real/selftest.json",
+    "originalsUnchanged": true
+  }
+}

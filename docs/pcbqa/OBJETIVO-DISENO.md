@@ -17,6 +17,7 @@ Decidido el 2026-12-06. Este documento reemplaza el objetivo de [`ROADMAP.md`](R
 La investigación que ya tenemos marca un límite claro ([`CONOCIMIENTO-PRACTICO.md` A8](CONOCIMIENTO-PRACTICO.md#a8-lo-que-enseña-la-investigación-con-agentes)):
 
 - **Lo que se puede automatizar hoy:** placas de 2 a 4 capas con microcontrolador o módulo (ESP32, RP2040, STM32), USB-C, batería, reguladores, sensores, actuadores y conectores comunes. Señales lentas o de velocidad media.
+- **Interfaces rápidas solo con bloques probados:** una placa base de Compute Module (HDMI, Ethernet, USB, PCIe, MIPI) se compone copiando bloques ruteados de la CM4 IO y la CM5 IO; el sistema no diseña esos pares, solo los une (§5).
 - **Lo que no:** una placa madre de servidor (DDR5, PCIe Gen5, VRM de CPU). Requiere guías de plataforma bajo NDA, simulación de integridad de señal y laboratorio. Queda como meta de largo plazo, fuera del camino crítico.
 
 «Placa madre» en este documento significa **la placa principal del producto del usuario**, no una placa de servidor. Si el equipo quiere apuntar a servidores desde el inicio, hay que decidirlo explícitamente (ver §9).
@@ -62,14 +63,32 @@ Reglas de la skill:
 5. **Nada se fabrica ni se compra sin aprobación humana.**
 6. **Cada capacidad es un servicio del servidor**, no lógica dentro de la skill, para que la misma acción esté disponible desde la interfaz, MCP y tareas programadas.
 
-## 5. Piezas que faltan construir
+## 5. Piezas y su estado
+
+### Placa por bloques probados
+
+Un motor compone placas del nivel de la CM4 IO con bloques sacados de la CM4 IO y la CM5 IO de Raspberry Pi (`pcb extraer-referencia`, `pcb disenar`, `pcb verificar-diseno`, `pcb evaluar-diseno`). Detalle en [`knowledge/diseno/`](../../knowledge/diseno/README.md); números en sus [casos](../../knowledge/diseno/casos.md).
+
+| # | Pieza | Estado |
+| - | ----- | ------ |
+| 1 | Esqueleto mecánico | Hecho: contorno rectangular con radio y agujeros, desde la ficha o la referencia. Datos de la HAT y la HAT+ en [`plantillas/hat.json`](../../knowledge/diseno/plantillas/hat.json). Falta dibujar sus ranuras de cámara y pantalla |
+| 2 | Biblioteca de piezas verificadas | Extraída: 60 líneas de piezas de la CM4 IO y 37 de la CM5 IO, con MPN y fabricante. Falta cruzar los pines con las hojas de datos |
+| 3 | Bloques de la CM4 IO y la CM5 IO | Hecho: 25 y 23 bloques, con piezas y puertos ([bloques.md](../../knowledge/interfaces/bloques.md)) |
+| 4 | Esquema por composición | Pendiente. La placa sale con su lista de redes completa pero sin `.kicad_sch`; se hará con SKiDL en el PC de ejecución |
+| 5 | Ubicación | Hecho: bloques con conector a su borde, interiores cerca de su lugar en la referencia |
+| 6 | Ruteo | Se copia el ruteo de cada bloque. Las uniones entre bloques las rutea Freerouting con `plataforma/scripts/rutear_freerouting.py`, escrito pero sin correr todavía |
+| 7 | Apilado, reglas y verificadores | Valores de la CM4 IO y tablas de JLCPCB en [apilado.md](../../knowledge/interfaces/apilado.md). Verificadores implementados y calibrados: 0 hallazgos en la CM4 IO y la CM5 IO. Falta el DRC de KiCad 10 de las placas compuestas |
+| 8 | Evaluación | Hecho: la ida y vuelta de la CM4 IO conserva 247 de 247 redes y 151 de 151 posiciones |
+
+**Pendiente en el PC de ejecución** ([prompt](prompts/PC-EJECUCION-DISENO.md)): esquema con SKiDL, correr Freerouting y el DRC de KiCad 10, y migrar las dos referencias con `kicad-cli pcb upgrade` para poder mezclar bloques de la CM4 IO y la CM5 IO en una placa. Aquí falta cruzar los pines con las hojas de datos y dibujar las ranuras de la HAT.
+
+### Otras piezas
 
 | Pieza | Para qué | Estado |
 | ----- | -------- | ------ |
 | Catálogo de bloques como código | USB-C, batería y carga, reguladores, MCU con Wi-Fi, sensores comunes. Cada bloque con hoja de datos, diseño de referencia y prueba de primer encendido | Elegido en la investigación; nada escrito |
 | Búsqueda de componentes | Disponibilidad, precio y hoja de datos con fecha | No existe |
-| Generador de placa | Contorno, ubicación de conectores fijos y llamada al autorruteador | No existe. Candidato: Freerouting (verificar licencia y formato de intercambio) |
-| Perfil de fabricante | Reglas del fabricante como `.kicad_dru` | Datos copiados en A7, no aprobados |
+| Perfil de fabricante | Reglas del fabricante como `.kicad_dru` | Capacidades de JLCPCB en [notas-fabricacion.md](../../knowledge/diseno/notas-fabricacion.md); falta aprobar el perfil (A7) como reglas |
 | Exportador visual | 2D por capa y modelo 3D por revisión | 3D de nivel 1 para cualquier `.kicad_pcb`, con cajas en vez de modelos (`pcb escena3d`, [BIBLIOTECA-3D §4](BIBLIOTECA-3D.md#4-estado)) |
 | Evaluaciones de la skill | Casos de ficha → placa, con HWE-Bench y nuestras fichas (termostato, sensor con batería) | No existe |
 
@@ -131,7 +150,7 @@ Reparto propuesto según los carriles de [`OWNERSHIP.md`](OWNERSHIP.md). Lo que 
 | Persona | Carril | Pasos en orden | Hito |
 | ------- | ------ | -------------- | ---- |
 | **Benjamín Caldera** | Arquitectura e integración | 1. Cerrar C2 del sprint. 2. Escribir la skill `disenar-placa` (§4) con sus reglas y etapas. 3. Extender el contrato con ficha, requisito (con origen) y revisión generada (con revisión de origen). 4. Decidir SKiDL o atopile con Hitschfeld. 5. Integrar D1 → D3 de punta a punta | D1, D2 |
-| **Eduardo Hitschfeld** | Servidor, KiCad y API | 1. Cerrar E1 y E2 del sprint. 2. Servicio de búsqueda de componentes (distribuidor con fecha de consulta). 3. Netlist → `.kicad_pcb`: contorno desde la envolvente y conectores fijos en su borde. 4. Probar el autorruteador como proceso aparte (licencia, formato, calidad en 2 y 4 capas). 5. Exportar SVG por capa y GLB por revisión | D3 |
+| **Eduardo Hitschfeld** | Servidor, KiCad y API | 1. Cerrar E1 y E2 del sprint. 2. Servicio de búsqueda de componentes (distribuidor con fecha de consulta). 3. Correr en el PC de ejecución las placas que compone `pcb disenar`: Freerouting con `rutear_freerouting.py` y DRC de KiCad 10 ([prompt](prompts/PC-EJECUCION-DISENO.md)). 4. Medir el autorruteador (licencia, calidad en 2 y 4 capas). 5. Exportar SVG por capa y GLB por revisión | D3 |
 | **Amaro Guayllán** | UX/UI | 1. Cerrar A1 y A2 del sprint. 2. Diseñar el flujo de entrevista (ficha) y el avance por etapas en la interfaz. 3. Actualizar el [mockup](mockup/index.html) con la vista 2D/3D. 4. Construir la vista 3D con render bajo demanda y las transiciones de §6. 5. Medir que no haya repintado fuera de las transiciones | D4 |
 | **Benjamín Fiora** | Requisitos, evaluación y evidencia | 1. Cerrar F1 y F2 del sprint. 2. Escribir tres fichas de ejemplo (sensor con batería y Wi-Fi, termostato, una más). 3. Especificar los cinco primeros bloques del catálogo: hoja de datos, diseño de referencia y prueba de primer encendido. 4. Aprobar el perfil de fabricante (A7) como reglas. 5. Escribir las evaluaciones de la skill: ficha → requisitos con fuente, y que diga «no sé» cuando falte un dato | D1, D2 |
 
@@ -140,7 +159,7 @@ Cada persona confirma o corrige su fila en el issue del equipo antes de empezar.
 ## 10. Decisiones abiertas
 
 1. **Tipo de placa del primer caso.** Propuesta: sensor con batería y Wi-Fi (ficha ya escrita en la investigación). Alternativa: apuntar a servidores, lo que requiere NDA y queda fuera del alcance automatizable.
-2. **Lenguaje de circuito como código:** SKiDL (Python, genera netlist KiCad) o atopile (lenguaje propio, más estructurado). Hay que elegir uno para el catálogo.
-3. **Autorruteador:** confirmar Freerouting (licencia, formato Specctra DSN/SES y calidad en 2 y 4 capas) o alternativa.
+2. **Lenguaje de circuito como código:** SKiDL (Python, genera netlist KiCad) o atopile (lenguaje propio, más estructurado). El esquema de la placa por bloques se hará con SKiDL; falta elegir para el catálogo.
+3. **Autorruteador:** Freerouting 2.6.0 con intercambio Specctra DSN/SES, ya integrado en `rutear_freerouting.py`. Falta confirmar su licencia, correrlo y medir su calidad en 2 y 4 capas.
 4. **API de componentes:** cuál distribuidor y con qué cuenta.
 5. **Rutas nuevas en `OWNERSHIP.md`:** la skill, el catálogo de bloques y la vista 3D necesitan ruta y dueño cuando se cree el código.

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { PcbQaRun, type PcbQaComparison } from '@/contracts/pcbqa';
+import type { FichaGuardada, Respuestas } from '@/huecos/contexto/entrevista';
 import type { Board } from '../../../prototipo-vite/src/lib/kicad';
 import { ChatContexto, MIME_HALLAZGO, type ResultadoAplicar } from './ChatContexto';
 import type { Cambio } from '@/huecos/edicion/cambios';
@@ -11,11 +12,12 @@ import { FormSubida } from './Corridas';
 import { cargarFuente, type Fuente } from './datos';
 import { Decisiones } from './Decisiones';
 import { EditarPlaca } from './EditarPlaca';
+import { Entrevista } from './Entrevista';
 import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
 import { FlujoAgente } from './FlujoAgente';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
-import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir } from './iconos';
+import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir } from './iconos';
 import { VisorPlaca } from './VisorPlaca';
 import { VistaArchivo3D } from './VistaArchivo3D';
 import { VistaRaspberry } from './VistaRaspberry';
@@ -30,7 +32,7 @@ import './estudio.css';
  */
 
 type Estado = { tipo: 'cargando' } | { tipo: 'error'; motivo: string } | { tipo: 'listo'; fuente: Fuente };
-type Hoja = 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
+type Hoja = 'contexto' | 'propuesta' | 'editar' | 'comparar' | 'decisiones' | 'subir' | 'detalles' | 'chat';
 
 const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> = {
   no_findings: { estado: 'Sin entradas', clase: 'ok' },
@@ -40,16 +42,17 @@ const RESULTADO: Record<PcbQaRun['result'], { estado: string; clase: string }> =
 };
 
 const HOJAS: Record<Hoja, { nombre: string; ayuda: string; hash: string; icono: ReactNode }> = {
+  contexto: { nombre: 'Contexto', ayuda: 'Completa la ficha de producto para orientar al agente.', hash: '#contexto', icono: <IconoContexto /> },
   propuesta: { nombre: 'Proponer', ayuda: 'Arma el paquete de un hallazgo, pide una propuesta y decide.', hash: '#propuesta', icono: <IconoPropuesta /> },
   editar: { nombre: 'Editar', ayuda: 'Aplica un cambio a una copia de la placa, vuelve a medir y compara.', hash: '#editar', icono: <IconoEditar /> },
   comparar: { nombre: 'Comparar', ayuda: 'Qué cambió entre dos revisiones del mismo proyecto.', hash: '#comparacion', icono: <IconoComparar /> },
   decisiones: { nombre: 'Decisiones', ayuda: 'Lo que aprobaste o rechazaste, con su motivo.', hash: '#decisiones', icono: <IconoDecisiones /> },
   subir: { nombre: 'Subir placa', ayuda: 'Crea una revisión desde un archivo KiCad. El original no cambia.', hash: '#subir-revision', icono: <IconoSubir /> },
   detalles: { nombre: 'Detalles', ayuda: 'Métricas, reglas congeladas, qué no se comprobó y controles del motor.', hash: '#detalles', icono: <IconoDetalles /> },
-  chat: { nombre: 'Chat', ayuda: 'Notas y hallazgos adjuntos de esta revisión. No se envía a un modelo.', hash: '#chat', icono: <IconoChat /> },
+  chat: { nombre: 'Chat', ayuda: 'Conversación con el agente (knowledge-drc) sobre esta revisión; los cambios se aplican solo si los apruebas.', hash: '#chat', icono: <IconoChat /> },
 };
-const DOCK: Hoja[] = ['subir', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
-const PANELES: Hoja[] = ['propuesta', 'editar', 'comparar', 'decisiones', 'subir', 'detalles'];
+const DOCK: Hoja[] = ['subir', 'contexto', 'propuesta', 'editar', 'comparar', 'decisiones', 'detalles'];
+const PANELES = DOCK;
 const hojaDeHash = (h: string): Hoja | null => (Object.keys(HOJAS) as Hoja[]).find((k) => HOJAS[k].hash === h) ?? null;
 const RASPBERRY = '__raspberry_cm4io__';
 const ARCHIVO = '__archivo__';
@@ -100,6 +103,19 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
   const hojaRef = useRef<HTMLDivElement>(null);
   const [geometria, setGeometria] = useState<{ runId: string; board: Board | null } | null>(null);
   const [comparacionesServidor, setComparacionesServidor] = useState<PcbQaComparison[]>([]);
+  const [ficha, setFicha] = useState<FichaGuardada | null>(null);
+  const [respuestas, setRespuestas] = useState<Respuestas>({});
+
+  useEffect(() => {
+    let activo = true;
+    fetch('/api/contexto/ficha', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ficha: FichaGuardada | null } | null) => {
+        if (activo && d?.ficha) setFicha((actual) => actual ?? d.ficha);
+      })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, []);
 
   const leer = useCallback(() => {
     cargarFuente()
@@ -339,11 +355,11 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
       </nav>
 
       {/* Paneles: uno a la vez, montados siempre para no perder lo que estabas haciendo */}
-      <div className="dx-hoja" ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
+      <div className={hoja === 'contexto' ? 'dx-hoja dx-hoja--contexto' : 'dx-hoja'} ref={hojaRef} tabIndex={-1} role="dialog" aria-modal="false" aria-label={hoja ? HOJAS[hoja].nombre : undefined} inert={!hoja}>
         <div className={`dx-hoja__panel${hoja === 'chat' ? ' is-on' : ''}`}>
           <ChatContexto key={run?.projectId ?? 'sin-proyecto'} run={run} seleccionado={selected} adjuntos={adjuntos} onAdjuntar={adjuntar} onQuitar={quitar}
             onVerEnPlaca={(id) => { setFindingId(id); abrir(null); }} onIrPropuesta={(id) => { setFindingId(id); abrir('propuesta'); }}
-            onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
+            ficha={ficha} onIrContexto={() => abrir('contexto')} onAplicar={aplicarCambio} onCerrar={() => abrir(null)} />
         </div>
         {PANELES.map((h) => <div key={h} className={`dx-hoja__panel${hoja === h ? ' is-on' : ''}`}>
           <header className="dx-hoja__head">
@@ -351,8 +367,9 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
             <button type="button" className="dx-icon-btn" onClick={() => abrir(null)} aria-label={`Cerrar ${HOJAS[h].nombre}`}><IconoCerrar /></button>
           </header>
           <div className="dx-hoja__cuerpo">
+            {h === 'contexto' && hoja === 'contexto' && <Entrevista respuestas={respuestas} onRespuestas={setRespuestas} anterior={ficha} onGuardada={setFicha} />}
             {h === 'propuesta' && (run && selected
-              ? <FlujoAgente key={`${run.runId}/${selected.findingId}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
+              ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
               : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
             {h === 'editar' && <EditarPlaca run={run} onCreada={agregarEditada} />}
             {h === 'comparar' && fuente && <Comparacion runs={fuente.runs} comparisons={fuente.origen === 'servidor' ? comparacionesServidor : fuente.comparisons} origen={fuente.origen} />}

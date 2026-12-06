@@ -2,9 +2,26 @@
 
 Un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica lo que falla con evidencia, propone cambios revisables, los prueba en copias y compara cada revisión. Una persona decide qué entra al diseño.
 
+## 0. Antes de todo: partir del último push
+
+Vale para Claude, Codex y cualquier otro agente, en cualquier rama, worktree o sesión. El repo cambia varias veces por hora; trabajar sobre una copia vieja deja el resultado desalineado (ya pasó: una propuesta entera se hizo sobre un objetivo que `main` había reemplazado horas antes).
+
+```sh
+git fetch --all --prune
+git for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:iso) %(refname:short) %(objectname:short) %(subject)' | head -10
+git log --oneline HEAD..origin/main
+```
+
+1. Mira cuál es el último push (primera línea) y qué trae `origin/main` que tu rama no tiene.
+2. Si estás atrás, ponte al día **antes** de leer o escribir: `git rebase origin/main` en tu rama, o un worktree nuevo desde `origin/main`. Nunca trabajes sobre `main` local sin traer el remoto.
+3. Si el último push toca lo mismo que vas a hacer (mismo documento, componente u objetivo), léelo primero y parte de ahí. No dupliques ni contradigas trabajo ya subido.
+4. Lee el objetivo vigente en `README.md` y `docs/pcbqa/OBJETIVO-DISENO.md`. Si lo que te pidieron choca con él, dilo antes de construir.
+5. **Repite el paso 1 justo antes de hacer push o abrir un PR.** Si entró algo mientras trabajabas, intégralo primero.
+6. Al entregar, di sobre qué commit de `origin/main` trabajaste (hash corto).
+
 ## Leer antes de escribir código
 
-1. Este archivo.
+1. Este archivo, empezando por la sección 0.
 2. `docs/pcbqa/handoff/01-reglas-universales.md` (RU-1 a RU-28). No se negocian.
 3. `docs/pcbqa/CONTRACT.md` y `src/contracts/pcbqa.ts`.
 4. `src/contracts/huecos.ts`: los nueve huecos.
@@ -72,13 +89,16 @@ Esta versión tiene cambios respecto de lo que conoces de memoria. Antes de usar
 
 ## Diseño
 
-Postura: **denso de datos** (`BRIEF.md`). Tokens en `src/styles/tokens.css`, estilos base en `src/styles/base.css`.
+Postura: **Estudio** (`BRIEF.md`), adoptada desde la rama `ux/panel-completo` (issue 14). Los tokens del panel viven en `src/components/pcbqa/estudio.css`, dentro de `.dx`. `src/styles/` sigue como base del resto de la app.
 
-- Tablas antes que tarjetas. Sin hero, sin sombras, sin gradientes, sin emoji como ícono.
-- El color solo significa estado: verde sin hallazgos, rojo hallazgo, ámbar aviso o ejemplo, gris no ejecutado o sin conectar, azul selección y acción.
-- Estado = forma + color + texto (`src/marco/marcas.tsx`). Reutiliza esas etiquetas.
+- Monocromo con vidrio sobre el fondo vivo y grilla suiza de 12 columnas. El vidrio vive solo en las superficies del sistema: carril, barra superior, `.dx-card` y chat del dock. Lo nuevo se monta sobre ellas y no agrega `backdrop-filter`.
+- El color solo significa estado: verde ok, ámbar aviso o datos de ejemplo, rojo fallo. Todo lo demás va en la escala de grises `--g-*`.
+- Estado = forma + color + texto (clases `status-mark`, `src/marco/marcas.tsx`, `src/components/pcbqa/etiquetas.tsx`). Reutiliza esas etiquetas.
 - Toda cifra, hash, código de regla y nombre de red va en IBM Plex Mono.
-- Texto literal: la interfaz dice qué midió, qué no y qué no está conectado.
+- Íconos de trazo de `src/components/pcbqa/iconos.tsx`. Sin emoji como ícono.
+- Chat: el sistema habla en `.msg--sistema` y la persona en la burbuja `.msg--persona`. Un hallazgo o una ficha es un `.doc` con acciones.
+- Movimiento con los tokens `--d-*` y `--ease-*`. Todo se anula con `prefers-reduced-motion`.
+- Texto literal: la interfaz dice qué midió, qué no y qué no está conectado. El chat dice cuándo no llama a un modelo.
 
 ## Qué hay en el repo
 

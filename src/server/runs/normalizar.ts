@@ -26,7 +26,7 @@ export interface Normalizado {
   coverage: PcbQaRun['coverage'];
 }
 
-export function normalizarDrc(reporte: unknown, reportName = 'drc.json'): Normalizado {
+export function normalizarDrc(reporte: unknown, reportName = 'drc.json', exitCode?: 0 | 5): Normalizado {
   if (!reporte || typeof reporte !== 'object' || !Array.isArray((reporte as Record<string, unknown>).violations)) {
     throw new ReporteInvalido('El reporte no trae la lista `violations` de un DRC de KiCad.');
   }
@@ -68,6 +68,9 @@ export function normalizarDrc(reporte: unknown, reportName = 'drc.json'): Normal
         verification: { status: 'pending', verifiedByRunId: null },
       });
     });
+  }
+  if (exitCode !== undefined && (exitCode === 0) !== (findings.length === 0)) {
+    throw new ReporteInvalido(`El código ${exitCode} de KiCad contradice las ${findings.length} entradas del reporte.`);
   }
   const ignorados = Array.isArray(r.ignored_checks) ? (r.ignored_checks as Record<string, unknown>[]) : [];
   return {

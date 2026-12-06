@@ -1,0 +1,27 @@
+{
+  "format": "pcbqa.cli-loop.v1",
+  "attempts": [
+    {
+      "execution": "attempt-1/execution.json",
+      "result": "findings",
+      "exitCode": 5,
+      "ruleCounts": {
+        "clearance": 1,
+        "track_dangling": 2
+      },
+      "toolError": null
+    },
+    {
+      "execution": "attempt-2/execution.json",
+      "result": "findings",
+      "exitCode": 5,
+      "ruleCounts": {
+        "track_dangling": 2
+      },
+      "toolError": null
+    }
+  ],
+  "stopReason": "revision_sequence_exhausted",
+  "originalsUnchanged": true,
+  "comparison": "not_executed: production comparator is not present in this repository"
+}

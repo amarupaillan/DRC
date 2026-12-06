@@ -1,0 +1,3742 @@
+[
+  {
+    "id": "modulo",
+    "funcion": "modulo",
+    "hoja": "CM4_HighSpeed.kicad_sch",
+    "ancla": "Module1",
+    "refs": [
+      "Module1"
+    ],
+    "origen": {
+      "x": 195.5,
+      "y": 73.5,
+      "giro": 180
+    },
+    "caja": [
+      160.14999999999998,
+      83.6,
+      197.85,
+      106.4
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "gpio40",
+          "rtc",
+          "usb-hub",
+          "fuente",
+          "entrada-12v"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D0_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D0_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D1_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D1_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_C_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_C_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D2_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D2_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D3_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D3_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM_GPIO",
+        "hacia": [
+          "mipi",
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL0",
+        "hacia": [
+          "mipi",
+          "ic-emc2301-1-aczl-tr",
+          "rtc"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA0",
+        "hacia": [
+          "mipi",
+          "ic-emc2301-1-aczl-tr",
+          "rtc"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D0_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D0_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D1_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D1_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_C_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_C_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D2_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D2_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D3_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D3_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GLOBAL_EN",
+        "hacia": [
+          "cabezal-4",
+          "rtc",
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/RUN_PG",
+        "hacia": [
+          "cabezal-4",
+          "entrada-12v"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USBOTG_ID",
+        "hacia": [
+          "usb-hub"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_P",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_N",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_N",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_P",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO2",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO3",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO4",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO14",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO15",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO17",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO18",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO27",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO22",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO23",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO24",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO10",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO9",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO25",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO11",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO8",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO7",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SD",
+        "hacia": [
+          "gpio40",
+          "cabezal-3"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SC",
+        "hacia": [
+          "gpio40",
+          "cabezal-3"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO5",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO6",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO12",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO13",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO19",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO16",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO26",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO20",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO21",
+        "hacia": [
+          "gpio40"
+        ]
+      },
+      {
+        "red": "/nEXTRST",
+        "hacia": [
+          "usb-hub"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDY",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDG",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "Net-(Module1-Pad21)",
+        "hacia": [
+          "ic-74lvc1g07se-7"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/nPWR_LED",
+        "hacia": [
+          "ic-74lvc1g07se-7"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_PWR_ON",
+        "hacia": [
+          "ic-rt9742ggj5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_P",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_N",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_P",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_N",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D2_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D2_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D1_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D1_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D0_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D0_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CK_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CK_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CEC",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_SCL",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_SDA",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_HOTPLUG",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D2_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D2_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D1_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D1_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D0_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D0_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CK_P",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CK_N",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CEC",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_SCL",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_SDA",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_HOTPLUG",
+        "hacia": [
+          "hdmi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USB2_P",
+        "hacia": [
+          "usb-hub"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USB2_N",
+        "hacia": [
+          "usb-hub"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO_VREF",
+        "hacia": [
+          "mipi",
+          "ic-emc2301-1-aczl-tr"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/nRPIBOOT",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/EEPROM_nWP",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/AIN0",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/AIN1",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SYNC_IN",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SYNC_OUT",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TV_OUT",
+        "hacia": [
+          "cabezal-5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/+1.8v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/WL_nDis",
+        "hacia": [
+          "cabezal"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/BT_nDis",
+        "hacia": [
+          "cabezal"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT2",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT3",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_CMD",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_CLK",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT0",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT1",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D0_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D0_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D1_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D1_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_C_N",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_C_P",
+        "hacia": [
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D0_N",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D0_P",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D1_N",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D1_P",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_C_N",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_C_P",
+        "hacia": [
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_nRST",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_P",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_N",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_RX_N",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_RX_P",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_nREQ",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_TX_N",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_TX_P",
+        "hacia": [
+          "pcie"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/Reserved",
+        "hacia": [
+          "ic-rt9742ggj5"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "unconnected-(Module1-Pad19)",
+      "unconnected-(Module1-Pad64)",
+      "unconnected-(Module1-Pad68)",
+      "unconnected-(Module1-Pad70)",
+      "unconnected-(Module1-Pad72)",
+      "unconnected-(Module1-Pad73)",
+      "unconnected-(Module1-Pad104)",
+      "unconnected-(Module1-Pad106)"
+    ],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 2712,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "usb-hub",
+    "funcion": "usb-hub",
+    "hoja": "USB2-HUB.kicad_sch",
+    "ancla": "J11",
+    "refs": [
+      "C2",
+      "C3",
+      "C4",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C19",
+      "C20",
+      "C21",
+      "J11",
+      "J13",
+      "J14",
+      "R8",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R36",
+      "U4",
+      "U6",
+      "U7",
+      "U13",
+      "Y1"
+    ],
+    "origen": {
+      "x": 187,
+      "y": 158.3,
+      "giro": 0
+    },
+    "caja": [
+      163.705,
+      124.65,
+      198.6,
+      161.14999999999998
+    ],
+    "bordeAncla": "S",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "gpio40",
+          "rtc",
+          "fuente",
+          "entrada-12v",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USBOTG_ID",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/nEXTRST",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USB2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/USB2_N",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "/USB2-HUB/VBUS",
+      "/USB2-HUB/HD3_N",
+      "/USB2-HUB/HD4_N",
+      "/USB2-HUB/HD3_P",
+      "/USB2-HUB/HD4_P",
+      "unconnected-(J14-Pad9)",
+      "unconnected-(J14-Pad10)",
+      "Net-(C9-Pad1)",
+      "Net-(C8-Pad1)",
+      "/USB2-HUB/HD1_N",
+      "/USB2-HUB/HD1_P",
+      "/USB2-HUB/HD2_N",
+      "/USB2-HUB/HD2_P",
+      "unconnected-(U6-Pad11)",
+      "/USB2-HUB/PWR1",
+      "/USB2-HUB/nOCS1",
+      "unconnected-(U6-Pad14)",
+      "unconnected-(U6-Pad16)",
+      "unconnected-(U6-Pad18)",
+      "unconnected-(U6-Pad20)",
+      "Net-(R13-Pad1)",
+      "Net-(R12-Pad1)",
+      "Net-(R16-Pad1)",
+      "Net-(R14-Pad1)",
+      "/USB2-HUB/USBH_N",
+      "/USB2-HUB/USBH_P",
+      "unconnected-(U6-Pad34)",
+      "Net-(R15-Pad2)",
+      "Net-(J11-Pad1)",
+      "/USB2-HUB/USBD_N",
+      "/USB2-HUB/USBD_P",
+      "unconnected-(J11-Pad4)",
+      "Net-(R36-Pad1)",
+      "Net-(U4-Pad1)",
+      "Net-(U4-Pad2)"
+    ],
+    "cuenta": {
+      "huellas": 32,
+      "pistas": 769,
+      "zonas": 1
+    }
+  },
+  {
+    "id": "pcie",
+    "funcion": "pcie",
+    "hoja": "PCIe.kicad_sch",
+    "ancla": "J12",
+    "refs": [
+      "C29",
+      "C30",
+      "C31",
+      "C32",
+      "C33",
+      "C45",
+      "C62",
+      "C63",
+      "C64",
+      "C65",
+      "J12",
+      "L3",
+      "R22",
+      "R23",
+      "R24",
+      "R30",
+      "TP1",
+      "TP6",
+      "U15"
+    ],
+    "origen": {
+      "x": 207.75,
+      "y": 114.15,
+      "giro": 90
+    },
+    "caja": [
+      205.1,
+      92,
+      232.32,
+      131.04250000000002
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "entrada-dc",
+          "fuente",
+          "entrada-12v",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_nRST",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_RX_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_RX_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_CLK_nREQ",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_TX_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/PCIE_TX_P",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(C29-Pad1)",
+      "Net-(C29-Pad2)",
+      "/PCIe-connector/+3.3v",
+      "Net-(C65-Pad2)",
+      "Net-(C62-Pad1)",
+      "Net-(C64-Pad1)",
+      "Net-(C63-Pad1)",
+      "Net-(L3-Pad1)",
+      "unconnected-(J12-PadA1)",
+      "unconnected-(J12-PadA7)",
+      "unconnected-(J12-PadB5)",
+      "unconnected-(J12-PadB6)",
+      "unconnected-(J12-PadB11)",
+      "unconnected-(J12-PadB17)"
+    ],
+    "cuenta": {
+      "huellas": 19,
+      "pistas": 463,
+      "zonas": 11
+    }
+  },
+  {
+    "id": "fuente",
+    "funcion": "fuente",
+    "hoja": "PSUs.kicad_sch",
+    "ancla": "U16",
+    "refs": [
+      "C57",
+      "C58",
+      "C59",
+      "C60",
+      "C61",
+      "L5",
+      "R9",
+      "R25",
+      "R27",
+      "R28",
+      "TP4",
+      "U16"
+    ],
+    "origen": {
+      "x": 228.4,
+      "y": 95.35,
+      "giro": 90
+    },
+    "caja": [
+      214.9,
+      87.22,
+      232.37,
+      99.05
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "gpio40",
+          "rtc",
+          "usb-hub",
+          "entrada-12v",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "entrada-dc",
+          "entrada-12v",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(C57-Pad1)",
+      "Net-(C57-Pad2)",
+      "Net-(C58-Pad1)",
+      "Net-(C59-Pad1)",
+      "Net-(C60-Pad1)",
+      "Net-(L5-Pad1)",
+      "Net-(C61-Pad2)"
+    ],
+    "cuenta": {
+      "huellas": 12,
+      "pistas": 65,
+      "zonas": 5
+    }
+  },
+  {
+    "id": "rtc",
+    "funcion": "rtc",
+    "hoja": "RTC.kicad_sch",
+    "ancla": "BT1",
+    "refs": [
+      "BT1",
+      "C22",
+      "C24",
+      "C46",
+      "D3",
+      "R19",
+      "R20",
+      "U8",
+      "U14",
+      "Y2"
+    ],
+    "origen": {
+      "x": 90,
+      "y": 122.5,
+      "giro": -90
+    },
+    "caja": [
+      79.503753,
+      110.63,
+      129.218,
+      134.37
+    ],
+    "bordeAncla": "O",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "gpio40",
+          "usb-hub",
+          "fuente",
+          "entrada-12v",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL0",
+        "hacia": [
+          "mipi",
+          "ic-emc2301-1-aczl-tr",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA0",
+        "hacia": [
+          "mipi",
+          "ic-emc2301-1-aczl-tr",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GLOBAL_EN",
+        "hacia": [
+          "cabezal-4",
+          "cabezal-5",
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(BT1-Pad1)",
+      "Net-(C24-Pad1)",
+      "/RTC , Wakeup, FAN/nRTC_INT",
+      "Net-(C46-Pad1)",
+      "Net-(U8-Pad1)",
+      "Net-(U8-Pad2)",
+      "unconnected-(U8-Pad7)"
+    ],
+    "cuenta": {
+      "huellas": 10,
+      "pistas": 99,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "entrada-dc",
+    "funcion": "entrada-dc",
+    "hoja": "PSUs.kicad_sch",
+    "ancla": "J19",
+    "refs": [
+      "C36",
+      "C40",
+      "C42",
+      "D4",
+      "J19",
+      "Q1",
+      "R26"
+    ],
+    "origen": {
+      "x": 232.25,
+      "y": 147.7,
+      "giro": 90
+    },
+    "caja": [
+      225.13,
+      137.25,
+      239,
+      161.7
+    ],
+    "bordeAncla": "S",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(C36-Pad1)",
+      "Net-(C40-Pad2)"
+    ],
+    "cuenta": {
+      "huellas": 7,
+      "pistas": 47,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "ic-74lvc1g07se-7",
+    "funcion": "ic-74lvc1g07se-7",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "U5",
+    "refs": [
+      "D1",
+      "D2",
+      "R1",
+      "R10",
+      "TP3",
+      "TP5",
+      "U5"
+    ],
+    "origen": {
+      "x": 115.6,
+      "y": 153.3,
+      "giro": -90
+    },
+    "caja": [
+      111.22,
+      151.70000000000002,
+      117.911606,
+      159.63
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(Module1-Pad21)",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/nPWR_LED",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(D1-Pad1)",
+      "Net-(R10-Pad2)",
+      "Net-(D2-Pad1)"
+    ],
+    "cuenta": {
+      "huellas": 7,
+      "pistas": 45,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "pasivos-psus",
+    "funcion": "pasivos-psus",
+    "hoja": "PSUs.kicad_sch",
+    "ancla": "C38",
+    "refs": [
+      "C34",
+      "C35",
+      "C37",
+      "C38",
+      "C39",
+      "C41",
+      "TP2"
+    ],
+    "origen": {
+      "x": 226.65,
+      "y": 101.9,
+      "giro": 180
+    },
+    "caja": [
+      224.97,
+      99.1,
+      231.88,
+      105.7
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "entrada-dc",
+          "fuente",
+          "entrada-12v",
+          "pcie",
+          "pasivos-pcie"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 7,
+      "pistas": 32,
+      "zonas": 3
+    }
+  },
+  {
+    "id": "pasivos-pcie",
+    "funcion": "pasivos-pcie",
+    "hoja": "PCIe.kicad_sch",
+    "ancla": "C28",
+    "refs": [
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C43",
+      "C44"
+    ],
+    "origen": {
+      "x": 230.15,
+      "y": 132.6,
+      "giro": 0
+    },
+    "caja": [
+      224.92,
+      129.75,
+      231.83,
+      135.45
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "entrada-dc",
+          "fuente",
+          "entrada-12v",
+          "pcie",
+          "pasivos-psus"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 6,
+      "pistas": 26,
+      "zonas": 3
+    }
+  },
+  {
+    "id": "ethernet",
+    "funcion": "ethernet",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "U3",
+    "refs": [
+      "C1",
+      "R2",
+      "R3",
+      "U1",
+      "U2",
+      "U3"
+    ],
+    "origen": {
+      "x": 153,
+      "y": 150.5,
+      "giro": 0
+    },
+    "caja": [
+      143.75,
+      137.37,
+      162.37,
+      161.65
+    ],
+    "bordeAncla": "S",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD3_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDY",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ETH_LEDG",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR1_TAP",
+        "hacia": [
+          "cabezal-2"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR2_TAP",
+        "hacia": [
+          "cabezal-2"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR0_TAP",
+        "hacia": [
+          "cabezal-2"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR3_TAP",
+        "hacia": [
+          "cabezal-2"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TRD1_N",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "Net-(C1-Pad1)",
+      "Net-(R3-Pad1)",
+      "Net-(R2-Pad1)"
+    ],
+    "cuenta": {
+      "huellas": 6,
+      "pistas": 243,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "hdmi",
+    "funcion": "hdmi",
+    "hoja": "CM4_HighSpeed.kicad_sch",
+    "ancla": "J10",
+    "refs": [
+      "C12",
+      "C13",
+      "J10",
+      "J22",
+      "U12"
+    ],
+    "origen": {
+      "x": 127,
+      "y": 150.45,
+      "giro": 0
+    },
+    "caja": [
+      93.1,
+      147.60000000000002,
+      135.9,
+      161
+    ],
+    "bordeAncla": "S",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "pasivos-psus-2",
+          "gpio40",
+          "rtc",
+          "usb-hub",
+          "fuente",
+          "entrada-12v",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D2_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CK_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CK_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_CEC",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_SCL",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_SDA",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI1_HOTPLUG",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D2_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CK_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CK_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_CEC",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_SCL",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_SDA",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/HDMI0_HOTPLUG",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "/CM4_HighSpeed/HDMI_5v",
+      "unconnected-(J10-Pad14)",
+      "unconnected-(J22-Pad14)"
+    ],
+    "cuenta": {
+      "huellas": 5,
+      "pistas": 423,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "ic-emc2301-1-aczl-tr",
+    "funcion": "ic-emc2301-1-aczl-tr",
+    "hoja": "RTC.kicad_sch",
+    "ancla": "U11",
+    "refs": [
+      "C23",
+      "R4",
+      "R5",
+      "R21",
+      "U11"
+    ],
+    "origen": {
+      "x": 206,
+      "y": 76,
+      "giro": 0
+    },
+    "caja": [
+      194.15,
+      74.25,
+      209.18,
+      82.45
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL0",
+        "hacia": [
+          "mipi",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA0",
+        "hacia": [
+          "mipi",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(J17-Pad3)",
+        "hacia": [
+          "ventilador"
+        ]
+      },
+      {
+        "red": "Net-(J17-Pad4)",
+        "hacia": [
+          "ventilador"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO_VREF",
+        "hacia": [
+          "mipi",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/+1.8v",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "unconnected-(U11-Pad7)",
+      "unconnected-(U11-Pad8)"
+    ],
+    "cuenta": {
+      "huellas": 5,
+      "pistas": 56,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "mipi",
+    "funcion": "mipi",
+    "hoja": "CM4_HighSpeed.kicad_sch",
+    "ancla": "J5",
+    "refs": [
+      "J5",
+      "J15",
+      "J16",
+      "R6",
+      "R7"
+    ],
+    "origen": {
+      "x": 90.5,
+      "y": 75,
+      "giro": 180
+    },
+    "caja": [
+      81.95,
+      70.1,
+      135.05,
+      80.57
+    ],
+    "bordeAncla": "N",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_C_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_C_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D2_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D3_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM1_D3_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM_GPIO",
+        "hacia": [
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL0",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA0",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_C_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_C_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D2_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D2_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D3_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI1_D3_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL1",
+        "hacia": [
+          "cabezal-3",
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA1",
+        "hacia": [
+          "cabezal-3",
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO_VREF",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_C_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/DSI0_C_P",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "unconnected-(J5-Pad18)",
+      "unconnected-(J16-Pad17)",
+      "unconnected-(J16-Pad18)",
+      "unconnected-(J15-Pad11)",
+      "unconnected-(J15-Pad12)",
+      "unconnected-(J15-Pad14)",
+      "unconnected-(J15-Pad15)",
+      "unconnected-(J15-Pad17)",
+      "unconnected-(J15-Pad18)"
+    ],
+    "cuenta": {
+      "huellas": 5,
+      "pistas": 509,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "pasivos-psus-2",
+    "funcion": "pasivos-psus",
+    "hoja": "PSUs.kicad_sch",
+    "ancla": "C52",
+    "refs": [
+      "C47",
+      "C49",
+      "C51",
+      "C52"
+    ],
+    "origen": {
+      "x": 218.4,
+      "y": 98.6,
+      "giro": -90
+    },
+    "caja": [
+      215.3,
+      94.45,
+      222.88,
+      100.28
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "gpio40",
+          "rtc",
+          "usb-hub",
+          "fuente",
+          "entrada-12v",
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 4,
+      "pistas": 27,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "ic-rt9742ggj5",
+    "funcion": "ic-rt9742ggj5",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "U18",
+    "refs": [
+      "R17",
+      "R18",
+      "R29",
+      "U18"
+    ],
+    "origen": {
+      "x": 203.798661,
+      "y": 127.555987,
+      "giro": 180
+    },
+    "caja": [
+      201.87,
+      123.73,
+      205.69866100000002,
+      134.91500000000002
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_PWR",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_PWR_ON",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(J7-Pad9)",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "Net-(J7-Pad10)",
+        "hacia": [
+          "microsd"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/Reserved",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "unconnected-(U18-Pad3)"
+    ],
+    "cuenta": {
+      "huellas": 4,
+      "pistas": 50,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "entrada-12v",
+    "funcion": "entrada-12v",
+    "hoja": "PSUs.kicad_sch",
+    "ancla": "J20",
+    "refs": [
+      "C18",
+      "J20",
+      "U9"
+    ],
+    "origen": {
+      "x": 215.5,
+      "y": 77.2,
+      "giro": 180
+    },
+    "caja": [
+      199.1,
+      70.2,
+      220.75,
+      90.4
+    ],
+    "bordeAncla": "N",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "gpio40",
+          "rtc",
+          "usb-hub",
+          "fuente",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/RUN_PG",
+        "hacia": [
+          "cabezal-4",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "ventilador",
+          "entrada-dc",
+          "fuente",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      },
+      {
+        "red": "Net-(J2-Pad13)",
+        "hacia": [
+          "cabezal-5"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 3,
+      "pistas": 36,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "microsd",
+    "funcion": "microsd",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J7",
+    "refs": [
+      "C5",
+      "J7"
+    ],
+    "origen": {
+      "x": 201.08,
+      "y": 152.45,
+      "giro": 180
+    },
+    "caja": [
+      194.08,
+      142.8,
+      208.08,
+      159.7
+    ],
+    "bordeAncla": "S",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_PWR",
+        "hacia": [
+          "ic-rt9742ggj5"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT2",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT3",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_CMD",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_CLK",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT0",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SD_DAT1",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(J7-Pad9)",
+        "hacia": [
+          "ic-rt9742ggj5"
+        ]
+      },
+      {
+        "red": "Net-(J7-Pad10)",
+        "hacia": [
+          "ic-rt9742ggj5"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 2,
+      "pistas": 96,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "gpio40",
+    "funcion": "gpio40",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J8",
+    "refs": [
+      "J8"
+    ],
+    "origen": {
+      "x": 87.37,
+      "y": 108.82,
+      "giro": 90
+    },
+    "caja": [
+      85.57000000000001,
+      104.47,
+      137.42000000000002,
+      110.61999999999999
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+5v",
+        "hacia": [
+          "hdmi",
+          "pasivos-psus-2",
+          "rtc",
+          "usb-hub",
+          "fuente",
+          "entrada-12v",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "mipi-2",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO2",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO3",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO4",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO14",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO15",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO17",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO18",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO27",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO22",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO23",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO24",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO10",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO9",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO25",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO11",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO8",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO7",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SD",
+        "hacia": [
+          "cabezal-3",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SC",
+        "hacia": [
+          "cabezal-3",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO5",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO6",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO12",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO13",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO19",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO16",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO26",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO20",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GPIO21",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 497,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "cabezal",
+    "funcion": "cabezal",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J3",
+    "refs": [
+      "J3"
+    ],
+    "origen": {
+      "x": 207.5,
+      "y": 72.5,
+      "giro": -90
+    },
+    "caja": [
+      200.65,
+      70.7,
+      209.3,
+      74.3
+    ],
+    "bordeAncla": "N",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/WL_nDis",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/BT_nDis",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 7,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "ventilador",
+    "funcion": "ventilador",
+    "hoja": "RTC.kicad_sch",
+    "ancla": "J17",
+    "refs": [
+      "J17"
+    ],
+    "origen": {
+      "x": 226.3,
+      "y": 73.5,
+      "giro": 0
+    },
+    "caja": [
+      224.55,
+      70.3,
+      235.65,
+      77.3
+    ],
+    "bordeAncla": "N",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(J17-Pad3)",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr"
+        ]
+      },
+      {
+        "red": "Net-(J17-Pad4)",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr"
+        ]
+      },
+      {
+        "red": "/+12v",
+        "hacia": [
+          "entrada-dc",
+          "fuente",
+          "entrada-12v",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 11,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "cabezal-2",
+    "funcion": "cabezal",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J9",
+    "refs": [
+      "J9"
+    ],
+    "origen": {
+      "x": 139.23,
+      "y": 112.37,
+      "giro": 0
+    },
+    "caja": [
+      137.42999999999998,
+      110.57000000000001,
+      143.57999999999998,
+      116.72
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR1_TAP",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR2_TAP",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR0_TAP",
+        "hacia": [
+          "ethernet"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TR3_TAP",
+        "hacia": [
+          "ethernet"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 7,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "cabezal-3",
+    "funcion": "cabezal",
+    "hoja": "CM4_HighSpeed.kicad_sch",
+    "ancla": "J6",
+    "refs": [
+      "J6"
+    ],
+    "origen": {
+      "x": 120.4,
+      "y": 103.2,
+      "giro": 90
+    },
+    "caja": [
+      118.60000000000001,
+      98.85000000000001,
+      124.75,
+      105
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SD",
+        "hacia": [
+          "gpio40",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/ID_SC",
+        "hacia": [
+          "gpio40",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL1",
+        "hacia": [
+          "mipi",
+          "mipi-2"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA1",
+        "hacia": [
+          "mipi",
+          "mipi-2"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 15,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "mipi-2",
+    "funcion": "mipi",
+    "hoja": "CM4_HighSpeed.kicad_sch",
+    "ancla": "J4",
+    "refs": [
+      "J4"
+    ],
+    "origen": {
+      "x": 84,
+      "y": 93.5,
+      "giro": -90
+    },
+    "caja": [
+      79.1,
+      84.95,
+      87,
+      102.05
+    ],
+    "bordeAncla": "O",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/+3.3v",
+        "hacia": [
+          "ic-emc2301-1-aczl-tr",
+          "mipi",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "usb-hub",
+          "ic-rt9742ggj5",
+          "ethernet",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM_GPIO",
+        "hacia": [
+          "mipi",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SCL1",
+        "hacia": [
+          "cabezal-3",
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/SDA1",
+        "hacia": [
+          "cabezal-3",
+          "mipi"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D0_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D0_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D1_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_D1_P",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_C_N",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_HighSpeed/CAM0_C_P",
+        "hacia": [
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [
+      "unconnected-(J4-Pad11)",
+      "unconnected-(J4-Pad12)",
+      "unconnected-(J4-Pad14)",
+      "unconnected-(J4-Pad15)",
+      "unconnected-(J4-Pad18)"
+    ],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 124,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "cabezal-4",
+    "funcion": "cabezal",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J1",
+    "refs": [
+      "J1"
+    ],
+    "origen": {
+      "x": 97.04,
+      "y": 136,
+      "giro": -90
+    },
+    "caja": [
+      90.19000000000001,
+      134.2,
+      98.84,
+      137.8
+    ],
+    "bordeAncla": null,
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal-5",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GLOBAL_EN",
+        "hacia": [
+          "rtc",
+          "cabezal-5",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/RUN_PG",
+        "hacia": [
+          "entrada-12v",
+          "modulo"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 14,
+      "zonas": 0
+    }
+  },
+  {
+    "id": "cabezal-5",
+    "funcion": "cabezal",
+    "hoja": "CM4_GPIO.kicad_sch",
+    "ancla": "J2",
+    "refs": [
+      "J2"
+    ],
+    "origen": {
+      "x": 139,
+      "y": 74.5,
+      "giro": 90
+    },
+    "caja": [
+      137.2,
+      70.15,
+      156.05,
+      76.3
+    ],
+    "bordeAncla": "N",
+    "puertos": [
+      {
+        "red": "GND",
+        "hacia": [
+          "rtc",
+          "ethernet",
+          "microsd",
+          "hdmi",
+          "ic-emc2301-1-aczl-tr",
+          "entrada-dc",
+          "pasivos-psus-2",
+          "mipi",
+          "cabezal-4",
+          "usb-hub",
+          "gpio40",
+          "ic-74lvc1g07se-7",
+          "ic-rt9742ggj5",
+          "ventilador",
+          "fuente",
+          "entrada-12v",
+          "cabezal",
+          "mipi-2",
+          "pcie",
+          "pasivos-psus",
+          "pasivos-pcie",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/GLOBAL_EN",
+        "hacia": [
+          "cabezal-4",
+          "rtc",
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/nRPIBOOT",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/EEPROM_nWP",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/AIN0",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/AIN1",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SYNC_IN",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/SYNC_OUT",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "/CM4_GPIO ( Ethernet, GPIO, SDCARD)/TV_OUT",
+        "hacia": [
+          "modulo"
+        ]
+      },
+      {
+        "red": "Net-(J2-Pad13)",
+        "hacia": [
+          "entrada-12v"
+        ]
+      }
+    ],
+    "redesInternas": [],
+    "cuenta": {
+      "huellas": 1,
+      "pistas": 63,
+      "zonas": 0
+    }
+  }
+]

@@ -241,7 +241,7 @@ derivado: # lo llena el orquestador; cada valor con su motivo
 4. **KiCad instalado** para verificar con el motor cada esquema y cada placa.
 5. **Evaluación del orquestador** con casos de HWE-Bench y con nuestras propias fichas (termostato, lentes, sensor con batería).
 6. **Registro del primer encendido** de cada placa fabricada: cada falla vuelve como regla o prueba nueva.
-7. **Interfaces rápidas:** fichas con fuente, bloques de referencia, apilado del fabricante, reglas de DRC y verificadores en [`knowledge/interfaces/`](../../knowledge/interfaces/README.md). Faltan los valores del apilado y la extracción de los bloques de la CM4 IO.
+7. **Interfaces rápidas:** fichas con fuente, bloques de referencia, apilado del fabricante, reglas de DRC y verificadores en [`knowledge/interfaces/`](../../knowledge/interfaces/README.md). Los bloques de la CM4 IO y la CM5 IO ya están extraídos ([`knowledge/diseno/`](../../knowledge/diseno/README.md)); faltan los anchos del apilado de JLCPCB.
 
 ## Parte B · Reglas prácticas
 

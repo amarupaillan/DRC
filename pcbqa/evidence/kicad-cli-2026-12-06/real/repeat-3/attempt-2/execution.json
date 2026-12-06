@@ -1,0 +1,148 @@
+{
+  "format": "pcbqa.cli-evidence.v1",
+  "checkType": "pcb_drc",
+  "result": "findings",
+  "notExecutedReason": null,
+  "toolError": null,
+  "startedAt": "2026-12-06T04:10:44.766+00:00",
+  "finishedAt": "2026-12-06T04:10:45.991+00:00",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 5,
+    "timedOut": false,
+    "durationMs": 885,
+    "outputLimitExceeded": false,
+    "launchError": null,
+    "stdout": {
+      "name": "drc.stdout.txt",
+      "sha256": "54268e6cc81a422038f3b15ea030b46979d34603d0c539cf7de254ff4ca1c4e8",
+      "bytes": 103
+    },
+    "stderr": {
+      "name": "drc.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "inputs": {
+    "board": {
+      "name": "board.kicad_pcb",
+      "sha256": "4fe2f4ce8edb97843fffd7566b44792fb7e334fdb6df69256a617e0ffd86967e",
+      "bytes": 694
+    }
+  },
+  "reports": [
+    {
+      "name": "drc.json",
+      "sha256": "f1d027eeb951235bd85692db68433a41b17a97ffd90b0df2e841b5e257ad8298",
+      "bytes": 2077
+    }
+  ],
+  "observations": [
+    {
+      "jsonPointer": "/violations/0",
+      "raw": {
+        "description": "Track has unconnected end",
+        "items": [
+          {
+            "description": "Pista [SIG_A] en (F.Cu), longitud 20.0000 mm",
+            "pos": {
+              "x": 105.0,
+              "y": 60.0
+            },
+            "uuid": "22222222-2222-4222-8222-222222222222"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_dangling"
+      }
+    },
+    {
+      "jsonPointer": "/violations/1",
+      "raw": {
+        "description": "Track has unconnected end",
+        "items": [
+          {
+            "description": "Pista [SIG_B] en (F.Cu), longitud 20.0000 mm",
+            "pos": {
+              "x": 105.0,
+              "y": 61.0
+            },
+            "uuid": "33333333-3333-4333-8333-333333333333"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_dangling"
+      }
+    }
+  ],
+  "coverage": {
+    "ruleCodesReported": [
+      "track_dangling"
+    ],
+    "ignoredChecks": [
+      {
+        "description": "Footprint has no courtyard defined",
+        "key": "missing_courtyard"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "key": "track_not_centered_on_via"
+      },
+      {
+        "description": "Tuning profile track geometries",
+        "key": "tuning_profile_track_geometries"
+      },
+      {
+        "description": "Footprint doesn't match symbol's footprint filters",
+        "key": "footprint_filters_mismatch"
+      },
+      {
+        "description": "Footprint component type doesn't match footprint pads",
+        "key": "footprint_type_mismatch"
+      }
+    ],
+    "includedSeverities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "notChecked": [
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check.",
+      "User/global footprint libraries are not loaded by this standalone probe."
+    ]
+  },
+  "limits": {
+    "timeoutSeconds": 30,
+    "outputBytes": 1048576,
+    "reportBytes": 33554432
+  },
+  "environmentKeys": [
+    "HOME",
+    "KICAD_CONFIG_HOME",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "XDG_CONFIG_HOME"
+  ],
+  "inputCopiesUnchanged": true
+}

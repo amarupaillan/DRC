@@ -3,13 +3,15 @@
  * lo arma el servidor con la revisión activa y se documenta aquí. El agente no lee la placa por su cuenta.
  * Contiene: la revisión y sus totales, hasta 40 hallazgos (primero los que la persona adjunta o elige),
  * las pistas que nombran esos hallazgos, las huellas de la placa (referencia, posición y cara), las
- * métricas, las fichas de knowledge/ que aplican, lo no comprobado y el catálogo de acciones.
+ * métricas, las fichas de knowledge/ que aplican, la ficha de producto vigente (entrevista de Contexto),
+ * lo no comprobado y el catálogo de acciones.
  * También valida las acciones que vuelven del agente contra este mismo paquete y la placa.
  */
 import type { PcbQaRun } from '@/contracts/pcbqa';
 import { Cambio, describirCambio } from '@/huecos/edicion/cambios';
 import { fichasParaHallazgo } from '@/huecos/conocimiento/fichas';
 import type { Metricas } from '@/huecos/metricas/medir';
+import type { FichaGuardada } from './entrevista';
 import { bloquesPlaca } from '@/server/runs/sexpr-texto';
 
 const num = (s: string | undefined) => (s === undefined ? null : Number(s));
@@ -46,7 +48,7 @@ function huellas(placa: string) {
 }
 
 
-export function armarContextoChat(run: PcbQaRun, placa: string, metricas: Metricas | null, p: { adjuntos: string[]; seleccionado: string | null }) {
+export function armarContextoChat(run: PcbQaRun, placa: string, metricas: Metricas | null, p: { adjuntos: string[]; seleccionado: string | null }, ficha: FichaGuardada | null = null) {
   const prioridad = new Set([...p.adjuntos, ...(p.seleccionado ? [p.seleccionado] : [])]);
   const hallazgos = [...run.findings]
     .sort((a, b) => Number(prioridad.has(b.findingId)) - Number(prioridad.has(a.findingId)) || Number(b.severity === 'error') - Number(a.severity === 'error'))
@@ -62,6 +64,7 @@ export function armarContextoChat(run: PcbQaRun, placa: string, metricas: Metric
     pistasImplicadas: pistasImplicadas(placa, uuids),
     huellas: huellas(placa),
     metricas,
+    fichaProducto: ficha ? { id: ficha.id, modo: ficha.modo, campos: ficha.campos, preguntasAbiertas: ficha.abiertas } : null,
     fichasKnowledge: Object.fromEntries(codigos.map((c) => [c, fichasParaHallazgo({ ruleCode: c, message: hallazgos.find((f) => f.ruleCode === c)?.message ?? '' }).slice(0, 3).map((f) => ({ id: f.id, titulo: f.titulo, fuente: f.fuente.nombre, url: f.fuente.url }))])),
     noComprobado: run.coverage.notChecked,
     catalogoDeAcciones: {

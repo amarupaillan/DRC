@@ -44,6 +44,12 @@ describe('normalizarDrc', () => {
   it('rechaza un reporte sin violations', () => {
     expect(() => normalizarDrc({ hola: 1 })).toThrow(ReporteInvalido);
   });
+  it('exige coherencia entre el código de salida y las entradas del reporte', () => {
+    expect(normalizarDrc(drc('A'), 'drc.json', 5).findings).toHaveLength(3);
+    expect(normalizarDrc({ violations: [] }, 'drc.json', 0).findings).toHaveLength(0);
+    expect(() => normalizarDrc(drc('A'), 'drc.json', 0)).toThrow(ReporteInvalido);
+    expect(() => normalizarDrc({ violations: [] }, 'drc.json', 5)).toThrow(ReporteInvalido);
+  });
 });
 
 describe('comparar', () => {
