@@ -1,6 +1,6 @@
 # Plan del sprint PCB QA (para Linear)
 
-> **Estado: nada de esto está creado en Linear todavía.** El conector de Linear de la sesión coordinadora no está autorizado y el único workspace visible (`corruptpedia`) no tiene un proyecto de PCB QA. Falta que Benjamín Caldera confirme el workspace y el equipo. Hasta entonces este archivo es la fuente del plan.
+> **Estado en Linear:** una sesión anterior creó estos tickets en el workspace Corruptpedia (COR-9 y 12 subtareas). Este proyecto no usa Corruptpedia, así que esos issues no cuentan. Falta que Benjamín Caldera confirme el workspace y el equipo. Hasta entonces este archivo define los tickets y [`docs/backlog.md`](../backlog.md) lleva su estado, los checkpoints y las fases siguientes.
 
 ## Tarea madre: PCBQA-0 · Hackatón PCB QA, 14 horas
 
@@ -141,7 +141,7 @@ C1 ─┬─> E1 ──> E2 ─┐
 
 ## Pendiente de acceso
 
-- **Linear:** workspace y equipo por confirmar; conector sin autorizar. Los tickets no están creados ni asignados.
+- **Linear:** workspace y equipo por confirmar; conector sin autorizar en la sesión coordinadora. Los issues de Corruptpedia (COR-9) no se usan; ver [`docs/backlog.md`](../backlog.md).
 - **GitHub:** invitaciones de escritura enviadas el 2026-12-05 a `eduardoh89`, `amarupaillan` y `benjvfigueroa-bit`, los mismos colaboradores del otro repo del equipo. Cada uno debe aceptarla en https://github.com/itsbenjax/hardby/invitations antes de clonar.
 
 ## Avance de PCBQA-C1
