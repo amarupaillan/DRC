@@ -1,3 +1,6 @@
+import { ejecutarCicloProducto,detenerCicloProducto } from './ciclo';
+import { VERSION_CICLO } from '@/huecos/contexto/ciclo-producto';
+import { detalleProducto } from './producto/servicio';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename, readdir, open, unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -106,7 +109,7 @@ async function crearPlan(s:SesionDiseno,seleccion:string[]):Promise<PlanDiseno> 
   if (s.familia==='divisor' && (!s.fichaTecnica || !s.cargaEsfuerzo)) bloqueos.push('Falta derivar o proporcionar una ficha eléctrica y un perfil de carga con sus fuentes. No se heredan valores del ejemplo.');
   if (s.familia==='divisor' && s.requisitos.some(r=>r.campo==='conectores' && r.valor && !/VIN.*VOUT.*GND/i.test(r.valor))) bloqueos.push('El generador del divisor solo implementa pads VIN/VOUT/GND; faltan herramientas para los conectores pedidos.');
   if (s.familia==='divisor' && s.requisitos.some(r=>r.campo==='dimensiones' && r.valor && !/60\s*[x×]\s*8|flexible/i.test(r.valor))) bloqueos.push('El generador del divisor solo implementa un contorno fijo de 60 × 8 mm.');
-  const payload={familia:s.familia,requisitosHash:requisitosHash(s),bloques,fuentes,ficha:s.fichaTecnica,cargaEsfuerzo:s.cargaEsfuerzo,construccion,limitaciones};
+  const payload={...(construccion?.tipo==='producto'?{automatizacion:VERSION_CICLO}:{}),familia:s.familia,requisitosHash:requisitosHash(s),bloques,fuentes,ficha:s.fichaTecnica,cargaEsfuerzo:s.cargaEsfuerzo,construccion,limitaciones};
   return {id:randomUUID(),hash:hashDiseno(JSON.stringify(payload)),...payload,bloqueos,
     pruebas:[{nombre:'DRC de KiCad',estado:bloqueos.length?'not_executed':'disponible',motivo:bloqueos.length?'Aún no hay una PCB construible.':'Disponible sobre el CAD generado; los hallazgos conservan su evidencia.'},
       {nombre:'ERC y paridad esquema–PCB',estado:bloqueos.length||construccion?.tipo==='referencia'?'not_executed':'disponible',motivo:construccion?.tipo==='referencia'?'El compositor Raspberry todavía no genera esquema.':'Disponible si el constructor entrega esquema y PCB.'},
@@ -177,6 +180,7 @@ export async function actuarDiseno(raw:unknown) {
     s={version:'pcbqa.diseno-local.v1',id,creada:fecha,actualizada:fecha,revision:0,idea:p.idea,familia:detectarFamilia(p.idea),estado:'aclarando',mensajes:[],requisitos:[],pregunta:null,plan:null,revisionCad:null,productoId:null,fichaTecnica:null,cargaEsfuerzo:null,fuentes:[],error:null,aprobacion:null,propuestas:[]};
     mensaje(s,'usuario',p.idea,'persona');await guardar(s);
   } else s=await leer(p.id);
+  if(p.accion==='detener_ciclo'){if(!s.cicloId)throw Error('No hay un ciclo activo.');await detenerCicloProducto(s.cicloId);return leer(s.id);}
   const lockPath=path.join(dir(s.id),'.lock');const lock=await open(lockPath,'wx').catch(()=>{throw Error('La sesión está procesando otro turno.');});
   try {
     s=await leer(s.id);
@@ -189,7 +193,18 @@ export async function actuarDiseno(raw:unknown) {
     if (s.mensajes.length>=94) throw Error('La sesión alcanzó el límite de mensajes. Crea una nueva idea.');
     await writeFile(path.join(dir(s.id),'historial',`${s.revision}.json`),JSON.stringify(s,null,2),{flag:'wx'}).catch((e:NodeJS.ErrnoException)=>{if(e.code!=='EEXIST')throw e;});
     s.revision++;
-    if(p.accion==='recomprobar'){
+    const ciclar=async(boardHash:string,fecha?:string)=>{
+      if(!s.productoId)throw Error('Primero genera una PCB.');
+      await guardar(s);
+      const resultado=await ejecutarCicloProducto(s.productoId,{aprobada:true,boardHash,version:VERSION_CICLO,fecha},async c=>{
+        s.cicloId=c.id;s.cicloEstado=c.estado;s.productoId=c.revisionActual;s.evidenciaProductoId=c.revisionActual;await guardar(s);
+      });
+      s.productoId=resultado.revision.id;s.evidenciaProductoId=resultado.revision.id;s.estado='artefactos';s.error=resultado.ciclo.estado==='error'?resultado.ciclo.detalle:null;
+      mensaje(s,'sistema',`Ciclo automático: ${resultado.ciclo.detalle}`,'agente de plataforma · evidencia conservada');
+    };
+    if(p.accion==='reparar_automaticamente'){
+      if(!s.productoId)throw Error('Primero genera una PCB.');s.error=null;await ciclar(p.boardHash);
+    }else if(p.accion==='recomprobar'){
       if(!s.productoId)throw Error('Primero genera una PCB.');s.error=null;await guardar(s);
       const r=await recomprobarProducto(s.productoId,async etapa=>{mensaje(s,'sistema',`Nueva comprobación con el proyecto completo: ${etapa}.`,'KiCad · recuperación de formato');await guardar(s);});
       s.productoId=r.id;s.evidenciaProductoId=r.id;s.estado='artefactos';s.error=r.error;
@@ -237,6 +252,7 @@ export async function actuarDiseno(raw:unknown) {
             if(resultado.fases[fase].estado==='tool_error'){s.error=resultado.error??`La fase ${fase} no terminó.`;break;}
           }
           if(!s.error)await inspeccionarProducto(s.productoId!);
+          if(!s.error&&plan.automatizacion===VERSION_CICLO){const actual=await detalleProducto(s.productoId!);await ciclar(actual.revision.boardHash!,s.aprobacion.fecha);}
         }
       }else{
         const r=await construirRevisionDiseno(s.idea,plan.ficha!,plan.cargaEsfuerzo!,{sesionId:s.id,planId:plan.id,planHash:plan.hash,requisitosHash:plan.requisitosHash,aprobacion:s.aprobacion.fecha});

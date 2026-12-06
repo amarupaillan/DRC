@@ -46,7 +46,10 @@ export async function correrMotorProducto(cad:string,origen:{sesionId:string;id:
   const base={contractVersion:PCBQA_CONTRACT_VERSION,runId,projectId:origen.sesionId,revisionId:origen.id,revisionLabel:tipo==='paridad'?'Producto · DRC con paridad':'Producto · proyecto completo',checkType:tipo==='erc'?'sch_erc' as const:'pcb_drc' as const,inputs:{board:ficha('board.kicad_pcb',pcb),project:ficha('board.kicad_pro',pro),customRules:dru?ficha('board.kicad_dru',dru):null,schematics:entradas.filter(f=>f.nombre.endsWith('.kicad_sch')).map(f=>({name:f.nombre,sha256:f.sha256,bytes:f.bytes}))},boardHash:sha(pcb),rulesHash:reglas.rulesHash,isSampleData:origen.isSampleData,startedAt,finishedAt:null as string|null,notExecutedReason:null};
   const engine={name:'kicad-cli' as const,version:'desconocida',argv:args,exitCode:null as number|null,timedOut:false,durationMs:null as number|null};
   let run:PcbQaRun,failureKind:NonNullable<PcbQaRun['toolError']>['kind']='engine_not_found';const reports:PcbQaRun['reports']=[{kind:'inputs_manifest',file:ficha('entradas-proyecto.json',manifest)}];
-  try{
+  if(tipo!=='erc'&&dru?.toString('utf8').trim()){
+    const motivo='Reglas personalizadas sin comprobación de compilación disponible en este adaptador de KiCad. DRC/paridad no se consideran ejecutados; se conserva el archivo y su hash. Se necesita un motor que confirme su compilación antes de cerrar CAD.';
+    run=PcbQaRun.parse({...base,engine,reports,result:'not_executed',findings:[],coverage:{ruleCodesReported:[],ignoredChecks:[],includedSeverities:[],notChecked:[...bases,motivo]},toolError:null,notExecutedReason:motivo,finishedAt:new Date().toISOString()});
+  }else try{
     if(!bin)throw Error('No se encontró KiCad.');
     failureKind='engine_failed_to_start';
     const version=await ejecutarFijo(bin,['version'],{cwd:dir,env,timeoutMs:10000,maxOutputBytes:4096});await writeFile(path.join(dir,'version.json'),JSON.stringify(version,null,2));

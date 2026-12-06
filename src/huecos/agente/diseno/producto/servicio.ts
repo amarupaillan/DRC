@@ -1,3 +1,4 @@
+import { AutorizacionCiclo,validarAlcanceCiclo } from '@/huecos/contexto/ciclo-producto';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, readdir, cp, open, unlink, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -79,7 +80,7 @@ export async function detalleProducto(id:string){
   const reparacion=await detalleReparacion(id);
   const ercRun=PcbQaRun.safeParse(await readJson(path.join(dir(id),'erc-run.json')).catch(()=>null));
   const inspeccion=InspeccionProductoSchema.safeParse(await readJson(path.join(dir(id),'inspeccion-v2.json')).catch(()=>null));
-  return {revision:r,board,grafica,...reparacion,cierre:cierreProducto(r,run.success?run.data:null,ercRun.success?ercRun.data:null,inspeccion.success?inspeccion.data:null),ercRun:ercRun.success?ercRun.data:null,recomprobacion:await readJson(path.join(dir(id),'recomprobacion.json')).catch(()=>null),inspeccion:inspeccion.success?inspeccion.data:null,run:run.success?run.data:null,
+  return {revision:r,board,grafica,...reparacion,ciclo:await readJson(path.join(dir(id),'ciclo-producto.json')).catch(()=>null),cierre:cierreProducto(r,run.success?run.data:null,ercRun.success?ercRun.data:null,inspeccion.success?inspeccion.data:null),ercRun:ercRun.success?ercRun.data:null,recomprobacion:await readJson(path.join(dir(id),'recomprobacion.json')).catch(()=>null),inspeccion:inspeccion.success?inspeccion.data:null,run:run.success?run.data:null,
     bom:await readJson(path.join(dir(id),'cad/bom.json')).catch(()=>[]),erc:await readJson(path.join(dir(id),'erc.json')).catch(()=>null)};
 }
 
@@ -173,7 +174,8 @@ async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'par
         const out=await correrMotorProducto(path.join(dir(id),'cad'),r,accion),run=out.run;
         await writeFile(path.join(dir(id),`${accion}-run.json`),JSON.stringify(run,null,2));
         if(run.reports.some(p=>p.file.name===out.reportName))await cp(path.join(out.dir,out.reportName),path.join(dir(id),`${accion}.json`));
-        if(run.result==='tool_error'){r.error=run.toolError?.message??'El motor no completó la comprobación.';fase(r,accion,'tool_error',r.error,`${accion}-run.json`,run.coverage.notChecked);}
+        if(run.result==='not_executed'){r.error=run.notExecutedReason??'Comprobación no ejecutada.';fase(r,accion,'not_executed',r.error,`${accion}-run.json`,run.coverage.notChecked);}
+        else if(run.result==='tool_error'){r.error=run.toolError?.message??'El motor no completó la comprobación.';fase(r,accion,'tool_error',r.error,`${accion}-run.json`,run.coverage.notChecked);}
         else{
           const cantidad=accion==='paridad'?run.findings.filter(f=>f.section==='schematic_parity').length:run.findings.length;
           fase(r,accion,cantidad?'findings':'completed',cantidad?`${cantidad} entradas en ${accion.toUpperCase()}.`:accion==='paridad'?'El motor terminó sin diferencias de paridad. Los demás hallazgos se conservan en el reporte.':`El motor terminó sin entradas en ${accion.toUpperCase()}.`,`${accion}-run.json`,run.coverage.notChecked);
@@ -199,7 +201,7 @@ async function ejecutarProductoInterno(id:string,accion:'ruteo'|'drc'|'erc'|'par
   }finally{await lock.close();await unlink(path.join(dir(id),'.lock'));}
 }
 
-async function operadorHash(){return sha(Buffer.concat(await Promise.all(['src/huecos/agente/diseno/producto/kicad_puente.py','src/huecos/agente/diseno/producto/servicio.ts','src/huecos/agente/diseno/producto/motor.ts','src/huecos/agente/diseno/producto/bibliotecas.ts','src/huecos/agente/diseno/producto/inspeccion.ts','src/huecos/panel/geometria-producto.ts','src/huecos/contexto/reparaciones-producto.ts'].map(file=>readFile(path.join(process.cwd(),file))))));}
+async function operadorHash(){return sha(Buffer.concat(await Promise.all(['src/huecos/agente/diseno/producto/kicad_puente.py','src/huecos/agente/diseno/producto/servicio.ts','src/huecos/agente/diseno/producto/motor.ts','src/huecos/agente/diseno/producto/bibliotecas.ts','src/huecos/agente/diseno/producto/inspeccion.ts','src/huecos/panel/geometria-producto.ts','src/huecos/contexto/reparaciones-producto.ts','src/huecos/contexto/ciclo-producto.ts'].map(file=>readFile(path.join(process.cwd(),file))))));}
 function huellaPropuesta(raw:unknown){const normal=PropuestaReparacion.parse({...raw as object,hash:'0'.repeat(64)});return sha(JSON.stringify({...normal,hash:undefined}));}
 async function detalleReparacion(id:string){
   const index=await readJson(path.join(dir(id),'reparacion-propuesta.json')).catch(()=>null);
@@ -230,17 +232,19 @@ export async function proponerReparacionProducto(id:string){
   return propuesta;
 }
 
-export async function aplicarReparacionProducto(id:string,propuestaId:string,proposalHash:string,aprobada:boolean,progreso:(etapa:string)=>Promise<void>=async()=>{}){
+export async function aplicarReparacionProducto(id:string,propuestaId:string,proposalHash:string,aprobada:boolean,progreso:(etapa:string)=>Promise<void>=async()=>{},politica?:{autorizacion:AutorizacionCiclo;intento:number}){
+  if(politica)AutorizacionCiclo.parse(politica.autorizacion);
   if(aprobada!==true)throw Error('La reparación requiere aprobación humana de la propuesta concreta.');
   const p=PropuestaReparacion.parse(await readJson(path.join(reparacionDir(propuestaId),'propuesta.json')));
   const base=await read(id);await intacta(base);
+  if(politica)validarAlcanceCiclo(p,politica.autorizacion,politica.intento);
   if(p.revisionOrigen!==id||p.boardHash!==base.boardHash||p.rulesHash!==base.rulesHash||p.planHash!==base.planHash||p.requisitosHash!==base.requisitosHash||p.hash!==proposalHash||p.hash!==huellaPropuesta(p))throw Error('La propuesta no corresponde al diseño vigente. Prepara y revisa otra propuesta.');
   if(p.operadorHash!==await operadorHash())throw Error('El operador cambió. Prepara y revisa una propuesta actualizada.');
   const lockFile=path.join(reparacionDir(p.id),'.lock'),lock=await open(lockFile,'wx').catch(()=>{throw Error('Esta reparación ya está en curso.');});
   try{
     const anterior:EstadoReparacion|null=await readJson(path.join(reparacionDir(p.id),'resultado-final.json')).catch(()=>null);
     if(anterior)return {revision:anterior.estado==='objetivo_medido'?await read(anterior.revisionCandidata!):base,resultado:anterior};
-    const resultado:EstadoReparacion={propuestaId:p.id,revisionOrigen:id,revisionCandidata:null,estado:'en_curso',etapa:'copia',detalle:'Aprobación registrada. Se modifica exclusivamente una revisión hija.',actualizada:new Date().toISOString(),isSampleData:base.isSampleData,aprobacion:{fecha:new Date().toISOString(),tipo:base.isSampleData?'ensayo_de_desarrollo':'humana'}};
+    const resultado:EstadoReparacion={propuestaId:p.id,revisionOrigen:id,revisionCandidata:null,estado:'en_curso',etapa:'copia',detalle:'Aprobación registrada. Se modifica exclusivamente una revisión hija.',actualizada:new Date().toISOString(),isSampleData:base.isSampleData,aprobacion:politica?{fecha:politica.autorizacion.fecha,tipo:politica.autorizacion.tipo,politicaId:politica.autorizacion.id}:{fecha:new Date().toISOString(),tipo:base.isSampleData?'ensayo_de_desarrollo':'humana'}};
     const registrar=async(etapa:string,detalle:string)=>{resultado.etapa=etapa;resultado.detalle=detalle;resultado.actualizada=new Date().toISOString();await writeFile(path.join(reparacionDir(p.id),'resultado.tmp'),JSON.stringify(resultado,null,2));await rename(path.join(reparacionDir(p.id),'resultado.tmp'),path.join(reparacionDir(p.id),'resultado.json'));await progreso(etapa);};
     let candidata:RevisionProducto|null=null;
     try{
@@ -286,7 +290,7 @@ export async function aplicarReparacionProducto(id:string,propuestaId:string,pro
   }finally{await lock.close();await unlink(lockFile);}
 }
 
-const permitidos={placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',reparacion:'reparacion-resultado.json',comparacion:'comparacion-drc.json',movimiento:'movimiento-c1.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
+const permitidos={ciclo:'ciclo-producto.json',recomprobacion:'recomprobacion.json',ercNormalizado:'erc-run.json',placa:'cad/board.kicad_pcb',esquema:'cad/board.kicad_sch',proyecto:'cad/board.kicad_pro',bom:'cad/bom.json',topologia:'cad/topologia.json',manifiesto:'manifiesto.json',construccion:'construccion.json',drc:'drc-run.json',erc:'erc.json',paridad:'paridad.json',electrica:'electrica.json',inspeccion:'inspeccion-v2.json',netlist:'inspeccion-v2.net',reparacion:'reparacion-resultado.json',comparacion:'comparacion-drc.json',movimiento:'movimiento-c1.json',ruteo:'freerouting.stdout',error:'construir.stderr'};
 export async function archivoProducto(id:string,key:string){
   const r=await read(id);if(r.boardHash)await intacta(r);
   if(key==='proyecto-zip'){

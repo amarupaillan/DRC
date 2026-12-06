@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FichaDivisor } from './laboratorio';
+import { VERSION_CICLO,EstadoCiclo } from './ciclo-producto';
 import { ConstruccionDiseno } from './construccion';
 
 export const FamiliasDiseno = z.enum(['gps', 'temperatura', 'divisor', 'raspberry', 'otro']);
@@ -24,7 +25,7 @@ export const PlanDiseno = z.object({ id: z.string().uuid(), hash: z.string(), re
   fuentes: z.array(FuenteDiseno), bloqueos: z.array(z.string()), ficha: FichaDivisor.nullable(), cargaEsfuerzo: z.tuple([z.number(), z.number()]).nullable(),
   pruebas: z.array(z.object({ nombre: z.string(), estado: z.enum(['disponible', 'not_executed']), motivo: z.string() })),
   requiresHumanApproval: z.literal(true), creado: z.string(), modelo: z.string(), estado: z.enum(['bloqueado', 'propuesto']),
-  construccion:ConstruccionDiseno.nullable().optional(), limitaciones:z.array(z.string()).optional(),
+  automatizacion:z.literal(VERSION_CICLO).optional(),construccion:ConstruccionDiseno.nullable().optional(), limitaciones:z.array(z.string()).optional(),
 });
 export type PlanDiseno = z.infer<typeof PlanDiseno>;
 export const SesionDiseno = z.object({ version: z.literal('pcbqa.diseno-local.v1'), id: z.string().uuid(), creada: z.string(), actualizada: z.string(), revision: z.number().int().nonnegative(),
@@ -35,7 +36,7 @@ export const SesionDiseno = z.object({ version: z.literal('pcbqa.diseno-local.v1
   revisionCad: z.string().uuid().nullable(), fichaTecnica: FichaDivisor.nullable(), cargaEsfuerzo: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
   fuentes: z.array(FuenteDiseno), error: z.string().nullable(),
   propuestas: z.array(PropuestaDecision).max(9).default([]),
-  productoId:z.string().uuid().nullable().optional(),
+  cicloEstado:EstadoCiclo.shape.estado.optional(),cicloId:z.string().uuid().optional(),productoId:z.string().uuid().nullable().optional(),
   isSampleData:z.boolean().optional(),
   evidenciaProductoId:z.string().uuid().nullable().optional(),
   aprobacion: z.object({ planId: z.string().uuid(), planHash: z.string(), requisitosHash: z.string(), fecha: z.string() }).nullable(),
@@ -49,6 +50,8 @@ export const PeticionDiseno = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('continuar'), id, revision }).strict(),
   z.object({ accion:z.literal('preparar'),id,revision }).strict(),
   z.object({ accion:z.literal('inspeccionar'),id,revision }).strict(),
+  z.object({accion:z.literal('reparar_automaticamente'),id,revision,aprobada:z.literal(true),boardHash:z.string().regex(/^[a-f0-9]{64}$/),version:z.literal(VERSION_CICLO)}).strict(),
+  z.object({accion:z.literal('detener_ciclo'),id,revision}).strict(),
   z.object({ accion:z.literal('recomprobar'),id,revision }).strict(),
   z.object({ accion:z.literal('proponer_reparacion'),id,revision }).strict(),
   z.object({ accion:z.literal('aplicar_reparacion'),id,revision,propuestaId:id,propuestaHash:z.string().regex(/^[a-f0-9]{64}$/),aprobada:z.literal(true) }).strict(),

@@ -42,11 +42,11 @@ No se descarga software ni se sube CAD durante una petición. En otra máquina d
 
 ## Reportes y límites
 
-El DRC usa el ejecutor y contrato existentes y queda visible en el panel de corridas. ERC y paridad operan sobre copias con esquema y bibliotecas. Las comprobaciones ausentes dicen `not_executed`. La comprobación eléctrica de estas recetas es estática: rangos nominales y topología. No ejecuta SPICE ni afirma comportamiento bajo carga. Markov no sustituye un ensayo físico o un modelo eléctrico.
+El adaptador de producto conserva el contrato y almacén de corridas existentes. DRC, ERC y paridad usan copias completas con esquema y bibliotecas locales, manifiesto de entradas, configuración KiCad aislada y reportes originales. Las comprobaciones ausentes dicen `not_executed`. La comprobación eléctrica de estas recetas es estática: rangos nominales y topología. No ejecuta SPICE ni afirma comportamiento bajo carga. Markov no sustituye un ensayo físico o un modelo eléctrico.
 
 El ZIP contiene PCB, esquema cuando existe, proyecto, tablas, bibliotecas locales, BOM, topología y atribución. El manifiesto y los reportes se descargan por separado con claves fijas del servidor.
 
-La corrida local de desarrollo está en `.pcbqa-state/desarrollo-producto/resultado-servicio.json`. Sus datos están rotulados `isSampleData: true`. Produjo el proyecto GPS, su hija ruteada y resultados reales de KiCad; no registra aprobación de producto. DRC y ERC conservaron avisos de bibliotecas. KiCad 10 tiene un reporte upstream sobre este comportamiento: https://gitlab.com/kicad/code/kicad/-/issues/23222 . No se excluyeron esas comprobaciones.
+La corrida local de desarrollo está en `.pcbqa-state/desarrollo-producto/resultado-servicio.json`. Sus datos están rotulados `isSampleData: true`. Produjo el proyecto GPS, su hija ruteada y resultados reales de KiCad; no registra aprobación de producto. DRC y ERC conservaron avisos de bibliotecas. El diagnóstico posterior localizó la causa en nuestro generador: se había retirado la versión de formato de las bibliotecas de huellas independientes. No se atribuye el fallo al issue upstream #23222. La corrección y las nuevas mediciones se describen al final; los reportes históricos permanecen intactos. No se excluyeron comprobaciones.
 
 Se ejecutaron los cuatro controles exigidos por AGENTS.md: `npm test` (79 tests pasaron, uno de integración optativa omitido), `npm run typecheck`, `npm run lint` y `npm run build`, todos con código 0. Los logs están en `.pcbqa-state/desarrollo-producto/`. La ruta y la API del producto respondieron HTTP 200 con la app local. La revisión del navegador se realizó después sobre la sesión GPS del usuario; el registro vigente se describe a continuación.
 
@@ -99,3 +99,40 @@ El ensayo de conexiones pendientes produjo `bd1ae3e8-9e87-4c3b-a729-6883a5ca5e76
 Controles del cambio: `npm test` (93 pasaron, uno omitido), `npm run typecheck`, `npm run lint`, `npm run build` y `git diff --check`, todos con código 0. Logs locales en `.pcbqa-state/reparacion-producto/`. Se comprobó la API con la app corriendo en 3002; este cambio no se recorrió en un navegador.
 
 Esta capacidad no repara cualquier circuito. Los problemas sin operador permanecen pendientes. En particular, la separación geométrica no demuestra desacoplo, presupuesto de alimentación, RF, firmware ni funcionamiento físico. Mover C1 alarga su conexión; su eficacia eléctrica requiere validación adicional y se muestra como riesgo antes de aprobar.
+
+
+## Estado actual: ciclo del agente y cierre CAD (2026-12-06)
+
+El usuario autorizó el movimiento concreto de C1 y solicitó que las reparaciones se encadenaran automáticamente a través del agente de la plataforma. Los apartados anteriores conservan el historial; la implementación actual añade autorización inicial de alcance acotado, sin pedir una nueva casilla por cada intento.
+
+### Generación, bibliotecas y evidencia
+
+- Las bibliotecas `.kicad_mod` independientes conservan `(version 20260206)`; el formato incrustado en la PCB se trata por separado. La ausencia de esa cabecera hacía que KiCad interpretara los arcos modernos como un formato antiguo. Recuperarla en una copia cerró los 4 avisos DRC y los 4 avisos ERC sin excluir reglas.
+- `motor.ts` transporta el proyecto completo, acotado a 512 archivos/64 MiB, sin enlaces; registra hashes de todas las entradas, versión exacta, argv fijo, tiempos, stdout/stderr y bytes originales del reporte. Configura las bibliotecas en un perfil privado; no cambia KiCad global. La normalización ERC conserva mensaje, código, exclusión y puntero por hoja.
+- `recomprobarProducto` recupera las cabeceras de estas recetas en una revisión nueva y repite DRC/ERC/paridad/estática/inspección sin modificar PCB, esquema ni reglas. Si cambia la receta histórica del hash de reglas, la comparación queda no comparable; no se cuentan correcciones ficticias.
+- La posición inicial nueva de C1 incluye la separación geométrica; J1 del control externo de temperatura se coloca 3 mm más abajo para evitar el conflicto medido con el XIAO. Los originales existentes no se recolocan. GPS y temperatura/control generados de nuevo cerraron las comprobaciones CAD con KiCad 10.0.8.
+- Cierre CAD requiere DRC/ERC `no_findings`, código cero y reporte original de la revisión vigente, paridad y topología completadas, inspección vigente y sus comprobaciones obligatorias coincidentes. Nunca equivale a aprobación de funcionamiento. Se conservan `coverage.notChecked`, controles ignorados y pendientes físicos.
+
+**Límite constatado:** en una prueba negativa KiCad 10.0.8 devolvió cero entradas incluso con un `.kicad_dru` malformado. Este adaptador deja DRC/paridad `not_executed` si existe un archivo de reglas personalizadas no vacío, hasta disponer de confirmación de su compilación. No lo retira ni lo relaja para ejecutar. ERC puede comprobarse por separado. Este bloqueo no afecta a las recetas actuales, que no incluyen ese archivo. Base/Motores deben incorporar una validación real de compilación antes de habilitar ese caso.
+
+### Autorización y ciclo
+
+- Contrato interno: `src/huecos/contexto/ciclo-producto.ts`, versión `pcbqa.ciclo-producto.v1`. Hasta tres reparaciones, con las mismas hipótesis, componentes, esquema, redes y reglas. Operadores actuales: completar ruteo y mover C1 verticalmente hacia arriba hasta 20 mm dentro del contorno. Mover C1 alarga su conexión; no valida el desacoplo. El autoruteo puede introducir fallos que obliguen a rechazar la candidata.
+- Los planes nuevos de producto incluyen ese alcance en su hash. **Aprobar, generar y comprobar PCB** autoriza construcción, pruebas y el ciclo de reparación sobre sus hijas incorporadas. Los planes antiguos deben revisarse para adoptar el alcance nuevo; no se transforma retrospectivamente una aprobación previa.
+- Sobre una PCB existente, **Iniciar agente de reparación** exige una única autorización del alcance y el hash vigente. La API rechaza ausencia de aprobación, versión ajena o hash distinto. La aprobación de cada operación registra el ID de política y la fecha inicial; los ensayos de desarrollo se rotulan por separado.
+- `ciclo.ts`: medir → preparar propuesta en hueco 5 → llamar a VibeProxy → validar decisión → probar copia → comparar → incorporar solo si cumple → nuevo turno. El LLM utiliza `gpt-6.1-sol`, esfuerzo `high`, Responses y salida JSON estricta. Puede aplicar únicamente el ID/hash exacto de la propuesta o detener. No tiene herramientas de archivos ni recibe CAD/netlist/reportes crudos.
+- El paquete de hueco 5 incluye evidencia normalizada, limitaciones, propuesta, riesgos, política y linaje observado; máximo 32 KiB. La autorización abarca las revisiones hijas incorporadas. Un primer ensayo se detuvo porque ese linaje no estaba explícito para el modelo; se añadió la cadena observada, sin desactivar la validación de permisos.
+- Detenciones: cierre CAD, rechazo/regresión, falta de operador, error de motor/modelo, cambio del operador, operación repetida, tres intentos, presupuesto de tiempo o solicitud humana. **Detener después de la operación actual** permite terminar de medir/comparar la operación ya iniciada; no aborta un motor a mitad de escritura.
+- Estado, eventos observados, decisiones, ID real de respuesta/uso del modelo, paquetes por turno, candidatas y comparación se guardan en `.pcbqa-state/ciclos-producto/<id>/`; cada revisión expone el estado y descarga por `archivo=ciclo`. La UI consulta el progreso, también al recargar una sesión activa. No se borra evidencia de un intento rechazado.
+
+### Mediciones operacionales
+
+1. GPS real: `a05fdb39-fb2b-4aef-ba5e-8c499659f349` → `ae7f6abb-02cd-411e-b5ce-198041b82a93`. Una decisión real del agente y una reparación: C1 (159; 89,5) → (159; 83,5) mm, separación 4,625 → 10,625 mm. DRC/ERC sin entradas y salida cero; paridad/estática/inspección cerradas. Original y aprobación del plan conservados. Evidencia: `.pcbqa-state/ciclo-producto-evidencia/real.json`.
+2. Recursión sobre una receta histórica de desarrollo: `16494096-bc23-42f9-aaf9-f9709c926a34` → `354fa648-da15-4e49-8597-26900131487d`. Dos decisiones reales del modelo, una autorización `ensayo_de_desarrollo`: completar 18 conexiones y después separar C1. Cierre CAD, cero hallazgos DRC/ERC y original intacto. Evidencia: `recursivo.json`. No se atribuye aprobación humana ni funcionamiento físico a este ensayo.
+3. Controles negativos: retirar una biblioteca produce hallazgos; reglas personalizadas no verificables impiden cerrar CAD. Los tests de control usan motores/LLM simulados explícitamente para cubrir límite, parada, permiso, ausencia de operador y rechazo; no sustituyen las dos ejecuciones reales anteriores.
+
+La capacidad actual es acotada: no repara cualquier error de cualquier circuito. Un caso sin operador conserva los pendientes y se detiene. Para el GPS permanecen abiertos RF/recepción, presupuesto eléctrico/arranque, USB/carcasa/montaje y firmware/posición en el teléfono. Deben validarse antes de fabricar o afirmar funcionamiento.
+
+Referencia de integración: [salidas estructuradas de Responses](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses). Las mediciones citadas proceden de los reportes locales conservados, no de la documentación del proveedor.
+
+Controles finales: `npm test` → 171 pasaron, 1 omitido; `npm run typecheck`, `npm run lint`, `npm run build` y `git diff --check` → código 0. App operada por HTTP en 3002: generación con alcance automático, cierre CAD de una receta nueva, rechazo sin autorización/hash ajeno y descarga de evidencia. Contexto vigente del GPS: 31 927 bytes. Logs y resumen en `.pcbqa-state/ciclo-producto-evidencia/`; este cambio no incluyó una nueva revisión visual en navegador.
