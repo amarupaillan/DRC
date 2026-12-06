@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "originalsUnchanged": true,
+  "repetitions": 3,
+  "tests": [
+    {
+      "case": "repeat-1/A-B",
+      "passed": true,
+      "evidence": "repeat-1/loop.json",
+      "actual": [
+        [
+          "findings",
+          5,
+          {
+            "clearance": 1,
+            "track_dangling": 2
+          }
+        ],
+        [
+          "findings",
+          5,
+          {
+            "track_dangling": 2
+          }
+        ]
+      ]
+    },
+    {
+      "case": "repeat-2/A-B",
+      "passed": true,
+      "evidence": "repeat-2/loop.json",
+      "actual": [
+        [
+          "findings",
+          5,
+          {
+            "clearance": 1,
+            "track_dangling": 2
+          }
+        ],
+        [
+          "findings",
+          5,
+          {
+            "track_dangling": 2
+          }
+        ]
+      ]
+    },
+    {
+      "case": "repeat-3/A-B",
+      "passed": true,
+      "evidence": "repeat-3/loop.json",
+      "actual": [
+        [
+          "findings",
+          5,
+          {
+            "clearance": 1,
+            "track_dangling": 2
+          }
+        ],
+        [
+          "findings",
+          5,
+          {
+            "track_dangling": 2
+          }
+        ]
+      ]
+    },
+    {
+      "case": "clean-control-1",
+      "passed": true,
+      "execution": "clean-control-1/execution.json",
+      "result": "no_findings",
+      "exitCode": 0,
+      "ruleCounts": {},
+      "toolError": null
+    },
+    {
+      "case": "clean-control-2",
+      "passed": true,
+      "execution": "clean-control-2/execution.json",
+      "result": "no_findings",
+      "exitCode": 0,
+      "ruleCounts": {},
+      "toolError": null
+    },
+    {
+      "case": "clean-control-3",
+      "passed": true,
+      "execution": "clean-control-3/execution.json",
+      "result": "no_findings",
+      "exitCode": 0,
+      "ruleCounts": {},
+      "toolError": null
+    },
+    {
+      "case": "invalid-board",
+      "passed": true,
+      "execution": "invalid-board/execution.json",
+      "result": "tool_error",
+      "exitCode": 3,
+      "ruleCounts": {},
+      "toolError": {
+        "kind": "input_invalid",
+        "message": "KiCad exited with code 3. See drc.stderr.txt."
+      }
+    },
+    {
+      "case": "missing-schematic",
+      "passed": true,
+      "execution": "missing-schematic/execution.json",
+      "result": "not_executed",
+      "exitCode": null,
+      "ruleCounts": {},
+      "toolError": null
+    }
+  ],
+  "note": "Real KiCad probes; clean-control is not a functional validation or the F2 demo fixture."
+}

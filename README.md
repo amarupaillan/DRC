@@ -44,3 +44,7 @@ Para evaluar un proyecto propio usa `./pcbqa/pcb verificar ruta/producto.kicad_p
 ### Multiestación e ingeniería inversa
 
 Desde la raíz, `./pcbqa/pcb multiestacion ENTRADA SALIDA [PLAN.json]` analiza un archivo o un lote, ejecuta los simuladores disponibles y cruza las señales que declara el plan. Con una netlist o PCB reconstruye redes y patrones de pasivos. Un divisor compatible puede pasar directamente al ciclo de simplificación con ERC, DRC, paridad y ngspice. `./pcbqa/pcb tareas listar asignada` muestra los recursos faltantes y el responsable local. La [skill de multiestación](.agents/skills/multiestacion-drc/SKILL.md) y los [planes de ejemplo](.agents/skills/multiestacion-drc/references/operacion.md) describen los lectores, perfiles adaptativos y límites de interpretación.
+
+## Banco de pruebas de KiCad CLI
+
+Con Python 3.10+ y KiCad 10.0.8, ejecuta `python3 -m pcbqa.cli verify` desde la raíz. Los reportes y hashes se guardan en una carpeta nueva de `.pcbqa-cli/`. Consulta los [comandos y el alcance](pcbqa/cli/README.md).

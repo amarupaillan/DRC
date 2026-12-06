@@ -1,0 +1,27 @@
+{
+  "connected": true,
+  "binary": "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
+  "version": "10.0.8",
+  "expectedVersion": "10.0.8",
+  "toolError": null,
+  "process": {
+    "argv": [
+      "version"
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "outputLimitExceeded": false,
+    "launchError": null,
+    "durationMs": 331,
+    "stdout": {
+      "name": "version.stdout.txt",
+      "sha256": "ec9490b1fa59c343578afc5dd1f54b38f4278f1107c9d72bd440e60b44175945",
+      "bytes": 7
+    },
+    "stderr": {
+      "name": "version.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

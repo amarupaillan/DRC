@@ -1,0 +1,3 @@
+Encontradas 2 infracciones
+Se encontraron 0 elementos no conectados
+Informe de DRC guardado a drc.json

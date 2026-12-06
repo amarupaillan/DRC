@@ -1,0 +1,38 @@
+{
+  "format": "pcbqa.cli-evidence.v1",
+  "checkType": "sch_erc",
+  "result": "not_executed",
+  "notExecutedReason": "No schematic or hierarchical sheets supplied; ERC was not executed.",
+  "toolError": null,
+  "startedAt": "2026-12-06T04:10:49.800+00:00",
+  "finishedAt": "2026-12-06T04:10:49.800+00:00",
+  "engine": {
+    "name": "kicad-cli",
+    "version": null,
+    "argv": [],
+    "exitCode": null,
+    "timedOut": false,
+    "durationMs": null
+  },
+  "inputs": {},
+  "reports": [],
+  "observations": [],
+  "coverage": {
+    "ruleCodesReported": [],
+    "ignoredChecks": [],
+    "includedSeverities": [],
+    "notChecked": [
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check.",
+      "User/global footprint libraries are not loaded by this standalone probe."
+    ]
+  },
+  "limits": {
+    "timeoutSeconds": 30,
+    "outputBytes": 1048576,
+    "reportBytes": 33554432
+  },
+  "inputCopiesUnchanged": true
+}

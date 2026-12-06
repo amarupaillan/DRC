@@ -42,3 +42,7 @@ next-env.d.ts
 
 # estado local de corridas
 /.pcbqa-state/
+
+.pcbqa-cli/
+__pycache__/
+*.pyc

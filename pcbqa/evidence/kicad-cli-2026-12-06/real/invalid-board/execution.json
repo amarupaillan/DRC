@@ -1,0 +1,82 @@
+{
+  "format": "pcbqa.cli-evidence.v1",
+  "checkType": "pcb_drc",
+  "result": "tool_error",
+  "notExecutedReason": null,
+  "toolError": {
+    "kind": "input_invalid",
+    "message": "KiCad exited with code 3. See drc.stderr.txt."
+  },
+  "startedAt": "2026-12-06T04:10:48.856+00:00",
+  "finishedAt": "2026-12-06T04:10:49.799+00:00",
+  "engine": {
+    "name": "kicad-cli",
+    "version": "10.0.8",
+    "argv": [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--severity-error",
+      "--severity-warning",
+      "--severity-exclusions",
+      "--exit-code-violations",
+      "--output",
+      "drc.json",
+      "board.kicad_pcb"
+    ],
+    "exitCode": 3,
+    "timedOut": false,
+    "durationMs": 604,
+    "outputLimitExceeded": false,
+    "launchError": null,
+    "stdout": {
+      "name": "drc.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "stderr": {
+      "name": "drc.stderr.txt",
+      "sha256": "e47e90a68f2d282d9f795b9278097016fe280e14e2dce92658ac71e86be5dba1",
+      "bytes": 88
+    }
+  },
+  "inputs": {
+    "board": {
+      "name": "board.kicad_pcb",
+      "sha256": "d89a1a8c302d6da6271c532738139484c1f5d4952f10bbff540338cc6007670e",
+      "bytes": 12
+    }
+  },
+  "reports": [],
+  "observations": [],
+  "coverage": {
+    "ruleCodesReported": [],
+    "ignoredChecks": [],
+    "includedSeverities": [],
+    "notChecked": [
+      "DRC did not complete successfully; no passing result is established.",
+      "Functional electrical behavior was not validated.",
+      "No simulation was run.",
+      "No physical test or certification is implied.",
+      "Schematic rules (ERC) were not run in this check.",
+      "User/global footprint libraries are not loaded by this standalone probe."
+    ]
+  },
+  "limits": {
+    "timeoutSeconds": 30,
+    "outputBytes": 1048576,
+    "reportBytes": 33554432
+  },
+  "environmentKeys": [
+    "HOME",
+    "KICAD_CONFIG_HOME",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "XDG_CONFIG_HOME"
+  ],
+  "inputCopiesUnchanged": true
+}
