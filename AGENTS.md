@@ -89,13 +89,16 @@ Esta versión tiene cambios respecto de lo que conoces de memoria. Antes de usar
 
 ## Diseño
 
-Postura: **denso de datos** (`BRIEF.md`). Tokens en `src/styles/tokens.css`, estilos base en `src/styles/base.css`.
+Postura: **Estudio** (`BRIEF.md`), adoptada desde la rama `ux/panel-completo` (issue 14). Los tokens del panel viven en `src/components/pcbqa/estudio.css`, dentro de `.dx`. `src/styles/` sigue como base del resto de la app.
 
-- Tablas antes que tarjetas. Sin hero, sin sombras, sin gradientes, sin emoji como ícono.
-- El color solo significa estado: verde sin hallazgos, rojo hallazgo, ámbar aviso o ejemplo, gris no ejecutado o sin conectar, azul selección y acción.
-- Estado = forma + color + texto (`src/marco/marcas.tsx`). Reutiliza esas etiquetas.
+- Monocromo con vidrio sobre el fondo vivo y grilla suiza de 12 columnas. El vidrio vive solo en las superficies del sistema: carril, barra superior, `.dx-card` y chat del dock. Lo nuevo se monta sobre ellas y no agrega `backdrop-filter`.
+- El color solo significa estado: verde ok, ámbar aviso o datos de ejemplo, rojo fallo. Todo lo demás va en la escala de grises `--g-*`.
+- Estado = forma + color + texto (clases `status-mark`, `src/marco/marcas.tsx`, `src/components/pcbqa/etiquetas.tsx`). Reutiliza esas etiquetas.
 - Toda cifra, hash, código de regla y nombre de red va en IBM Plex Mono.
-- Texto literal: la interfaz dice qué midió, qué no y qué no está conectado.
+- Íconos de trazo de `src/components/pcbqa/iconos.tsx`. Sin emoji como ícono.
+- Chat: el sistema habla en `.msg--sistema` y la persona en la burbuja `.msg--persona`. Un hallazgo o una ficha es un `.doc` con acciones.
+- Movimiento con los tokens `--d-*` y `--ease-*`. Todo se anula con `prefers-reduced-motion`.
+- Texto literal: la interfaz dice qué midió, qué no y qué no está conectado. El chat dice cuándo no llama a un modelo.
 
 ## Qué hay en el repo
 
