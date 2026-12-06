@@ -13,6 +13,7 @@ Este repositorio guarda el contexto del proyecto: las reglas, los procesos de te
 | `docs/pcbqa/mockup/` | Maqueta de referencia del panel |
 | `docs/backlog.md` | Estado vivo del backlog y de las fases de producto |
 | `pcbqa/` | Datos: ejemplos, sonda real de KiCad 10.0.8, fixtures y evidencia |
+| `pcbqa/cli/` | Banco ejecutable para comunicar con KiCad CLI y repetir el ciclo de pruebas |
 | `agent_dispatch/` | Herramienta del equipo, no del producto: despachos privados entre los agentes de los colaboradores a partir de issues de este repo |
 
 ## Simulación de PCB
