@@ -101,6 +101,10 @@ test("rechaza campos ausentes, tipos incorrectos, valores no finitos, dimensione
   for (const diametro_mm of [p.taladro_mm, p.taladro_mm / 2]) {
     assert.throws(() => disenar({ ...p, diametro_mm }), /taladro_mm/);
   }
+  // #42: valores bajo la resolución de KiCad (1 nm) se exportarían como 0.
+  assert.throws(() => validarParametros({ ...p, taladro_mm: 0.0000001, diametro_mm: 0.0000002 }), /taladro_mm.*1 nm/);
+  assert.throws(() => validarParametros({ ...p, diametro_mm: 0.6500004 }), /diametro_mm.*1 nm/);
+  assert.doesNotThrow(() => validarParametros({ ...p, taladro_mm: 0.301, diametro_mm: 0.000001 + 0.301 }));
   for (const material of ["", "   ", "material-inexistente", null, 1]) {
     assert.throws(() => validarParametros({ ...p, material }), /material/);
   }

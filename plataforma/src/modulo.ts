@@ -59,6 +59,9 @@ function conFuente(v: unknown): v is Citado {
   return esCitadoValido(v) && !!v.fuente?.url && !!v.fuente.ubicacion;
 }
 
+/** Resolución de KiCad: 1 nm. */
+const NM_POR_MM = 1e6;
+
 function validar(valor: unknown, k: Conocimiento): asserts valor is Parametros {
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
     throw new Error("Los parámetros deben ser un objeto con los nueve campos del módulo.");
@@ -75,8 +78,13 @@ function validar(valor: unknown, k: Conocimiento): asserts valor is Parametros {
   const n = valor as Parametros;
   for (const campo of ["largo_mm", "ancho_mm", "espesor_mm", "taladro_mm", "diametro_mm"] as const) {
     if (n[campo] <= 0) throw new Error(`${campo} debe ser mayor que cero.`);
+    // #42: KiCad guarda nanómetros. Un valor fuera de esa rejilla se exporta redondeado (0,0000001 mm → 0),
+    // y el dato guardado dejaría de ser la geometría que recibe el motor.
+    if (Math.abs(n[campo] * NM_POR_MM - Math.round(n[campo] * NM_POR_MM)) > 1e-3) {
+      throw new Error(`${campo} debe expresarse en pasos de 1 nm (0,000001 mm), la resolución de KiCad.`);
+    }
   }
-  if (n.diametro_mm <= n.taladro_mm)
+  if (Math.round(n.diametro_mm * NM_POR_MM) <= Math.round(n.taladro_mm * NM_POR_MM))
     throw new Error("diametro_mm debe superar taladro_mm para dejar un anillo de cobre.");
   const material = typeof p.material === "string" ? buscarMaterial(k, p.material) : null;
   if (!material || !["laminado", "sustrato"].includes(material.categoria)) {
