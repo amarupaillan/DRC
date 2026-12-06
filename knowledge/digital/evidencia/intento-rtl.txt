@@ -1,0 +1,2 @@
+SIMULACION_PENDIENTE: falta iverilog
+codigo_salida=2

@@ -1,0 +1,939 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-06",
+  "servicios": [
+    {
+      "id": "oshpark-2-capas",
+      "proveedor": "OSH Park",
+      "servicio": "PCB estándar de dos capas (2 Layer Prototype Service)",
+      "tecnologia": "rigida",
+      "url": "https://docs.oshpark.com/services/two-layer/",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 2,
+          "condicion": "publicado: «Copper Layers 2»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 1.6,
+          "condicion": "publicado: «63mil (1.6mm) nominal»; núcleo de 60 mil ±6 mil en la tabla Stackup",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Material Specs y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.1524,
+          "condicion": "publicado: «Trace Width 6mil (0.1524mm)»; cobre de 1 oz",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.1524,
+          "condicion": "publicado: «Trace Spacing 6mil (0.1524mm)»; cobre de 1 oz",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.254,
+          "condicion": "publicado: «Minimum Drill Size 10mil (0.254mm)»; tolerancia máx. ±2,5 mil",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado: «Minimum Annular Ring 5mil (0.127mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 1,
+          "condicion": "publicado: «Copper Weight 1oz»; 1,4 mil (0,0356 mm) en la tabla Stackup",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Copper Specifications y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.381,
+          "condicion": "publicado: «Board Edge Keepout 15mil (0.381) from nominal board edge»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladros_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado como recomendación: «5 mil (0.127mm) clearance is recommended between holes»; los taladros solapados se admiten sin garantía",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 2 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/two-layer/",
+            "ubicacion": "Drill Specifications, fila Overlapping drills",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "FR-4 de Tg 175, acabado ENIG, máscara morada. Sin vías ciegas, enterradas ni rellenas (via-in-pad). La página no publica diámetro mínimo de vía ni relación de aspecto: con taladro de 10 mil y anillo de 5 mil, el pad mínimo que resulta es 20 mil (0,508 mm), valor derivado y no publicado. Precio y plazos: ver knowledge/proveedores/README.md."
+    },
+    {
+      "id": "oshpark-4-capas",
+      "proveedor": "OSH Park",
+      "servicio": "PCB de cuatro capas (4 Layer Prototype Service)",
+      "tecnologia": "rigida",
+      "url": "https://docs.oshpark.com/services/four-layer/",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 4,
+          "condicion": "publicado: «Copper Layers 4»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 1.6,
+          "condicion": "publicado: «63mil (1.6mm) nominal»; núcleo FR408HR de 39 mil y dos prepreg 2113 de 7,87 mil",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Material Specs y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado: «Trace Width 5mil (0.127mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado: «Trace Spacing 5mil (0.127mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.254,
+          "condicion": "publicado: «Minimum Drill Size 10mil (0.254mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.1016,
+          "condicion": "publicado: «Minimum Annular Ring 4mil (0.1016mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 1,
+          "condicion": "publicado: «1oz outer, 1/2oz inner»; exterior de 1,7 mil (0,0432 mm) con el metalizado, interior de 0,68 mil (0,0175 mm)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.381,
+          "condicion": "publicado: «Board Edge Keepout 15mil (0.381) from nominal board edge»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladros_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado como recomendación: «5 mil (0.127mm) clearance is recommended between holes»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Drill Specifications, fila Overlapping drills",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladro_cobre_min_mm": {
+          "valor": 0.254,
+          "condicion": "publicado: «Plated Drill to Internal Layer Copper Clearance 10mil (0.254mm)»; aplica al cobre de capas internas",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, 4 Layer Prototype Service",
+            "url": "https://docs.oshpark.com/services/four-layer/",
+            "ubicacion": "Copper Specifications y sección Drill Internal Layer Clearance",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "Laminado Isola FR408HR de Tg 190; dieléctrico de 3,61 a 1 GHz. Sin vías ciegas, enterradas ni rellenas. La página no publica diámetro mínimo de vía ni relación de aspecto. El registro de cambios de la página (28-ENE-2026) avisa de un apilado alternativo temporal en algunos pedidos de 4 capas."
+    },
+    {
+      "id": "oshpark-flex",
+      "proveedor": "OSH Park",
+      "servicio": "PCB flexible de dos capas (Flex PCBs)",
+      "tecnologia": "flexible",
+      "url": "https://docs.oshpark.com/services/flex/",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 2,
+          "condicion": "publicado: «Copper Layers 2»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 0.1016,
+          "condicion": "publicado: «4mil (0.1016mm) core»; sustrato de poliimida, tolerancia ±0,4 mil; el espesor no incluye cobre ni máscara",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Material Specs y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.1524,
+          "condicion": "publicado: «Trace Width 6mil (0.1524mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.1524,
+          "condicion": "publicado: «Trace Spacing 6mil (0.1524mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Copper Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.254,
+          "condicion": "publicado: «Minimum Drill Size 10mil (0.254mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado: «Minimum Annular Ring 5mil (0.127mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Drill Specifications",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 1,
+          "condicion": "publicado: «Copper Weight 1oz»; 1,4 mil (35 µm) por cara",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Copper Specifications y Stackup",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.1524,
+          "valor_min": 0.1524,
+          "valor_max": 0.381,
+          "condicion": "publicado: «15mil (0.381mm) recommended (6mil 0.1524mm) required»; valor = mínimo exigido; el cobre a menos de 15 mil se fabrica pero puede dañarse en el envío y a menos de 6 mil se elimina",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Copper Specifications, fila Board Edge Keepout",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladros_min_mm": {
+          "valor": 0.127,
+          "condicion": "publicado como recomendación: «5 mil (0.127mm) clearance is recommended between holes»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "OSH Park Docs, Flex PCBs",
+            "url": "https://docs.oshpark.com/services/flex/",
+            "ubicacion": "Drill Specifications, fila Overlapping drills",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "El día de la consulta la sección Turn Times decía «Temporarily suspended»: confirmar disponibilidad antes de usarlo. Usa máscara transparente en lugar de coverlay y por eso el fabricante no lo aconseja para dobleces dinámicos en sistemas críticos. Sin capa de rigidizador. Recomienda un ancho mínimo de tira de 250 mil (6,35 mm). Guía de radio de doblez estático (no garantizada): 1 capa de cobre en el doblez, 10:1 conservador = 74 mil (1,88 mm) y 6:1 agresivo = 44 mil (1,12 mm); 2 capas, 20:1 = 216 mil (5,49 mm) y 12:1 = 130 mil (3,30 mm)."
+    },
+    {
+      "id": "jlcpcb-rigida-multicapa",
+      "proveedor": "JLCPCB",
+      "servicio": "PCB rígida FR-4 multicapa (4 capas o más), capacidades estándar",
+      "tecnologia": "rigida",
+      "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 32,
+          "valor_min": 1,
+          "valor_max": 32,
+          "condicion": "publicado: «1-32 Layers»; valor = máximo. La propia página dice que de 1 a 6 capas se obtiene el mejor equilibrio de costo y plazo",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, fila Layer count, y FAQ",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 1.6,
+          "valor_min": 0.4,
+          "valor_max": 4.5,
+          "condicion": "publicado: «0.4 – 4.5 mm»; espesores FR-4 de lista 0,4/0,6/0,8/1,0/1,2/1,6/2,0 mm (2,5 mm o más solo con 12 capas o más); valor = 1,6 mm, el que la página usa como ejemplo de tolerancia (±10 %)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, filas Thickness y Thickness Tolerance",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.09,
+          "condicion": "publicado: «Multilayer: 0.09 / 0.09 mm (3.5 / 3.5 mil)» con cobre de 1 oz; con 2 oz, 0,15 mm (6 mil); «3 mil is acceptable in BGA fan-outs»; tolerancia de ancho ±20 %",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Traces, fila Min. track width and spacing (1 oz)",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.09,
+          "condicion": "publicado: «Multilayer: 0.09 / 0.09 mm (3.5 / 3.5 mil)» con cobre de 1 oz; con 2 oz, 0,15 mm (6 mil)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Traces, fila Min. track width and spacing (1 oz)",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.15,
+          "valor_min": 0.1,
+          "condicion": "publicado: «Multilayer: 0.15 – 6.3 mm»; 0,10 mm solo con espesor de placa ≤ 1 mm y acabado ENIG u OSP, con sobrecosto; taladro de vía preferido 0,2 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Drilling, filas Drill Diameter y Min. Via hole size/diameter",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.15,
+          "valor_max": 0.2,
+          "condicion": "anillo de agujero metalizado (PTH), multicapa 1 oz: «Recommended 0.20 mm or above; absolute minimum 0.15 mm»; con 2 oz, 0,254 mm. Para vías la página no da anillo: pide diámetro de vía ≥ taladro + 0,1 mm (0,15 mm preferido)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Traces, fila PTH annular ring",
+            "consultado": "2026-12-06"
+          }
+        },
+        "diametro_via_min_mm": {
+          "valor": 0.25,
+          "valor_min": 0.2,
+          "condicion": "publicado: «Multilayer: 0.15 mm hole size / 0.25 mm via diameter»; 0,10/0,20 mm solo con placa ≤ 1 mm y ENIG u OSP; las vías con taladro de 0,2–0,25 mm y diámetro menor de 0,45 mm tienen sobrecosto",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Drilling, fila Min. Via hole size/diameter",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 1,
+          "valor_min": 1,
+          "valor_max": 2,
+          "condicion": "publicado: «Multi-layer: 1 oz / 2 oz» de cobre exterior terminado; interior 0,5 oz por defecto (0,5/1/2 oz)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, filas Finished Outer Layer Copper y Finished Inner Layer Copper",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.2,
+          "valor_max": 0.4,
+          "condicion": "publicado: «Copper clearance from routed board edges: ≧0.2 mm»; con corte en V, 0,4 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Outline, filas Routed y V-Cut",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladros_min_mm": {
+          "valor": 0.2,
+          "valor_max": 0.45,
+          "condicion": "publicado: «Via Hole-to-Hole Spacing 0.2mm»; entre taladros de pad, 0,45 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Drilling, filas Via Hole-to-Hole Spacing y Pad Hole-to-Hole Spacing",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_taladro_cobre_min_mm": {
+          "valor": 0.2,
+          "valor_max": 0.3,
+          "condicion": "publicado: «Via hole to Track 0.2mm» e «Inner layer via hole to copper clearance 0.2mm»; para PTH, 0,28 mm a pista (0,35 mm recomendado) y 0,3 mm a cobre interno",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "Traces, filas Via hole to Track, PTH to Track e Inner layer … clearance",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "La página no publica relación de aspecto máxima. Vías rellenas y tapadas (via-in-pad) por defecto en placas de 6 capas o más, compatibles con vías de 0,15 a 0,55 mm. Pad BGA mínimo 0,2 mm (0,2–0,25 mm exige ENIG). Los valores de 1 y 2 capas difieren (pista y separación de 0,10 mm, anillo mínimo absoluto de 0,18 mm) y no están en esta entrada."
+    },
+    {
+      "id": "jlcpcb-hdi",
+      "proveedor": "JLCPCB",
+      "servicio": "PCB HDI con vías ciegas láser y enterradas (1, 2 o 3 etapas)",
+      "tecnologia": "hdi",
+      "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "ancho_pista_min_mm": {
+          "valor": 0.0762,
+          "valor_min": 0.0686,
+          "condicion": "publicado: «Minimum trace width / space: 3 mil / 3 mil; Extreme capability: 2.7 mil / 2.7 mil»; valor = 3 mil; extremo 2,7 mil = 0,0686 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, fila HDI, punto ③",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.0762,
+          "valor_min": 0.0686,
+          "condicion": "publicado: «Minimum trace width / space: 3 mil / 3 mil; Extreme capability: 2.7 mil / 2.7 mil»; valor = 3 mil; extremo 2,7 mil = 0,0686 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, fila HDI, punto ③",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.075,
+          "valor_min": 0.075,
+          "valor_max": 0.15,
+          "condicion": "microvía ciega: «Blind Via Diameter: 0.075mm-0.15 mm (fabricated by laser drilling and copper-filled electroplating process)»; valor = mínimo. Vía enterrada mecánica: 0,15–0,55 mm, rellena de epoxi y tapada (extremo 0,10 mm si el dieléctrico atravesado es ≤ 1,0 mm)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Rigid PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+            "ubicacion": "PCB Specifications, fila HDI, puntos ① y ②",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "La página declara HDI de 1, 2 y 3 etapas, material base Nan Ya NP-175F o Shengyi S1000-2M (Tg 170), dimensión mínima 5 × 5 mm y máxima 576 × 469 mm. No publica el pad ni el anillo de la microvía, el espesor de dieléctrico por etapa ni la relación de aspecto: hay que pedirlos antes de fijar reglas. Remite a un «HDI PCB capabilities FAQ» que no fue consultado."
+    },
+    {
+      "id": "jlcpcb-flexible",
+      "proveedor": "JLCPCB",
+      "servicio": "Circuito flexible (FPC) de 1, 2 o 4 capas",
+      "tecnologia": "flexible",
+      "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 4,
+          "valor_min": 1,
+          "valor_max": 4,
+          "condicion": "publicado: «1-layer, 2-layers, 4-layers»; valor = máximo; «Rigid-flex PCBs are not yet supported»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "fila Layer Count",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 0.11,
+          "valor_min": 0.07,
+          "valor_max": 0.45,
+          "condicion": "espesor terminado sin rigidizador. Dieléctrico de 25 µm: 1 capa 0,07/0,11 mm, 2 capas 0,11/0,12/0,2 mm; de 50 µm: 0,12 y 0,19 mm; 4 capas: 0,2 a 0,45 mm. Valor = 0,11 mm (2 capas, dieléctrico de 25 µm)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "fila FPC Finished Thickness",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.0889,
+          "valor_min": 0.0762,
+          "valor_max": 0.1016,
+          "condicion": "publicado para cobre de 18 µm (0,5 oz): «3.5/3.5 mil». Con 12 µm (0,33 oz): 3/3 mil (límite absoluto 2/2 mil, «avoid if possible»); con 35 µm (1 oz): 4/4 mil. Tolerancia de ancho ±20 %",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "Traces, fila Minimum Trace Width/Spacing",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.0889,
+          "valor_min": 0.0762,
+          "valor_max": 0.1016,
+          "condicion": "publicado para cobre de 18 µm (0,5 oz): «3.5/3.5 mil». Con 12 µm: 3/3 mil; con 35 µm (1 oz): 4/4 mil",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "Traces, fila Minimum Trace Width/Spacing",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.3,
+          "valor_min": 0.1,
+          "condicion": "taladro de vía: «Regular: 0.3mm/0.55mm»; extremo con sobrecosto 0,10 mm (2 capas) o 0,15 mm (4 capas). Diámetro de agujero admitido 0,1–6,5 mm, tolerancia ±0,08 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "Holes, filas Hole Diameter y Min. Via hole size/diameter",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.18,
+          "valor_max": 0.25,
+          "condicion": "anillo de PTH: «≥ 0.25 mm recommended, absolute limit: 0.18 mm»; valor = límite absoluto",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "Traces, fila Annular Ring for PTH",
+            "consultado": "2026-12-06"
+          }
+        },
+        "diametro_via_min_mm": {
+          "valor": 0.55,
+          "valor_min": 0.3,
+          "condicion": "publicado: «Regular: 0.3mm/0.55mm»; extremo 0,10/0,30 mm (2 capas) y 0,15/0,35 mm (4 capas) con sobrecosto; el diámetro de vía debe superar al taladro en al menos 0,2 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "Holes, fila Min. Via hole size/diameter",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 0.5,
+          "valor_min": 0.33,
+          "valor_max": 1,
+          "condicion": "publicado: 1 cara 18 µm (0,5 oz) o 35 µm (1 oz); 2 y 4 capas 12 µm (0,33 oz), 18 µm (0,5 oz) o 35 µm (1 oz). Valor = 0,5 oz, el cobre al que corresponden el ancho y la separación de esta entrada",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "fila Outer Layer Copper Weight",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.3,
+          "condicion": "publicado: «Copper to board edge ≥ 0.3mm»; contorno cortado con láser, tolerancia ±0,1 mm; dedos de oro a 0,2 mm del borde",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "JLCPCB, PCB Manufacturing & Assembly Capabilities — Flex PCB Capabilities",
+            "url": "https://jlcpcb.com/capabilities/flex-pcb-capabilities",
+            "ubicacion": "FPC Outline, fila Laser Outline",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "Poliimida de 25 o 50 µm; acabado ENIG; coverlay de PI de 12,5 o 25 µm con adhesivo. Rigidizadores de PI (0,1–0,25 mm), FR-4 (0,1–1,6 mm) o acero inoxidable (0,1–0,3 mm). Radio de doblez que publica: una capa ≥ 6 veces el espesor total, multicapa ≥ 10 veces; doblez dinámico ≥ 10–15 veces y con 1 o 2 capas de PI sin adhesivo; sin vías ni pads en la zona de doblez. No mide ni controla impedancia. No publica relación de aspecto."
+    },
+    {
+      "id": "pcbway-estandar",
+      "proveedor": "PCBWay",
+      "servicio": "PCB rígida estándar (pedido rápido en línea)",
+      "tecnologia": "rigida",
+      "url": "https://www.pcbway.com/capabilities.html",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 14,
+          "valor_min": 1,
+          "valor_max": 14,
+          "condicion": "publicado: «1-14 layers»; valor = máximo; más capas pasan a la tabla Advanced",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila Number of Layers",
+            "consultado": "2026-12-06"
+          }
+        },
+        "espesor_placa_mm": {
+          "valor": 1.6,
+          "valor_min": 0.2,
+          "valor_max": 3.2,
+          "condicion": "publicado: «0.2-3.2mm», lista 0,2/0,4/0,6/0,8/1,0/1,2/1,6/2,0/2,4/2,6/2,8/3,0/3,2 mm. La página no declara un valor por defecto; valor = 1,6 mm, elegido de la lista para comparar con los demás servicios. Tolerancia ±10 % (≥ 1,0 mm) o ±0,1 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "filas Board Thickness y Board Thickness Tolerance",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.1,
+          "condicion": "publicado: «Min Trace 0.1mm/4mil»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila Min Trace",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.1,
+          "condicion": "publicado: «Min manufacturable spacing is 4mil(0.1mm)»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila Min Spacing",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.15,
+          "condicion": "publicado: «Drill Sizes (CNC) 0.15-6.0mm»; los taladros menores de 0,2 mm llevan cargo extra; el agujero terminado queda más pequeño que la broca por el metalizado",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "filas Drill Sizes (CNC) y Finished Hole Diameter (CNC)",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.15,
+          "condicion": "publicado: «Min Width of Annular Ring 0.15mm(6mil)», para pads con vía en el centro",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila Min Width of Annular Ring",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 1,
+          "valor_min": 1,
+          "valor_max": 8,
+          "condicion": "publicado: «1oz/2oz/3oz/4oz/5oz/6oz/7oz/8oz (35um … 280um)»; interior 1 a 4 oz",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Standard PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "filas Outer Layer Copper Thickness e Inner Layer Copper Thickness",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "Materiales de la tabla estándar: FR-4, aluminio y base de cobre; flexible, rígido-flexible y HDI remiten a la tabla Advanced o a un vendedor. La tabla estándar no publica distancia cobre-borde, diámetro mínimo de vía ni relación de aspecto. El ancho y la separación de 0,1 mm no distinguen espesor de cobre: la tabla Advanced sí lo hace (ver pcbway-avanzada)."
+    },
+    {
+      "id": "pcbway-avanzada",
+      "proveedor": "PCBWay",
+      "servicio": "PCB avanzada multicapa (columna «Normal process» de la tabla Advanced)",
+      "tecnologia": "rigida",
+      "url": "https://www.pcbway.com/capabilities.html",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "capas": {
+          "valor": 16,
+          "valor_min": 3,
+          "valor_max": 16,
+          "condicion": "proceso normal: «3L≤Layers≤16L»; dificultad media 18–24 capas; alta ≥ 24. Valor = máximo del proceso normal",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 1, Multilayer PCB Layers",
+            "consultado": "2026-12-06"
+          }
+        },
+        "ancho_pista_min_mm": {
+          "valor": 0.1016,
+          "valor_min": 0.0889,
+          "valor_max": 0.127,
+          "condicion": "capa exterior con cobre de 18 µm, antes de compensar: proceso normal «≥4/5 mil»; dificultad media «≥4/4 mil» o 3,5/3,5 mil local en zona BGA. Con 35 µm: 5/6 mil normal y 5/5 mil media",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 15, min width/spacing of outer layer",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.127,
+          "valor_min": 0.0889,
+          "valor_max": 0.1524,
+          "condicion": "capa exterior con cobre de 18 µm, antes de compensar: proceso normal «≥4/5 mil» (separación 5 mil); dificultad media 4 mil. Con 35 µm: 6 mil normal y 5 mil media. Capa interior 18 µm: 4/4 mil normal",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "filas 14 y 15, min width/spacing",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.2,
+          "condicion": "taladro mecánico, proceso normal: «0.20mm≤Drill diameter≤6.5mm»; 0,2 mm admite placa de hasta 1,6 mm, 0,25 mm hasta 2,0 mm y 0,3–0,35 mm hasta 3,2 mm. Por debajo de 0,2 mm con relación ≥ 10 es dificultad media",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 5, Drill diameter",
+            "consultado": "2026-12-06"
+          }
+        },
+        "anillo_anular_min_mm": {
+          "valor": 0.127,
+          "valor_min": 0.1016,
+          "condicion": "anillo exterior de vía con cobre de 18 o 35 µm: proceso normal «≥5mil», dificultad media «≥4mil». Agujero de componente: 8 mil (18 µm) o 10 mil (35 µm)",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 17, Minimum weld ring (outer layer)",
+            "consultado": "2026-12-06"
+          }
+        },
+        "relacion_aspecto_max": {
+          "valor": 8,
+          "valor_max": 12,
+          "condicion": "relación espesor de placa : diámetro de taladro. Proceso normal «Thickness to diameter ratio≤8»; la tabla lista 10 como dificultad alta y más de 12 como revisión no estándar",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 6, Thickness to diameter ratio",
+            "consultado": "2026-12-06"
+          }
+        },
+        "cobre_externo_oz": {
+          "valor": 0.5,
+          "valor_min": 0.5,
+          "valor_max": 4,
+          "condicion": "publicado: «Inner and outer copper thickness (OZ) 0.5-4» en proceso normal; 4–6 oz dificultad media. Valor = 0,5 oz (18 µm), el cobre al que corresponden el ancho y la separación de esta entrada",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 22, Bottom copper thickness",
+            "consultado": "2026-12-06"
+          }
+        },
+        "distancia_cobre_borde_min_mm": {
+          "valor": 0.25,
+          "valor_min": 0.2,
+          "condicion": "contorno fresado CNC: proceso normal «0.25mm», dificultad media «0.20mm»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "PCBWay, PCB Capabilities — tabla «Advanced PCB»",
+            "url": "https://www.pcbway.com/capabilities.html",
+            "ubicacion": "fila 19, Line to board edge distance",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "La tabla Advanced clasifica cada parámetro en proceso normal, dificultad media, dificultad alta y revisión no estándar; esta entrada usa la columna normal y deja los otros niveles en la condición. Lista estructuras HDI (1+N+1 normal, cualquier capa media, 2+N+2 alta) pero no publica diámetro de microvía láser, pad de captura ni espesor de dieléctrico, y por eso la entrada queda como tecnología rígida. El texto de la tabla se leyó de la página web; algunas celdas están mal alineadas en el HTML y conviene confirmarlas con el fabricante."
+    },
+    {
+      "id": "wurth-hdi-microvia",
+      "proveedor": "Würth Elektronik",
+      "servicio": "PCB HDI con microvías láser (reglas de diseño estándar)",
+      "tecnologia": "hdi",
+      "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+      "consultado": "2026-12-06",
+      "capacidades": {
+        "ancho_pista_min_mm": {
+          "valor": 0.1,
+          "valor_min": 0.075,
+          "condicion": "publicado: «track width ≥ 100 µm» en capas exteriores e interiores (cobre interior hasta 35 µm). Línea fina de 75 µm solo en variantes para BGA de paso 0,50 mm, con cobre final de superficie limitado a unos 25 µm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Würth Elektronik Circuit Board Technology, Design Rules Poster HDI Microvia, Version 1.5 / 12.2021",
+            "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+            "ubicacion": "bloque HDI Microvia Standard Design Rules, outer/inner layer layout; tabla BGA 0.50 mm pitch",
+            "consultado": "2026-12-06"
+          }
+        },
+        "separacion_min_mm": {
+          "valor": 0.1,
+          "valor_min": 0.075,
+          "condicion": "publicado: «distance track / track ≥ 100 µm» y «distance pad / track ≥ 100 µm»; 75 µm solo en variantes para BGA de paso 0,50 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Würth Elektronik Circuit Board Technology, Design Rules Poster HDI Microvia, Version 1.5 / 12.2021",
+            "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+            "ubicacion": "bloque HDI Microvia Standard Design Rules, outer/inner layer layout; tabla BGA 0.50 mm pitch",
+            "consultado": "2026-12-06"
+          }
+        },
+        "taladro_min_mm": {
+          "valor": 0.1,
+          "valor_max": 0.125,
+          "condicion": "microvía estándar: «final ø 100 µm» sobre dieléctrico de 58–70 µm (capa 1-2); 125 µm con pad de 350 µm; la microvía para impedancia controlada usa dieléctrico de 85–110 µm. Vía pasante o enterrada metalizada: «final ø 200 / 250 µm»",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Würth Elektronik Circuit Board Technology, Design Rules Poster HDI Microvia, Version 1.5 / 12.2021",
+            "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+            "ubicacion": "bloque HDI Microvia Standard Design Rules, dibujos standard microvia y PTH buried via",
+            "consultado": "2026-12-06"
+          }
+        },
+        "diametro_via_min_mm": {
+          "valor": 0.3,
+          "valor_min": 0.275,
+          "valor_max": 0.35,
+          "condicion": "pad de microvía estándar: «pad ø 300 µm»; 325 µm en la microvía para impedancia controlada; 350 µm con diámetro final de 125 µm; 275 µm en variantes para BGA de paso 0,50 mm. Pad de vía pasante o enterrada: 550 µm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Würth Elektronik Circuit Board Technology, Design Rules Poster HDI Microvia, Version 1.5 / 12.2021",
+            "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+            "ubicacion": "bloque HDI Microvia Standard Design Rules; tablas BGA 0.80 y 0.50 mm pitch",
+            "consultado": "2026-12-06"
+          }
+        },
+        "relacion_aspecto_max": {
+          "valor": 0.8,
+          "condicion": "microvía, profundidad : diámetro. Publicado: «microvia aspect ratio = 1 : 0.8 (diameter / depth)». Para vías pasantes la guía HDI cita 6:1 a 8:1 según IPC-2221A/IPC-2222 y taladro mínimo de 0,25 mm en placa de 1,60 mm",
+          "nivel": "fabricante",
+          "fuente": {
+            "titulo": "Würth Elektronik Circuit Board Technology, Design Rules Poster HDI Microvia, Version 1.5 / 12.2021",
+            "url": "https://www.we-online.com/files/pdf1/design-rules-poster-hdi-microvia-cbt-en.pdf",
+            "ubicacion": "bloque HDI Microvia Standard Design Rules; HDI Design Guide v1.2, p. 2",
+            "consultado": "2026-12-06"
+          }
+        }
+      },
+      "notas": "Reglas de diseño de un fabricante europeo, no una oferta de servicio con precio: Würth las publica en un póster y en la guía HDI (https://www.we-online.com/files/pdf1/design-guide-hdi-cbt-en.pdf, Würth Elektronik Circuit Board Technology, HDI Design Guide, Version 1.2 / September 2018). Microvías apiladas rellenas de cobre hasta 4 capas; paso mínimo de BGA tratado: 0,40 mm con microvías apiladas. No publica el anillo como número: con pad de 300 µm y diámetro final de 100 µm resultan 100 µm por lado, valor derivado. No se leyeron número de capas, espesores de placa, cobre exterior ni distancia cobre-borde: están en otros documentos del fabricante (Basic Design Guide, TDS) que no se consultaron. El texto y los dibujos del póster se leyeron del PDF descargado en esta sesión."
+    }
+  ]
+}

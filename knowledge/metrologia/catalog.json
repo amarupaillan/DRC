@@ -1,0 +1,53 @@
+[
+  {
+    "id": "MET-01",
+    "objetivo": "Comprobar el juego diametral mínimo y máximo del dibujo y la sensibilidad respecto a cada diámetro.",
+    "precondiciones": ["Círculos XY concéntricos en dos capas del DXF R12, una unidad de dibujo por milímetro.", "Cilindros ideales rígidos y alineados a igual temperatura. Se admite cualquier pareja de extremos dimensionales."],
+    "entradas": ["seccion.dxf: radios de agujero y eje 5,010 y 4,990 mm.", "fixture.json: desviaciones diametrales de −10 a +10 µm en ambas piezas, paso de sensibilidad 1 µm y requisito [15, 65] µm. Mutación en memoria de la desviación superior del eje a +35 µm."],
+    "unidades": "Longitudes en m, expresadas en mm para el DXF y µm para los cálculos. Sensibilidades en m/m (1).",
+    "herramienta": "Python 3 estándar. Lector limitado a las dos entidades CIRCLE del fixture.",
+    "procedimiento": ["Desde la raíz ejecutar python3 -B knowledge/metrologia/comprobar.py y repetir con --mutacion.", "Extraer los diámetros CAD, aplicar las desviaciones, evaluar las cuatro esquinas y comparar con los dos límites del requisito. Perturbar un diámetro por vez.", "Ejecutar python3 -B knowledge/metrologia/test_fixture.py para cotejar salidas reales y evidencia guardada."],
+    "esperado": {"juego_nominal_um": 40, "extremos_positivos_um": [20, 60], "extremos_mutacion_um": [-5, 60], "sensibilidades": [1, -1], "codigos_positivo_mutacion": [0, 1]},
+    "tolerancia": "Especificación funcional inclusiva de 15 a 65 µm. Igualdad exacta de resultados con las referencias del fixture decimal. El control debe fallar por el límite inferior.",
+    "evidencia": ["evidencia/positivo.json", "evidencia/mutacion.json"],
+    "limitaciones": ["Sección 2D ideal. Se omiten forma, rugosidad, desalineación, deformación, temperatura diferencial y dinámica de montaje."],
+    "datos_faltantes": ["Plano del producto y escala validada de exportación", "operadores de tamaño y requisitos de forma y posición", "longitud de acoplamiento y condiciones de uso"],
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": ["https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-8663262B-222C-414D-B133-4A8506A27C18.htm", "https://www.iso.org/standard/45975.html", "https://cdn.standards.iteh.ai/samples/45975/c0a5df14167f48eebc6c17dc4da5f9c4/ISO-286-1-2010.pdf#page=12", "https://doi.org/10.59161/JCGM100-2008E"]
+  },
+  {
+    "id": "MET-02",
+    "objetivo": "Propagar la incertidumbre del juego medido y probar una regla bilateral de aceptación con guarda.",
+    "precondiciones": ["Estimaciones de diámetros corregidas, incertidumbres estándar y correlación declaradas.", "Regla binaria del ejercicio con guarda simétrica igual a U y extremos inclusivos."],
+    "entradas": ["fixture.json: cinco pares de lecturas sintéticas, incertidumbres estándar de 3 y 4 µm, correlación 0 y factor de cobertura 2.", "Dos controles auxiliares de correlación perfecta, −1 y +1."],
+    "unidades": "Longitudes e incertidumbres en µm (SI). Correlación y factor de cobertura en unidad 1.",
+    "herramienta": "Python 3 estándar con decimal.Decimal.",
+    "procedimiento": ["Desde la raíz ejecutar python3 -B knowledge/metrologia/comprobar.py.", "Combinar las incertidumbres con el término de covarianza, calcular U y la zona de aceptación. Aplicarla a las cinco lecturas.", "Verificar con python3 -B knowledge/metrologia/test_fixture.py."],
+    "esperado": {"uc_um": 5, "U_um": 10, "aceptacion_um": [25, 55], "lecturas_um": [40, 22, 25, 55, 56], "aceptadas": [true, false, true, true, false], "uc_para_r_menos1_0_mas1_um": [7, 5, 1]},
+    "tolerancia": "Igualdad exacta con las referencias numéricas enteras del fixture. Inclusión de ambos bordes y rechazo de los dos intervalos parcialmente exteriores.",
+    "evidencia": ["evidencia/positivo.json"],
+    "limitaciones": ["Datos de inspección sintéticos.", "El ejercicio evalúa la decisión de aceptación; la probabilidad de cobertura y los riesgos de decisión requieren información adicional."],
+    "datos_faltantes": ["Observaciones trazables", "distribuciones y grados de libertad", "presupuesto real y correlaciones justificadas", "riesgo admisible y regla acordada"],
+    "nivel": "simulación",
+    "estado": "ejecutado",
+    "fuentes": ["https://doi.org/10.59161/JCGM100-2008E", "https://doi.org/10.59161/JCGM106-2012", "https://jcgm.bipm.org/vim/en/2.26.html"]
+  },
+  {
+    "id": "MET-03",
+    "objetivo": "Obtener el juego de una pareja física y decidir su aceptación bajo condiciones acordadas.",
+    "precondiciones": ["Pareja identificada, mensurando y operador de tamaño acordados, patrones e instrumentos con calibración válida.", "Condiciones de referencia, regla de decisión y plan de muestreo documentados."],
+    "entradas": ["Plano funcional de ambas piezas, registros de diámetros y temperatura, calibración, correcciones, resolución y repetibilidad."],
+    "unidades": "Diámetros, correcciones, juego e incertidumbre en m, mm o µm con conversión explícita. Temperatura en °C, diferencias en K. Correlación y factor de cobertura de unidad 1.",
+    "herramienta": "Alesómetro, patrón para interior, micrómetro exterior, patrones trazables y termómetro adecuados al requisito.",
+    "procedimiento": ["Seguir MET-03 en README.md. Acondicionar, identificar secciones, verificar instrumentos, repetir lecturas y documentar correcciones.", "Construir el presupuesto y justificar correlación y cobertura. Aplicar a la pareja la regla de decisión acordada."],
+    "esperado": "Registro trazable de piezas y lecturas, juego estimado, incertidumbre y decisión reproducible con la regla pactada.",
+    "tolerancia": "Usar los límites y la regla del plano y acuerdo aplicables. El intervalo 15 a 65 µm pertenece al ejercicio sintético.",
+    "evidencia": [],
+    "limitaciones": ["Protocolo pendiente de ejecución física. La decisión de tamaño por sí sola no valida el montaje ni certifica el producto."],
+    "datos_faltantes": ["Piezas y plano", "instrumentos, patrones y certificados", "registros ambientales y de medición", "presupuesto y regla aprobados"],
+    "nivel": "banco",
+    "estado": "documentado",
+    "fuentes": ["https://jcgm.bipm.org/vim/en/2.26.html", "https://doi.org/10.59161/JCGM100-2008E", "https://doi.org/10.59161/JCGM106-2012", "https://www.iso.org/standard/45975.html"]
+  }
+]

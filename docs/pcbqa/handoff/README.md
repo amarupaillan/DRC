@@ -19,7 +19,9 @@ Fecha de corte: **2026-12-05**, tras el commit `efc5abf` de `main` en `hardby` (
 
 ## Propósito en una frase
 
-Un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica lo que falla con evidencia, propone cambios revisables, los prueba en **copias** y compara cada revisión con métricas medidas. **Una persona decide** qué entra al diseño.
+**Desde el 2026-12-06:** una persona describe su producto y el sistema diseña la placa (componentes, conectores, esquema y layout), la verifica con motores reales, itera y propone mejoras medidas. Ver [`OBJETIVO-DISENO.md`](../OBJETIVO-DISENO.md).
+
+Lo que describe este paquete es la etapa de verificación de ese flujo: un agente recibe un diseño de placa KiCad, lo mide con motores reales, explica lo que falla con evidencia, propone cambios revisables, los prueba en **copias** y compara cada revisión con métricas medidas. **Una persona decide** qué entra al diseño.
 
 ## Fuente de verdad
 

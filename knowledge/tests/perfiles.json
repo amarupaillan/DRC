@@ -1,0 +1,93 @@
+[
+  {
+    "id": "PCB-PROFILE-001",
+    "disciplina": "kicad",
+    "objetivo": "Distinguir una corrección geométrica, un cambio de cobertura de reporte y un error de herramienta.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8, Python 3.8+, copias temporales sin .kicad_pro ni .kicad_dru."
+    ],
+    "entradas": [
+      "pcbqa/examples/kicad-10.0.8-sonda/{A,B,invalido}/placa.kicad_pcb",
+      "Pistas de anchura 0,25 mm, con centros separados 0,35 mm en A y 1,00 mm en B."
+    ],
+    "unidades": "mm para la geometría; códigos y recuentos adimensionales.",
+    "herramienta": "kicad-cli 10.0.8; Python estándar",
+    "procedimiento": [
+      "Desde la raíz: python3 knowledge/tests/check_kicad_profile.py",
+      "Contrastar salidas predeterminadas con los reportes originales y repetir con --severity-error."
+    ],
+    "esperado": "Predeterminado: A = clearance/error más dos track_dangling/warning y B = dos track_dangling/warning (ambas 5). Solo errores: A = clearance/error (5), B = vacío (0). Inválido: 3 y sin reporte.",
+    "tolerancia": "Igualdad exacta de estados discretos, severidades y multiplicidades; se ignoran fecha, idioma y orden de objetos.",
+    "evidencia": [
+      "tests/evidence/PCB-PROFILE-001.json"
+    ],
+    "limitaciones": "Se evalúa el perfil de reporte, sin paridad esquemática ni prueba funcional.",
+    "datos_faltantes": "Esquema, reglas del proceso y finalidad de los extremos.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+      "../pcbqa/examples/kicad-10.0.8-sonda/README.md"
+    ]
+  },
+  {
+    "id": "PCB-GAP-001",
+    "disciplina": "kicad",
+    "objetivo": "Detectar cambios en la comparación del mínimo de cobre entre dos pistas paralelas, a ambos lados del valor límite y exactamente en él.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8, Python 3.8+, copias temporales sin .kicad_pro ni .kicad_dru."
+    ],
+    "entradas": [
+      "Geometría base A de PCB-PROFILE-001. Solo cambia la coordenada Y de ambos extremos de SIG_B. Valores de Y 60,449 / 60,450 / 60,451 mm."
+    ],
+    "unidades": "mm para la geometría; códigos y recuentos adimensionales.",
+    "herramienta": "kicad-cli 10.0.8; Python estándar",
+    "procedimiento": [
+      "Desde la raíz: python3 -B knowledge/tests/check_clearance_boundary.py",
+      "Comparar los tres reportes con el perfil de severidad error."
+    ],
+    "esperado": "A 0,199 mm aparece exactamente clearance/error (5); a 0,200 y 0,201 mm el reporte de errores queda vacío (0).",
+    "tolerancia": "Resultados discretos exactos en tres geometrías nominales separadas por pasos de 1 µm. El paso es una decisión del fixture.",
+    "evidencia": [
+      "tests/evidence/PCB-GAP-001.json"
+    ],
+    "limitaciones": "Solo segmentos rectos, paralelos, solapados en longitud, de igual ancho, en F.Cu y redes distintas. Se ignoran advertencias con este perfil.",
+    "datos_faltantes": "Capacidad real del proceso, tolerancia de grabado y criterio eléctrico del diseño.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html",
+      "https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/",
+      "../pcbqa/examples/kicad-10.0.8-sonda/A/drc.json"
+    ]
+  },
+  {
+    "id": "PCB-DFX-001",
+    "disciplina": "kicad",
+    "objetivo": "Comprobar que una restricción publicada por un proceso de fabricación está representada como mínimo DRC de ancho de pista en el proyecto.",
+    "precondiciones": [
+      "KiCad CLI 10.0.8, Python estándar, sonda B y tres directorios temporales con mínimo de placa explícito."
+    ],
+    "entradas": [
+      "Pista 1 de la sonda B: 0,1500 o 0,1524 mm. Mínimo del proyecto: 0,1000 mm sintético o 0,1524 mm publicado por OSH Park para el servicio 2 Layer Prototype."
+    ],
+    "unidades": "Ancho en mm. 6 mil equivalen a 0,1524 mm, según la tabla Copper Specifications del servicio.",
+    "herramienta": "kicad-cli 10.0.8; Python estándar",
+    "procedimiento": [
+      "Desde la raíz: python3 -B knowledge/tests/check_fab_width.py. La rutina aplica cada mínimo en board.design_settings.rules.min_track_width de un proyecto temporal."
+    ],
+    "esperado": "Control con mínimo 0,1000: sin error. Misma pista de 0,1500 con mínimo 0,1524: un track_width/error en la pista 1. Pista corregida a 0,1524: sin error.",
+    "tolerancia": "Coincidencia exacta de código, categoría, severidad y objeto en el perfil de errores. El límite proviene de un servicio específico consultado el 2026-12-05.",
+    "evidencia": [
+      "tests/evidence/PCB-DFX-001.json"
+    ],
+    "limitaciones": "Solo ancho CAD en un servicio PCB de dos capas. Omite las advertencias de extremos de la sonda y las demás condiciones de manufactura.",
+    "datos_faltantes": "Diseño completo, ficheros CAM, acabado, taladros, aceptación específica del proveedor y cotización del pedido.",
+    "nivel": "comprobación CAD",
+    "estado": "ejecutado",
+    "fuentes": [
+      "https://docs.oshpark.com/services/two-layer/",
+      "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html"
+    ]
+  }
+]

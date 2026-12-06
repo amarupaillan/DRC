@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1" in
+  multiestacion|tareas|aprender-perfil)
+    exec python3 -B "$(dirname "$0")/../plataforma/src/estaciones/multiestacion.py" "$@" ;;
+esac
+exec node "$(dirname "$0")/../plataforma/src/pcb/cli.ts" "$@"

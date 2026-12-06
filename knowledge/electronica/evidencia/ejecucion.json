@@ -1,0 +1,102 @@
+{
+  "modo": "simulación",
+  "controles": {
+    "salida_dc": {
+      "esperado": 2.0,
+      "unidad": "V",
+      "tolerancia_absoluta": 1e-08,
+      "observado": 2.0,
+      "error_absoluto": 0.0,
+      "cumple": true
+    },
+    "corriente_fuente": {
+      "esperado": -0.001,
+      "unidad": "A",
+      "tolerancia_absoluta": 1e-10,
+      "observado": -0.001,
+      "error_absoluto": 0.0,
+      "cumple": true
+    },
+    "potencia_entregada": {
+      "esperado": 0.004,
+      "unidad": "W",
+      "tolerancia_absoluta": 1e-09,
+      "observado": 0.004,
+      "error_absoluto": 0.0,
+      "cumple": true
+    },
+    "frecuencia_ac": {
+      "esperado": 159.15494309189532,
+      "unidad": "Hz",
+      "tolerancia_absoluta": 1e-08,
+      "observado": 159.154943091895,
+      "error_absoluto": 3.126388037344441e-13,
+      "cumple": true
+    },
+    "salida_ac_real": {
+      "esperado": 0.25000000000000006,
+      "unidad": "V",
+      "tolerancia_absoluta": 1e-08,
+      "observado": 0.2500000000000006,
+      "error_absoluto": 5.551115123125783e-16,
+      "cumple": true
+    },
+    "salida_ac_imaginaria": {
+      "esperado": -0.25,
+      "unidad": "V",
+      "tolerancia_absoluta": 1e-08,
+      "observado": -0.25,
+      "error_absoluto": 0.0,
+      "cumple": true
+    },
+    "salida_a_1ms": {
+      "esperado": 1.2642411176571153,
+      "unidad": "V",
+      "tolerancia_absoluta": 2e-06,
+      "observado": 1.264241,
+      "error_absoluto": 1.1765711538380685e-07,
+      "cumple": true
+    }
+  },
+  "fecha_utc": "2026-12-06T02:36:29.240436+00:00",
+  "biblioteca": "libngspice.0.dylib",
+  "sha256_circuito": "2713d1316de6907adf35e58a75f6b5454a78b10b0dee0ccb441a3c6aac0278ff",
+  "sha256_verificador": "5faa634ae357eab62e5aed8e03493454f809c51d7bde683b12416e53e551890e",
+  "registro_motor": [
+    "stderr Warning: can't find the initialization file spinit.",
+    "stdout ******",
+    "stdout ** ngspice-45.2 shared library",
+    "stdout ******",
+    "stdout Note: No compatibility mode selected!",
+    "stdout Circuit: divisor rc cargado de 4 v",
+    "> run",
+    "stdout Doing analysis at TEMP = 27.000000 and TNOM = 27.000000",
+    "stdout Using SPARSE 1.3 as Direct Linear Solver",
+    "stdout No. of Data Rows : 1",
+    "stdout No. of Data Rows : 1",
+    "stdout Operating point simulation skipped by 'uic',",
+    "stdout now using transient initial conditions.",
+    "stdout No. of Data Rows : 2011",
+    "> set numdgt=15",
+    "> setplot op1",
+    "> print v(out)",
+    "stdout v(out) = 2.000000000000000e+00",
+    "> print i(vbus)",
+    "stdout i(vbus) = -1.00000000000000e-03",
+    "> print -v(in)*i(vbus)",
+    "stdout -v(in)*i(vbus) = 4.000000000000000e-03",
+    "> setplot ac1",
+    "> print real(frequency)",
+    "stdout real(frequency) = 1.591549430918950e+02",
+    "> print real(v(out))",
+    "stdout real(v(out)) = 2.500000000000006e-01",
+    "> print imag(v(out))",
+    "stdout imag(v(out)) = -2.50000000000000e-01",
+    "> setplot tran1",
+    "> meas tran muestra find v(out) at=1m",
+    "stdout muestra             =  1.264241e+00",
+    "> print muestra",
+    "stdout muestra = 1.264241000000000e+00"
+  ],
+  "cumple": true
+}

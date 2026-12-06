@@ -4,9 +4,9 @@ Este documento es el mapa para el equipo. El detalle de cada ticket del sprint e
 
 ## Objetivo común
 
-Un agente recibe un diseño de hardware, lo mide con motores reales, explica lo que falla, propone variantes, las prueba en copias y compara cada una con métricas medidas. Una persona decide qué entra al diseño.
+**Cambió el 2026-12-06:** el producto ahora diseña la placa a partir de lo que describe el usuario. Ver [`OBJETIVO-DISENO.md`](OBJETIVO-DISENO.md), que agrega los hitos D1 a D5 y los pasos de cada persona.
 
-Cada ticket aporta una pieza de ese bucle. Si una pieza no sirve para el bucle, no entra al roadmap.
+Este documento sigue siendo el plan del bucle de verificación y mejora, que pasa a ser las etapas 7 a 9 de ese flujo: un agente mide la placa con motores reales, explica lo que falla, propone variantes, las prueba en copias y compara cada una con métricas medidas. Una persona decide qué entra al diseño.
 
 ## Reglas que nadie rompe
 

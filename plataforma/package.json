@@ -1,0 +1,8 @@
+{
+  "name": "drc-plataforma",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test test/*.test.ts && python3 -B test/test_multiestacion.py" }
+}

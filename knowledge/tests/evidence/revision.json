@@ -1,0 +1,72 @@
+{
+  "fecha_local": "2026-12-05",
+  "zona": "America/Santiago",
+  "rol": "Coordinadora e integradora única",
+  "revision": "Segunda lectura y ejecuciones independientes en copias temporales",
+  "resultados": [
+    {
+      "caso": "PCB-PROFILE-001",
+      "comparacion": "Se repitieron cinco invocaciones. La segunda salida fue idéntica byte a byte a la evidencia. Los tipos, severidades y multiplicidades de A y B en el perfil predeterminado coinciden con los JSON en pcbqa/examples/kicad-10.0.8-sonda.",
+      "fuente": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc"
+    },
+    {
+      "caso": "PCB-GAP-001",
+      "comparacion": "La prueba exploratoria con ocho separaciones de 0,180 a 0,201 mm reprodujo el cambio observado en el test de tres puntos. Para dos anchos de 0,250 mm, el centro en 60,449 mm deja 0,199 mm frente al centro fijo en 60,000 mm. A 0,199 hubo clearance/error. A 0,200 y 0,201 no hubo errores.",
+      "fuente": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html"
+    },
+    {
+      "caso": "Voladizo",
+      "comparacion": "Reejecución nominal 0 y control de signo 1. Cálculo decimal independiente de la flecha con la sección rectangular y la carga de la fixture: −0,000300 m. Coincidencia absoluta con la solución cerrada del runner dentro de 10⁻¹⁵ m. La integración con 64 tramos difiere en 1,8311×10⁻⁸ m.",
+      "fuente": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/bc25a56b5a91ad29ca5c7419616686f7_lec2.pdf"
+    },
+    {
+      "caso": "Divisor RC",
+      "comparacion": "Se ejecutó el netlist nominal con libngspice y se obtuvo 1,264241 V a 1 ms. En una copia se duplicó C de 1 µF a 2 µF conservando el oráculo nominal. Se obtuvo 0,7869387 V y código 1. La potencia entregada de 4 mW concuerda con una fuente de 4 V que entrega 1 mA.",
+      "fuente": "https://ngspice.sourceforge.io/docs.html"
+    },
+    {
+      "caso": "Desacoplo PI A/B",
+      "comparacion": "La rutina nominal terminó con 0 y midió 3,280439 V en B. Sustituir en una copia 10 µF de B por 100 nF de A conservando el criterio original produjo código 1 por fin_b. Aceptación limitada a reproducción numérica.",
+      "fuente": "https://www.ti.com/lit/pdf/sloa360"
+    },
+    {
+      "caso": "KICAD-DRC-001/002/003 y KICAD-ERC-001/002",
+      "comparacion": "Se repitieron las 13 invocaciones y se comparó la salida con la evidencia. Se inspeccionó el diff real A/B de pads y símbolos, el patrón SIG_B, la regla de 0,80 mm y el único cambio de severidad. A 0,50 mm falla la regla y a 1,00 mm pasa. La exclusión con todas las severidades conserva código 5 y el mismo par de pads. En ERC se verificaron 1 y 3 errores en A y cero en B.",
+      "fuente": "https://docs.kicad.org/10.0/en/cli/cli.html#_schematic_erc"
+    },
+    {
+      "caso": "PCB-DFX-001",
+      "comparacion": "Tabla Copper Specifications de OSH Park y regla de ancho mínimo del proyecto cotejadas. La pista de 0,1500 mm falla al exigir 0,1524, y la de 0,1524 mm pasa. Se repitió la corrida y el JSON fue idéntico.",
+      "fuente": "https://docs.oshpark.com/services/two-layer/"
+    },
+    {
+      "caso": "MEC-02/03",
+      "comparacion": "Con la inercia rectangular y la raíz modal 1,875104 se cotejaron 68,1113 Hz. Extremos de −1 y +3 MPa producen semirrango 2 MPa y punto medio 1 MPa. El ensayo solo describe un ciclo.",
+      "fuente": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/9aebe9fc6669d928aa716a5033cc9c9f_lab_1_s04.pdf"
+    },
+    {
+      "caso": "MET-01/02",
+      "comparacion": "Los extremos de los cuatro pares de diámetros dan 20–60 µm; con la mutación el mínimo es −5 µm. Para u de 3 y 4 µm sin correlación, el resultado es 5 µm y la guarda elegida es 10 µm. Se reprodujeron ambas evidencias y los dos tests independientes.",
+      "fuente": "https://doi.org/10.59161/JCGM106-2012"
+    },
+    {
+      "caso": "MAT-01",
+      "comparacion": "Se verificó la tabla de valores típicos del 370HR rev. B: 45 ppm/K en Z antes de Tg. Para 1,6 mm y 40 K, expansión libre 2,88 µm. El control con eje X da 0,832 µm. Las nuevas salidas nominal/negativa coincidieron byte por byte con los informes.",
+      "fuente": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf"
+    },
+    {
+      "caso": "PROV-PCB-01 / PROV-MEC-01",
+      "comparacion": "Se cotejaron la tarifa y los plazos publicados de OSH Park y el ejemplo de precio del aluminio 5052 de SendCutSend. Ambos procedimientos completos de DFx permanecen documentados. El cruce parcial PCB-DFX-001 usa otra geometría y solo valida ancho.",
+      "fuente": "https://sendcutsend.com/"
+    },
+    {
+      "caso": "DIG-REF-001 / DIG-RTL-001",
+      "comparacion": "Se reprodujo el modelo Python y se revisaron la tabla de estados, estímulos y tiempos de observación. Se obtuvo una distribución pública temporal de Icarus 13.0 con SHA-256 coincidente con el manifiesto Homebrew. Ambos motores detectaron la discrepancia 1 frente a 2 en el flanco 3 y aceptaron los 13 flancos nominales.",
+      "fuente": "https://steveicarus.github.io/iverilog/usage/simulation.html"
+    },
+    {
+      "caso": "Protocolos documentados",
+      "comparacion": "Se revisaron requisitos de entrada y límites. El RC carece de barrido completo aceptado y el banco de semiconductores de medidas. Cinco cribados SI/EMC/seguridad necesitan el diseño y su aplicación. La inspección metrológica física y los dos protocolos completos DFx carecen de mediciones o archivos del caso. Los diez permanecen documentados."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "caso": "mutación",
+  "MET-01": {
+    "limites_diametrales_um": {
+      "AGUJERO": [
+        10010.0,
+        10030.0
+      ],
+      "EJE": [
+        9970.0,
+        10015.0
+      ]
+    },
+    "juego_nominal_um": 40.0,
+    "esquinas_um": [
+      40.0,
+      -5.0,
+      60.0,
+      15.0
+    ],
+    "extremos_um": [
+      -5.0,
+      60.0
+    ],
+    "sensibilidad_D_d": [
+      1.0,
+      -1.0
+    ],
+    "requisito_um": [
+      15,
+      65
+    ],
+    "cumple_juego": false,
+    "cumple_sensibilidad": true
+  },
+  "MET-02": {
+    "uc_um": 5.0,
+    "U_um": 10.0,
+    "aceptacion_um": [
+      25.0,
+      55.0
+    ],
+    "observaciones": [
+      {
+        "juego_um": 40,
+        "intervalo_um": [
+          30.0,
+          50.0
+        ],
+        "aceptado": true,
+        "esperado": true
+      },
+      {
+        "juego_um": 22,
+        "intervalo_um": [
+          12.0,
+          32.0
+        ],
+        "aceptado": false,
+        "esperado": false
+      },
+      {
+        "juego_um": 25,
+        "intervalo_um": [
+          15.0,
+          35.0
+        ],
+        "aceptado": true,
+        "esperado": true
+      },
+      {
+        "juego_um": 55,
+        "intervalo_um": [
+          45.0,
+          65.0
+        ],
+        "aceptado": true,
+        "esperado": true
+      },
+      {
+        "juego_um": 56,
+        "intervalo_um": [
+          46.0,
+          66.0
+        ],
+        "aceptado": false,
+        "esperado": false
+      }
+    ],
+    "uc_para_r_menos1_0_mas1_um": [
+      7.0,
+      5.0,
+      1.0
+    ],
+    "cumple_referencias": true
+  },
+  "codigo_salida": 1
+}

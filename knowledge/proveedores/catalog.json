@@ -1,0 +1,36 @@
+[
+  {
+    "id": "PROV-PCB-01",
+    "objetivo": "Decidir si la geometría propuesta para la PCB indicadora puede pasar a preparación de cotización con OSH Park 2 Layer Prototype.",
+    "precondiciones": ["Un solo diseño rectangular de dos capas en el servicio estándar.", "Para hacer la comprobación se requieren la placa y la exportación de la misma revisión."],
+    "entradas": {"revision_A": {"ancho_pista": 0.14, "separacion": 0.20}, "revision_B_propuesta": {"ancho_pista": 0.20, "separacion": 0.20}, "envolvente": [50.8, 25.4], "cantidad": 3, "fecha_consulta": "2026-12-05"},
+    "unidades": {"ancho_pista": "mm", "separacion": "mm", "envolvente": "mm", "cantidad": "placas"},
+    "herramienta": "Editor de PCB con reglas configurables y visor local de Gerber y taladros, pendientes de uso.",
+    "procedimiento": ["Configurar el mínimo del servicio de 0,1524 mm para ancho y separación. Medir ambos en la revisión A.", "Aplicar el cambio de ancho en la revisión B y repetir la comprobación sobre el diseño completo.", "Abrir la exportación. Revisar contorno, capas, taladros y patrón de montaje contra la ficha. Registrar las versiones y cualquier discrepancia."],
+    "esperado": ["A presenta al menos una pista demasiado angosta.", "Los dos valores propuestos en B satisfacen los mínimos de ancho y separación. La liberación completa sigue pendiente del diseño, la exportación y el resto de las reglas."],
+    "tolerancia": "Para este cribado, ancho y separación de al menos 0,1524 mm cada uno. Comparar sin redondear al alza. Las tolerancias de fabricación y montaje se evalúan por separado.",
+    "evidencia": ["evidencia/servicios.md", "README.md", "ficha-cotizacion.md"],
+    "limitaciones": ["Evidencia documental del proveedor. Sin corrida de CAD, ensayo físico ni oferta firme.", "La tarifa pública cubre tres copias y el ejemplo aritmético solo ilustra la fabricación."],
+    "datos_faltantes": ["Archivos y revisión liberados, informe de reglas y verificación visual de Gerber y taladros", "tolerancias de montaje", "destino, importe firme, vigencia y compromiso de entrega"],
+    "nivel": "comprobación CAD",
+    "estado": "documentado",
+    "fuentes": ["https://docs.oshpark.com/services/two-layer/", "https://docs.oshpark.com/submitting-orders/board-outline/", "https://docs.oshpark.com/submitting-orders/shipping-information/"]
+  },
+  {
+    "id": "PROV-MEC-01",
+    "objetivo": "Detectar un contorno abierto del panel y decidir si el DXF es apto para preparar una cotización de corte en SendCutSend.",
+    "precondiciones": ["Chapa plana de aluminio 5052-H32 cortada con láser.", "Para hacer la comprobación se requieren DXF de las revisiones comparadas en mm y un plano de referencia."],
+    "entradas": {"revision_A": {"abertura_contorno": 0.20}, "revision_B_propuesta": {"contorno_exterior": "cerrado"}, "panel": [90, 60], "espesor_nominal": 1.60, "diametro_orificios": 4.0, "separacion_centros": 36, "cantidad": 3, "fecha_consulta": "2026-12-05"},
+    "unidades": {"abertura_contorno": "mm", "panel": "mm", "espesor_nominal": "mm", "diametro_orificios": "mm", "separacion_centros": "mm", "cantidad": "paneles"},
+    "herramienta": "Editor CAD 2D y visor local de DXF, pendientes de uso.",
+    "procedimiento": ["Abrir cada DXF a escala real. Confirmar la envolvente y localizar extremos libres y entidades duplicadas.", "En B, comprobar un lazo exterior y dos orificios cerrados. Medir diámetro y separación y superponer los centros con la PCB usando la misma vista frontal.", "Registrar geometría y revisión. Aplicar la cobertura de destino y dejar el precio de esta geometría pendiente de cotización."],
+    "esperado": ["A requiere corrección por el contorno abierto.", "B debería satisfacer el criterio de cierre si la exportación conserva las uniones. El ajuste físico requiere sus tolerancias.", "Un destino de entrega directa fuera de EE. UU. y Canadá descarta esta vía según la política publicada."],
+    "tolerancia": "El archivo exige trayectorias cerradas sin extremos libres. La tolerancia física de corte publicada de ±0,127 mm no es una tolerancia para unir extremos de CAD.",
+    "evidencia": ["evidencia/servicios.md", "README.md", "ficha-cotizacion.md"],
+    "limitaciones": ["Evidencia documental. No se abrió un DXF del caso ni se midió una pieza.", "El precio del ejemplo comercial corresponde a otra geometría, espesor y cantidad."],
+    "datos_faltantes": ["DXF liberado y resultado de la comprobación geométrica", "tolerancias de posición, acabado aceptado y fijaciones", "destino admitido, precio del panel, moneda de cobro, vigencia y plazos comprometidos"],
+    "nivel": "comprobación CAD",
+    "estado": "documentado",
+    "fuentes": ["https://sendcutsend.com/about-us/", "https://sendcutsend.com/materials/5052-aluminum/", "https://sendcutsend.com/guidelines/sheet-cutting/", "https://sendcutsend.com/", "https://sendcutsend.com/pricing/", "https://sendcutsend.com/shipping/"]
+  }
+]

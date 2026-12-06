@@ -1,0 +1,1416 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "id": "PCB-PROFILE-001",
+      "disciplina": "kicad",
+      "objetivo": "Distinguir una corrección geométrica, un cambio de cobertura de reporte y un error de herramienta.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8, Python 3.8+, copias temporales sin .kicad_pro ni .kicad_dru."
+      ],
+      "entradas": [
+        "pcbqa/examples/kicad-10.0.8-sonda/{A,B,invalido}/placa.kicad_pcb",
+        "Pistas de anchura 0,25 mm, con centros separados 0,35 mm en A y 1,00 mm en B."
+      ],
+      "unidades": "mm para la geometría; códigos y recuentos adimensionales.",
+      "herramienta": "kicad-cli 10.0.8; Python estándar",
+      "procedimiento": [
+        "Desde la raíz: python3 knowledge/tests/check_kicad_profile.py",
+        "Contrastar salidas predeterminadas con los reportes originales y repetir con --severity-error."
+      ],
+      "esperado": "Predeterminado: A = clearance/error más dos track_dangling/warning y B = dos track_dangling/warning (ambas 5). Solo errores: A = clearance/error (5), B = vacío (0). Inválido: 3 y sin reporte.",
+      "tolerancia": "Igualdad exacta de estados discretos, severidades y multiplicidades; se ignoran fecha, idioma y orden de objetos.",
+      "evidencia": [
+        "tests/evidence/PCB-PROFILE-001.json"
+      ],
+      "limitaciones": "Se evalúa el perfil de reporte, sin paridad esquemática ni prueba funcional.",
+      "datos_faltantes": "Esquema, reglas del proceso y finalidad de los extremos.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+        "../pcbqa/examples/kicad-10.0.8-sonda/README.md"
+      ],
+      "fichero_origen": "tests/perfiles.json",
+      "evidencia_desde_knowledge": [
+        "tests/evidence/PCB-PROFILE-001.json"
+      ]
+    },
+    {
+      "id": "PCB-GAP-001",
+      "disciplina": "kicad",
+      "objetivo": "Detectar cambios en la comparación del mínimo de cobre entre dos pistas paralelas, a ambos lados del valor límite y exactamente en él.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8, Python 3.8+, copias temporales sin .kicad_pro ni .kicad_dru."
+      ],
+      "entradas": [
+        "Geometría base A de PCB-PROFILE-001. Solo cambia la coordenada Y de ambos extremos de SIG_B. Valores de Y 60,449 / 60,450 / 60,451 mm."
+      ],
+      "unidades": "mm para la geometría; códigos y recuentos adimensionales.",
+      "herramienta": "kicad-cli 10.0.8; Python estándar",
+      "procedimiento": [
+        "Desde la raíz: python3 -B knowledge/tests/check_clearance_boundary.py",
+        "Comparar los tres reportes con el perfil de severidad error."
+      ],
+      "esperado": "A 0,199 mm aparece exactamente clearance/error (5); a 0,200 y 0,201 mm el reporte de errores queda vacío (0).",
+      "tolerancia": "Resultados discretos exactos en tres geometrías nominales separadas por pasos de 1 µm. El paso es una decisión del fixture.",
+      "evidencia": [
+        "tests/evidence/PCB-GAP-001.json"
+      ],
+      "limitaciones": "Solo segmentos rectos, paralelos, solapados en longitud, de igual ancho, en F.Cu y redes distintas. Se ignoran advertencias con este perfil.",
+      "datos_faltantes": "Capacidad real del proceso, tolerancia de grabado y criterio eléctrico del diseño.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html",
+        "https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/",
+        "../pcbqa/examples/kicad-10.0.8-sonda/A/drc.json"
+      ],
+      "fichero_origen": "tests/perfiles.json",
+      "evidencia_desde_knowledge": [
+        "tests/evidence/PCB-GAP-001.json"
+      ]
+    },
+    {
+      "id": "PCB-DFX-001",
+      "disciplina": "kicad",
+      "objetivo": "Comprobar que una restricción publicada por un proceso de fabricación está representada como mínimo DRC de ancho de pista en el proyecto.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8, Python estándar, sonda B y tres directorios temporales con mínimo de placa explícito."
+      ],
+      "entradas": [
+        "Pista 1 de la sonda B: 0,1500 o 0,1524 mm. Mínimo del proyecto: 0,1000 mm sintético o 0,1524 mm publicado por OSH Park para el servicio 2 Layer Prototype."
+      ],
+      "unidades": "Ancho en mm. 6 mil equivalen a 0,1524 mm, según la tabla Copper Specifications del servicio.",
+      "herramienta": "kicad-cli 10.0.8; Python estándar",
+      "procedimiento": [
+        "Desde la raíz: python3 -B knowledge/tests/check_fab_width.py. La rutina aplica cada mínimo en board.design_settings.rules.min_track_width de un proyecto temporal."
+      ],
+      "esperado": "Control con mínimo 0,1000: sin error. Misma pista de 0,1500 con mínimo 0,1524: un track_width/error en la pista 1. Pista corregida a 0,1524: sin error.",
+      "tolerancia": "Coincidencia exacta de código, categoría, severidad y objeto en el perfil de errores. El límite proviene de un servicio específico consultado el 2026-12-05.",
+      "evidencia": [
+        "tests/evidence/PCB-DFX-001.json"
+      ],
+      "limitaciones": "Solo ancho CAD en un servicio PCB de dos capas. Omite las advertencias de extremos de la sonda y las demás condiciones de manufactura.",
+      "datos_faltantes": "Diseño completo, ficheros CAM, acabado, taladros, aceptación específica del proveedor y cotización del pedido.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://docs.oshpark.com/services/two-layer/",
+        "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html"
+      ],
+      "fichero_origen": "tests/perfiles.json",
+      "evidencia_desde_knowledge": [
+        "tests/evidence/PCB-DFX-001.json"
+      ]
+    },
+    {
+      "id": "KICAD-DRC-001",
+      "objetivo": "Detectar separación insuficiente entre SIG_A y SIG_B mediante una regla personalizada.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+        "Dos pads en F.Cu y una regla con condición sobre ambas redes."
+      ],
+      "entradas": [
+        "fixtures/pcb/A/placa.kicad_pcb",
+        "fixtures/pcb/B/placa.kicad_pcb",
+        "fixtures/pcb/regla/placa.kicad_dru"
+      ],
+      "unidades": "mm. Pads rectangulares de 4 × 1. Separación de borde a borde de 0,50 en A y 1,00 en B. Umbral de ensayo de 0,80.",
+      "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+      "procedimiento": [
+        "Copiar placa.kicad_dru junto a cada placa. Comparar A y B desplazando únicamente el pad 2.",
+        "Volver a ejecutar A sin la regla para comprobar que el margen por defecto permite la geometría.",
+        "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+      ],
+      "esperado": {
+        "A": "Código 5. Un clearance/error activo entre los pads 1 y 2.",
+        "B": "Código 0. Cero marcadores.",
+        "control_A_sin_configuracion": "Misma placa A, sin el archivo de configuración bajo prueba. Código 0 y cero marcadores."
+      },
+      "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+      "evidencia": [
+        "evidencia/resultados.json"
+      ],
+      "limitaciones": "Solo cara frontal y esta pareja. La batería no ensaya el punto exacto de transición ni el apilado dieléctrico.",
+      "datos_faltantes": "Reglas del fabricante, tensiones y requisitos de aislamiento de un producto real.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        {
+          "obra": "KiCad Command-Line Interface",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "4.1 PCB DRC",
+          "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+          "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+        },
+        {
+          "obra": "PCB Editor",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "15.5.2 Custom rule syntax",
+          "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#_custom_rule_syntax",
+          "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#_custom_rule_syntax"
+        }
+      ],
+      "disciplina": "kicad",
+      "fichero_origen": "kicad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "kicad/evidencia/resultados.json"
+      ]
+    },
+    {
+      "id": "KICAD-DRC-002",
+      "objetivo": "Verificar la separación que impone la clase SEPARADA asignada por patrón a SIG_B.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+        "Clase Default de 0,20 mm y SEPARADA de 0,80 mm. Sin archivo de reglas personalizadas."
+      ],
+      "entradas": [
+        "fixtures/pcb/A/placa.kicad_pcb",
+        "fixtures/pcb/B/placa.kicad_pcb",
+        "fixtures/pcb/clase/placa.kicad_pro"
+      ],
+      "unidades": "mm. Pads rectangulares de 4 × 1. Separación de borde a borde de 0,50 en A y 1,00 en B. Umbral de ensayo de 0,80.",
+      "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+      "procedimiento": [
+        "Copiar placa.kicad_pro junto a A y B. Comparar los dos informes con las mismas clases.",
+        "Repetir A sin ese proyecto para comprobar que el margen predeterminado permite A.",
+        "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+      ],
+      "esperado": {
+        "A": "Código 5. Un clearance/error activo entre los pads 1 y 2.",
+        "B": "Código 0. Cero marcadores.",
+        "control_A_sin_configuracion": "Misma placa A, sin el archivo de configuración bajo prueba. Código 0 y cero marcadores."
+      },
+      "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+      "evidencia": [
+        "evidencia/resultados.json"
+      ],
+      "limitaciones": "Un patrón y una clase explícita. La prueba no cubre combinaciones de clases ni prioridades entre reglas.",
+      "datos_faltantes": "Asignación de redes y separaciones autorizadas para la placa de producción.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        {
+          "obra": "KiCad Command-Line Interface",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "4.1 PCB DRC",
+          "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+          "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+        },
+        {
+          "obra": "PCB Editor",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "4.3.6 Net classes",
+          "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#board-setup-net-classes",
+          "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#board-setup-net-classes"
+        }
+      ],
+      "disciplina": "kicad",
+      "fichero_origen": "kicad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "kicad/evidencia/resultados.json"
+      ]
+    },
+    {
+      "id": "KICAD-DRC-003",
+      "objetivo": "Comprobar que una exclusión por regla conserva el defecto en el informe completo y cómo lo afecta el filtro de severidad.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+        "Usar la misma placa A en las tres corridas. Ambas reglas tienen la misma condición y el mismo mínimo."
+      ],
+      "entradas": [
+        "fixtures/pcb/A/placa.kicad_pcb",
+        "fixtures/pcb/regla/placa.kicad_dru",
+        "fixtures/pcb/exclusion/placa.kicad_dru"
+      ],
+      "unidades": "mm. Margen real de 0,50 frente al mínimo de 0,80 en todas las variantes.",
+      "herramienta": "kicad-cli pcb drc 10.0.8 mediante verificar.py",
+      "procedimiento": [
+        "Ejecutar A con la regla normal y B con severity exclusion, ambas con --severity-all.",
+        "Repetir B con --severity-error --severity-warning.",
+        "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+      ],
+      "esperado": {
+        "A": "Código 5 y un clearance/error activo.",
+        "B": "Código 5 y el mismo clearance/error con excluded=true.",
+        "control_B_solo_activas": "Código 0, cero marcadores visibles."
+      },
+      "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+      "evidencia": [
+        "evidencia/resultados.json"
+      ],
+      "limitaciones": "Exclusión por regla. La exclusión manual de un marcador individual y la aprobación de una excepción de ingeniería quedan fuera de la prueba.",
+      "datos_faltantes": "Para una excepción real faltan justificación técnica, responsable y alcance aprobado.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        {
+          "obra": "KiCad Command-Line Interface",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "4.1 PCB DRC",
+          "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc",
+          "archivo_local": "Contents/SharedSupport/help/en/cli.html#_pcb_drc"
+        },
+        {
+          "obra": "PCB Editor",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "15.5.2 Severity Clause",
+          "url": "https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#_severity_clause",
+          "archivo_local": "Contents/SharedSupport/help/en/pcbnew.html#_severity_clause"
+        }
+      ],
+      "disciplina": "kicad",
+      "fichero_origen": "kicad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "kicad/evidencia/resultados.json"
+      ]
+    },
+    {
+      "id": "KICAD-ERC-001",
+      "objetivo": "Detectar el conflicto entre dos salidas conectadas y verificar la conexión salida–entrada.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+        "Símbolos sintéticos de un pin, biblioteca local Sonda y matriz ERC predeterminada."
+      ],
+      "entradas": [
+        "fixtures/erc/A/circuito.kicad_sch",
+        "fixtures/erc/B/circuito.kicad_sch",
+        "fixtures/erc/comun/circuito.kicad_pro",
+        "fixtures/erc/comun/sym-lib-table",
+        "fixtures/erc/comun/Sonda.kicad_sym"
+      ],
+      "unidades": "mm para coordenadas. Cable de 20,32 mm en la hoja. Los tipos eléctricos son categóricos.",
+      "herramienta": "kicad-cli sch erc 10.0.8 mediante verificar.py",
+      "procedimiento": [
+        "En cada variante reunir esquema, proyecto, tabla y biblioteca. Mantener cable y pines en las mismas coordenadas.",
+        "En A conectar U1 salida con U2 salida. En B usar U2 entrada con el mismo pin físico 1.",
+        "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+      ],
+      "esperado": {
+        "A": "Código 5. Un pin_to_pin/error activo entre U1.1 y U2.1.",
+        "B": "Código 0. Cero marcadores."
+      },
+      "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+      "evidencia": [
+        "evidencia/resultados.json"
+      ],
+      "limitaciones": "Modelo lógico idealizado. La geometría del cable en la hoja carece de significado eléctrico físico.",
+      "datos_faltantes": "Hojas de datos, tensión, corriente admisible y temporización de componentes reales.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        {
+          "obra": "KiCad Command-Line Interface",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "5.1 Schematic ERC",
+          "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_schematic_erc",
+          "archivo_local": "Contents/SharedSupport/help/en/cli.html#_schematic_erc"
+        },
+        {
+          "obra": "Schematic Editor",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "2.20.5 ERC violation severity and pin conflicts map",
+          "url": "https://docs.kicad.org/10.0/en/eeschema/eeschema.html#_erc_violation_severity_and_pin_conflicts_map",
+          "archivo_local": "Contents/SharedSupport/help/en/eeschema.html#_erc_violation_severity_and_pin_conflicts_map"
+        }
+      ],
+      "disciplina": "kicad",
+      "fichero_origen": "kicad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "kicad/evidencia/resultados.json"
+      ]
+    },
+    {
+      "id": "KICAD-ERC-002",
+      "objetivo": "Detectar la eliminación del único cable entre una salida y una entrada.",
+      "precondiciones": [
+        "KiCad CLI 10.0.8 y Python 3.9 o superior.",
+        "Usar los mismos símbolos salida y entrada y conservar la misma asignación de pines."
+      ],
+      "entradas": [
+        "fixtures/erc/sin-cable/circuito.kicad_sch",
+        "fixtures/erc/B/circuito.kicad_sch",
+        "fixtures/erc/comun/circuito.kicad_pro",
+        "fixtures/erc/comun/sym-lib-table",
+        "fixtures/erc/comun/Sonda.kicad_sym"
+      ],
+      "unidades": "mm para coordenadas. El cable restituido entre U1.1 y U2.1 mide 20,32 mm en la hoja.",
+      "herramienta": "kicad-cli sch erc 10.0.8 mediante verificar.py",
+      "procedimiento": [
+        "Ejecutar A sin el segmento de cable.",
+        "Ejecutar B con el cable entre los mismos terminales. Comparar tipo y UUID de cada marcador.",
+        "Ejecutar python3 verificar.py desde el carril. Comprobar el registro de este ID en evidencia/resultados.json."
+      ],
+      "esperado": {
+        "A": "Código 5. Dos pin_not_connected/error, uno por pin, y un pin_not_driven/error exclusivamente en U2.1.",
+        "B": "Código 0. Cero marcadores."
+      },
+      "tolerancia": "Coincidencia exacta de código, cantidad, categoría, severidad, exclusión y UUID de los objetos. Cero marcadores adicionales. Sin margen numérico en la comparación de resultados.",
+      "evidencia": [
+        "evidencia/resultados.json"
+      ],
+      "limitaciones": "Es un circuito de una hoja con una única conexión. Se comprueba topología declarada.",
+      "datos_faltantes": "Esquema real, intención de conexión y medición de continuidad en banco.",
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        {
+          "obra": "KiCad Command-Line Interface",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "5.1 Schematic ERC",
+          "url": "https://docs.kicad.org/10.0/en/cli/cli.html#_schematic_erc",
+          "archivo_local": "Contents/SharedSupport/help/en/cli.html#_schematic_erc"
+        },
+        {
+          "obra": "Schematic Editor",
+          "edicion": "KiCad 10.0.7 (manual distribuido con 10.0.8)",
+          "actualizacion": "2026-10-06",
+          "consulta_local": "2026-12-05",
+          "seccion": "4.6.5 List of ERC checks / Connections ERC checks",
+          "url": "https://docs.kicad.org/10.0/en/eeschema/eeschema.html#_connections_erc_checks",
+          "archivo_local": "Contents/SharedSupport/help/en/eeschema.html#_connections_erc_checks"
+        }
+      ],
+      "disciplina": "kicad",
+      "fichero_origen": "kicad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "kicad/evidencia/resultados.json"
+      ]
+    },
+    {
+      "id": "ELEC-RC-001",
+      "objetivo": "Contrastar el punto de operación, la potencia entregada, el fasor en el corte y la carga inicial de un divisor RC con un oráculo analítico.",
+      "precondiciones": [
+        "Python 3 estándar y libngspice con API compartida. Referencia local: ngspice 45.2 en KiCad 10.0.8."
+      ],
+      "entradas": [
+        "electronica/fixtures/divisor_rc.cir",
+        "Fuente de 4 V DC y 1 V AC, dos resistores de 2 kΩ, condensador ideal de 1 µF inicialmente a 0 V."
+      ],
+      "unidades": "V, A, W, Ω, F, Hz y s. Las componentes AC se expresan en V.",
+      "herramienta": "Python para el oráculo, libngspice para OP, AC y TRAN.",
+      "procedimiento": [
+        "Desde la raíz, ejecutar python3 -B knowledge/electronica/fixtures/verificar.py --oraculo para obtener las referencias.",
+        "Ejecutar python3 -B knowledge/electronica/fixtures/verificar.py y revisar los siete controles y el registro del motor."
+      ],
+      "esperado": "DC: 2 V, −0,001 A en Vbus y 0,004 W entregados. AC: punto de 159,154943091895 Hz, salida de 0,25 − j0,25 V. TRAN: 1,264241117657 V a 0,001 s.",
+      "tolerancia": "Absoluta e inclusiva: 10 nV en la salida DC y por componente AC, 0,1 nA en corriente, 1 nW en potencia, 10 nHz en frecuencia y 2 µV en la muestra transitoria.",
+      "evidencia": [
+        "electronica/evidencia/ejecucion.json"
+      ],
+      "limitaciones": "Modelo lineal ideal, un único punto de frecuencia. El resultado de potencia utiliza la tensión y corriente del motor. El umbral numérico solo compara simulación y cálculo.",
+      "datos_faltantes": "Para una placa real faltan tolerancias medidas, impedancia de fuente y sonda, parásitos y condición térmica.",
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://www.analog.com/en/resources/analog-dialogue/studentzone/studentzone-january-2018.html",
+        "https://wiki.analog.com/university/courses/alm1k/circuits1/alm-cir-5",
+        "https://www.analog.com/en/resources/technical-articles/2022/07/16/07/15/a-filter-primer.html",
+        "https://www.analog.com/media/en/training-seminars/design-handbooks/rms-dc-app-guide-sectIII.pdf#page=20",
+        "https://ngspice.sourceforge.io/docs/ngspice-45-manual.pdf"
+      ],
+      "disciplina": "electronica",
+      "fichero_origen": "electronica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "electronica/evidencia/ejecucion.json"
+      ]
+    },
+    {
+      "id": "ELEC-INC-001",
+      "objetivo": "Comparar las esquinas de tolerancia del tiempo RC con su incertidumbre estándar de primer orden.",
+      "precondiciones": [
+        "Modelo equivalente RC positivo de un polo. Para el presupuesto probabilístico se suponen entradas uniformes e independientes."
+      ],
+      "entradas": [
+        "Resistencia equivalente de 1 kΩ ±1 % y capacidad de 1 µF ±5 %."
+      ],
+      "unidades": "Ω y F en entradas, s en tiempos e incertidumbre.",
+      "herramienta": "Referencia analítica del README. Barrido SPICE de esquinas pendiente.",
+      "procedimiento": [
+        "Preparar un RC equivalente con 2 V de excitación y condensador descargado. Combinar los dos extremos de resistencia con los dos de capacidad.",
+        "En cada curva localizar el tiempo al 63,2120559 % de la salida final. Comparar sus extremos con los productos mínimo y máximo.",
+        "Evaluar por separado el presupuesto de incertidumbre con sensibilidades respecto de R y C."
+      ],
+      "esperado": "Esquinas mínima y máxima de 0,9405 y 1,0605 ms. Incertidumbre estándar calculada del nominal: 29,44 µs.",
+      "tolerancia": "Propuesta para el barrido: error absoluto máximo de 2 µs por esquina. El presupuesto analítico se muestra redondeado a 0,01 µs.",
+      "evidencia": [
+        "electronica/README.md"
+      ],
+      "limitaciones": "Las esquinas describen límites. La incertidumbre estándar depende de las distribuciones y de la correlación postuladas.",
+      "datos_faltantes": "Barrido de esquinas, distribución real de los componentes y dependencia térmica.",
+      "nivel": "simulación",
+      "estado": "documentado",
+      "fuentes": [
+        "https://wiki.analog.com/university/courses/alm1k/circuits1/alm-cir-5",
+        "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-4-type-b-evaluation-standard-uncertainty",
+        "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty"
+      ],
+      "disciplina": "electronica",
+      "fichero_origen": "electronica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "electronica/README.md"
+      ]
+    },
+    {
+      "id": "ELEC-SEM-001",
+      "objetivo": "Evaluar límites estáticos de un diodo y un MOSFET bajo las condiciones publicadas.",
+      "precondiciones": [
+        "Identidad del componente y revisión confirmadas, temperatura de unión de 25 °C, instrumentos calibrados y regla de decisión con incertidumbre definida."
+      ],
+      "entradas": [
+        "1N4148 a 10 mA en directa. 2N7002 a 4,5 V entre puerta y fuente, con corriente de drenador de 75 mA."
+      ],
+      "unidades": "V, A, Ω, W y °C.",
+      "herramienta": "Protocolo de banco documentado para fuente-medidor y control térmico.",
+      "procedimiento": [
+        "Contrastar la caída directa del diodo con el límite publicado a la corriente indicada.",
+        "Para el MOSFET registrar la caída drenador-fuente y la corriente durante la conducción. Obtener la resistencia por la ley de Ohm y contrastarla con la tabla 7."
+      ],
+      "esperado": "1N4148: caída máxima de 1 V. 2N7002: resistencia máxima de 5,3 Ω, equivalente a una caída máxima de 0,3975 V en ese punto.",
+      "tolerancia": "Límites superiores de ficha. Si el intervalo de medida cruza un límite, el resultado es inconcluso bajo la regla conservadora propuesta.",
+      "evidencia": [
+        "electronica/README.md"
+      ],
+      "limitaciones": "Protocolo documental. Los límites se aplican a las referencias, condiciones y revisiones identificadas.",
+      "datos_faltantes": "Muestras, identificación de lote, control térmico, calibración, presupuesto de incertidumbre y mediciones.",
+      "nivel": "banco",
+      "estado": "documentado",
+      "fuentes": [
+        "https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf#page=3",
+        "https://assets.nexperia.com/documents/data-sheet/2N7002.pdf#page=5"
+      ],
+      "disciplina": "electronica",
+      "fichero_origen": "electronica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "electronica/README.md"
+      ]
+    },
+    {
+      "id": "SI-RET",
+      "objetivo": "Detectar trayectos de retorno interrumpidos en redes de flancos rápidos.",
+      "precondiciones": [
+        "PCB con zonas de cobre rellenadas",
+        "Capas y redes de referencia identificadas"
+      ],
+      "entradas": [
+        "Pista desde emisor hasta receptor",
+        "Apilado, vías, cortes de plano y referencias de ambos extremos",
+        "Tiempo de transición del emisor"
+      ],
+      "unidades": [
+        "mm para la geometría",
+        "ns para el flanco"
+      ],
+      "herramienta": "Visor por capas del CAD de PCB.",
+      "procedimiento": [
+        "Seleccionar una red y seguir cada segmento sobre la capa de referencia adyacente.",
+        "Marcar huecos y cambios de capa. Para cada transición identificar cómo pasa el retorno entre referencias.",
+        "Guardar imagen con capas, redes, posición y revisión de la placa. Si el recorrido queda indeterminado, registrar el tramo."
+      ],
+      "esperado": "Cada segmento tiene una referencia identificada y cada transición un retorno justificable. Un cruce de ranura requiere revisión.",
+      "tolerancia": "Criterio topológico. La desviación eléctrica aceptable depende de la interfaz y del apilado.",
+      "evidencia": [],
+      "limitaciones": [
+        "La imagen no cuantifica reflexión, diafonía ni margen en el receptor."
+      ],
+      "datos_faltantes": [
+        "PCB, apilado y modelo o tiempo de flanco del emisor del producto"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://www.ti.com/lit/an/spraar7j/spraar7j.pdf"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "SI-PAR",
+      "objetivo": "Localizar asimetrías que comprometan el desfase o la impedancia de un par diferencial.",
+      "precondiciones": [
+        "Interfaz y extremos del enlace identificados",
+        "Convención de longitud del CAD conocida"
+      ],
+      "entradas": [
+        "Pistas de ambos conductores",
+        "Apilado confirmado por el fabricante",
+        "Sección prevista de pista y separación",
+        "Presupuesto de desfase y objetivo de impedancia de la interfaz"
+      ],
+      "unidades": [
+        "mm para pista y separación",
+        "ps para desfase",
+        "Ω para impedancia diferencial"
+      ],
+      "herramienta": "CAD de PCB con inspección de pares, vías y longitudes por capa.",
+      "procedimiento": [
+        "Resaltar los dos conductores y contrastar con las reglas específicas de esa interfaz.",
+        "Revisar por capa ancho y separación, vías, conectores, cambios de referencia y tramos donde el par deja de estar acoplado.",
+        "Registrar tramos asimétricos, origen de los requisitos y alcance de la medida de longitud, incluido el tratamiento de las vías."
+      ],
+      "esperado": "Se identifican los tramos desviados y los requisitos verificables en CAD. La validación del canal completo queda sujeta a sus modelos.",
+      "tolerancia": "Usar únicamente los márgenes de la interfaz y del apilado seleccionado. Si faltan, dejar abierta la comparación.",
+      "evidencia": [],
+      "limitaciones": [
+        "Igual longitud geométrica puede corresponder a distinto retardo en capas diferentes.",
+        "Una inspección de geometría no mide la impedancia."
+      ],
+      "datos_faltantes": [
+        "PCB y apilado reales",
+        "Requisitos de canal, encapsulados y conectores"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://www.ti.com/lit/an/spraar7j/spraar7j.pdf"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "PI-AB",
+      "objetivo": "Comparar la caída en un riel ideal al variar solamente la capacitancia local durante un pulso de carga.",
+      "precondiciones": [
+        "Netlist desacoplo-ab.cir",
+        "ngspice o biblioteca ngspice de KiCad para macOS con Python 3"
+      ],
+      "entradas": [
+        "Fuente ideal de 3,3 V y 1 Ω en serie por rama",
+        "A con 100 nF y B con 10 µF",
+        "Pulso de 10 a 110 mA a partir de 1 µs, flancos de 10 ns y meseta de 1 µs",
+        "Punto de operación inicial en continua, paso máximo de 1 ns"
+      ],
+      "unidades": [
+        "V",
+        "Ω",
+        "F",
+        "A",
+        "s"
+      ],
+      "herramienta": "ngspice 45.2, biblioteca compartida incluida en KiCad. Reproductor local reproducir.py.",
+      "procedimiento": [
+        "Ejecutar reproducir.py desde esta carpeta según el README.",
+        "Leer reposo_a y reposo_b a 0,50 µs y fin_a y fin_b al final de la meseta a 2,01 µs.",
+        "Comparar cada tensión final con su propio reposo y comprobar las referencias de reproducción."
+      ],
+      "esperado": "Reposo común de 3,290 V. Al final de la meseta se esperan aproximadamente 3,190 V en A y 3,280 V en B.",
+      "tolerancia": "±1 mV absoluto frente a cada referencia redondeada. Es un margen numérico de reproducción del ejemplo.",
+      "evidencia": [
+        "evidencia/ngspice.txt"
+      ],
+      "limitaciones": [
+        "Condensadores ideales, retorno común ideal y fuente sin lazo de control.",
+        "La advertencia de inicio sobre spinit se conserva en el registro. El simulador completó las cuatro medidas."
+      ],
+      "datos_faltantes": [
+        "Para extrapolar a hardware: corriente real, margen permitido en pines, modelos del regulador y condensador, parasitismos de montaje y trazado"
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://www.analog.com/media/en/training-seminars/tutorials/mt-101.pdf",
+        "https://www.ti.com/lit/pdf/sloa360",
+        "https://ngspice.sourceforge.io/shared.html"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": [
+        "integridad/evidencia/ngspice.txt"
+      ]
+    },
+    {
+      "id": "EMC-EMI",
+      "objetivo": "Identificar rutas candidatas de emisión conducida o radiada antes de elegir una medición.",
+      "precondiciones": [
+        "Equipo, modos de funcionamiento y puertos descritos"
+      ],
+      "entradas": [
+        "Esquema, PCB y planos de retorno",
+        "Conmutadores y relojes activos por modo",
+        "Carcasa, alimentación y cables previstos"
+      ],
+      "unidades": [
+        "Hz para frecuencias de conmutación",
+        "m para cables",
+        "Clasificación cualitativa del trayecto"
+      ],
+      "herramienta": "Visor de esquema y PCB, plano de interconexión del equipo.",
+      "procedimiento": [
+        "Elegir un modo operativo y localizar una fuente de ruido.",
+        "Seguir la ida y el retorno y buscar acoplamiento a cables, conectores o alimentación.",
+        "Marcar en CAD el recorrido sospechado y anotar puerto y configuración para contrastarlo en una medición posterior.",
+        "Si el equipo se clasifica como multimedia, identificar clase y configuración aplicables según CISPR 32."
+      ],
+      "esperado": "Hipótesis trazable que identifica fuente, camino y puerto, con montaje pendiente de medición.",
+      "tolerancia": "Sin umbral numérico en CAD. Un juicio de emisiones requiere límite, detector, montaje y condiciones aplicables.",
+      "evidencia": [],
+      "limitaciones": [
+        "La geometría por sí sola no aporta nivel de campo ni de tensión conducida."
+      ],
+      "datos_faltantes": [
+        "Equipo final y mercado",
+        "Modos, cables, clase y procedimientos aplicables"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://www.analog.com/media/en/training-seminars/tutorials/mt-095.pdf",
+        "https://webstore.iec.ch/en/publication/65836"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "EMC-INM",
+      "objetivo": "Revisar la ruta de descarga electrostática prevista desde un puerto accesible y definir una función observable.",
+      "precondiciones": [
+        "Puerto, envolvente y referencia de retorno identificados"
+      ],
+      "entradas": [
+        "Conector, supresor y receptor",
+        "Recorrido por pistas y vías hasta la referencia de descarga",
+        "Modo operativo y función del equipo"
+      ],
+      "unidades": [
+        "mm para la geometría",
+        "s para recuperación si el requisito lo especifica"
+      ],
+      "herramienta": "Esquema, CAD por capas y dibujo del conjunto mecánico.",
+      "procedimiento": [
+        "Seguir el camino desde el conector hasta el supresor y desde su retorno hasta la referencia prevista.",
+        "Marcar ramificaciones hacia el receptor, pasos por vía y recorridos compartidos con circuitos sensibles.",
+        "Especificar la función observable y qué pérdida o recuperación admite el requisito del equipo. Registrar por separado la aplicabilidad de CISPR 35."
+      ],
+      "esperado": "Ruta de descarga y puntos sensibles anotados. Función y criterio de observación identificados para una futura evaluación.",
+      "tolerancia": "Sin nivel de descarga ni tiempo de recuperación asignados hasta disponer del requisito aplicable.",
+      "evidencia": [],
+      "limitaciones": [
+        "La revisión cubre la hipótesis de descarga por ese puerto. La inmunidad frente a otros fenómenos requiere su propio análisis."
+      ],
+      "datos_faltantes": [
+        "Diseño y partes accesibles",
+        "Familia de producto, funciones y condiciones de ensayo aplicables"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://www.ti.com/lit/an/slva680a/slva680a.pdf",
+        "https://webstore.iec.ch/en/publication/25667"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "SEG-BAR",
+      "objetivo": "Identificar fuentes de energía y salvaguardas, y verificar si hay datos para revisar cada barrera de aislamiento.",
+      "precondiciones": [
+        "Definición del uso previsto, fuente de alimentación y accesibilidad del conjunto"
+      ],
+      "entradas": [
+        "Esquema completo, CAD y mecánica",
+        "Tensión de trabajo, transitorios y energía disponible en cada dominio",
+        "Tipo de aislamiento, altitud, contaminación y material de la barrera"
+      ],
+      "unidades": [
+        "V para tensiones",
+        "A para corriente disponible",
+        "mm para caminos de aislamiento",
+        "m para altitud"
+      ],
+      "herramienta": "Esquema, CAD y modelo mecánico desenergizados. Ficha IEC para cribado de alcance.",
+      "procedimiento": [
+        "Relacionar cada fuente con las personas o materiales expuestos y la salvaguarda prevista. Considerar el efecto de un fallo pertinente, incluida la pérdida de una barrera.",
+        "Por cada par de conductores relevante, identificar el camino mínimo en aire y el recorrido sobre material aislante. Incluir terminales, fijaciones y envolvente.",
+        "Registrar dimensiones con plano y revisión. Comparar solo cuando se disponga de criterio autorizado para esa barrera y de tolerancias de fabricación y montaje."
+      ],
+      "esperado": "Matriz de fuentes, exposiciones, salvaguardas y caminos de aislamiento con su decisión justificada o los datos pendientes.",
+      "tolerancia": "Pendiente de norma de producto, condiciones de servicio y tolerancias de construcción. No se propone un mínimo en mm.",
+      "evidencia": [],
+      "limitaciones": [
+        "El CAD nominal no demuestra aislamiento sólido, comportamiento al fallo ni riesgo térmico del equipo construido."
+      ],
+      "datos_faltantes": [
+        "Equipo y mercado",
+        "Tensiones máximas, fallos y salvaguardas",
+        "Materiales, altitud, contaminación y tolerancias",
+        "Edición adoptada y requisitos completos de producto"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://webstore.iec.ch/en/publication/69308",
+        "https://webstore.iec.ch/en/publication/107319",
+        "https://www.ti.com/document-viewer/lit/html/SSZTBV8"
+      ],
+      "disciplina": "integridad",
+      "fichero_origen": "integridad/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "MEC-01",
+      "objetivo": "Verificar el equilibrio, la tensión y deformación nominales de la fibra superior y la flecha firmada de un voladizo.",
+      "precondiciones": [
+        "Viga rectangular maciza, esbelta y uniforme con raíz fija y punta libre.",
+        "Respuesta elástica lineal, pequeños giros y carga cuasiestática perpendicular."
+      ],
+      "entradas": {
+        "fixture": "fixture.json",
+        "luz": 0.3,
+        "ancho": 0.02,
+        "alto": 0.006,
+        "modulo": 100000000000,
+        "carga_descendente": 1.2,
+        "tramos": [
+          16,
+          32,
+          64
+        ]
+      },
+      "unidades": {
+        "luz": "m",
+        "ancho": "m",
+        "alto": "m",
+        "modulo": "Pa",
+        "carga_descendente": "N",
+        "tramos": "1",
+        "area": "m²",
+        "inercia": "m⁴",
+        "reaccion": "N",
+        "momento": "N·m",
+        "tension": "Pa",
+        "deformacion": "m/m",
+        "flecha": "m"
+      },
+      "herramienta": "Python 3 estándar, runner.py",
+      "procedimiento": [
+        "Ejecutar runner.py. Evaluar la solución cerrada y cotejar los resultados con el fixture.",
+        "Integrar la curvatura y el giro por trapecios desde la raíz en tres mallas. Comparar la flecha firmada en la punta con la solución cerrada.",
+        "Repetir con --control-signo. Se invierte la carga únicamente en el integrador."
+      ],
+      "esperado": {
+        "area": 0.00012,
+        "inercia": 3.6e-10,
+        "reaccion": 1.2,
+        "momento": -0.36,
+        "tension": 3000000,
+        "deformacion": 3e-05,
+        "flecha": -0.0003,
+        "salida_nominal": 0,
+        "salida_control": 1
+      },
+      "tolerancia": "Referencias algebraicas del fixture con error relativo máximo de 1e-12. Error absoluto decreciente al refinar y máximo de 2e-8 m con 64 tramos. El control debe fallar con el mismo criterio.",
+      "evidencia": [
+        "evidencia/nominal.json",
+        "evidencia/control-signo.json"
+      ],
+      "limitaciones": [
+        "La comparación independiente comparte las hipótesis de viga y la rigidez de entrada.",
+        "Tensión nominal en la sección de raíz. Se omiten tensiones locales de sujeción, torsión y deformación por cortante."
+      ],
+      "datos_faltantes": [
+        "Geometría y orientación construidas",
+        "cargas reales y peso propio",
+        "propiedades del material verificadas",
+        "rigidez del apoyo y detalles locales",
+        "flecha admisible de la aplicación"
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/9aebe9fc6669d928aa716a5033cc9c9f_lab_1_s04.pdf#page=2",
+        "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/96d839b02e4a6c63cf8031800e89cccd_MIT3_11F99_bstress.pdf#page=4",
+        "https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/e5a0d036c217b7c10b335ab17b56dcad_lec21.pdf#page=1",
+        "https://dlmf.nist.gov/3.5#i"
+      ],
+      "disciplina": "mecanica",
+      "fichero_origen": "mecanica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "mecanica/evidencia/nominal.json",
+        "mecanica/evidencia/control-signo.json"
+      ]
+    },
+    {
+      "id": "MEC-02",
+      "objetivo": "Calcular la primera frecuencia propia de flexión de la viga uniforme y comprobar la conversión a Hz.",
+      "precondiciones": [
+        "Vibración libre de pequeña amplitud, empotramiento ideal y extremo opuesto libre.",
+        "Masa distribuida uniformemente, sin masa terminal ni precarga axial."
+      ],
+      "entradas": {
+        "fixture": "fixture.json",
+        "luz": 0.3,
+        "ancho": 0.02,
+        "alto": 0.006,
+        "modulo": 100000000000,
+        "densidad": 2500,
+        "primera_raiz_publicada": 1.875104
+      },
+      "unidades": {
+        "luz": "m",
+        "ancho": "m",
+        "alto": "m",
+        "modulo": "Pa",
+        "densidad": "kg/m³",
+        "primera_raiz_publicada": "1",
+        "frecuencia": "Hz"
+      },
+      "herramienta": "Python 3 estándar, runner.py",
+      "procedimiento": [
+        "Ejecutar runner.py con el fixture de referencia.",
+        "Evaluar la relación del primer modo y cotejar frecuencia_1_Hz con el valor tabulado del ejemplo."
+      ],
+      "esperado": {
+        "frecuencia": 68.1113
+      },
+      "tolerancia": "Diferencia máxima de 0,00005 Hz frente a la referencia redondeada a cuatro decimales.",
+      "evidencia": [
+        "evidencia/nominal.json"
+      ],
+      "limitaciones": [
+        "Cotejo algebraico del primer modo ideal. La amplitud forzada y los modos del montaje completo quedan fuera del cálculo."
+      ],
+      "datos_faltantes": [
+        "Masas añadidas y posición",
+        "amortiguamiento",
+        "espectro y orientación de la excitación",
+        "condiciones de montaje reales"
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/9aebe9fc6669d928aa716a5033cc9c9f_lab_1_s04.pdf#page=10"
+      ],
+      "disciplina": "mecanica",
+      "fichero_origen": "mecanica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "mecanica/evidencia/nominal.json"
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "objetivo": "Caracterizar los extremos de un ciclo uniaxial para interpretar una curva de fatiga.",
+      "precondiciones": [
+        "Extremos firmados y ordenados de un ciclo individual en una misma fibra y dirección."
+      ],
+      "entradas": {
+        "fixture": "fixture.json",
+        "tension_minima": -1000000,
+        "tension_maxima": 3000000
+      },
+      "unidades": {
+        "tension_minima": "Pa",
+        "tension_maxima": "Pa",
+        "amplitud": "Pa",
+        "tension_media": "Pa"
+      },
+      "herramienta": "Python 3 estándar, runner.py",
+      "procedimiento": [
+        "Ejecutar runner.py.",
+        "Contrastar semirrango y punto medio de los extremos con las referencias fijas del ciclo."
+      ],
+      "esperado": {
+        "amplitud": 2000000,
+        "tension_media": 1000000
+      },
+      "tolerancia": "Error relativo máximo de 1e-12 en los dos descriptores del fixture.",
+      "evidencia": [
+        "evidencia/nominal.json"
+      ],
+      "limitaciones": [
+        "La operación ejecutada caracteriza un único ciclo sintético. La vida a fatiga sigue indeterminada.",
+        "Las curvas empíricas dependen de probeta, medio, tensión media y criterio de fallo."
+      ],
+      "datos_faltantes": [
+        "Historial y número de ciclos de servicio",
+        "curva S–N con dispersión para material, detalle, ambiente y tensión media compatibles",
+        "criterio de fallo y fiabilidad requerida"
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://ocw.mit.edu/courses/3-91-mechanical-behavior-of-plastics-spring-2007/ee889472ac45a2049ccce27f914ca57c_24_fatigue.pdf#page=4",
+        "https://ntrs.nasa.gov/citations/19980228273"
+      ],
+      "disciplina": "mecanica",
+      "fichero_origen": "mecanica/catalog.json",
+      "evidencia_desde_knowledge": [
+        "mecanica/evidencia/nominal.json"
+      ]
+    },
+    {
+      "id": "MET-01",
+      "objetivo": "Comprobar el juego diametral mínimo y máximo del dibujo y la sensibilidad respecto a cada diámetro.",
+      "precondiciones": [
+        "Círculos XY concéntricos en dos capas del DXF R12, una unidad de dibujo por milímetro.",
+        "Cilindros ideales rígidos y alineados a igual temperatura. Se admite cualquier pareja de extremos dimensionales."
+      ],
+      "entradas": [
+        "seccion.dxf: radios de agujero y eje 5,010 y 4,990 mm.",
+        "fixture.json: desviaciones diametrales de −10 a +10 µm en ambas piezas, paso de sensibilidad 1 µm y requisito [15, 65] µm. Mutación en memoria de la desviación superior del eje a +35 µm."
+      ],
+      "unidades": "Longitudes en m, expresadas en mm para el DXF y µm para los cálculos. Sensibilidades en m/m (1).",
+      "herramienta": "Python 3 estándar. Lector limitado a las dos entidades CIRCLE del fixture.",
+      "procedimiento": [
+        "Desde la raíz ejecutar python3 -B knowledge/metrologia/comprobar.py y repetir con --mutacion.",
+        "Extraer los diámetros CAD, aplicar las desviaciones, evaluar las cuatro esquinas y comparar con los dos límites del requisito. Perturbar un diámetro por vez.",
+        "Ejecutar python3 -B knowledge/metrologia/test_fixture.py para cotejar salidas reales y evidencia guardada."
+      ],
+      "esperado": {
+        "juego_nominal_um": 40,
+        "extremos_positivos_um": [
+          20,
+          60
+        ],
+        "extremos_mutacion_um": [
+          -5,
+          60
+        ],
+        "sensibilidades": [
+          1,
+          -1
+        ],
+        "codigos_positivo_mutacion": [
+          0,
+          1
+        ]
+      },
+      "tolerancia": "Especificación funcional inclusiva de 15 a 65 µm. Igualdad exacta de resultados con las referencias del fixture decimal. El control debe fallar por el límite inferior.",
+      "evidencia": [
+        "evidencia/positivo.json",
+        "evidencia/mutacion.json"
+      ],
+      "limitaciones": [
+        "Sección 2D ideal. Se omiten forma, rugosidad, desalineación, deformación, temperatura diferencial y dinámica de montaje."
+      ],
+      "datos_faltantes": [
+        "Plano del producto y escala validada de exportación",
+        "operadores de tamaño y requisitos de forma y posición",
+        "longitud de acoplamiento y condiciones de uso"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-8663262B-222C-414D-B133-4A8506A27C18.htm",
+        "https://www.iso.org/standard/45975.html",
+        "https://cdn.standards.iteh.ai/samples/45975/c0a5df14167f48eebc6c17dc4da5f9c4/ISO-286-1-2010.pdf#page=12",
+        "https://doi.org/10.59161/JCGM100-2008E"
+      ],
+      "disciplina": "metrologia",
+      "fichero_origen": "metrologia/catalog.json",
+      "evidencia_desde_knowledge": [
+        "metrologia/evidencia/positivo.json",
+        "metrologia/evidencia/mutacion.json"
+      ]
+    },
+    {
+      "id": "MET-02",
+      "objetivo": "Propagar la incertidumbre del juego medido y probar una regla bilateral de aceptación con guarda.",
+      "precondiciones": [
+        "Estimaciones de diámetros corregidas, incertidumbres estándar y correlación declaradas.",
+        "Regla binaria del ejercicio con guarda simétrica igual a U y extremos inclusivos."
+      ],
+      "entradas": [
+        "fixture.json: cinco pares de lecturas sintéticas, incertidumbres estándar de 3 y 4 µm, correlación 0 y factor de cobertura 2.",
+        "Dos controles auxiliares de correlación perfecta, −1 y +1."
+      ],
+      "unidades": "Longitudes e incertidumbres en µm (SI). Correlación y factor de cobertura en unidad 1.",
+      "herramienta": "Python 3 estándar con decimal.Decimal.",
+      "procedimiento": [
+        "Desde la raíz ejecutar python3 -B knowledge/metrologia/comprobar.py.",
+        "Combinar las incertidumbres con el término de covarianza, calcular U y la zona de aceptación. Aplicarla a las cinco lecturas.",
+        "Verificar con python3 -B knowledge/metrologia/test_fixture.py."
+      ],
+      "esperado": {
+        "uc_um": 5,
+        "U_um": 10,
+        "aceptacion_um": [
+          25,
+          55
+        ],
+        "lecturas_um": [
+          40,
+          22,
+          25,
+          55,
+          56
+        ],
+        "aceptadas": [
+          true,
+          false,
+          true,
+          true,
+          false
+        ],
+        "uc_para_r_menos1_0_mas1_um": [
+          7,
+          5,
+          1
+        ]
+      },
+      "tolerancia": "Igualdad exacta con las referencias numéricas enteras del fixture. Inclusión de ambos bordes y rechazo de los dos intervalos parcialmente exteriores.",
+      "evidencia": [
+        "evidencia/positivo.json"
+      ],
+      "limitaciones": [
+        "Datos de inspección sintéticos.",
+        "El ejercicio evalúa la decisión de aceptación; la probabilidad de cobertura y los riesgos de decisión requieren información adicional."
+      ],
+      "datos_faltantes": [
+        "Observaciones trazables",
+        "distribuciones y grados de libertad",
+        "presupuesto real y correlaciones justificadas",
+        "riesgo admisible y regla acordada"
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://doi.org/10.59161/JCGM100-2008E",
+        "https://doi.org/10.59161/JCGM106-2012",
+        "https://jcgm.bipm.org/vim/en/2.26.html"
+      ],
+      "disciplina": "metrologia",
+      "fichero_origen": "metrologia/catalog.json",
+      "evidencia_desde_knowledge": [
+        "metrologia/evidencia/positivo.json"
+      ]
+    },
+    {
+      "id": "MET-03",
+      "objetivo": "Obtener el juego de una pareja física y decidir su aceptación bajo condiciones acordadas.",
+      "precondiciones": [
+        "Pareja identificada, mensurando y operador de tamaño acordados, patrones e instrumentos con calibración válida.",
+        "Condiciones de referencia, regla de decisión y plan de muestreo documentados."
+      ],
+      "entradas": [
+        "Plano funcional de ambas piezas, registros de diámetros y temperatura, calibración, correcciones, resolución y repetibilidad."
+      ],
+      "unidades": "Diámetros, correcciones, juego e incertidumbre en m, mm o µm con conversión explícita. Temperatura en °C, diferencias en K. Correlación y factor de cobertura de unidad 1.",
+      "herramienta": "Alesómetro, patrón para interior, micrómetro exterior, patrones trazables y termómetro adecuados al requisito.",
+      "procedimiento": [
+        "Seguir MET-03 en README.md. Acondicionar, identificar secciones, verificar instrumentos, repetir lecturas y documentar correcciones.",
+        "Construir el presupuesto y justificar correlación y cobertura. Aplicar a la pareja la regla de decisión acordada."
+      ],
+      "esperado": "Registro trazable de piezas y lecturas, juego estimado, incertidumbre y decisión reproducible con la regla pactada.",
+      "tolerancia": "Usar los límites y la regla del plano y acuerdo aplicables. El intervalo 15 a 65 µm pertenece al ejercicio sintético.",
+      "evidencia": [],
+      "limitaciones": [
+        "Protocolo pendiente de ejecución física. La decisión de tamaño por sí sola no valida el montaje ni certifica el producto."
+      ],
+      "datos_faltantes": [
+        "Piezas y plano",
+        "instrumentos, patrones y certificados",
+        "registros ambientales y de medición",
+        "presupuesto y regla aprobados"
+      ],
+      "nivel": "banco",
+      "estado": "documentado",
+      "fuentes": [
+        "https://jcgm.bipm.org/vim/en/2.26.html",
+        "https://doi.org/10.59161/JCGM100-2008E",
+        "https://doi.org/10.59161/JCGM106-2012",
+        "https://www.iso.org/standard/45975.html"
+      ],
+      "disciplina": "metrologia",
+      "fichero_origen": "metrologia/catalog.json",
+      "evidencia_desde_knowledge": []
+    },
+    {
+      "id": "MAT-01",
+      "objetivo": "Reproducir la expansión libre del bloque del NIST y detectar un coeficiente del eje incorrecto al estimar el cambio de espesor de un laminado.",
+      "precondiciones": [
+        "Temperatura uniforme, deformación pequeña y expansión libre en la dirección de interés.",
+        "Para el 370HR, intervalo de 20 a 60 °C y CTE Z típico constante por debajo de Tg."
+      ],
+      "entradas": [
+        "fixtures/expansion.json"
+      ],
+      "unidades": {
+        "longitud_inicial": "m",
+        "incremento_temperatura": "K",
+        "coeficiente": "K⁻¹",
+        "variacion_longitud": "m",
+        "error_absoluto": "m"
+      },
+      "herramienta": "Python 3 estándar. Ejecución de referencia con Python 3.9.6.",
+      "procedimiento": [
+        "Desde materiales, ejecutar python3 -B ensayo_expansion.py y comparar con el informe nominal.",
+        "Repetir con --control-eje. Conservar el valor esperado, la tolerancia y las demás entradas. Verificar el código 1 y que solo falle el caso del laminado."
+      ],
+      "esperado": "Nominal, código 0 con 1,15 µm para el bloque y 2,88 µm para el espesor. Control, código 1 con el bloque aceptado y el espesor rechazado al obtener 0,832 µm.",
+      "tolerancia": "Error absoluto máximo de 1e-12 m por caso, idéntico en ambos modos. Umbral aritmético para los datos declarados.",
+      "evidencia": [
+        "evidencia/nominal.json",
+        "evidencia/control-eje.json"
+      ],
+      "limitaciones": [
+        "Modelo unidimensional, libre e isotermo. La fuente del laminado aporta valores típicos por dirección.",
+        "El desplazamiento calculado no predice temperatura de unión, tensión en una vía, alabeo ni ciclos hasta fallo."
+      ],
+      "datos_faltantes": [
+        "Construcción, orientación y espesor finales del apilado, cobre por capa, contenido de resina y CTE del lote con dispersión.",
+        "Historial de humedad y curado, campo térmico medido, restricciones del montaje y perfil de servicio.",
+        "Para confiabilidad de vías, geometría y metalización reales, criterio de fallo y resultados de cupones representativos."
+      ],
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph180.pdf#page=30",
+        "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr-laminate-prepreg.pdf?t=91797246"
+      ],
+      "disciplina": "materiales",
+      "fichero_origen": "materiales/catalog.json",
+      "evidencia_desde_knowledge": [
+        "materiales/evidencia/nominal.json",
+        "materiales/evidencia/control-eje.json"
+      ]
+    },
+    {
+      "id": "PROV-PCB-01",
+      "objetivo": "Decidir si la geometría propuesta para la PCB indicadora puede pasar a preparación de cotización con OSH Park 2 Layer Prototype.",
+      "precondiciones": [
+        "Un solo diseño rectangular de dos capas en el servicio estándar.",
+        "Para hacer la comprobación se requieren la placa y la exportación de la misma revisión."
+      ],
+      "entradas": {
+        "revision_A": {
+          "ancho_pista": 0.14,
+          "separacion": 0.2
+        },
+        "revision_B_propuesta": {
+          "ancho_pista": 0.2,
+          "separacion": 0.2
+        },
+        "envolvente": [
+          50.8,
+          25.4
+        ],
+        "cantidad": 3,
+        "fecha_consulta": "2026-12-05"
+      },
+      "unidades": {
+        "ancho_pista": "mm",
+        "separacion": "mm",
+        "envolvente": "mm",
+        "cantidad": "placas"
+      },
+      "herramienta": "Editor de PCB con reglas configurables y visor local de Gerber y taladros, pendientes de uso.",
+      "procedimiento": [
+        "Configurar el mínimo del servicio de 0,1524 mm para ancho y separación. Medir ambos en la revisión A.",
+        "Aplicar el cambio de ancho en la revisión B y repetir la comprobación sobre el diseño completo.",
+        "Abrir la exportación. Revisar contorno, capas, taladros y patrón de montaje contra la ficha. Registrar las versiones y cualquier discrepancia."
+      ],
+      "esperado": [
+        "A presenta al menos una pista demasiado angosta.",
+        "Los dos valores propuestos en B satisfacen los mínimos de ancho y separación. La liberación completa sigue pendiente del diseño, la exportación y el resto de las reglas."
+      ],
+      "tolerancia": "Para este cribado, ancho y separación de al menos 0,1524 mm cada uno. Comparar sin redondear al alza. Las tolerancias de fabricación y montaje se evalúan por separado.",
+      "evidencia": [
+        "evidencia/servicios.md",
+        "README.md",
+        "ficha-cotizacion.md"
+      ],
+      "limitaciones": [
+        "Evidencia documental del proveedor. Sin corrida de CAD, ensayo físico ni oferta firme.",
+        "La tarifa pública cubre tres copias y el ejemplo aritmético solo ilustra la fabricación."
+      ],
+      "datos_faltantes": [
+        "Archivos y revisión liberados, informe de reglas y verificación visual de Gerber y taladros",
+        "tolerancias de montaje",
+        "destino, importe firme, vigencia y compromiso de entrega"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://docs.oshpark.com/services/two-layer/",
+        "https://docs.oshpark.com/submitting-orders/board-outline/",
+        "https://docs.oshpark.com/submitting-orders/shipping-information/"
+      ],
+      "disciplina": "proveedores",
+      "fichero_origen": "proveedores/catalog.json",
+      "evidencia_desde_knowledge": [
+        "proveedores/evidencia/servicios.md",
+        "proveedores/README.md",
+        "proveedores/ficha-cotizacion.md"
+      ]
+    },
+    {
+      "id": "PROV-MEC-01",
+      "objetivo": "Detectar un contorno abierto del panel y decidir si el DXF es apto para preparar una cotización de corte en SendCutSend.",
+      "precondiciones": [
+        "Chapa plana de aluminio 5052-H32 cortada con láser.",
+        "Para hacer la comprobación se requieren DXF de las revisiones comparadas en mm y un plano de referencia."
+      ],
+      "entradas": {
+        "revision_A": {
+          "abertura_contorno": 0.2
+        },
+        "revision_B_propuesta": {
+          "contorno_exterior": "cerrado"
+        },
+        "panel": [
+          90,
+          60
+        ],
+        "espesor_nominal": 1.6,
+        "diametro_orificios": 4.0,
+        "separacion_centros": 36,
+        "cantidad": 3,
+        "fecha_consulta": "2026-12-05"
+      },
+      "unidades": {
+        "abertura_contorno": "mm",
+        "panel": "mm",
+        "espesor_nominal": "mm",
+        "diametro_orificios": "mm",
+        "separacion_centros": "mm",
+        "cantidad": "paneles"
+      },
+      "herramienta": "Editor CAD 2D y visor local de DXF, pendientes de uso.",
+      "procedimiento": [
+        "Abrir cada DXF a escala real. Confirmar la envolvente y localizar extremos libres y entidades duplicadas.",
+        "En B, comprobar un lazo exterior y dos orificios cerrados. Medir diámetro y separación y superponer los centros con la PCB usando la misma vista frontal.",
+        "Registrar geometría y revisión. Aplicar la cobertura de destino y dejar el precio de esta geometría pendiente de cotización."
+      ],
+      "esperado": [
+        "A requiere corrección por el contorno abierto.",
+        "B debería satisfacer el criterio de cierre si la exportación conserva las uniones. El ajuste físico requiere sus tolerancias.",
+        "Un destino de entrega directa fuera de EE. UU. y Canadá descarta esta vía según la política publicada."
+      ],
+      "tolerancia": "El archivo exige trayectorias cerradas sin extremos libres. La tolerancia física de corte publicada de ±0,127 mm no es una tolerancia para unir extremos de CAD.",
+      "evidencia": [
+        "evidencia/servicios.md",
+        "README.md",
+        "ficha-cotizacion.md"
+      ],
+      "limitaciones": [
+        "Evidencia documental. No se abrió un DXF del caso ni se midió una pieza.",
+        "El precio del ejemplo comercial corresponde a otra geometría, espesor y cantidad."
+      ],
+      "datos_faltantes": [
+        "DXF liberado y resultado de la comprobación geométrica",
+        "tolerancias de posición, acabado aceptado y fijaciones",
+        "destino admitido, precio del panel, moneda de cobro, vigencia y plazos comprometidos"
+      ],
+      "nivel": "comprobación CAD",
+      "estado": "documentado",
+      "fuentes": [
+        "https://sendcutsend.com/about-us/",
+        "https://sendcutsend.com/materials/5052-aluminum/",
+        "https://sendcutsend.com/guidelines/sheet-cutting/",
+        "https://sendcutsend.com/",
+        "https://sendcutsend.com/pricing/",
+        "https://sendcutsend.com/shipping/"
+      ],
+      "disciplina": "proveedores",
+      "fichero_origen": "proveedores/catalog.json",
+      "evidencia_desde_knowledge": [
+        "proveedores/evidencia/servicios.md",
+        "proveedores/README.md",
+        "proveedores/ficha-cotizacion.md"
+      ]
+    },
+    {
+      "id": "DIG-RTL-001",
+      "objetivo": "Verificar en SystemVerilog el contador saturado y la capacidad del testbench para detectar una habilitación atascada.",
+      "precondiciones": [
+        "Icarus con modo SystemVerilog 2012 y motor vvp compatibles.",
+        "Un solo reloj ideal. Reset síncrono inicial. Entradas binarias estables en el flanco."
+      ],
+      "entradas": [
+        "digital/fixture/contador.sv",
+        "digital/fixture/tb_contador.sv",
+        "digital/fixture/vectores.txt",
+        "Mismos 13 vectores en nominal y con +HABILITAR_ATASCADA."
+      ],
+      "unidades": "Controles y cuenta adimensionales (1). Tiempos en s expresados en ns. Reloj ideal de período 10 ns.",
+      "herramienta": "Icarus Verilog y vvp 13.0 (v13_0), SystemVerilog 2012. Lanzador digital/fixture/simular.sh.",
+      "procedimiento": [
+        "Desde la raíz ejecutar sh knowledge/digital/fixture/simular.sh.",
+        "El lanzador compila el mismo DUT para ambos casos, exige éxito del nominal y comprueba código no nulo y diagnóstico específico del negativo."
+      ],
+      "esperado": "Nominal con 13 flancos aceptados. En el negativo, primera discrepancia en flanco 3, esperado 1 y observado 2.",
+      "tolerancia": "Coincidencia digital exacta. Una X o Z en una salida comprobada produce fallo.",
+      "evidencia": [
+        "digital/evidencia/rtl-13.json"
+      ],
+      "limitaciones": "Simulación RTL funcional de 13 estímulos, un solo reloj ideal. Los retardos físicos y el cierre temporal quedan fuera de esta prueba.",
+      "datos_faltantes": "Parte FPGA, restricciones de reloj y E/S, implementación y mediciones para evaluar un objetivo físico.",
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "https://steveicarus.github.io/iverilog/usage/command_line_flags.html",
+        "https://steveicarus.github.io/iverilog/usage/vvp_flags.html",
+        "https://docs.amd.com/r/2024.2-English/ug900-vivado-logic-simulation/Behavioral-Simulation",
+        "https://docs.amd.com/r/2024.2-English/ug901-vivado-synthesis/Flip-Flop-Registers-with-Rising-Edge-Clock-Coding-VHDL-Example"
+      ],
+      "disciplina": "digital",
+      "fichero_origen": "digital/catalog.json",
+      "evidencia_desde_knowledge": [
+        "digital/evidencia/rtl-13.json"
+      ]
+    },
+    {
+      "id": "DIG-REF-001",
+      "objetivo": "Contrastar la especificación tabulada con los vectores nominales y comprobar la sensibilidad de esos vectores al fallo de habilitación.",
+      "precondiciones": [
+        "Intérprete Python 3. La primera fila reinicia el estado. Modelo binario por flanco."
+      ],
+      "entradas": [
+        "digital/fixture/vectores.txt",
+        "Tabla de sucesores y fallo de habilitación en digital/fixture/referencia.py."
+      ],
+      "unidades": "Estados, controles y ordinal del flanco adimensionales (1).",
+      "herramienta": "Python 3.9.6, biblioteca estándar.",
+      "procedimiento": [
+        "Desde la raíz ejecutar python3 -B knowledge/digital/fixture/referencia.py.",
+        "Comparar la secuencia tabulada con los estados esperados. Repetir con habilitación constante y exigir el primer desacuerdo previsto."
+      ],
+      "esperado": "Nominal sin discrepancias en 13 flancos. Control negativo con esperado 1 y observado 2 en el flanco 3. Código de salida cero del verificador.",
+      "tolerancia": "Igualdad exacta del estado y del flanco de la primera discrepancia.",
+      "evidencia": [
+        "digital/fixture/referencia.py",
+        "digital/fixture/vectores.txt",
+        "digital/evidencia/referencia.json"
+      ],
+      "limitaciones": "Simulación de estados del modelo Python. Carece de compilación HDL, semántica de cuatro estados y comprobaciones entre flancos.",
+      "datos_faltantes": "Para correlacionar con el DUT se necesita una ejecución independiente de DIG-RTL-001.",
+      "nivel": "simulación",
+      "estado": "ejecutado",
+      "fuentes": [
+        "digital/README.md",
+        "digital/fixture/vectores.txt",
+        "digital/fixture/referencia.py"
+      ],
+      "disciplina": "digital",
+      "fichero_origen": "digital/catalog.json",
+      "evidencia_desde_knowledge": [
+        "digital/fixture/referencia.py",
+        "digital/fixture/vectores.txt",
+        "digital/evidencia/referencia.json"
+      ]
+    }
+  ]
+}
