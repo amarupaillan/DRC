@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { pendienteEnPropuesta } from './borradores';
 import type { PcbQaFinding, PcbQaRun } from '@/contracts/pcbqa';
 import { armarPaquete, TIPOS_PLACA, type DatosPersona, type ResultadoPaquete, type TipoPlaca } from '@/huecos/contexto/paquete';
 import { paraAgente, type FichaGuardada } from '@/huecos/contexto/entrevista';
@@ -30,7 +31,7 @@ async function postJson(ruta: string, cuerpo: unknown): Promise<{ status: number
  * El camino de un hallazgo a una propuesta revisada por la persona. Se monta con `key` por hallazgo:
  * cambiar de hallazgo descarta paquete, respuesta y decisión.
  */
-export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; finding: PcbQaFinding; onGuardada: () => void }) {
+export function FlujoAgente({ run, finding, onGuardada, onBorrador }: { run: PcbQaRun; finding: PcbQaFinding; onGuardada: () => void; onBorrador?: (pendiente: string | null) => void }) {
   const [persona, setPersona] = useState<DatosPersona>(PERSONA_VACIA);
   const [ficha, setFicha] = useState<FichaGuardada | null | undefined>(undefined);
   const [paquete, setPaquete] = useState<ResultadoPaquete | null>(null);
@@ -45,6 +46,11 @@ export function FlujoAgente({ run, finding, onGuardada }: { run: PcbQaRun; findi
   const [guardando, setGuardando] = useState(false);
   const [guardada, setGuardada] = useState<DecisionGuardada | null>(null);
   const [errorDecision, setErrorDecision] = useState<string | null>(null);
+
+  // Avisa al panel si hay trabajo sin guardar, para que pregunte antes de cambiar de revisión (#31).
+  const pendiente = pendienteEnPropuesta({ ruleCode: finding.ruleCode, persona, vacia: PERSONA_VACIA, hayRespuesta: resultado !== null, decision, motivo, guardada: guardada !== null });
+  useEffect(() => { onBorrador?.(pendiente); }, [pendiente, onBorrador]);
+  useEffect(() => () => onBorrador?.(null), [onBorrador]);
 
   useEffect(() => {
     let vivo = true;

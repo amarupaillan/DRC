@@ -20,6 +20,7 @@ import { Simplificar } from './Simplificar';
 import { Entrevista } from './Entrevista';
 import { Controles, FichaMetricas, FichaReglas, FichasHallazgo, useInfoCorrida } from './InfoCorrida';
 import { FlujoAgente } from './FlujoAgente';
+import { mensajeDescartar } from './borradores';
 import { FondoVivo, pulsar } from './FondoVivo';
 import { Severidad } from './etiquetas';
 import { IconoAdjuntar, IconoChat, IconoCerrar, IconoComparar, IconoContexto, IconoDecisiones, IconoDetalles, IconoEditar, IconoFlecha, IconoPropuesta, IconoSubir, IconoSimplificar } from './iconos';
@@ -220,12 +221,28 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
   }, [runReal]);
 
   const runActual = useRef<string | null>(null);
+  // Borradores sin guardar (#31): antes de cambiar de revisión o de hallazgo, se pregunta.
+  const borradores = useRef(new Map<string, string>());
+  const avisarPropuesta = useCallback((pendiente: string | null) => {
+    if (pendiente) borradores.current.set('propuesta', pendiente); else borradores.current.delete('propuesta');
+  }, []);
+  const hayBorrador = () => borradores.current.size > 0;
+  const puedeDescartar = useCallback(() => {
+    const pregunta = mensajeDescartar(borradores.current.values());
+    return !pregunta || confirm(pregunta);
+  }, []);
+  useEffect(() => {
+    const salir = (e: BeforeUnloadEvent) => { if (borradores.current.size) e.preventDefault(); };
+    addEventListener('beforeunload', salir);
+    return () => removeEventListener('beforeunload', salir);
+  }, []);
   useEffect(() => { runActual.current = vistaRaspberry ? null : runId; }, [runId, vistaRaspberry]);
 
   const reintentar = () => { setEstado({ tipo: 'cargando' }); leer(); };
   const elegirCorrida = (id: string) => { setRunId(id); setFindingId(null); setAdjuntos([]); };
   const agregar = (run: PcbQaRun) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
+    if (!puedeDescartar()) return;
     setVistaLibre(null);
     elegirCorrida(run.runId);
     abrir(null);
@@ -236,7 +253,8 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
    */
   const agregarEditada = (run: PcbQaRun, baseRunId?: string) => {
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
-    if (!baseRunId || runActual.current === baseRunId) { elegirCorrida(run.runId); pulsar(0.6, 0.5); }
+    // Con un borrador abierto no se cambia de revisión sola: queda en la lista para abrirla después.
+    if ((!baseRunId || runActual.current === baseRunId) && !hayBorrador()) { elegirCorrida(run.runId); pulsar(0.6, 0.5); }
   };
   /** Aplica un cambio aprobado en el chat: copia, DRC y comparación con la revisión base. Elige la revisión nueva. */
   const aplicarCambio = async (baseRunId: string, cambio: Cambio): Promise<ResultadoAplicar> => {
@@ -258,7 +276,10 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
     setEstado((e) => e.tipo === 'listo' ? { tipo: 'listo', fuente: { ...e.fuente, runs: [run, ...e.fuente.runs.filter((r) => r.runId !== run.runId)] } } : e);
     pulsar(0.6, 0.5);
   }, []);
-  const abrirRevision = useCallback((r: PcbQaRun) => { setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null); }, [abrir]);
+  const abrirRevision = useCallback((r: PcbQaRun) => {
+    if (!puedeDescartar()) return;
+    setVistaLibre(null); setRunId(r.runId); setFindingId(null); setAdjuntos([]); abrir(null);
+  }, [abrir, puedeDescartar]);
   const lanzarAgente = (alcance: Alcance) => { setPedidoAgente((p) => ({ alcance, n: (p?.n ?? 0) + 1 })); abrir('agente'); };
   const adjuntar = (id: string) => setAdjuntos((a) => a.includes(id) ? a : [...a, id]);
   const quitar = (id: string) => setAdjuntos((a) => a.filter((x) => x !== id));
@@ -275,6 +296,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
   const { placa, controles } = explorador;
   const pieza = placa?.componentes.find((componente) => componente.id === controles.seleccionado);
   const seleccionarHallazgo = (id: string | null) => {
+    if (id !== findingId && !puedeDescartar()) return;
     explorador.seleccionar(null);
     setFindingId(id);
   };
@@ -283,6 +305,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
     pulsar(0.6, 0.5);
   };
   const seleccionarComponente = (id: string | null) => {
+    if (findingId !== null && !puedeDescartar()) return;
     explorador.seleccionar(id);
     setFindingId(null);
   };
@@ -326,6 +349,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
           <select className="mono" value={vistaLibre === 'pi4' ? PI4 : vistaLibre === 'raspberry' ? RASPBERRY : vistaLibre === 'archivo' ? ARCHIVO : runId ?? ''} disabled={!fuente}
             onChange={(e) => {
               const v = e.target.value;
+              if (!puedeDescartar()) return;
               if (v === PI4) setVistaLibre('pi4');
               else if (v === RASPBERRY) setVistaLibre('raspberry');
               else if (v === ARCHIVO) setVistaLibre('archivo');
@@ -494,7 +518,7 @@ export function PanelCorridas({ boards, contrato, abrirPi4 = false }: { boards: 
             {h === 'simplificar' && <Simplificar activo={hoja === 'simplificar'} run={run} onCreada={agregarSinElegir} onAbrir={abrirRevision} onSeleccionar={placa ? (id) => { seleccionarComponente(id); abrir(null); } : undefined} />}
             {h === 'agente' && <AgenteAutonomo run={run} pedido={pedidoAgente} onCreada={agregarSinElegir} onAbrir={abrirRevision} />}
             {h === 'propuesta' && (run && selected
-              ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} />
+              ? <FlujoAgente key={`${run.runId}/${selected.findingId}/${ficha?.id ?? ''}`} run={run} finding={selected} onGuardada={() => setVersionDecisiones((v) => v + 1)} onBorrador={avisarPropuesta} />
               : <p className="dx-hoja__vacio">Elige un hallazgo en la lista o en la placa para preparar su propuesta.</p>)}
             {h === 'editar' && <>{run && real && pieza && hoja === 'editar' &&
               <EditorHuella key={`${run.runId}/${pieza.id}`} run={run} componente={pieza}
