@@ -71,6 +71,8 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   contenedor.appendChild(renderer.domElement);
@@ -86,6 +88,14 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   scene.add(sol);
 
   const [x0, y0, x1, y1] = e.bbox;
+  const radioSombra = Math.hypot(x1 - x0, y1 - y0) / 2 + 10;
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(1024, 1024);
+  sol.shadow.camera.left = sol.shadow.camera.bottom = -radioSombra;
+  sol.shadow.camera.right = sol.shadow.camera.top = radioSombra;
+  sol.shadow.camera.updateProjectionMatrix();
+  sol.shadow.normalBias = 0.08;
+  sol.shadow.intensity = 0.65;
   const t = e.grosor;
   const placa = new THREE.Group();
   placa.position.set(-(x0 + x1) / 2, -t / 2, -(y0 + y1) / 2);
@@ -113,6 +123,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
     const mascara = new THREE.Mesh(plano(e, lado, lado === 'F' ? t + 0.03 : -0.03), new THREE.MeshStandardMaterial({
       map: textura(lienzos.mascara, true), transparent: true, opacity: 0.94, roughness: 0.32, metalness: 0, depthWrite: false,
     }));
+    cobre.receiveShadow = mascara.receiveShadow = true;
     placa.add(cobre, mascara);
     mascaras.push(mascara);
   }
@@ -165,6 +176,7 @@ export function montarMotor(contenedor: HTMLElement, e: Escena3D, onSeleccion: (
   for (const [k, m] of Object.entries(mallas)) {
     m.count = usados[k as keyof typeof usados];
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.castShadow = m.receiveShadow = true;
     placa.add(m);
   }
   const matriz = new THREE.Matrix4();

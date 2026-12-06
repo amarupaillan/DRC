@@ -86,12 +86,12 @@ function moverLuz(e: ReactPointerEvent<HTMLDivElement>) {
   el.style.setProperty('--my', `${e.clientY - r.top}px`);
 }
 
-export function PanelCorridas({ boards, contrato }: { boards: Record<string, Board>; contrato: string }) {
+export function PanelCorridas({ boards, contrato, pi4Revision, abrirPi4 }: { boards: Record<string, Board>; contrato: string; pi4Revision?: string; abrirPi4?: boolean }) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
   const [runId, setRunId] = useState<string | null>(null);
   const [findingId, setFindingId] = useState<string | null>(null);
   const [hoja, setHoja] = useState<Hoja | null>(null);
-  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(null);
+  const [vistaLibre, setVistaLibre] = useState<null | 'raspberry' | 'archivo'>(pi4Revision || abrirPi4 ? 'raspberry' : null);
   const vistaRaspberry = vistaLibre !== null;
   const [modoPlaca, setModoPlaca] = useState<'2d' | '3d'>('2d');
   const [versionDecisiones, setVersionDecisiones] = useState(0);
@@ -276,7 +276,7 @@ export function PanelCorridas({ boards, contrato }: { boards: Record<string, Boa
         </div>
 
         <section className="dx-escenario" aria-label="Placa" data-spotlight>
-          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry /></div>
+          {vistaLibre === 'raspberry' ? <div className="dx-escenario__raspberry"><VistaRaspberry revision={pi4Revision} /></div>
           : vistaLibre === 'archivo' ? <div className="dx-escenario__raspberry"><VistaArchivo3D /></div>
           : run ? <>
             {modo3d ? (run.isSampleData ? <Visor3D fuente={{ ref: `fixture-${run.revisionId}` }} /> : <Visor3DCorrida runId={run.runId} />)

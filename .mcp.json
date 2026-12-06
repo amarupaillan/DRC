@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pcbqa-placa": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "herramientas/mcp/servidor.mjs"]
+    }
+  }
+}

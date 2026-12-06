@@ -14,7 +14,9 @@ export const metadata: Metadata = {
   description: 'Corridas del DRC, hallazgos con su evidencia y propuestas revisadas por una persona.',
 };
 
-export default function PaginaPanel() {
+export default async function PaginaPanel({ searchParams }: { searchParams: Promise<{ pi4Revision?: string }> }) {
+  const { pi4Revision } = await searchParams;
+  const revision = process.env.NODE_ENV === 'development' && typeof pi4Revision === 'string' && /^[a-f0-9]{64}$/.test(pi4Revision) ? pi4Revision : undefined;
   // Solo estas placas de fixture pueden dibujarse aquí. Las corridas reales no
   // exponen su archivo al visor y se muestran sin geometría, sin estimarla.
   const root = path.join(process.cwd(), 'pcbqa/examples/kicad-10.0.8-sonda');
@@ -27,5 +29,5 @@ export default function PaginaPanel() {
       // La indicación de visor no conectado es la salida correcta si falta la fixture.
     }
   }
-  return <PanelCorridas boards={boards} contrato={PCBQA_CONTRACT_VERSION} />;
+  return <PanelCorridas boards={boards} contrato={PCBQA_CONTRACT_VERSION} pi4Revision={revision} abrirPi4={pi4Revision === 'base'} />;
 }
