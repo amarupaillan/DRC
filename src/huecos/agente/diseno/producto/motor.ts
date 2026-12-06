@@ -2,7 +2,7 @@ import { createHash,randomBytes } from 'node:crypto';
 import { mkdir,readFile,writeFile,readdir,lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { PcbQaRun,PCBQA_CONTRACT_VERSION,PCBQA_DRC_ARGV,type PcbQaFinding } from '@/contracts/pcbqa';
+import { PcbQaRun,PCBQA_CONTRACT_VERSION,PCBQA_DRC_ARGV,PCBQA_REVISION_LABEL_MAX,type PcbQaFinding } from '@/contracts/pcbqa';
 import { congelarReglas,carpetaCorridas } from '@/server/runs/ejecutar';
 import { normalizarDrc } from '@/server/runs/normalizar';
 import { kicadEnv,locateKicadCli } from '@/server/kicad/locate';
@@ -21,7 +21,16 @@ export function normalizarErc(reporte:unknown,exitCode:0|5){
 }
 
 /** Único transporte del adaptador de producto: copia completa y acotada, sin configurar KiCad globalmente. */
-export async function correrMotorProducto(cad:string,origen:{sesionId:string;id:string;boardHash:string|null;rulesHash:string|null;isSampleData:boolean},tipo:'drc'|'erc'|'paridad'){
+/** Nombre legible en el panel: la idea del producto y qué se midió, dentro del límite del contrato. */
+export function etiquetaCorrida(origen:{construccion?:{tipo:string;descripcion?:string}},tipo:string){
+  const medida=tipo==='paridad'?'DRC con paridad':tipo==='erc'?'ERC':'proyecto completo';
+  const idea=origen.construccion?.tipo==='producto'?origen.construccion.descripcion?.replace(/\s+/g,' ').trim():'';
+  if(!idea)return `Producto · ${medida}`;
+  const max=PCBQA_REVISION_LABEL_MAX-medida.length-3;
+  return `${idea.length>max?`${idea.slice(0,max-1).trimEnd()}…`:idea} · ${medida}`;
+}
+
+export async function correrMotorProducto(cad:string,origen:{sesionId:string;id:string;boardHash:string|null;rulesHash:string|null;isSampleData:boolean;construccion?:{tipo:string;descripcion?:string}},tipo:'drc'|'erc'|'paridad'){
   const runId=`run-${new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)}-${randomBytes(3).toString('hex')}`,dir=path.join(carpetaCorridas(),runId);await mkdir(dir,{recursive:true});
   const entradas:{nombre:string;sha256:string;bytes:number}[]=[];let total=0;
   async function copiar(rel=''){
@@ -43,7 +52,7 @@ export async function correrMotorProducto(cad:string,origen:{sesionId:string;id:
   const env={...kicadEnv(),KICAD_CONFIG_HOME:config,KICAD_CACHE_HOME:path.join(dir,'cache')};
   const args=tipo==='erc'?['sch','erc','--format','json','--units','mm','--severity-all','--exit-code-violations','--output','erc.json','board.kicad_sch']:tipo==='paridad'?[...PCBQA_DRC_ARGV.slice(0,-1),'--schematic-parity','board.kicad_pcb']:[...PCBQA_DRC_ARGV];
   const name=tipo==='erc'?'erc.json':'drc.json',bin=await locateKicadCli(),startedAt=new Date().toISOString();
-  const base={contractVersion:PCBQA_CONTRACT_VERSION,runId,projectId:origen.sesionId,revisionId:origen.id,revisionLabel:tipo==='paridad'?'Producto · DRC con paridad':'Producto · proyecto completo',checkType:tipo==='erc'?'sch_erc' as const:'pcb_drc' as const,inputs:{board:ficha('board.kicad_pcb',pcb),project:ficha('board.kicad_pro',pro),customRules:dru?ficha('board.kicad_dru',dru):null,schematics:entradas.filter(f=>f.nombre.endsWith('.kicad_sch')).map(f=>({name:f.nombre,sha256:f.sha256,bytes:f.bytes}))},boardHash:sha(pcb),rulesHash:reglas.rulesHash,isSampleData:origen.isSampleData,startedAt,finishedAt:null as string|null,notExecutedReason:null};
+  const base={contractVersion:PCBQA_CONTRACT_VERSION,runId,projectId:origen.sesionId,revisionId:origen.id,revisionLabel:etiquetaCorrida(origen,tipo),checkType:tipo==='erc'?'sch_erc' as const:'pcb_drc' as const,inputs:{board:ficha('board.kicad_pcb',pcb),project:ficha('board.kicad_pro',pro),customRules:dru?ficha('board.kicad_dru',dru):null,schematics:entradas.filter(f=>f.nombre.endsWith('.kicad_sch')).map(f=>({name:f.nombre,sha256:f.sha256,bytes:f.bytes}))},boardHash:sha(pcb),rulesHash:reglas.rulesHash,isSampleData:origen.isSampleData,startedAt,finishedAt:null as string|null,notExecutedReason:null};
   const engine={name:'kicad-cli' as const,version:'desconocida',argv:args,exitCode:null as number|null,timedOut:false,durationMs:null as number|null};
   let run:PcbQaRun,failureKind:NonNullable<PcbQaRun['toolError']>['kind']='engine_not_found';const reports:PcbQaRun['reports']=[{kind:'inputs_manifest',file:ficha('entradas-proyecto.json',manifest)}];
   if(tipo!=='erc'&&dru?.toString('utf8').trim()){

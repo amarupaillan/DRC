@@ -1,5 +1,6 @@
 import { describe,it,expect } from 'vitest';
-import { normalizarErc } from './motor';
+import { normalizarErc,etiquetaCorrida } from './motor';
+import { PCBQA_REVISION_LABEL_MAX } from '@/contracts/pcbqa';
 import { restaurarVersionHuella } from './bibliotecas';
 
 // Ejemplos sintéticos para comprobar el adaptador; no son resultados de una PCB.
@@ -22,5 +23,17 @@ describe('Bibliotecas y evidencia ERC',()=>{
   it('no convierte un reporte incompleto o un código contradictorio en cero hallazgos',()=>{
     expect(()=>normalizarErc({sheets:[]},0)).toThrow();expect(()=>normalizarErc(reporte(),5)).toThrow();
     expect(()=>normalizarErc(reporte([{}]),0)).toThrow();expect(normalizarErc(reporte(),0).findings).toEqual([]);
+  });
+});
+describe('Etiqueta de la corrida en el panel',()=>{
+  it('nombra la idea del producto y qué se midió, dentro del límite del contrato',()=>{
+    const producto=(descripcion:string)=>({construccion:{tipo:'producto',descripcion}});
+    expect(etiquetaCorrida(producto('Un GPS USB de 95 x 60 mm'),'drc')).toBe('Un GPS USB de 95 x 60 mm · proyecto completo');
+    expect(etiquetaCorrida(producto('Termómetro'),'paridad')).toBe('Termómetro · DRC con paridad');
+    expect(etiquetaCorrida(producto('Termómetro'),'erc')).toBe('Termómetro · ERC');
+    const larga=etiquetaCorrida(producto('x'.repeat(500)),'drc');
+    expect(larga.length).toBeLessThanOrEqual(PCBQA_REVISION_LABEL_MAX);expect(larga.endsWith('… · proyecto completo')).toBe(true);
+    expect(etiquetaCorrida({construccion:{tipo:'referencia'}},'drc')).toBe('Producto · proyecto completo');
+    expect(etiquetaCorrida({},'drc')).toBe('Producto · proyecto completo');
   });
 });

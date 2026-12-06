@@ -25,3 +25,5 @@ export const IconoMas = () => <Svg size={18}><path d="M10 4.5v11M4.5 10h11" /></
 export const IconoContexto = () => <Svg><rect x="4" y="2.5" width="12" height="15" rx="2" /><path d="M7.5 7h5M7.5 10h5M7.5 13h2.5" /><path d="M8 2.5v1.5h4V2.5" /></Svg>;
 /** Menos piezas: tres bloques que se reducen a uno. */
 export const IconoSimplificar = () => <Svg><rect x="2.5" y="4" width="4" height="4" rx="1" /><rect x="2.5" y="12" width="4" height="4" rx="1" /><path d="M6.5 6h2.5a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 9 14H6.5M10.5 10h2" /><rect x="12.5" y="7.5" width="5" height="5" rx="1.2" /></Svg>;
+/** Crear una PCB desde un prompt: placa con una pista y un trazo de «nuevo». */
+export const IconoCrearPcb = () => <Svg><rect x="2.5" y="5" width="11" height="11" rx="2" /><path d="M5.5 13h2.2l2.3-2.3V8" /><circle cx="10" cy="7.2" r="0.9" /><path d="M16 2.5v4.5M13.75 4.75h4.5" /></Svg>;
