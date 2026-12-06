@@ -135,7 +135,7 @@ Dueños según `linear-plan.md`. Estado según `backlog.md`.
 
 | Ticket | Dueño | Prioridad | Hora objetivo | Depende de | Estado al corte |
 |---|---|---|---|---|---|
-| **C1** Repo, T3 local, contrato, arranque | Caldera | P0 | T+1 | — | **Hecho** (`main`) |
+| **C1** Repo, entorno local, contrato, arranque | Caldera | P0 | T+1 | — | **Hecho** (`main`) |
 | **E1** Ejecutor local de `kicad-cli` | Hitschfeld | P0 | T+2 | C1 | En curso |
 | **E2** DRC por API, normalizado | Hitschfeld | P0 | T+5 | E1 | En curso |
 | **E3** ERC del esquema | Hitschfeld | P1 | Después de C2 | C2 | Bloqueado |
@@ -162,7 +162,7 @@ Dueños según `linear-plan.md`. Estado según `backlog.md`.
 - **F3:** queda documentado qué afirmaciones se pueden usar ante el jurado y cuáles requieren simulación o prueba física. Probar archivo inválido y caso sin esquema.
 - **C2:** una ejecución completa desde el panel guarda las dos revisiones y sus reportes.
 - **C3:** a T+14, entrega hecha y estados cerrados con links.
-- **C4:** en un hilo de T3, el agente lista corridas, explica el hallazgo de A citando el mensaje del motor y el puntero, y compara A → B. La explicación queda en el chat, separada del resultado de la herramienta.
+- **C4:** en un hilo del chat, el agente lista corridas, explica el hallazgo de A citando el mensaje del motor y el puntero, y compara A → B. La explicación queda en el chat, separada del resultado de la herramienta.
 
 ### Dependencias
 

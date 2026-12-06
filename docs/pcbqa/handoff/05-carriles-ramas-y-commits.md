@@ -15,7 +15,7 @@ Nota: el archivo de carriles dice «Benjamín Caldera» y «Benjamín Fiora». E
 
 ### Archivos de enganche: solo el coordinador
 
-Son del upstream o se regeneran. Tocarlos genera conflictos.
+Son archivos compartidos del proyecto. Tocarlos genera conflictos.
 
 - `apps/server/src/server.ts`
 - `apps/web/src/routeTree.gen.ts` y `apps/web/src/routes/`
@@ -42,44 +42,24 @@ Si una persona necesita una ruta web nueva, una dependencia o un cambio en ellos
 ## 5.3 Commits
 
 - El pre-commit formatea y pasa lint a lo que está en stage. Si falla, el commit no entra. No saltarlo con `--no-verify`.
-- Título convencional en lenguaje claro: `fix(web): new threads no longer spike CPU` (ejemplo del repo base).
+- Título en lenguaje claro con el ticket entre paréntesis, como en el historial del proyecto: `Fix the DRC command, upload format and rules hash before the lanes split (PCBQA-C1)`.
 - Un PR por pedido. Dividir solo si se pide.
+- En el cuerpo: el problema, cómo se resolvió y la verificación (pruebas y salida reproducible). Si no se deja una prueba nueva, se dice.
 
-### Cuerpo de un PR (regla de `AGENTS.md` del repo base)
+### Revisión e integración
 
-1. El problema en una o dos frases.
-2. Cómo se resolvió.
-3. **Verificación:** lista de pruebas, incluida la salida reproducible. `Tests kept: none` es normal cuando el fix no cumple el criterio para quedar como prueba.
-4. Modelo y arnés que hicieron el trabajo.
-
-Los cambios de UI llevan capturas antes y después. Los cambios de movimiento o tiempo llevan un video corto. La evidencia se sube a GitHub, **nunca** se commitea como archivo.
-
-### Regla sobre PRs
-
-Según `AGENTS.md`, **no se abre un PR sin que el desarrollador lo pida explícitamente.** Los PR de cada carril sí están previstos en `OWNERSHIP.md`, pero cada apertura debe confirmarse con la persona responsable.
+- Cada rama entra por PR a `main`. El coordinador revisa, corre las pruebas e integra.
+- Nada se publica, compra, despliega ni se fusiona a `main` sin el coordinador (`linear-plan.md`).
 
 ## 5.4 Sincronización
 
 Comentario corto al cerrar cada paso: **hecho / evidencia / bloqueo / siguiente** (ver [04 §4.8](04-procesos-de-testeo.md#48-cómo-se-reporta-el-avance)).
 
-## 5.5 Reglas heredadas de T3 Code
-
-El repo nuevo parte de T3 Code en `167440c`. Estas reglas del upstream aplican igual. Son reglas de seguridad del entorno de desarrollo:
-
-1. **No matar procesos por patrón.** Nunca `pkill -f`, `pgrep | kill` ni `kill` a un PID encontrado por nombre, ruta o cadena del worktree. Solo matar un PID capturado al lanzarlo.
-2. **No escribir en la base de datos real.** `~/.t3/userdata` es la base del desarrollador. Leer o copiar está bien. Nunca arrancar un servidor contra ella ni abrirla para escritura.
-3. **No fijar orígenes.** Nunca definir `VITE_HTTP_URL` ni `VITE_WS_URL` para desarrollo. Desarrollo es de un solo origen; Vite reenvía las rutas.
-4. **Procesos desde la propia sesión.** No arrancar servidores con `nohup`, `setsid`, `tmux` o `systemd-run` salvo que se pida.
-5. **Copias extra** de un worktree van junto al worktree, no en `/tmp`, y se borran al terminar.
-6. **`.repos/` es solo lectura.** No editar ni importar desde ahí.
-7. **Secretos:** no commitear `.env`, credenciales ni `.claude/settings.local.json`.
-8. **Evals:** no hacer llamadas pagadas en CI. Las evals corren a mano y su `runs/` está ignorado por git.
-
-## 5.6 Reglas de seguridad de la app
-
-Tomadas de `SECURITY.md` del repo base y de `OWNERSHIP`. Resumen para PCB QA:
+## 5.5 Seguridad del motor (solo PCB QA)
 
 - Cada ruta exige sesión.
 - El motor no hereda entorno ni credenciales.
 - No hay aislamiento de red hasta P2-8. Hasta entonces, no se promete que el motor esté aislado.
 - No se suben diseños a proveedores.
+- Los secretos (`.env`, credenciales, tokens) no se commitean.
+- Las evals con modelos de pago no corren en CI. Sus resultados (`runs/`) no se commitean.

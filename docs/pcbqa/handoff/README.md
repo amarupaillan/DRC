@@ -12,7 +12,7 @@ Fecha de corte: **2026-12-05**, tras el commit `efc5abf` de `main` en `hardby` (
 | [02-reglas-por-prueba.md](02-reglas-por-prueba.md) | ¿Qué reglas cambian según la prueba (DRC, ERC, cálculo, simulación, fabricación, IA)? |
 | [03-sistema-y-funcionalidades.md](03-sistema-y-funcionalidades.md) | ¿Cómo funciona el sistema, qué existe hoy y qué falta? |
 | [04-procesos-de-testeo.md](04-procesos-de-testeo.md) | ¿Cómo se prueba cada parte y cuándo se considera terminada? |
-| [05-carriles-ramas-y-commits.md](05-carriles-ramas-y-commits.md) | ¿Quién toca qué, cómo se ramifica y qué reglas heredadas de T3 Code aplican? |
+| [05-carriles-ramas-y-commits.md](05-carriles-ramas-y-commits.md) | ¿Quién toca qué, cómo se ramifica y cómo se integra? |
 | [06-roadmap-hitos-y-tickets.md](06-roadmap-hitos-y-tickets.md) | ¿Para qué existe cada pieza, en qué orden y con qué criterio? |
 | [07-decisiones-abiertas-y-discrepancias.md](07-decisiones-abiertas-y-discrepancias.md) | ¿Qué no está decidido y qué contradice a qué? |
 
@@ -52,4 +52,4 @@ Nota: los archivos `ARQUITECTURA-TESTS.md`, `IA-TESTS.md`, `PRESENTACION.md`, `R
 
 ## Migrar el código al repo nuevo
 
-El paquete es documentación. Para que el repo nuevo funcione, hay que copiar también el código. Lista en la sección «Archivos a migrar» de [03-sistema-y-funcionalidades.md](03-sistema-y-funcionalidades.md#archivos-a-migrar). La base de código es T3 Code en el commit `167440c` (ver [05](05-carriles-ramas-y-commits.md)).
+El paquete es documentación. Para que el repo nuevo funcione, hay que copiar también el código. Lista en la sección «Archivos a migrar» de [03-sistema-y-funcionalidades.md](03-sistema-y-funcionalidades.md#archivos-a-migrar). La base de código está fijada en el commit `167440c` (según `linear-plan.md`).

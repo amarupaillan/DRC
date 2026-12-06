@@ -15,7 +15,7 @@ Esta lista existe para que nadie asuma algo que no está decidido o verificado.
 | D7 | La sonda se obtuvo en **macOS arm64**. El equipo desarrolla en **Windows** (`ARQUITECTURA-TESTS.md`). | Pendiente de verificar | Probar `kicad-cli --version` en Windows antes de E1 |
 | D8 | `OWNERSHIP.md` y `IA-TESTS.md` referencian archivos que **no existen**: `docs/pcbqa/RUBRIC.md`, `EVALUATION.md`, `CLAIMS.md`, `design/`, `demo/`, `evals/pcbqa-iteracion/`. | Pendientes de F1, F3, A1 | Crearlos con su ticket, no antes |
 | D9 | `linear-plan.md` y `backlog.md` dicen que el workspace es Corruptpedia y que el proyecto no lo usa. Hoy el único workspace conectado es **corruptpedia**, con un solo equipo: **COR** (Corruptpedia). | Instrucción del proyecto | Ver 7.2 |
-| D10 | `README.md` del paquete pide `docs/internals/15_testing.md`. Ese archivo está en el repo base T3 Code, no en PCB QA. | Repo base | Copiarlo con el repo base |
+| D10 | Los comandos de prueba (instalar, probar un archivo, tipos, antes de push) no están definidos en los docs de PCB QA. Solo consta `pnpm dev`. | Sin fuente | Definirlos en el repo nuevo y registrarlos en 04 §4.6 |
 
 ## 7.2 Linear: el issue no se creó
 

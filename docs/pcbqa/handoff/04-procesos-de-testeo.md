@@ -43,7 +43,7 @@ Aceptación: A tiene infracción reproducible; B la corrige sin ocultarla ni rel
 
 ## 4.4 Evals de la IA
 
-Basado en `evals/README.md` del repo base y en `docs/pcbqa/IA-TESTS.md`.
+Basado en `docs/pcbqa/IA-TESTS.md`.
 
 ### Convención
 
@@ -101,38 +101,30 @@ Basado en `evals/README.md` del repo base y en `docs/pcbqa/IA-TESTS.md`.
 
 ## 4.6 Cómo probar en el repo (comandos)
 
-Según `AGENTS.md` y `UPSTREAM.md` del repo base. Verificar cada comando antes de usarlo en el repo nuevo.
+Los comandos de prueba del proyecto **no están documentados** en `docs/pcbqa/`. Lo que sí consta:
 
-| Paso | Comando | Notas |
+| Paso | Comando o regla | Fuente |
 |---|---|---|
-| Instalar | `vp i` (o `pnpm install`) | Node `26.13.1` y pnpm `12.14.0` según `UPSTREAM.md` |
-| Arrancar | `pnpm dev` | Desarrollo en un solo origen; Vite reenvía `/api`, `/ws`, `/oauth`, `/.well-known` |
-| Probar archivos concretos | `vp test run <archivos>` | Usar `-t "<nombre>"` en archivos grandes |
-| Tipos | `vp run typecheck` | Equivale a `effect-tsgo tsrs --noEmit` |
-| Antes de push | `vp run check:changed` | **No** correr `vp check`, `vp run -r test` ni `vp run -r typecheck` salvo que lo pidan. CI corre la suite completa. |
-| Pre-commit | Automático | Formatea y pasa lint a lo que está en stage. Si falla, el commit no entra. |
+| Arrancar el entorno local | `pnpm dev` | `linear-plan.md`, avance de C1 |
+| Versiones usadas | Node `26.13.1`, pnpm `12.14.0` | `UPSTREAM.md` |
+| Pre-commit | Formatea y pasa lint a lo que está en stage. Si falla, el commit no entra. No saltarlo. | `OWNERSHIP.md` |
+| Probar un archivo o un caso | Comando sin definir | Ver 07, D10 |
 
-Reglas de lint que más se rompen en la web:
+Reglas de la web (`OWNERSHIP.md`):
 
 - El texto visible va dentro de `<T>`.
 - Los colores salen de los tokens del tema, no de valores fijos.
-- Cargar datos en un `useEffect` exige justificarlo con `// oxlint-disable-next-line t3code/no-unreasoned-state-sync -- <motivo>`.
+- Cargar datos en un `useEffect` exige justificarlo en el código.
 
 ### Pasada visual en navegador (frontend)
 
 Antes de dar por terminado un cambio visible en el panel:
 
-1. Levantar la app local y recorrer el flujo como usuario, con el proveedor de prueba `Replay (dev)` si no depende de un proveedor real.
+1. Levantar la app local (`pnpm dev`) y recorrer el flujo como usuario.
 2. Revisar diseño, jerarquía visual y ergonomía. Corregir lo que se vea mal.
 3. Recorrer las cuatro vistas: carga, ejecución, hallazgo, comparación A/B.
 4. Cada vista muestra: qué ocurrió, dónde, la evidencia, la sugerencia y **qué no se comprobó** (A1).
 5. Probar el estado de error real (archivo inválido) y el estado vacío.
-
-### Reglas de pruebas en código
-
-- Una prueba nueva solo se agrega si cumple el criterio de `docs/internals/15_testing.md` del repo base. **Cero pruebas nuevas es válido**, y casi nunca conviene un archivo de prueba aparte para un solo bug.
-- Las pruebas de la web usan `await using screen = await render(...)`.
-- No usar `sleep` ni polling para esperar trabajo asíncrono.
 
 ## 4.7 Definición de «terminado»
 

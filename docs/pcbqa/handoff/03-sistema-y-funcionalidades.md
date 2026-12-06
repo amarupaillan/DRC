@@ -28,7 +28,7 @@ Sin el paso 5, el sistema solo sabe qué está mal. Con el paso 5, sabe si una v
 | Fixtures | `pcbqa/fixtures/<nombre>/` | Placa A con infracción, B corregida | Requisitos (Fiora) |
 | Evidencia | `pcbqa/evidence/<nombre>/` | Salida real de cada corrida | Requisitos (Fiora) |
 | Evals de la IA | `evals/pcbqa-iteracion/` (por crear) | Calificación de EV-1 a EV-5 y C-1 | Requisitos (Fiora) |
-| Herramientas MCP | Servidor MCP de T3 (C4, por crear) | `pcbqa_list_runs`, `pcbqa_get_run`, `pcbqa_compare_runs` | Arquitectura (Caldera) |
+| Herramientas MCP | Servidor MCP del proyecto (C4, por crear) | `pcbqa_list_runs`, `pcbqa_get_run`, `pcbqa_compare_runs` | Arquitectura (Caldera) |
 | Script de ejemplos | `scripts/pcbqa-write-examples.ts` | Regenera los ejemplos | Arquitectura (Caldera) |
 
 ## 3.3 Rutas HTTP (`/api/pcbqa`)
@@ -235,4 +235,3 @@ Para que el repo nuevo funcione, copiar desde `hardby` (commit `efc5abf`):
 - `apps/web/src/components/sidebar/SidebarChrome.tsx`: enlace «PCB QA»
 - `apps/web/src/routeTree.gen.ts`: se regenera al agregar `/pcbqa`
 - `vite.config.ts`: el formateador ignora `pcbqa/`
-- Quitar `knip` del hook de pre-commit (decisión del upstream en esta copia)
