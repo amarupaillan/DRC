@@ -213,7 +213,7 @@ function tipo(huella: string, modelo: string, ref: string): { clase: Clase; alto
   return { clase: 'ic', alto: 1 };
 }
 
-export function construirEscena(text: string, nombre: string): Escena3D {
+export function construirEscena(text: string, nombre: string, contornoVisual?: number[]): Escena3D {
   const root = parseSexpr(text).find((n) => head(n) === 'kicad_pcb') as SNode[] | undefined;
   if (!root) throw new Error('No es un archivo .kicad_pcb: falta el bloque (kicad_pcb …).');
 
@@ -404,6 +404,10 @@ export function construirEscena(text: string, nombre: string): Escena3D {
   }
 
   const contornos = cerrarContornos(bordes);
+  if (!contornos.length && contornoVisual) {
+    contornos.push(contornoVisual);
+    avisos.push('Contorno aproximado para la vista previa.');
+  }
   if (!contornos.length) throw new Error('Sin contorno cerrado en Edge.Cuts: no se puede levantar la placa en 3D.');
   const ext = contornos[0];
   const bbox: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];

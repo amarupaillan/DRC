@@ -13,6 +13,8 @@ const REFERENCIAS: Record<string, { archivo: string; nombre: string }> = {
   'fixture-A': { archivo: 'examples/kicad-10.0.8-sonda/A/placa.kicad_pcb', nombre: 'Fixture A' },
   'fixture-B': { archivo: 'examples/kicad-10.0.8-sonda/B/placa.kicad_pcb', nombre: 'Fixture B' },
 };
+// Rectangulo nominal de 85 x 56 mm alineado aproximadamente con J8 del boardview 1.4.
+const contornoVisualPi4 = [101, 76, 186, 76, 186, 132, 101, 132, 101, 76];
 const cache = new Map<string, { mtime: number; escena: Escena3D }>();
 
 export async function GET(request: Request) {
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
     const mtime = statSync(file).mtimeMs;
     let hit = cache.get(ref);
     if (hit?.mtime !== mtime) {
-      hit = { mtime, escena: construirEscena(readFileSync(file, 'utf8'), entrada.nombre) };
+      hit = { mtime, escena: construirEscena(readFileSync(file, 'utf8'), entrada.nombre, ref === 'pi4' ? contornoVisualPi4 : undefined) };
       cache.set(ref, hit);
     }
     return Response.json({ escena: hit.escena }, { headers: { 'Cache-Control': 'no-store' } });
