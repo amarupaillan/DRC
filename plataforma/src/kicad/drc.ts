@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Corrida, EntradaCorrida, Hallazgo, ItemHallazgo, Severidad } from "../modelo/tipos.ts";
 import { CONTRATO_VERSION } from "../modelo/tipos.ts";
@@ -36,15 +36,26 @@ export const DRC_NO_COMPROBADO = [
 
 const TIMEOUT_MS = 90_000;
 
-let versionCache: { ruta: string; version: string | null } | null = null;
+let versionCache: { clave: string; version: string | null } | null = null;
+
+/** Identidad del ejecutable: si se reemplaza en la misma ruta, cambia y la caché se invalida (#36). */
+function identidadEjecutable(ruta: string): string {
+  try {
+    const st = statSync(ruta);
+    return `${ruta}|${st.size}|${st.mtimeMs}|${st.ino}`;
+  } catch {
+    return ruta;
+  }
+}
 
 export async function versionKicad(): Promise<string | null> {
   const ruta = rutaKicadCli();
   if (!ruta) return null;
-  if (versionCache && versionCache.ruta === ruta) return versionCache.version;
+  const clave = identidadEjecutable(ruta);
+  if (versionCache && versionCache.clave === clave) return versionCache.version;
   const r = await ejecutarFijo(ruta, ["version"], { cwd: process.cwd(), timeoutMs: 15_000 });
   const version = r.exitCode === 0 ? r.stdout.trim().split(/\s+/)[0] || null : null;
-  versionCache = { ruta, version };
+  versionCache = { clave, version };
   return version;
 }
 
@@ -271,6 +282,8 @@ export async function ejecutarDrc(entrada: EntradaPlaca, ctx: ContextoCorrida): 
   } catch {
     return { ...base, toolError: "report_invalid" };
   }
+  // #36: la versión del reporte es la del binario que lo produjo.
+  if (typeof reporte?.kicad_version === "string" && reporte.kicad_version.trim()) base.engine.version = reporte.kicad_version.trim();
   const findings = normalizarReporteDrc(reporte, "drc.json");
   if ((r.exitCode === 0 && findings.length > 0) || (r.exitCode === 5 && findings.length === 0)) {
     return { ...base, toolError: "report_invalid" };

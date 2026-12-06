@@ -70,6 +70,12 @@ export function congelarReglas(board: string, project: Buffer | null, rules: Buf
   return { rulesHash: sha(JSON.stringify(partes)), reglasPorDefectoDelMotor: !rules && !project, fuentes };
 }
 
+/** `kicad_version` del `drc.json`, si viene. */
+export function versionDelReporte(reporte: unknown): string | null {
+  const v = reporte && typeof reporte === 'object' ? (reporte as Record<string, unknown>).kicad_version : null;
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+}
+
 const nuevoRunId = () => `run-${new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}-${randomBytes(3).toString('hex')}`;
 
 function ejecutar(bin: string, cwd: string): Promise<{ exitCode: number | null; timedOut: boolean; stderr: string; durationMs: number; error: NodeJS.ErrnoException | null }> {
@@ -156,9 +162,13 @@ export async function crearCorrida(e: EntradaCorrida): Promise<ResultadoCorrida>
       else {
         const reports = [{ kind: 'drc', file: archivo(PCBQA_RUN_FILES.drcReport, crudo) }];
         try {
-          const n = normalizarDrc(JSON.parse(crudo.toString('utf8')), PCBQA_RUN_FILES.drcReport, x.exitCode);
+          const reporte = JSON.parse(crudo.toString('utf8')) as unknown;
+          const n = normalizarDrc(reporte, PCBQA_RUN_FILES.drcReport, x.exitCode);
+          // #36: la versión que importa es la del binario que produjo el reporte, no la consultada antes.
+          const delReporte = versionDelReporte(reporte);
           run = { ...base, findings: n.findings, coverage: n.coverage, reports,
-            result: n.findings.length ? 'findings' : 'no_findings', engine, toolError: null, notExecutedReason: null, finishedAt: fin };
+            result: n.findings.length ? 'findings' : 'no_findings', engine: delReporte ? { ...engine, version: delReporte } : engine,
+            toolError: null, notExecutedReason: null, finishedAt: fin };
         } catch (err) {
           run = { ...falla('report_invalid', err instanceof ReporteInvalido || err instanceof SyntaxError ? err.message : String(err)), reports };
         }
