@@ -40,7 +40,7 @@ export function VistaRaspberry({ nivelesCapas, componentesInventario, ...selecci
           nivelesCapas={nivelesCapas} componentesInventario={componentesInventario}
           componenteSeleccionado={seleccion.componenteSeleccionado} onComponente={seleccion.onComponente} />
       : <Visor3D fuente={{ ref: 'cm4io' }} {...seleccion} />}</div>
-    <div className="visual-caption"><span>{modo === '2d' ? 'Geometría leída del archivo KiCad de referencia; no se ejecutó ningún test.' : 'Caras pintadas desde el archivo KiCad. Componentes como cajas con alto estimado por tipo: faltan sus modelos 3D.'}</span><span className="mono">{board.copperLayers.length} capas · {board.footprints} huellas · {board.tracks.length} segmentos</span></div>
+    <div className="visual-caption"><span>{modo === '2d' ? 'Geometría leída del archivo KiCad de referencia; no se ejecutó ningún test.' : 'Materiales y texturas desde KiCad. El visor identifica las piezas con geometría estimada y las que usan modelos GLB.'}</span><span className="mono">{board.copperLayers.length} capas · {board.footprints} huellas · {board.tracks.length} segmentos</span></div>
     <div className="raspberry-preview__note"><span className="status-mark status-mark--idle"><i />Sin corrida asociada</span><span>No se muestran errores DRC de otra placa ni se afirma un resultado del motor.</span></div>
   </section>;
 }

@@ -27,3 +27,5 @@ El script crea un proyecto independiente con A y dos variantes de una misma huel
 Se ejecutaron dos ensayos HTTP en Windows con KiCad 10.0.8. Ambos devolvieron 151 huellas, 944 pads y 22 capas. Las dos variantes de cada ensayo conservaron la placa original y devolvieron comparaciones válidas. El ensayo se diseñó para mostrar el riesgo del cambio: mover R10 introdujo 20 y 18 hallazgos nuevos en las dos corridas. Girarlo introdujo 28 y 22. Los recuentos pertenecen a cada corrida y se guardan con su ID de comparación.
 
 El [control de separación A/B](../../pcbqa/fixtures/demo-separacion/README.md) se ejecutó por separado. Resolvió el hallazgo de separación y conservó dos avisos.
+
+Chrome en Windows, a 1440 y 390 px, comprobó capas, navegación de grafo, función, vista previa cancelable y evidencia A/B/C. El primer lienzo 3D tardó 1,67 s en el ensayo de escritorio sin aceleración dedicada de modo headless. La importación de un GLB CM4 IO exportado con KiCad 10.0.8 vinculó 85 modelos en esa prueba. El tiempo es una observación de ese equipo y corrida.
