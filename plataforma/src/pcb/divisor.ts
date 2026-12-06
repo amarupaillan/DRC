@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { uuidFrom } from "../util/hash.ts";
 
-import type { Ficha } from "./modelo-divisor.ts";
+import { validarFicha, type Ficha } from "./modelo-divisor.ts";
 export { calcular, ejemplo, validarFicha, type Ficha } from "./modelo-divisor.ts";
 
 const mac = "/Applications/KiCad/KiCad.app/Contents/SharedSupport";
