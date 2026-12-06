@@ -12,7 +12,10 @@ export const EntradaEncaje = z.object({accion:z.literal('medir'),runId:z.string(
   declaracionEspacios:z.object({completo:z.literal(true),fuente:Fuente}).strict().optional(),
 }).strict().refine(s=>Boolean(s.runId)!==Boolean(s.productoId),'Elige una corrida o un producto');
 export type EntradaEncaje = z.infer<typeof EntradaEncaje>;
-export interface CadMedido {anchoMm:number;altoMm:number;espesorMm:number|null;referencias:string[];lados:Record<string,'superior'|'inferior'>;version:string;boardHash:string;isSampleData:boolean;huellas:number;pads:number;pistas:number;vias:number;fuente:string;medicionCadId:string;}
+export interface CadMedido {anchoMm:number;altoMm:number;espesorMm:number|null;referencias:string[];lados:Record<string,'superior'|'inferior'>;version:string;boardHash:string;isSampleData:boolean;huellas:number;pads:number;pistas:number;vias:number;fuente:string;medicionCadId:string;
+  metodoMedicion?:'contorno-poligonizado-kicad'|'circulo-analitico-cota-superior-1nm';
+  medicionAnalitica?:{tipo:'circulo';centroMm:[number,number];radioMm:number;diametroCotaSuperiorMm:number;fuente:string;precisionMm:0.000001}|null;
+}
 export type EstadoEncaje = 'dentro_limites_declarados'|'fuera_limites'|'no_medido';
 export interface ComprobacionEncaje {id:string;estado:EstadoEncaje;medidoMm:number|null;limiteMm:number|null;margenMm:number|null;detalle:string;fuentes:string[];}
 export interface MedicionEncaje {id:string;creada:string;boardHash:string;isSampleData:boolean;estado:EstadoEncaje;comprobaciones:ComprobacionEncaje[];faltantes:string[];notChecked:string[];entrada:EntradaEncaje;cad:CadMedido;}

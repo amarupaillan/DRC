@@ -54,7 +54,7 @@ async function cargar(entrada:unknown):Promise<FuenteCad>{
   }
   return {bytes,boardHash,rulesHash,grupo,run,seleccion:s,isSampleData};
 }
-const CadMotor=z.object({version:z.string().min(1),anchoMm:z.number().finite().positive(),altoMm:z.number().finite().positive(),espesorMm:z.number().finite().positive().nullable(),referencias:z.array(z.string()),lados:z.record(z.string(),z.enum(['superior','inferior'])),huellas:z.number().int().min(0),pads:z.number().int().min(0),pistas:z.number().int().min(0),vias:z.number().int().min(0)}).strict();
+const CadMotor=z.object({version:z.string().min(1),anchoMm:z.number().finite().positive(),altoMm:z.number().finite().positive(),espesorMm:z.number().finite().positive().nullable(),referencias:z.array(z.string()),lados:z.record(z.string(),z.enum(['superior','inferior'])),huellas:z.number().int().min(0),pads:z.number().int().min(0),pistas:z.number().int().min(0),vias:z.number().int().min(0),metodoMedicion:z.enum(['contorno-poligonizado-kicad','circulo-analitico-cota-superior-1nm']),medicionAnalitica:z.object({tipo:z.literal('circulo'),centroMm:z.tuple([z.number().finite(),z.number().finite()]),radioMm:z.number().finite().positive(),diametroCotaSuperiorMm:z.number().finite().positive(),fuente:z.string(),precisionMm:z.literal(0.000001)}).nullable()}).strict();
 async function medir(f:FuenteCad):Promise<CadMedido>{
   await mkdir(almacen(),{recursive:true});const id=randomUUID(),dir=path.join(almacen(),id);await mkdir(dir);await writeFile(path.join(dir,'board.kicad_pcb'),f.bytes,{flag:'wx'});
   const bin=process.env.PCBQA_KICAD_PYTHON||'/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3';

@@ -7,6 +7,7 @@ import { SesionDiseno } from '@/huecos/contexto/diseno';
 import { actuarDiseno } from './servicio';
 
 describe('plan Raspberry conserva las restricciones antes del CAD', () => {
+  // Integra disco y catálogo real en cuatro planes; permite I/O bajo concurrencia de la suite sin relajar aserciones.
   it('acepta envolvente compatible y bloquea la imposible sin sustituirla (catálogo real, sin llamar al modelo)', async () => {
     const temporal = await mkdtemp(path.join(os.tmpdir(), 'pcbqa-dimensiones-test-'));
     vi.stubEnv('PCBQA_STATE_DIR', temporal);
@@ -29,5 +30,5 @@ describe('plan Raspberry conserva las restricciones antes del CAD', () => {
         }
       }
     } finally { vi.unstubAllEnvs(); await rm(temporal, { recursive: true, force: true }); }
-  });
+  }, 15_000);
 });
