@@ -1,6 +1,6 @@
 # Propuesta · Entrevista para llenar la ficha de producto
 
-Escrito el 2026-12-06 sobre `main` ce7f97a. Es una propuesta para el carril UX/UI (paso 9 de [`ROADMAP-DISENO.md`](../ROADMAP-DISENO.md): «Entrevista y ficha en la interfaz»). No reemplaza el diseño de quien tiene ese carril. Maqueta interactiva: [`entrevista-mockup.html`](entrevista-mockup.html).
+Escrito el 2026-12-06 sobre `main` 253ecfd. **Estado: implementado** en `/pcbqa/entrevista` (ver «Implementación» al final). Es una propuesta para el carril UX/UI (paso 9 de [`ROADMAP-DISENO.md`](../ROADMAP-DISENO.md): «Entrevista y ficha en la interfaz»). No reemplaza el diseño de quien tiene ese carril. Maqueta interactiva: [`entrevista-mockup.html`](entrevista-mockup.html).
 
 ## Qué resuelve
 
@@ -72,3 +72,15 @@ La entrevista no lo reemplaza: va **antes**, a nivel de proyecto o de revisión.
 
 - **Dos objetivos conviviendo en `main`.** `docs/PLAN-EQUIPO.md` (que vino con el frontend) dice «achicar una placa existente». `docs/pcbqa/OBJETIVO-DISENO.md` dice «diseñar desde la descripción». Esta propuesta cubre los dos con las dos ramas, pero alguien tiene que decir cuál manda.
 - Si la frase libre (02) se cuenta como dato del usuario o como pista para la etapa 2. Propongo guardarla textual y no derivar nada sin mostrarlo.
+
+## Implementación (2026-12-06)
+
+| Pieza | Ruta |
+|---|---|
+| Árbol de preguntas, validación y ficha | `src/huecos/contexto/entrevista.ts` |
+| Guardado (`stateDir/pcbqa/fichas/`) | `src/huecos/contexto/almacenFicha.ts` |
+| API | `GET/POST /api/contexto/ficha` |
+| Pantalla | `/pcbqa/entrevista` (`src/components/pcbqa/Entrevista.tsx`) |
+| Paquete del agente | campo opcional `ficha` en `pcbqa.contexto.v1`; `FlujoAgente` la muestra y la adjunta |
+
+Las marcas hoy / parcial / aún no siguen fijas en el árbol, sacadas de los documentos. Que salgan de las capacidades reales del servidor queda pendiente (paso 3 de «Para construirla»).
